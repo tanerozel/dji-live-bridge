@@ -333,9 +333,17 @@ for (const name of readdirSync(docsRoot, { recursive: true })) {
     if (!existsSync(target)) fail(name, `broken internal link or asset: ${value}`);
   }
 }
-const privacy = readFileSync(join(docsRoot, "privacy-policy.html"), "utf8");
-if (!privacy.includes(`<link rel="canonical" href="${BASE}/privacy-policy.html">`)) {
-  fail("privacy-policy.html", "canonical does not use the custom domain");
+// The standalone legal pages. Paddle (the Merchant of Record for desktop Pro)
+// and the RevenueCat checkout link to terms.html and refund-policy.html.
+for (const name of ["privacy-policy.html", "terms.html", "refund-policy.html"]) {
+  const file = join(docsRoot, name);
+  if (!existsSync(file)) {
+    fail(name, "missing");
+    continue;
+  }
+  if (!readFileSync(file, "utf8").includes(`<link rel="canonical" href="${BASE}/${name}">`)) {
+    fail(name, "canonical does not use the custom domain");
+  }
 }
 
 for (const line of warnings) console.warn(`warning  ${line}`);

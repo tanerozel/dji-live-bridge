@@ -1,5 +1,6 @@
 // Generates the GitHub Pages site into docs/ from site/content/<lang>.json,
-// blog sources and the standalone site/privacy-policy.html.
+// blog sources and the standalone legal pages (site/privacy-policy.html,
+// site/terms.html, site/refund-policy.html; English only, copied as they are).
 //
 // One page per language at its own URL (English at the root, the rest under
 // /<code>/), because a search engine can only rank a language it can crawl at
@@ -534,6 +535,8 @@ function footer(content) {
       <a href="https://www.linkedin.com/in/tanerozel">LinkedIn</a>
       <a href="${REPO}/issues">${content.footer.issue}</a>
       <a href="${BASE}/privacy-policy.html">${content.footer.privacy}</a>
+      <a href="${BASE}/terms.html">${content.footer.terms}</a>
+      <a href="${BASE}/refund-policy.html">${content.footer.refunds}</a>
       <a href="${BASE}/llms.txt">llms.txt</a>
     </div>
     <p class="note">${content.footer.note}</p>
@@ -1326,7 +1329,9 @@ for (const { locale, labels } of BLOG) {
 
 // Pages runs Jekyll over docs/ by default; this turns that off so the files
 // are served exactly as generated.
-writeFileSync(join(root, "docs/privacy-policy.html"), readFileSync(join(root, "site/privacy-policy.html"), "utf8"));
+for (const page of ["privacy-policy.html", "terms.html", "refund-policy.html"]) {
+  writeFileSync(join(root, "docs", page), readFileSync(join(root, "site", page), "utf8"));
+}
 writeFileSync(join(root, "docs/CNAME"), "streammydrone.com\n");
 writeFileSync(join(root, "docs/.nojekyll"), "");
 writeFileSync(join(root, "docs/sitemap.xml"), sitemap());
