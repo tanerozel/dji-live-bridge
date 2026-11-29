@@ -213,8 +213,12 @@ function head(locale, content) {
     inLanguage: locale.hreflang,
     image: `${BASE}/img/go-live.png`,
     license: "https://opensource.org/licenses/MIT",
+    // Free to download; Pro is a one-time purchase (sold through Paddle).
     isAccessibleForFree: true,
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    offers: [
+      { "@type": "Offer", name: "Free download", price: "0", priceCurrency: "USD" },
+      { "@type": "Offer", name: "Stream My Drone Pro", price: "4.99", priceCurrency: "USD" },
+    ],
     author: { "@type": "Person", name: "Taner Özel", url: "https://github.com/tanerozel" },
     publisher: { "@id": ORGANIZATION["@id"] },
     dateModified: siteUpdated(),
@@ -426,6 +430,7 @@ ${head(locale, content)}
     <span class="pill"><span class="dot"></span>${content.hero.pill}</span>
     <h2>${content.desktop.h2}</h2>
     <p class="lead">${content.hero.lead}</p>
+    <p class="note pricing">${content.desktop.pricing}</p>
     <div class="cta">
       <a class="btn primary" href="${RELEASES}">${buttonIcon("apple")}${content.hero.ctaMac}</a>
       <a class="btn" href="${RELEASES}">${buttonIcon("windows")}${content.hero.ctaWin}</a>
@@ -1105,7 +1110,7 @@ Allow: /
 function llms(content) {
   return `# Stream My Drone
 
-> A free, open-source desktop app (macOS and Windows) that receives the RTMP stream DJI Fly sends
+> An open-source desktop app (macOS and Windows) that receives the RTMP stream DJI Fly sends
 > from a DJI drone and restreams it to Instagram, TikTok and any other RTMP destination at the same
 > time, or exposes it as a virtual camera named "Stream My Drone Camera" for TikTok LIVE Studio,
 > OBS and Zoom.
@@ -1116,6 +1121,7 @@ system's credential vault. Version ${version}. MIT licence; the bundled FFmpeg i
 without GPL components.
 
 Key facts:
+- Price: free to download; connecting the drone, the preview, recording and AI Vision are free. Stream My Drone Pro, a one-time USD 4.99 purchase (no subscription, 14-day refund), unlocks going live to platforms and the virtual camera. Sold through Paddle as Merchant of Record: ${BASE}/terms.html, ${BASE}/refund-policy.html.
 - Platforms: macOS 13 or newer (Apple Silicon and Intel, signed and notarized), Windows 10/11 (streaming, preview, recording, diagnostics and built-in virtual camera tested; unsigned installer).
 - Android: a separate paid app, "Stream My Drone" (Android 9 or newer, one-time purchase on Google Play), receives the DJI Fly stream on the phone and forwards it unchanged to several RTMP/RTMPS destinations; no virtual camera, no portrait conversion.
 - Output: 1080x1920 portrait, 30 fps, 6 Mbps CBR, H.264 High, 2-second keyframes; empty space filled with a blurred copy of the picture.
