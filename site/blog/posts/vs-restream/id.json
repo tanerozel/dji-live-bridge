@@ -10,7 +10,7 @@
   "summary": [
     "Restream adalah layanan cloud: tanpa komputer di lapangan, satu unggahan, tetapi berlangganan untuk fitur di luar yang dasar.",
     "Paket gratis Restream (Oktober 2026): 2 channel, branding Restream di siaran, tanpa tujuan RTMP kustom; paket Standard $19 per bulan.",
-    "Stream My Drone gratis dan bersumber terbuka: tanpa watermark, tanpa batas channel, video tetap di komputer Anda sendiri.",
+    "Stream My Drone bersumber terbuka dan cukup sekali bayar US$4,99 (Pro): tanpa langganan, tanpa watermark, tanpa batas channel, video tetap di komputer Anda sendiri.",
     "Stream My Drone mengubah gambar drone menjadi vertikal 1080×1920 untuk Instagram dan TikTok serta menambahkan kamera virtual untuk TikTok LIVE Studio.",
     "Anda juga bisa menggabungkan keduanya: tambahkan Restream sebagai tujuan RTMP kustom di Stream My Drone."
   ],
@@ -33,7 +33,7 @@
         { "table": {
           "head": ["", "Stream My Drone", "Restream"],
           "rows": [
-            ["Harga", "Gratis, sumber terbuka", "Ada paket gratis; berbayar mulai $19/bulan (Standard)"],
+            ["Harga", "Sekali bayar US$4,99 (Pro), sumber terbuka", "Ada paket gratis; berbayar mulai $19/bulan (Standard)"],
             ["Watermark", "Tidak ada", "Branding Restream di paket gratis"],
             ["Tujuan", "Sebanyak yang sanggup ditangani unggahan Anda", "2 di paket gratis, 3 di Standard, lebih banyak di paket lebih tinggi"],
             ["Tujuan RTMP kustom", "Ya", "Tidak di paket gratis"],
@@ -89,7 +89,7 @@
     }
   ],
   "faq": [
-    { "q": "Apakah Stream My Drone alternatif gratis untuk Restream?", "a": "Untuk streaming drone, ya: aplikasi ini mengirim satu siaran DJI Fly ke beberapa platform tanpa biaya dan tanpa watermark. Ia berjalan di komputer Anda, bukan di cloud, jadi unggahan komputer yang menanggung setiap tujuan." },
+    { "q": "Apakah Stream My Drone alternatif untuk Restream?", "a": "Untuk streaming drone, ya: dengan sekali bayar US$4,99, aplikasi ini mengirim satu siaran DJI Fly ke beberapa platform tanpa langganan dan tanpa watermark. Ia berjalan di komputer Anda, bukan di cloud, jadi unggahan komputer yang menanggung setiap tujuan." },
     { "q": "Apakah Restream menambahkan watermark?", "a": "Di paket gratis, Restream menambahkan branding-nya ke siaran (Oktober 2026). Paket berbayar menghilangkannya." },
     { "q": "Bisakah saya memakai Stream My Drone dan Restream bersamaan?", "a": "Bisa. Tambahkan Restream sebagai tujuan RTMP kustom di Stream My Drone." },
     { "q": "Mana yang bisa dipakai tanpa komputer?", "a": "Restream, karena DJI Fly bisa menyiarkan langsung ke sana lewat internet. Untuk Stream My Drone, Anda memerlukan komputer, atau aplikasi Android Stream My Drone saat terbang dengan DJI RC 2." }

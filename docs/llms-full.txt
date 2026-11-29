@@ -166,7 +166,7 @@ The live picture is limited by what the controller sends; the video recorded on 
 
 **What resolution is a drone live stream?** It depends on the controller: 720p on the DJI RC 2, up to 1080p on the RC-N2 or RC-N3 with an Android phone. The video recorded on the drone stays at full resolution.
 
-**Is drone live streaming free?** DJI Fly’s RTMP and the platforms are free. Stream My Drone for Mac and Windows is free; the Android and iPhone apps are a one-time purchase with no subscription.
+**Is drone live streaming free?** DJI Fly’s RTMP and the platforms are free. Stream My Drone for Mac and Windows is free to download; going live and the virtual camera need Pro, a one-time $4.99. The Android and iPhone apps are a one-time purchase with no subscription too.
 
 ## DJI Fly “Livestream error”: the causes and how to fix each one
 Source: https://streammydrone.com/blog/dji-fly-livestream-error-fix/ (updated 2026-11-08)
@@ -1419,7 +1419,7 @@ No drone nearby? Try with a video file on the Go live tab plays a recorded clip 
 
 **How accurate is the count?** Good for an overview of a herd, not a certified census. Very distant animals may get the wrong species, and an animal that leaves the picture and comes back can be counted twice.
 
-**Is it free?** Yes. AI Vision is part of Stream My Drone, which is free and open source under the MIT licence. The models are released under the Apache 2.0 licence.
+**Is it free?** Yes. AI Vision is free in Stream My Drone; only going live and the virtual camera need Pro, a one-time $4.99. The app is open source under the MIT licence, and the models are released under the Apache 2.0 licence.
 
 ## DJI Fly RTMP live streaming: the complete setup
 Source: https://streammydrone.com/blog/dji-fly-rtmp-live-streaming-setup/ (updated 2026-10-02)
@@ -1477,7 +1477,7 @@ On the DJI RC 2, some DJI Fly versions refuse to start streaming until a microph
 ## Why DJI Fly can't live stream to Instagram (and the fix)
 Source: https://streammydrone.com/blog/why-dji-fly-cannot-stream-to-instagram/ (updated 2026-10-03)
 
-Paste Instagram's stream URL into DJI Fly and nothing happens. The reason is technical: Instagram only accepts RTMPS, an encrypted connection, and DJI Fly can only send plain RTMP. The fix is a relay that receives DJI Fly's RTMP and forwards it to Instagram over RTMPS — Stream My Drone does that on your own computer, for free.
+Paste Instagram's stream URL into DJI Fly and nothing happens. The reason is technical: Instagram only accepts RTMPS, an encrypted connection, and DJI Fly can only send plain RTMP. The fix is a relay that receives DJI Fly's RTMP and forwards it to Instagram over RTMPS — Stream My Drone does that on your own computer.
 
 - Instagram's stream URL starts with rtmps:// and uses port 443; DJI Fly's RTMP option cannot open that kind of connection.
 - DJI Fly does not list Instagram among its platforms, and Instagram has no setting to accept plain RTMP.
@@ -1494,7 +1494,7 @@ None of this is a fault in your drone or your account. The two systems simply sp
 
 ### The fix: relay DJI Fly's stream through Stream My Drone
 Stream My Drone runs a small RTMP server on your Mac or PC. DJI Fly streams to it over your local network; the app re-encodes the picture as vertical 1080×1920 and sends it to Instagram over RTMPS.
-1. **Install Stream My Drone** Download it for macOS or Windows. It is free and needs nothing else installed.
+1. **Install Stream My Drone** Download it for macOS or Windows. It needs nothing else installed; going live needs Pro, a one-time $4.99.
 2. **Send the drone to your computer** Put the controller and computer on one Wi-Fi or hotspot. In DJI Fly open GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP and enter the address the app shows.
 3. **Create the live video on Instagram** On instagram.com click Create (+) → Live video and copy the stream URL and stream key.
 4. **Add Instagram in the app** Paste both into an Instagram destination, keep Vertical 9:16 on and press START LIVE.
@@ -1504,7 +1504,7 @@ Every detail of the Instagram side, including the key that changes each time, is
 ### Other ways around it
 | Option | Cost | Good to know |
 | --- | --- | --- |
-| Stream My Drone (Mac, Windows) | Free, open source | Runs on your computer; video never passes through a third-party server; several platforms at once. |
+| Stream My Drone (Mac, Windows) | One-time $4.99 (Pro), open source | Runs on your computer; video never passes through a third-party server; several platforms at once. |
 | Stream My Drone (Android) | One-time purchase | Replaces the computer when you fly with the DJI RC 2; forwards to RTMPS destinations. |
 | Cloud restreaming service | Usually a subscription | DJI Fly streams to the service, which forwards to Instagram; check that your plan allows custom RTMP destinations. |
 | HDMI controller + capture card + OBS | Hardware cost | Needs a controller with HDMI output (such as the DJI RC Pro) and a capture card. |
@@ -1524,7 +1524,7 @@ Every detail of the Instagram side, including the key that changes each time, is
 
 **Can I stream to Instagram and TikTok at the same time?** Yes. Add both as destinations in Stream My Drone; both expect vertical video, so one setting suits both.
 
-**Is it free?** Stream My Drone is free and open source. It is not affiliated with DJI or Instagram.
+**Is it free?** Downloading the app is free; going live and the virtual camera need Stream My Drone Pro, a one-time $4.99 with no subscription. It is open source and is not affiliated with DJI or Instagram.
 
 ## Turn your DJI drone into your computer's webcam
 Source: https://streammydrone.com/blog/use-your-dji-drone-as-a-webcam/ (updated 2026-10-21)
@@ -1603,7 +1603,7 @@ The built-in camera is vertical, because TikTok LIVE Studio and phone-first plat
 
 **Which drones work?** Any DJI drone whose DJI Fly version offers RTMP under Live Streaming Platforms. The app never talks to the drone itself; it only receives the RTMP stream.
 
-**Is it free?** Yes. Stream My Drone is free and open source under the MIT licence, and is not affiliated with DJI, Zoom, Google or Microsoft.
+**Is it free?** Downloading the app is free; going live and the virtual camera need Stream My Drone Pro, a one-time $4.99 with no subscription. It is open source under the MIT licence and is not affiliated with DJI, Zoom, Google or Microsoft.
 
 ## How to live stream a DJI Neo
 Source: https://streammydrone.com/blog/dji-neo-live-stream/ (updated 2026-10-21)
@@ -1753,7 +1753,7 @@ Not supported for livestreaming in DJI Mimo: the Osmo Mobile and DJI OM phone gi
 
 **Can I use an Osmo camera as a wireless webcam?** Yes. Start Stream My Drone's virtual camera and pick Stream My Drone Camera in TikTok LIVE Studio, OBS, Zoom or Meet.
 
-**Is it free?** Yes. Stream My Drone is free and open source, and is not affiliated with DJI.
+**Is it free?** Downloading the app is free; going live and the virtual camera need Stream My Drone Pro, a one-time $4.99 with no subscription. It is open source and is not affiliated with DJI.
 
 ## How to live stream an Osmo Pocket 3 to Instagram and TikTok
 Source: https://streammydrone.com/blog/osmo-pocket-3-live-stream/ (updated 2026-10-03)
@@ -1917,7 +1917,7 @@ The app uses these values automatically; you only choose the orientation and fra
 
 **Does Stream My Drone sign in to my TikTok account?** No. It never signs in to a platform and never presses Go Live for you; it only sends video to the address you give it, or provides a camera to LIVE Studio.
 
-**Is Stream My Drone free?** Yes. It is free and open source under the MIT licence, and is not affiliated with DJI or TikTok.
+**Is Stream My Drone free?** Downloading the app is free; going live and the virtual camera need Stream My Drone Pro, a one-time $4.99 with no subscription. It is open source under the MIT licence and is not affiliated with DJI or TikTok.
 
 ## How to go live on Instagram with a DJI drone
 Source: https://streammydrone.com/blog/how-to-go-live-on-instagram-with-a-dji-drone/ (updated 2026-10-02)
@@ -2062,7 +2062,7 @@ Treat a persistent key like a password: anyone who has it can broadcast to your 
 
 **Can I stream to Facebook and Instagram at the same time?** Yes, as two destinations in Stream My Drone. Both receive the same picture, so pick the orientation that suits your main audience.
 
-**Is it free?** Yes. Stream My Drone is free and open source, and is not affiliated with DJI or Meta.
+**Is it free?** Downloading the app is free; going live and the virtual camera need Stream My Drone Pro, a one-time $4.99 with no subscription. It is open source and is not affiliated with DJI or Meta.
 
 ## How to stream a DJI drone on Twitch
 Source: https://streammydrone.com/blog/how-to-stream-a-dji-drone-on-twitch/ (updated 2026-10-02)
@@ -2149,7 +2149,7 @@ In the Kick creator dashboard open Settings → Stream URL &amp; Key, copy both 
 
 **Can I stream to Kick and Twitch at the same time?** Stream My Drone can send to both at once. Check each platform's current rules on simulcasting first.
 
-**Is Stream My Drone affiliated with Kick?** No. It is an independent, free and open-source app.
+**Is Stream My Drone affiliated with Kick?** No. It is an independent, open-source app.
 
 ## Stream a DJI drone to several platforms at once
 Source: https://streammydrone.com/blog/stream-a-dji-drone-to-multiple-platforms-at-once/ (updated 2026-10-02)
@@ -2194,7 +2194,7 @@ Some platforms limit simulcasting for partners or in their terms; Twitch in part
 ### FAQ
 **Can I stream my DJI drone to TikTok and YouTube at the same time?** Yes. Add both as destinations and press START LIVE. Because both share one orientation, choose the one that suits your main audience.
 
-**Do I need a restream service?** No. Stream My Drone does the multistreaming on your own computer, for free; it only needs enough upload bandwidth.
+**Do I need a restream service?** No. Stream My Drone does the multistreaming on your own computer, with no subscription; it only needs enough upload bandwidth.
 
 **What happens if one platform drops?** Only that destination shows Connection failed. The others keep streaming.
 
@@ -2209,7 +2209,7 @@ Both get one drone feed onto several platforms. Restream does it in the cloud: D
 
 - Restream is a cloud service: no computer in the field, one upload, but a subscription for more than the basics.
 - Restream's free plan (October 2026): 2 channels, Restream branding on the stream, no custom RTMP destinations; Standard is $19 a month.
-- Stream My Drone is free and open source: no watermark, no channel limit, the video stays on your own computer.
+- Stream My Drone is open source and costs a one-time $4.99 (Pro): no subscription, no watermark, no channel limit, the video stays on your own computer.
 - Stream My Drone reshapes the drone picture into vertical 1080×1920 for Instagram and TikTok and adds a virtual camera for TikTok LIVE Studio.
 - You can also combine them: add Restream as a custom RTMP destination in Stream My Drone.
 
@@ -2221,7 +2221,7 @@ That single difference explains most of the comparison: the cloud saves your upl
 ### Side by side
 |  | Stream My Drone | Restream |
 | --- | --- | --- |
-| Price | Free, open source | Free plan; paid from $19/month (Standard) |
+| Price | One-time $4.99 (Pro), open source | Free plan; paid from $19/month (Standard) |
 | Watermark | None | Restream branding on the free plan |
 | Destinations | As many as your upload allows | 2 on free, 3 on Standard, more on higher plans |
 | Custom RTMP destinations | Yes | Not on the free plan |
@@ -2254,7 +2254,7 @@ If you already pay for Restream, keep the vertical picture and the preview from 
 3. **Go live** Send the drone to the app from DJI Fly and press START LIVE; Restream forwards it to your channels.
 
 ### FAQ
-**Is Stream My Drone a free alternative to Restream?** For drone streaming, yes: it sends one DJI Fly feed to several platforms at no cost and without a watermark. It runs on your computer instead of in the cloud, so the computer's upload carries every destination.
+**Is Stream My Drone an alternative to Restream?** For drone streaming, yes: for a one-time $4.99 it sends one DJI Fly feed to several platforms with no subscription and no watermark. It runs on your computer instead of in the cloud, so the computer's upload carries every destination.
 
 **Does Restream add a watermark?** On the free plan, Restream adds its branding to the stream (October 2026). Paid plans remove it.
 
@@ -2309,7 +2309,7 @@ For calls in Zoom, Meet or Teams through OBS Virtual Camera, see the webcam guid
 
 **Is the NGINX method worse?** It works and is flexible, but you maintain a server, a config file and an OBS scene yourself, and multistreaming or vertical video need extra steps.
 
-**What does Stream My Drone cost?** Nothing. It is free and open source under the MIT licence.
+**What does Stream My Drone cost?** Downloading the app is free; going live and the virtual camera need Stream My Drone Pro, a one-time $4.99 with no subscription. It is open source under the MIT licence.
 
 ---
 Taner Özel — developer and maintainer · https://github.com/tanerozel/dji-live-bridge

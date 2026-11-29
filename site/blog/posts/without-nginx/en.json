@@ -75,6 +75,6 @@
     { "q": "Do I need NGINX to stream a DJI drone to OBS?", "a": "No. Stream My Drone contains its own RTMP server; with Prepare OBS scene it also puts the drone feed into OBS without NGINX." },
     { "q": "Do I need OBS to stream a DJI drone?", "a": "No. Stream My Drone streams to Instagram, TikTok, YouTube and other platforms directly. OBS is optional for scenes and overlays." },
     { "q": "Is the NGINX method worse?", "a": "It works and is flexible, but you maintain a server, a config file and an OBS scene yourself, and multistreaming or vertical video need extra steps." },
-    { "q": "What does Stream My Drone cost?", "a": "Nothing. It is free and open source under the MIT licence." }
+    { "q": "What does Stream My Drone cost?", "a": "Downloading the app is free; going live and the virtual camera need Stream My Drone Pro, a one-time $4.99 with no subscription. It is open source under the MIT licence." }
   ]
 }

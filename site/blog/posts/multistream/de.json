@@ -2,7 +2,7 @@
   "slug": "dji-drohne-auf-mehreren-plattformen-gleichzeitig-streamen",
   "platform": "Multistreaming",
   "title": "DJI-Drohne gleichzeitig auf mehreren Plattformen streamen (Multistream)",
-  "description": "Senden Sie einen Livestream Ihrer DJI-Drohne gleichzeitig an TikTok, Instagram, YouTube, Facebook, Twitch und Kick – mit Stream My Drone, kostenlos, lokal, ohne Restream-Dienst.",
+  "description": "Senden Sie einen Livestream Ihrer DJI-Drohne gleichzeitig an TikTok, Instagram, YouTube, Facebook, Twitch und Kick – mit Stream My Drone, lokal, ohne Restream-Dienst, ohne Abo.",
   "h1": "Eine DJI-Drohne gleichzeitig auf mehreren Plattformen streamen",
   "lead": "DJI Fly sendet einen RTMP-Stream. Stream My Drone empfängt ihn auf Ihrem Computer, <strong>kodiert das Bild einmal und leitet es an jedes aktivierte Ziel weiter</strong> – TikTok, Instagram, YouTube, Facebook, Twitch, Kick oder jeden RTMP-Server –, ohne kostenpflichtigen Restream-Dienst. Fällt ein Ziel aus, laufen die anderen weiter.",
   "published": "2026-10-02",
@@ -72,7 +72,7 @@
   ],
   "faq": [
     { "q": "Kann ich meine DJI-Drohne gleichzeitig auf TikTok und YouTube streamen?", "a": "Ja. Fügen Sie beide als Ziele hinzu und drücken Sie LIVE STARTEN. Da sich beide eine Ausrichtung teilen, wählen Sie die, die zu Ihrem Hauptpublikum passt." },
-    { "q": "Brauche ich einen Restream-Dienst?", "a": "Nein. Stream My Drone erledigt das Multistreaming kostenlos auf Ihrem eigenen Computer; es braucht nur genug Upload-Bandbreite." },
+    { "q": "Brauche ich einen Restream-Dienst?", "a": "Nein. Stream My Drone erledigt das Multistreaming ohne Abo auf Ihrem eigenen Computer; es braucht nur genug Upload-Bandbreite." },
     { "q": "Was passiert, wenn eine Plattform ausfällt?", "a": "Nur dieses Ziel zeigt Fehlgeschlagen. Die anderen streamen weiter." },
     { "q": "Braucht jede weitere Plattform mehr CPU?", "a": "Kaum. Das Bild wird einmal kodiert, und dieselben Daten gehen an jedes Ziel." },
     { "q": "Funktioniert Multistreaming im OBS-Modus?", "a": "Nein. Mehrere Ziele sind eine Funktion des direkten Streamings; im OBS-Modus entscheidet OBS, wohin der Stream geht." }

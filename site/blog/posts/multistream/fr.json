@@ -2,7 +2,7 @@
   "slug": "diffuser-un-drone-dji-sur-plusieurs-plateformes-a-la-fois",
   "platform": "Multistreaming",
   "title": "Diffuser un drone DJI sur plusieurs plateformes à la fois (multistream)",
-  "description": "Envoyez un même direct de drone DJI vers TikTok, Instagram, YouTube, Facebook, Twitch et Kick en même temps avec Stream My Drone : gratuit, local, sans service de rediffusion.",
+  "description": "Envoyez un même direct de drone DJI vers TikTok, Instagram, YouTube, Facebook, Twitch et Kick en même temps avec Stream My Drone : local, sans service de rediffusion ni abonnement.",
   "h1": "Diffuser un drone DJI sur plusieurs plateformes à la fois",
   "lead": "DJI Fly envoie un seul flux RTMP. Stream My Drone le reçoit sur votre ordinateur, <strong>encode l'image une seule fois et la transmet à chaque destination activée</strong> (TikTok, Instagram, YouTube, Facebook, Twitch, Kick ou n'importe quel serveur RTMP) sans service de rediffusion payant. Si une destination échoue, les autres continuent.",
   "published": "2026-10-02",
@@ -72,7 +72,7 @@
   ],
   "faq": [
     { "q": "Puis-je diffuser mon drone DJI sur TikTok et YouTube en même temps ?", "a": "Oui. Ajoutez les deux comme destinations et appuyez sur DÉMARRER LE DIRECT. Comme elles partagent la même orientation, choisissez celle qui convient à votre public principal." },
-    { "q": "Faut-il un service de rediffusion ?", "a": "Non. Stream My Drone fait le multistreaming sur votre propre ordinateur, gratuitement ; il lui faut seulement assez de débit montant." },
+    { "q": "Faut-il un service de rediffusion ?", "a": "Non. Stream My Drone fait le multistreaming sur votre propre ordinateur, sans abonnement ; il lui faut seulement assez de débit montant." },
     { "q": "Que se passe-t-il si une plateforme décroche ?", "a": "Seule cette destination affiche Échec de connexion. Les autres continuent de diffuser." },
     { "q": "Chaque plateforme supplémentaire demande-t-elle plus de processeur ?", "a": "À peine. L'image est encodée une seule fois et les mêmes données sont envoyées à chaque destination." },
     { "q": "Le multistream fonctionne-t-il en mode OBS ?", "a": "Non. Les destinations multiples sont une fonction de la diffusion directe ; en mode OBS, c'est OBS qui décide où part le flux." }

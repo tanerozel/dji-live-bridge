@@ -60,6 +60,6 @@
     { "q": "能把 DJI 无人机直播到 Kick 吗？", "a": "能。把 DJI Fly 的 RTMP 推流发送到 Stream My Drone，并用 Kick 后台的推流地址和密钥把 Kick 添加为自定义 RTMP 推流目标。" },
     { "q": "Kick 支持 RTMPS 吗？", "a": "支持。Kick 的推流地址是 rtmps:// 地址，而 Stream My Drone 接受 rtmps:// 推流目标。" },
     { "q": "能同时直播到 Kick 和 Twitch 吗？", "a": "Stream My Drone 可以同时推流到两者。请先查看各平台当前关于同步直播的规则。" },
-    { "q": "Stream My Drone 和 Kick 有关联吗？", "a": "没有。它是一款独立、免费的开源应用。" }
+    { "q": "Stream My Drone 和 Kick 有关联吗？", "a": "没有。它是一款独立的开源应用。" }
   ]
 }

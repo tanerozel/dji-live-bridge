@@ -4,7 +4,7 @@
   "title": "DJI Fly ile Instagram canlı yayını neden çalışmıyor? Çözümü",
   "description": "DJI Fly'da Instagram seçeneği yok ve RTMP istemcisi Instagram'ın istediği şifreli RTMPS'i yapamıyor. Nedeni ve DJI drone ile Instagram'da yine de nasıl canlı yayın yapılır.",
   "h1": "DJI Fly neden Instagram'a canlı yayın yapamıyor? (ve çözümü)",
-  "lead": "Instagram'ın yayın adresini DJI Fly'a yapıştırırsınız ve hiçbir şey olmaz. Nedeni teknik: <strong>Instagram yalnızca şifreli bağlantı olan RTMPS'i kabul eder</strong>, <strong>DJI Fly ise yalnızca düz RTMP gönderebilir</strong>. Çözüm, DJI Fly'ın RTMP yayınını alıp Instagram'a RTMPS ile ileten bir aktarıcıdır — Stream My Drone bunu kendi bilgisayarınızda, ücretsiz yapar.",
+  "lead": "Instagram'ın yayın adresini DJI Fly'a yapıştırırsınız ve hiçbir şey olmaz. Nedeni teknik: <strong>Instagram yalnızca şifreli bağlantı olan RTMPS'i kabul eder</strong>, <strong>DJI Fly ise yalnızca düz RTMP gönderebilir</strong>. Çözüm, DJI Fly'ın RTMP yayınını alıp Instagram'a RTMPS ile ileten bir aktarıcıdır — Stream My Drone bunu kendi bilgisayarınızda yapar.",
   "published": "2026-10-03",
   "updated": "2026-10-03",
   "summary": [
@@ -35,7 +35,7 @@
       "blocks": [
         { "p": "Stream My Drone, Mac'inizde ya da bilgisayarınızda küçük bir RTMP sunucusu çalıştırır. DJI Fly yerel ağınız üzerinden ona yayın yapar; uygulama görüntüyü dikey 1080×1920 olarak yeniden kodlar ve Instagram'a RTMPS ile gönderir." },
         { "steps": [
-          { "t": "Stream My Drone'u kurun", "d": "<a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">macOS veya Windows</a> için indirin. Ücretsizdir ve başka hiçbir şey kurmanız gerekmez." },
+          { "t": "Stream My Drone'u kurun", "d": "<a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">macOS veya Windows</a> için indirin. Başka hiçbir şey kurmanız gerekmez; canlı yayın için Pro (tek seferlik 4,99 $) gerekir." },
           { "t": "Drone'u bilgisayara gönderin", "d": "Kumandayı ve bilgisayarı aynı Wi-Fi ağına ya da hotspot'a bağlayın. DJI Fly'da GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP yolunu açın ve uygulamanın gösterdiği adresi girin." },
           { "t": "Instagram'da canlı videoyu oluşturun", "d": "instagram.com'da Oluştur (+) → Canlı video'ya tıklayın ve yayın adresini ile yayın anahtarını kopyalayın." },
           { "t": "Uygulamada Instagram'ı ekleyin", "d": "İkisini de bir Instagram hedefine yapıştırın, <em>Dikey 9:16</em> açık kalsın ve YAYINI BAŞLAT'a basın." },
@@ -51,7 +51,7 @@
         { "table": {
           "head": ["Seçenek", "Maliyet", "Bilinmesi gereken"],
           "rows": [
-            ["Stream My Drone (Mac, Windows)", "Ücretsiz, açık kaynak", "Bilgisayarınızda çalışır; görüntü hiçbir üçüncü taraf sunucudan geçmez; aynı anda birkaç platform."],
+            ["Stream My Drone (Mac, Windows)", "Tek seferlik 4,99 $ (Pro), açık kaynak", "Bilgisayarınızda çalışır; görüntü hiçbir üçüncü taraf sunucudan geçmez; aynı anda birkaç platform."],
             ["Stream My Drone (Android)", "Tek seferlik satın alma", "DJI RC 2 ile uçarken bilgisayarın yerini alır; RTMPS hedeflerine iletir."],
             ["Bulut yayın aktarma servisi", "Genellikle abonelik", "DJI Fly servise yayın yapar, servis Instagram'a iletir; planınızın özel RTMP hedeflerine izin verdiğini kontrol edin."],
             ["HDMI'lı kumanda + yakalama kartı + OBS", "Donanım maliyeti", "HDMI çıkışlı bir kumanda (örneğin DJI RC Pro) ve bir yakalama kartı gerekir."]
@@ -77,6 +77,6 @@
     { "q": "Instagram adresindeki rtmps:// kısmını rtmp:// yapsam olmaz mı?", "a": "Hayır. Instagram'ın yayın sunucuları şifreli bağlantı bekler; şifresiz bir RTMP bağlantısı reddedilir." },
     { "q": "Drone ile Instagram'da canlı yayın için OBS gerekir mi?", "a": "Hayır. Stream My Drone yayını doğrudan Instagram'a gönderir. OBS yalnızca sahnelerini ve katmanlarını istiyorsanız gerekir." },
     { "q": "Instagram ve TikTok'a aynı anda yayın yapabilir miyim?", "a": "Evet. İkisini de Stream My Drone'da hedef olarak ekleyin; ikisi de dikey görüntü beklediği için tek bir ayar ikisine de uyar." },
-    { "q": "Ücretsiz mi?", "a": "Stream My Drone ücretsiz ve açık kaynaktır. DJI veya Instagram ile bağlantılı değildir." }
+    { "q": "Ücretsiz mi?", "a": "Uygulamayı indirmek ücretsizdir; canlı yayın ve sanal kamera için abonelik olmadan tek seferlik 4,99 $ olan Stream My Drone Pro gerekir. Açık kaynaktır ve DJI veya Instagram ile bağlantısı yoktur." }
   ]
 }

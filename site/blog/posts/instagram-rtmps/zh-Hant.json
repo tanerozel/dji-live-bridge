@@ -4,7 +4,7 @@
   "title": "DJI Fly 為什麼無法直播到 Instagram？原因與解法",
   "description": "DJI Fly 沒有 Instagram 選項，它的 RTMP 用戶端也無法建立 Instagram 要求的加密 RTMPS 連線。本文說明原因，以及如何照樣用 DJI 空拍機開 Instagram 直播。",
   "h1": "DJI Fly 為什麼無法直播到 Instagram（以及解決方法）",
-  "lead": "把 Instagram 的串流網址貼進 DJI Fly，什麼事都沒發生。原因出在技術上：<strong>Instagram 只接受 RTMPS</strong> 這種加密連線，而 <strong>DJI Fly 只能送出一般的 RTMP</strong>。解決方法是用轉送程式接收 DJI Fly 的 RTMP，再透過 RTMPS 轉送到 Instagram。Stream My Drone 就能在你自己的電腦上免費做到這件事。",
+  "lead": "把 Instagram 的串流網址貼進 DJI Fly，什麼事都沒發生。原因出在技術上：<strong>Instagram 只接受 RTMPS</strong> 這種加密連線，而 <strong>DJI Fly 只能送出一般的 RTMP</strong>。解決方法是用轉送程式接收 DJI Fly 的 RTMP，再透過 RTMPS 轉送到 Instagram。Stream My Drone 就能在你自己的電腦上做到這件事。",
   "published": "2026-10-03",
   "updated": "2026-10-03",
   "summary": [
@@ -35,7 +35,7 @@
       "blocks": [
         { "p": "Stream My Drone 會在你的 Mac 或 PC 上執行一個小型 RTMP 伺服器。DJI Fly 透過區域網路把串流送給它；App 把畫面重新編碼成 1080×1920 直向，再透過 RTMPS 送到 Instagram。" },
         { "steps": [
-          { "t": "安裝 Stream My Drone", "d": "下載 <a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">macOS 或 Windows 版</a>。它是免費的，也不需要另外安裝其他東西。" },
+          { "t": "安裝 Stream My Drone", "d": "下載 <a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">macOS 或 Windows 版</a>。不需要另外安裝其他東西；直播需要 Pro（一次買斷 US$4.99）。" },
           { "t": "把空拍畫面送到電腦", "d": "讓遙控器和電腦連上同一個 Wi-Fi 或熱點。在 DJI Fly 中開啟 GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP，輸入 App 顯示的位址。" },
           { "t": "在 Instagram 上建立直播", "d": "在 instagram.com 點選「建立」（+）→「直播視訊」，複製串流網址和串流金鑰。" },
           { "t": "在 App 中加入 Instagram", "d": "把兩者貼到 Instagram 目的地，保持<em>直向 9:16</em>開啟，然後按下「開始直播」。" },
@@ -51,7 +51,7 @@
         { "table": {
           "head": ["方式", "費用", "須知"],
           "rows": [
-            ["Stream My Drone（Mac、Windows）", "免費、開源", "在你的電腦上執行；影像不經過第三方伺服器；可同時直播到多個平台。"],
+            ["Stream My Drone（Mac、Windows）", "一次買斷 US$4.99（Pro），開源", "在你的電腦上執行；影像不經過第三方伺服器；可同時直播到多個平台。"],
             ["Stream My Drone（Android）", "一次性購買", "使用 DJI RC 2 飛行時可取代電腦；能轉送到 RTMPS 目的地。"],
             ["雲端轉播服務", "通常需要訂閱", "DJI Fly 把串流送到該服務，再由它轉送到 Instagram；請確認你的方案允許自訂 RTMP 目的地。"],
             ["有 HDMI 輸出的遙控器 + 擷取卡 + OBS", "需要購買硬體", "需要具備 HDMI 輸出的遙控器（例如 DJI RC Pro）和擷取卡。"]
@@ -77,6 +77,6 @@
     { "q": "可以把 Instagram 網址中的 rtmps:// 改成 rtmp:// 嗎？", "a": "不行。Instagram 的接收伺服器需要加密連線，未加密的 RTMP 連線會被拒絕。" },
     { "q": "用空拍機開 Instagram 直播需要 OBS 嗎？", "a": "不需要。Stream My Drone 會直接把串流送到 Instagram。只有想用 OBS 的場景和疊加圖層時才需要它。" },
     { "q": "可以同時直播到 Instagram 和 TikTok 嗎？", "a": "可以。在 Stream My Drone 中把兩者都加為目的地；它們都需要直向影片，所以同一組設定就適用。" },
-    { "q": "要付費嗎？", "a": "Stream My Drone 免費且開源。它與 DJI 或 Instagram 沒有任何關係。" }
+    { "q": "要付費嗎？", "a": "下載 App 免費；直播和虛擬攝影機需要 Stream My Drone Pro，一次買斷 US$4.99，無需訂閱。 它開源，與 DJI、Instagram 沒有關係。" }
   ]
 }

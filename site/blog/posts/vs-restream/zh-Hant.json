@@ -10,7 +10,7 @@
   "summary": [
     "Restream 是雲端服務：在戶外不需要電腦，只上傳一次，但基本功能以外都要訂閱。",
     "Restream 免費方案（2026 年 10 月）：2 個頻道、直播上有 Restream 標誌、不能自訂 RTMP 目的地；Standard 方案每月 19 美元。",
-    "Stream My Drone 免費且開源：沒有浮水印、沒有頻道數量限制，影像留在你自己的電腦上。",
+    "Stream My Drone 開源，Pro 一次買斷 US$4.99：不用訂閱、沒有浮水印、沒有頻道數量限制，影像留在你自己的電腦上。",
     "Stream My Drone 會把空拍畫面轉成 1080×1920 直向畫面給 Instagram 和 TikTok，還為 TikTok LIVE Studio 加上虛擬攝影機。",
     "兩者也能搭配使用：在 Stream My Drone 中把 Restream 加為自訂 RTMP 目的地。"
   ],
@@ -33,7 +33,7 @@
         { "table": {
           "head": ["", "Stream My Drone", "Restream"],
           "rows": [
-            ["價格", "免費、開源", "有免費方案；付費方案每月 19 美元起（Standard）"],
+            ["價格", "一次買斷 US$4.99（Pro），開源", "有免費方案；付費方案每月 19 美元起（Standard）"],
             ["浮水印", "沒有", "免費方案有 Restream 標誌"],
             ["目的地數量", "上傳頻寬允許多少就多少", "免費 2 個、Standard 3 個，更高方案更多"],
             ["自訂 RTMP 目的地", "可以", "免費方案不行"],
@@ -89,7 +89,7 @@
     }
   ],
   "faq": [
-    { "q": "Stream My Drone 是 Restream 的免費替代方案嗎？", "a": "就空拍機直播而言，是的：它能免費、無浮水印地把一路 DJI Fly 串流送到多個平台。它在你的電腦上執行而不是在雲端，所以每個目的地都會用到電腦的上傳頻寬。" },
+    { "q": "Stream My Drone 可以取代 Restream 嗎？", "a": "就空拍機直播而言，是的：一次買斷 US$4.99，就能不用訂閱、無浮水印地把一路 DJI Fly 串流送到多個平台。它在你的電腦上執行而不是在雲端，所以每個目的地都會用到電腦的上傳頻寬。" },
     { "q": "Restream 會加浮水印嗎？", "a": "免費方案會在直播上加入 Restream 的標誌（2026 年 10 月）。付費方案可以移除。" },
     { "q": "可以同時使用 Stream My Drone 和 Restream 嗎？", "a": "可以。在 Stream My Drone 中把 Restream 加為自訂 RTMP 目的地即可。" },
     { "q": "哪一個不需要電腦？", "a": "Restream，因為 DJI Fly 可以透過網際網路直接串流給它。使用 Stream My Drone 則需要一台電腦；用 DJI RC 2 飛行時，也可以改用 Android 版 Stream My Drone。" }

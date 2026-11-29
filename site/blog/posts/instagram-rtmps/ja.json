@@ -4,7 +4,7 @@
   "title": "DJI Fly から Instagram ライブに配信できない理由と解決方法",
   "description": "DJI Fly には Instagram の項目がなく、その RTMP クライアントは Instagram が求める暗号化された RTMPS に対応していません。その理由と、それでも DJI ドローンで Instagram ライブを行う方法を解説します。",
   "h1": "DJI Fly で Instagram にライブ配信できない理由（と解決策）",
-  "lead": "Instagram のストリーム URL を DJI Fly に貼り付けても、何も起こりません。理由は技術的なものです。<strong>Instagram は暗号化された接続である RTMPS しか受け付けず</strong>、<strong>DJI Fly は暗号化なしの RTMP しか送れない</strong>のです。解決策は、DJI Fly の RTMP を受け取って RTMPS で Instagram へ転送する中継です。Stream My Drone がそれをお使いのパソコン上で無料で行います。",
+  "lead": "Instagram のストリーム URL を DJI Fly に貼り付けても、何も起こりません。理由は技術的なものです。<strong>Instagram は暗号化された接続である RTMPS しか受け付けず</strong>、<strong>DJI Fly は暗号化なしの RTMP しか送れない</strong>のです。解決策は、DJI Fly の RTMP を受け取って RTMPS で Instagram へ転送する中継です。Stream My Drone がそれをお使いのパソコン上で行います。",
   "published": "2026-10-03",
   "updated": "2026-10-03",
   "summary": [
@@ -35,7 +35,7 @@
       "blocks": [
         { "p": "Stream My Drone は Mac や PC の上で小さな RTMP サーバーを動かします。DJI Fly はローカルネットワーク経由でそこへ配信し、アプリが映像を縦型 1080×1920 に再エンコードして、RTMPS で Instagram へ送ります。" },
         { "steps": [
-          { "t": "Stream My Drone をインストール", "d": "<a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">macOS 版または Windows 版</a>をダウンロードします。無料で、ほかに入れるものはありません。" },
+          { "t": "Stream My Drone をインストール", "d": "<a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">macOS 版または Windows 版</a>をダウンロードします。ほかに入れるものはありません。ライブ配信には Pro（買い切り $4.99）が必要です。" },
           { "t": "ドローンの映像をパソコンへ送る", "d": "送信機とパソコンを同じ Wi-Fi かテザリングにつなぎます。DJI Fly で GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP を開き、アプリに表示されたアドレスを入力します。" },
           { "t": "Instagram でライブ動画を作成", "d": "instagram.com で「作成（+）」→「ライブ動画」をクリックし、ストリーム URL とストリームキーをコピーします。" },
           { "t": "アプリに Instagram を追加", "d": "両方を Instagram の配信先に貼り付け、<em>縦 9:16</em> をオンのままにして「配信を開始」を押します。" },
@@ -51,7 +51,7 @@
         { "table": {
           "head": ["方法", "費用", "知っておきたいこと"],
           "rows": [
-            ["Stream My Drone（Mac、Windows）", "無料、オープンソース", "パソコン上で動き、映像が第三者のサーバーを通ることはありません。複数のプラットフォームへ同時に配信できます。"],
+            ["Stream My Drone（Mac、Windows）", "買い切り $4.99（Pro）、オープンソース", "パソコン上で動き、映像が第三者のサーバーを通ることはありません。複数のプラットフォームへ同時に配信できます。"],
             ["Stream My Drone（Android）", "買い切り", "DJI RC 2 で飛ばすときにパソコンの代わりになり、RTMPS の配信先へ転送します。"],
             ["クラウドの再配信サービス", "たいていはサブスクリプション", "DJI Fly からサービスへ配信し、そこから Instagram へ転送します。プランでカスタム RTMP の配信先が使えるか確認してください。"],
             ["HDMI 出力付き送信機 + キャプチャカード + OBS", "ハードウェアの費用", "HDMI 出力のある送信機（DJI RC Pro など）とキャプチャカードが必要です。"]
@@ -77,6 +77,6 @@
     { "q": "Instagram の URL の rtmps:// を rtmp:// に書き換えるだけではだめですか？", "a": "だめです。Instagram の受信サーバーは暗号化された接続を前提にしていて、暗号化なしの RTMP 接続は拒否されます。" },
     { "q": "ドローンで Instagram ライブをするのに OBS は必要ですか？", "a": "いいえ。Stream My Drone が Instagram へ直接配信します。OBS が必要なのは、そのシーンやオーバーレイを使いたいときだけです。" },
     { "q": "Instagram と TikTok に同時に配信できますか？", "a": "はい。Stream My Drone で両方を配信先に追加してください。どちらも縦型の映像を前提にしているので、1 つの設定で両方に合います。" },
-    { "q": "無料ですか？", "a": "Stream My Drone は無料のオープンソースです。DJI や Instagram とは提携していません。" }
+    { "q": "無料ですか？", "a": "アプリのダウンロードは無料です。ライブ配信と仮想カメラには Stream My Drone Pro（サブスクなしの買い切り $4.99）が必要です。 オープンソースで、DJI、Instagram とは関係ありません。" }
   ]
 }

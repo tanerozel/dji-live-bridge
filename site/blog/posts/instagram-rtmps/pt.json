@@ -4,7 +4,7 @@
   "title": "Por que o DJI Fly não faz live no Instagram — e como resolver",
   "description": "O DJI Fly não tem opção para o Instagram e o cliente RTMP dele não faz o RTMPS criptografado que o Instagram exige. Veja o motivo e como fazer live no Instagram com drone DJI.",
   "h1": "Por que o DJI Fly não transmite ao vivo no Instagram (e a solução)",
-  "lead": "Você cola a URL de transmissão do Instagram no DJI Fly e nada acontece. O motivo é técnico: <strong>o Instagram só aceita RTMPS</strong>, uma conexão criptografada, e <strong>o DJI Fly só consegue enviar RTMP simples</strong>. A solução é um intermediário que recebe o RTMP do DJI Fly e o repassa ao Instagram por RTMPS — o Stream My Drone faz isso no seu próprio computador, de graça.",
+  "lead": "Você cola a URL de transmissão do Instagram no DJI Fly e nada acontece. O motivo é técnico: <strong>o Instagram só aceita RTMPS</strong>, uma conexão criptografada, e <strong>o DJI Fly só consegue enviar RTMP simples</strong>. A solução é um intermediário que recebe o RTMP do DJI Fly e o repassa ao Instagram por RTMPS — o Stream My Drone faz isso no seu próprio computador.",
   "published": "2026-10-03",
   "updated": "2026-10-03",
   "summary": [
@@ -35,7 +35,7 @@
       "blocks": [
         { "p": "O Stream My Drone roda um pequeno servidor RTMP no seu Mac ou PC. O DJI Fly transmite para ele pela sua rede local; o app recodifica a imagem em vertical 1080×1920 e a envia ao Instagram por RTMPS." },
         { "steps": [
-          { "t": "Instale o Stream My Drone", "d": "Baixe para <a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">macOS ou Windows</a>. É gratuito e não precisa de mais nada instalado." },
+          { "t": "Instale o Stream My Drone", "d": "Baixe para <a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">macOS ou Windows</a>. Não precisa de mais nada instalado; transmitir ao vivo exige o Pro, pagamento único de US$ 4,99." },
           { "t": "Envie o drone para o computador", "d": "Coloque o controle e o computador no mesmo Wi-Fi ou ponto de acesso. No DJI Fly, abra GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP e digite o endereço que o app mostra." },
           { "t": "Crie o vídeo ao vivo no Instagram", "d": "No instagram.com, clique em Criar (+) → Vídeo ao vivo e copie a URL de transmissão e a chave de transmissão." },
           { "t": "Adicione o Instagram no app", "d": "Cole as duas em um destino do Instagram, deixe <em>Vertical 9:16</em> ativado e pressione INICIAR TRANSMISSÃO." },
@@ -51,7 +51,7 @@
         { "table": {
           "head": ["Opção", "Custo", "Bom saber"],
           "rows": [
-            ["Stream My Drone (Mac, Windows)", "Gratuito, código aberto", "Roda no seu computador; o vídeo nunca passa por servidor de terceiros; várias plataformas ao mesmo tempo."],
+            ["Stream My Drone (Mac, Windows)", "Pagamento único de US$ 4,99 (Pro), código aberto", "Roda no seu computador; o vídeo nunca passa por servidor de terceiros; várias plataformas ao mesmo tempo."],
             ["Stream My Drone (Android)", "Compra única", "Substitui o computador quando você voa com o DJI RC 2; repassa para destinos RTMPS."],
             ["Serviço de retransmissão na nuvem", "Normalmente uma assinatura", "O DJI Fly transmite para o serviço, que repassa ao Instagram; confira se o seu plano permite destinos RTMP personalizados."],
             ["Controle com HDMI + placa de captura + OBS", "Custo de hardware", "Precisa de um controle com saída HDMI (como o DJI RC Pro) e de uma placa de captura."]
@@ -77,6 +77,6 @@
     { "q": "Posso só trocar rtmps:// por rtmp:// na URL do Instagram?", "a": "Não. Os servidores de recepção do Instagram esperam a conexão criptografada; uma conexão RTMP sem criptografia é recusada." },
     { "q": "Preciso do OBS para fazer live no Instagram com drone?", "a": "Não. O Stream My Drone envia a transmissão direto para o Instagram. O OBS só é necessário se você quiser as cenas e sobreposições dele." },
     { "q": "Posso transmitir no Instagram e no TikTok ao mesmo tempo?", "a": "Sim. Adicione os dois como destinos no Stream My Drone; os dois esperam vídeo vertical, então uma única configuração serve para ambos." },
-    { "q": "É gratuito?", "a": "O Stream My Drone é gratuito e de código aberto. Ele não tem vínculo com a DJI nem com o Instagram." }
+    { "q": "É gratuito?", "a": "Baixar o app é grátis; transmitir ao vivo e a câmera virtual exigem o Stream My Drone Pro, pagamento único de US$ 4,99 sem assinatura. É de código aberto e não tem vínculo com DJI ou Instagram." }
   ]
 }

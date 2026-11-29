@@ -2,7 +2,7 @@
   "slug": "transmitir-drone-dji-em-varias-plataformas-ao-mesmo-tempo",
   "platform": "Multistream",
   "title": "Transmita um drone DJI em várias plataformas ao mesmo tempo (multistream)",
-  "description": "Envie a live de um drone DJI para TikTok, Instagram, YouTube, Facebook, Twitch e Kick ao mesmo tempo com o Stream My Drone — grátis, local, sem serviço de retransmissão.",
+  "description": "Envie a live de um drone DJI para TikTok, Instagram, YouTube, Facebook, Twitch e Kick ao mesmo tempo com o Stream My Drone — local, sem serviço de retransmissão e sem assinatura.",
   "h1": "Transmita um drone DJI em várias plataformas ao mesmo tempo",
   "lead": "O DJI Fly envia uma única transmissão RTMP. O Stream My Drone a recebe no seu computador, <strong>codifica a imagem uma vez e a repassa para cada destino que você ativar</strong> — TikTok, Instagram, YouTube, Facebook, Twitch, Kick ou qualquer servidor RTMP — sem um serviço de retransmissão pago. Se um destino falha, os outros continuam no ar.",
   "published": "2026-10-02",
@@ -72,7 +72,7 @@
   ],
   "faq": [
     { "q": "Posso transmitir meu drone DJI no TikTok e no YouTube ao mesmo tempo?", "a": "Sim. Adicione os dois como destinos e pressione INICIAR TRANSMISSÃO. Como os dois compartilham a mesma orientação, escolha a que combina com o seu público principal." },
-    { "q": "Preciso de um serviço de retransmissão?", "a": "Não. O Stream My Drone faz o multistream no seu próprio computador, de graça; ele só precisa de banda de upload suficiente." },
+    { "q": "Preciso de um serviço de retransmissão?", "a": "Não. O Stream My Drone faz o multistream no seu próprio computador, sem assinatura; ele só precisa de banda de upload suficiente." },
     { "q": "O que acontece se uma plataforma cair?", "a": "Só aquele destino mostra Falha na conexão. Os outros continuam transmitindo." },
     { "q": "Cada plataforma extra exige mais CPU?", "a": "Quase nada. A imagem é codificada uma vez e os mesmos dados são enviados para todos os destinos." },
     { "q": "O multistream funciona no modo OBS?", "a": "Não. Vários destinos são um recurso da transmissão direta; no modo OBS, é o OBS que decide para onde a transmissão vai." }

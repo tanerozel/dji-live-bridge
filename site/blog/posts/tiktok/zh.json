@@ -106,6 +106,6 @@
     { "q": "为什么我没有 TikTok 推流密钥？", "a": "TikTok 只向部分账号提供 RTMP 推流密钥，规则因地区而异，也会随时间变化。没有密钥时，TikTok LIVE Studio 是替代方案。" },
     { "q": "能同时直播到 TikTok 和 Instagram 吗？", "a": "能，只要两者都有推流密钥。Stream My Drone 只编码一次画面，再发送到每个已启用的推流目标；一个目标失败不会影响其他目标。" },
     { "q": "Stream My Drone 会登录我的 TikTok 账号吗？", "a": "不会。它从不登录任何平台，也从不替你按 Go Live；它只把视频发送到你提供的地址，或为 LIVE Studio 提供一个摄像头。" },
-    { "q": "Stream My Drone 免费吗？", "a": "免费。它以 MIT 许可证免费开源，与 DJI 和 TikTok 没有任何关联。" }
+    { "q": "Stream My Drone 免费吗？", "a": "下载应用免费；直播和虚拟摄像头需要 Stream My Drone Pro，一次性买断 US$4.99，无需订阅。 它以 MIT 许可证开源，与 DJI、TikTok 无关。" }
   ]
 }

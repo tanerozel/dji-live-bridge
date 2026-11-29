@@ -10,7 +10,7 @@
   "summary": [
     "Restream est un service cloud : pas d'ordinateur sur le terrain, un seul envoi, mais un abonnement dès qu'on dépasse l'essentiel.",
     "Offre gratuite de Restream (octobre 2026) : 2 chaînes, logo Restream sur le direct, pas de destinations RTMP personnalisées ; l'offre Standard coûte 19 $ par mois.",
-    "Stream My Drone est gratuit et open source : pas de filigrane, pas de limite de chaînes, la vidéo reste sur votre propre ordinateur.",
+    "Stream My Drone est open source et coûte 4,99 $ en achat unique (Pro) : pas d'abonnement, pas de filigrane, pas de limite de chaînes, la vidéo reste sur votre propre ordinateur.",
     "Stream My Drone convertit l'image du drone en vertical 1080×1920 pour Instagram et TikTok et ajoute une caméra virtuelle pour TikTok LIVE Studio.",
     "Vous pouvez aussi les combiner : ajoutez Restream comme destination RTMP personnalisé dans Stream My Drone."
   ],
@@ -33,7 +33,7 @@
         { "table": {
           "head": ["", "Stream My Drone", "Restream"],
           "rows": [
-            ["Prix", "Gratuit, open source", "Offre gratuite ; payant à partir de 19 $/mois (Standard)"],
+            ["Prix", "4,99 $ en achat unique (Pro), open source", "Offre gratuite ; payant à partir de 19 $/mois (Standard)"],
             ["Filigrane", "Aucun", "Logo Restream sur l'offre gratuite"],
             ["Destinations", "Autant que votre débit montant le permet", "2 en gratuit, 3 en Standard, plus sur les offres supérieures"],
             ["Destinations RTMP personnalisées", "Oui", "Pas sur l'offre gratuite"],
@@ -89,7 +89,7 @@
     }
   ],
   "faq": [
-    { "q": "Stream My Drone est-il une alternative gratuite à Restream ?", "a": "Pour diffuser un drone, oui : il envoie un même flux DJI Fly vers plusieurs plateformes, gratuitement et sans filigrane. Il tourne sur votre ordinateur plutôt que dans le cloud ; c'est donc le débit montant de l'ordinateur qui porte chaque destination." },
+    { "q": "Stream My Drone est-il une alternative à Restream ?", "a": "Pour diffuser un drone, oui : pour 4,99 $ en achat unique, il envoie un même flux DJI Fly vers plusieurs plateformes, sans abonnement et sans filigrane. Il tourne sur votre ordinateur plutôt que dans le cloud ; c'est donc le débit montant de l'ordinateur qui porte chaque destination." },
     { "q": "Restream ajoute-t-il un filigrane ?", "a": "Sur l'offre gratuite, Restream ajoute son logo au direct (octobre 2026). Les offres payantes le retirent." },
     { "q": "Puis-je utiliser Stream My Drone et Restream ensemble ?", "a": "Oui. Ajoutez Restream comme destination RTMP personnalisé dans Stream My Drone." },
     { "q": "Lequel fonctionne sans ordinateur ?", "a": "Restream, car DJI Fly peut y diffuser directement par Internet. Pour Stream My Drone, il vous faut un ordinateur, ou l'application Android Stream My Drone quand vous pilotez avec une DJI RC 2." }

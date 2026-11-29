@@ -2,7 +2,7 @@
   "slug": "stream-a-dji-drone-to-multiple-platforms-at-once",
   "platform": "Multistream",
   "title": "Stream a DJI drone to several platforms at once (multistream)",
-  "description": "Send one DJI drone live stream to TikTok, Instagram, YouTube, Facebook, Twitch and Kick at the same time with Stream My Drone — free, local, no restream service.",
+  "description": "Send one DJI drone live stream to TikTok, Instagram, YouTube, Facebook, Twitch and Kick at the same time with Stream My Drone — local, no restream service, no subscription.",
   "h1": "Stream a DJI drone to several platforms at once",
   "lead": "DJI Fly sends one RTMP stream. Stream My Drone receives it on your computer, <strong>encodes the picture once and forwards it to every destination you enable</strong> — TikTok, Instagram, YouTube, Facebook, Twitch, Kick or any RTMP server — without a paid restream service. If one destination fails, the others keep running.",
   "published": "2026-10-02",
@@ -72,7 +72,7 @@
   ],
   "faq": [
     { "q": "Can I stream my DJI drone to TikTok and YouTube at the same time?", "a": "Yes. Add both as destinations and press START LIVE. Because both share one orientation, choose the one that suits your main audience." },
-    { "q": "Do I need a restream service?", "a": "No. Stream My Drone does the multistreaming on your own computer, for free; it only needs enough upload bandwidth." },
+    { "q": "Do I need a restream service?", "a": "No. Stream My Drone does the multistreaming on your own computer, with no subscription; it only needs enough upload bandwidth." },
     { "q": "What happens if one platform drops?", "a": "Only that destination shows Connection failed. The others keep streaming." },
     { "q": "Does each extra platform need more CPU?", "a": "Hardly. The picture is encoded once and the same data is sent to every destination." },
     { "q": "Does multistream work in OBS mode?", "a": "No. Several destinations are a feature of direct streaming; in OBS mode, OBS decides where the stream goes." }

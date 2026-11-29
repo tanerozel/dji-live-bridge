@@ -2,7 +2,7 @@
   "slug": "live-drone-dji-ke-beberapa-platform-sekaligus",
   "platform": "Multistreaming",
   "title": "Siaran drone DJI ke beberapa platform sekaligus (multistream)",
-  "description": "Kirim satu live streaming drone DJI ke TikTok, Instagram, YouTube, Facebook, Twitch, dan Kick sekaligus dengan Stream My Drone — gratis, lokal, tanpa layanan restream.",
+  "description": "Kirim satu live streaming drone DJI ke TikTok, Instagram, YouTube, Facebook, Twitch, dan Kick sekaligus dengan Stream My Drone — lokal, tanpa layanan restream, tanpa langganan.",
   "h1": "Siarkan drone DJI ke beberapa platform sekaligus",
   "lead": "DJI Fly mengirim satu aliran RTMP. Stream My Drone menerimanya di komputer Anda, <strong>mengenkode gambar sekali lalu meneruskannya ke setiap tujuan yang Anda aktifkan</strong> — TikTok, Instagram, YouTube, Facebook, Twitch, Kick, atau server RTMP mana pun — tanpa layanan restream berbayar. Jika satu tujuan gagal, yang lain tetap berjalan.",
   "published": "2026-10-02",
@@ -72,7 +72,7 @@
   ],
   "faq": [
     { "q": "Bisakah saya siaran drone DJI ke TikTok dan YouTube sekaligus?", "a": "Bisa. Tambahkan keduanya sebagai tujuan lalu tekan MULAI SIARAN. Karena keduanya memakai satu orientasi yang sama, pilih yang sesuai dengan penonton utama Anda." },
-    { "q": "Apakah saya perlu layanan restream?", "a": "Tidak. Stream My Drone melakukan multistream di komputer Anda sendiri, secara gratis; yang diperlukan hanya bandwidth unggah yang cukup." },
+    { "q": "Apakah saya perlu layanan restream?", "a": "Tidak. Stream My Drone melakukan multistream di komputer Anda sendiri, tanpa langganan; yang diperlukan hanya bandwidth unggah yang cukup." },
     { "q": "Apa yang terjadi jika satu platform terputus?", "a": "Hanya tujuan itu yang menunjukkan Koneksi gagal. Yang lain tetap melakukan streaming." },
     { "q": "Apakah setiap platform tambahan butuh CPU lebih?", "a": "Hampir tidak. Gambar dienkode sekali dan data yang sama dikirim ke setiap tujuan." },
     { "q": "Apakah multistream bisa dipakai dalam mode OBS?", "a": "Tidak. Beberapa tujuan sekaligus adalah fitur streaming langsung; dalam mode OBS, OBS yang menentukan ke mana siaran dikirim." }

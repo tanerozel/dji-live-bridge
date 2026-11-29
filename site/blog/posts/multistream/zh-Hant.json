@@ -2,7 +2,7 @@
   "slug": "stream-a-dji-drone-to-multiple-platforms-at-once",
   "platform": "多平台直播",
   "title": "DJI 空拍機多平台同時直播教學",
-  "description": "用 Stream My Drone，把一路 DJI 空拍機直播同時送到 TikTok、Instagram、YouTube、Facebook、Twitch 和 Kick，免費、在本機執行，不需要轉播服務。",
+  "description": "用 Stream My Drone，把一路 DJI 空拍機直播同時送到 TikTok、Instagram、YouTube、Facebook、Twitch 和 Kick，在本機執行，不需要轉播服務。",
   "h1": "把 DJI 空拍機同時直播到多個平台",
   "lead": "DJI Fly 只送出一路 RTMP 串流。Stream My Drone 在你的電腦上接收它，<strong>把畫面編碼一次，再轉送到你啟用的每一個目的地</strong>：TikTok、Instagram、YouTube、Facebook、Twitch、Kick 或任何 RTMP 伺服器，不需要付費的轉播服務。其中一個目的地失敗，其他的照常運作。",
   "published": "2026-10-02",
@@ -72,7 +72,7 @@
   ],
   "faq": [
     { "q": "可以同時把 DJI 空拍機直播到 TikTok 和 YouTube 嗎？", "a": "可以。把兩者都加為目的地，然後按下「開始直播」。因為兩者共用同一個方向，請選擇最適合主要觀眾的那一個。" },
-    { "q": "需要轉播服務嗎？", "a": "不需要。Stream My Drone 在你自己的電腦上免費進行多平台直播，只需要足夠的上傳頻寬。" },
+    { "q": "需要轉播服務嗎？", "a": "不需要。Stream My Drone 在你自己的電腦上進行多平台直播，只需要足夠的上傳頻寬。" },
     { "q": "如果其中一個平台斷線了怎麼辦？", "a": "只有那個目的地會顯示連線失敗，其他的會繼續直播。" },
     { "q": "每多一個平台，需要更多 CPU 嗎？", "a": "幾乎不需要。畫面只編碼一次，同一份資料再送到每個目的地。" },
     { "q": "OBS 模式下可以多平台直播嗎？", "a": "不行。多個目的地是直接直播的功能；在 OBS 模式下，串流要送到哪裡由 OBS 決定。" }

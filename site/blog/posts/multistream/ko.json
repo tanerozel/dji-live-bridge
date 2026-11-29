@@ -2,7 +2,7 @@
   "slug": "stream-a-dji-drone-to-multiple-platforms-at-once",
   "platform": "멀티 스트리밍",
   "title": "DJI 드론 영상을 여러 플랫폼에 동시 송출하는 방법 (멀티스트리밍)",
-  "description": "Stream My Drone으로 DJI 드론 라이브 방송 하나를 TikTok, Instagram, YouTube, Facebook, Twitch, Kick에 동시에 보내세요. 무료이며 로컬에서 처리하고 재송출 서비스가 필요 없습니다.",
+  "description": "Stream My Drone으로 DJI 드론 라이브 방송 하나를 TikTok, Instagram, YouTube, Facebook, Twitch, Kick에 동시에 보내세요. 로컬에서 처리하며 재송출 서비스도 구독도 필요 없습니다.",
   "h1": "DJI 드론 영상을 여러 플랫폼에 동시에 방송하기",
   "lead": "DJI Fly는 RTMP 스트림 하나를 보냅니다. Stream My Drone이 이를 컴퓨터에서 받아 <strong>영상을 한 번만 인코딩하고 켜 둔 모든 방송 대상으로 전달</strong>합니다. TikTok, Instagram, YouTube, Facebook, Twitch, Kick, 아무 RTMP 서버든 유료 재송출 서비스 없이 가능합니다. 한 대상이 실패해도 나머지는 계속 방송됩니다.",
   "published": "2026-10-02",
@@ -72,7 +72,7 @@
   ],
   "faq": [
     { "q": "DJI 드론으로 TikTok과 YouTube에 동시에 방송할 수 있나요?", "a": "네. 둘 다 방송 대상으로 추가하고 방송 시작을 누르세요. 둘이 하나의 방향을 공유하므로 주요 시청자에게 맞는 방향을 고르세요." },
-    { "q": "재송출 서비스가 필요한가요?", "a": "아니요. Stream My Drone이 사용자의 컴퓨터에서 무료로 멀티스트리밍을 합니다. 충분한 업로드 대역폭만 있으면 됩니다." },
+    { "q": "재송출 서비스가 필요한가요?", "a": "아니요. Stream My Drone이 사용자의 컴퓨터에서 구독 없이 멀티스트리밍을 합니다. 충분한 업로드 대역폭만 있으면 됩니다." },
     { "q": "한 플랫폼이 끊기면 어떻게 되나요?", "a": "그 방송 대상에만 '연결 실패'가 표시됩니다. 나머지는 계속 방송됩니다." },
     { "q": "플랫폼이 늘어날 때마다 CPU가 더 필요한가요?", "a": "거의 아닙니다. 영상은 한 번만 인코딩되고 같은 데이터가 모든 방송 대상으로 보내집니다." },
     { "q": "OBS 모드에서도 멀티스트리밍이 되나요?", "a": "아니요. 여러 방송 대상은 직접 송출의 기능입니다. OBS 모드에서는 OBS가 스트림이 갈 곳을 정합니다." }
