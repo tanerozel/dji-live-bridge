@@ -26,16 +26,11 @@ struct DestinationEditorView: View {
     }
 }
 
-/// "Connect account" for Facebook works only for the test users listed with Meta until Meta's App
-/// Review and Business Verification pass, so release builds offer a manual Facebook stream key only.
-/// Google's OAuth verification is approved, so YouTube connects in every build.
+/// Google's OAuth verification and Meta's App Review (approved 2026-11-29) both passed, so YouTube and
+/// Facebook "connect account" ship in every build since 1.3 (4).
 enum AccountConnection {
     static let youtube = true
-    #if DEBUG
     static let facebook = true
-    #else
-    static let facebook = false
-    #endif
 }
 
 struct YouTubeProfileEditor: View {

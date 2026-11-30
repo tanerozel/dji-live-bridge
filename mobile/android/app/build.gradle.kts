@@ -44,8 +44,8 @@ android {
         applicationId = "com.streammydrone.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
         // Test-only, public-SDK RFCOMM control diagnostic; excluded from the release APK.
         testInstrumentationRunner = "com.streammydrone.app.hfpcontrolprobe.HfpControlProbeInstrumentation"
 
@@ -75,16 +75,15 @@ android {
     }
 
     buildTypes {
-        // Google's OAuth verification passed, so YouTube's "connect account" ships in release. Facebook's
-        // works only for the test users listed with Meta until its App Review passes, so release builds
-        // offer a manual Facebook stream key only. Set it to true in release once Meta approves.
+        // Google's OAuth verification and Meta's App Review (approved 2026-11-29) both passed, so YouTube's
+        // and Facebook's "connect account" ship in every build since 1.3 (4).
         debug {
             buildConfigField("boolean", "YOUTUBE_ACCOUNT_CONNECTION", "true")
             buildConfigField("boolean", "FACEBOOK_ACCOUNT_CONNECTION", "true")
         }
         release {
             buildConfigField("boolean", "YOUTUBE_ACCOUNT_CONNECTION", "true")
-            buildConfigField("boolean", "FACEBOOK_ACCOUNT_CONNECTION", "false")
+            buildConfigField("boolean", "FACEBOOK_ACCOUNT_CONNECTION", "true")
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = signingConfigs.findByName("release")

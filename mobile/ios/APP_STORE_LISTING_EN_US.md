@@ -110,10 +110,29 @@ OPTIONAL PLATFORM SIGN-IN (since 1.2)
 The app itself has no account. For convenience, YouTube and Instagram can be connected instead of pasting a stream key:
 - YouTube: "Connect account" uses Google Sign-In (scope youtube.force-ssl, verified by Google) to create the live broadcast and stream on the user's own channel. The Google token stays in the device Keychain and is sent only to Google.
 - Instagram: the user signs in on Instagram's own web page (Live Producer) inside the app; the app reads the stream key from that page and stores it only in the device Keychain.
-Both are optional; "Enter stream key manually" works for every platform. Nothing is sent to the developer.
+- Facebook (since 1.3): "Connect account" opens Facebook's own login (Facebook Login for Business, permissions approved in Meta App Review: publish_video, Live Video API, pages_show_list, pages_read_engagement, pages_manage_posts, public_profile) to create a live video on the user's profile or Page. The token stays in the device Keychain and is sent only to Facebook.
+All are optional; "Enter stream key manually" works for every platform. Nothing is sent to the developer.
 
 MICROPHONE AND BLUETOOTH
 The microphone is used only after the user turns on "Phone microphone"; the voice replaces the drone's sound in the broadcast and is not recorded or sent anywhere else. Bluetooth is only checked for availability in the connection diagnostics.
+```
+
+### What's New in 1.3
+
+```text
+- Connect your Facebook account: sign in with Facebook and the app creates the live video on your profile or Page for you, no stream key needed.
+- Clearer warning when the phone's Wi-Fi is weak or keeps switching networks.
+- Steadier stream through short Wi-Fi pauses.
+- Fixes and improvements.
+```
+
+Turkish (tr):
+
+```text
+- Facebook hesabını bağla: Facebook ile giriş yap, canlı yayını profilinde ya da sayfanda uygulama oluştursun, yayın anahtarı gerekmez.
+- Telefonun Wi-Fi'ı zayıfken ya da sürekli ağ değiştirirken daha anlaşılır uyarı.
+- Kısa Wi-Fi kesintilerinde daha kararlı yayın.
+- Hata düzeltmeleri ve iyileştirmeler.
 ```
 
 ### What's New in 1.2

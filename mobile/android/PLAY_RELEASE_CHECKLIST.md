@@ -75,6 +75,13 @@ private keys, recovery codes, or other credentials to this file.
 - [ ] Complete a long RC 2 to phone to real RTMPS destination field test
 - [ ] Promote to production only after the release checks pass
 
+## 1.3 (versionCode 4) update - 2026-11-29
+
+- [x] Facebook "connect account" enabled in release (Meta App Review approved 2026-11-29)
+- [ ] Signed AAB with `scripts/build-release.sh` (keystore passwords entered locally)
+- [ ] Facebook login end to end in the signed release (R8) build on a phone; ending a broadcast
+- [ ] Release notes in 15 languages, internal test, then production review
+
 ## 1.2 (versionCode 3) update - 2026-10-30
 
 Play has only `0.1.0` / versionCode `1`; `1.1` (2) was never uploaded.
@@ -103,5 +110,5 @@ Play has only `0.1.0` / versionCode `1`; `1.1` (2) was never uploaded.
 - [x] `3 (1.2)` promoted to production (full rollout) and sent for review on 2026-11-02 together
   with the listing, data safety and FGS changes. Managed publishing is off, so it goes live
   when approved. 6 devices without a microphone or Bluetooth (~0%) lose updates.
-- [ ] Facebook "connect account" stays off in release (manual key only) until Meta's App Review
-  and Business Verification pass; then flip `FACEBOOK_ACCOUNT_CONNECTION` and ship 1.3
+- [x] Meta's App Review approved 2026-11-29 (Business Verification 2026-11-11):
+  `FACEBOOK_ACCOUNT_CONNECTION` is on in release from 1.3 (4)
