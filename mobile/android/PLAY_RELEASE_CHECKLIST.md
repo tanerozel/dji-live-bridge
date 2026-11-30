@@ -78,9 +78,11 @@ private keys, recovery codes, or other credentials to this file.
 ## 1.3 (versionCode 4) update - 2026-11-29
 
 - [x] Facebook "connect account" enabled in release (Meta App Review approved 2026-11-29)
-- [ ] Signed AAB with `scripts/build-release.sh` (keystore passwords entered locally)
+- [x] Signed AAB with `scripts/build-release.sh` (2026-11-30, same upload certificate as 1.2)
+- [x] Production release `4 (1.3)`, 100%, release notes in 15 languages (`RELEASE_NOTES_1.3.txt`),
+  sent for review 2026-11-30 without an internal test (owner's request). Managed publishing is off,
+  so it goes live when approved.
 - [ ] Facebook login end to end in the signed release (R8) build on a phone; ending a broadcast
-- [ ] Release notes in 15 languages, internal test, then production review
 
 ## 1.2 (versionCode 3) update - 2026-10-30
 
