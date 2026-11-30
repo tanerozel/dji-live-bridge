@@ -4,10 +4,11 @@
   "title": "如何把 DJI 空拍機直播到 YouTube（RTMP 教學）",
   "description": "把 DJI 空拍機直播到 YouTube：開通直播功能，從 YouTube 工作室複製串流金鑰，再透過 Stream My Drone 轉送 DJI Fly 的 RTMP。建議設定與小技巧。",
   "h1": "如何把 DJI 空拍機直播到 YouTube",
-  "lead": "在 YouTube 工作室選擇<strong>「建立」→「進行直播」→「串流軟體」</strong>，複製串流網址和串流金鑰。在 Stream My Drone 中把它們加為 YouTube 目的地，從 DJI Fly 透過 RTMP 把空拍畫面送到 App，然後按下「開始直播」。YouTube 的金鑰在你重設之前都不會變，所以只要設定一次。",
+  "lead": "<strong>手機上最簡單：</strong>在 Android 和 iPhone 版 Stream My Drone 中，用 Google 登入連結你的 YouTube 帳戶。App 會建立直播，並在無人機畫面到達時自動開始，不必複製串流金鑰。 <strong>在電腦上或使用金鑰：</strong> 在 YouTube 工作室選擇<strong>「建立」→「進行直播」→「串流軟體」</strong>，複製串流網址和串流金鑰。在 Stream My Drone 中把它們加為 YouTube 目的地，從 DJI Fly 透過 RTMP 把空拍畫面送到 App，然後按下「開始直播」。YouTube 的金鑰在你重設之前都不會變，所以只要設定一次。",
   "published": "2026-10-02",
-  "updated": "2026-10-02",
+  "updated": "2026-11-30",
   "summary": [
+    "Android 和 iPhone：用 Google 登入連結 YouTube 帳戶。App 會建立直播，並在無人機畫面到達時開始，不需要串流金鑰。",
     "第一次直播前，頻道必須先開通直播功能；YouTube 表示這最多可能需要 24 小時。",
     "串流網址：rtmps://a.rtmps.youtube.com:443/live2，金鑰則從 YouTube 工作室取得。",
     "傳統的 YouTube 直播請選水平 16:9；直向也可以。",
@@ -22,6 +23,15 @@
         {
           "p": "開啟 YouTube 工作室，選擇<em>「建立」→「進行直播」</em>。如果頻道從未直播過，YouTube 會要求你用手機號碼驗證並開通直播功能；第一次開通最多可能需要 24 小時。之後開播就是即時的。"
         }
+      ]
+    },
+    {
+      "id": "connect",
+      "h2": "手機上的簡單方法：連結你的 YouTube 帳戶",
+      "blocks": [
+        { "p": "在 Android 和 iPhone 版 Stream My Drone 中新增 YouTube，選擇<strong>連結 YouTube 帳戶</strong>。用 Google 登入一次，之後 App 會為你準備每場直播，不必打開 YouTube Studio，也不需要串流金鑰。" },
+        { "list": ["選擇頻道、直播標題、瀏覽權限（公開、不公開或私人），以及是否為兒童內容。", "App 會在 YouTube 上建立直播，無人機畫面一到就自動開始。", "比較喜歡傳統方式？選擇<em>手動輸入串流金鑰</em>。中斷帳戶連結也會同時撤銷 App 的存取權。"] },
+        { "note": "頻道仍需啟用一次直播功能（見上文）。在 Mac 和 Windows 上，請依下文用串流金鑰新增 YouTube。" }
       ]
     },
     {
@@ -109,6 +119,7 @@
     }
   ],
   "faq": [
+    { "q": "我需要 YouTube 串流金鑰嗎？", "a": "在手機上不需要。在 Android 和 iPhone 版 Stream My Drone 中，用 Google 登入連結 YouTube 帳戶，App 會準備好直播。在 Mac 和 Windows 上，或者你願意的話，可以貼上 YouTube Studio 中的金鑰。" },
     {
       "q": "DJI 空拍機可以直接直播到 YouTube 嗎？",
       "a": "DJI Fly 可以直接把 RTMP 推送到 YouTube 的位址，但這樣沒有預覽、無法控制格式，而且只能有一個目的地。先把串流送到 Stream My Drone，就能三者兼得，而且用的是同一組 YouTube 串流金鑰。"

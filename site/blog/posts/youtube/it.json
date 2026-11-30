@@ -4,10 +4,11 @@
   "title": "Come trasmettere in diretta su YouTube con un drone DJI (guida RTMP)",
   "description": "Diretta su YouTube da un drone DJI: attiva lo streaming live, copia la chiave di streaming da YouTube Studio e manda l'RTMP di DJI Fly tramite Stream My Drone. Impostazioni e consigli.",
   "h1": "Come trasmettere in diretta su YouTube con un drone DJI",
-  "lead": "In YouTube Studio scegli <strong>Crea → Trasmetti in diretta → Software di streaming</strong> e copia l'URL e la chiave di streaming. Aggiungili come destinazione YouTube in Stream My Drone, manda l'immagine del drone da DJI Fly all'app via RTMP e premi AVVIA DIRETTA. La chiave di YouTube resta la stessa finché non la reimposti, quindi la configuri una volta sola.",
+  "lead": "<strong>Il modo più semplice sul telefono:</strong> in Stream My Drone per Android e iPhone collega il tuo account YouTube con l’accesso Google. L’app crea la diretta e la avvia quando arriva l’immagine del drone, senza chiavi di streaming da copiare. <strong>Sul computer o con una chiave:</strong> In YouTube Studio scegli <strong>Crea → Trasmetti in diretta → Software di streaming</strong> e copia l'URL e la chiave di streaming. Aggiungili come destinazione YouTube in Stream My Drone, manda l'immagine del drone da DJI Fly all'app via RTMP e premi AVVIA DIRETTA. La chiave di YouTube resta la stessa finché non la reimposti, quindi la configuri una volta sola.",
   "published": "2026-10-02",
-  "updated": "2026-10-02",
+  "updated": "2026-11-30",
   "summary": [
+    "Android e iPhone: collega il tuo account YouTube con l’accesso Google. L’app crea la diretta e la avvia quando arriva l’immagine del drone, senza chiave di streaming.",
     "La prima volta lo streaming live va attivato sul canale; secondo YouTube può richiedere fino a 24 ore.",
     "URL dello streaming: rtmps://a.rtmps.youtube.com:443/live2; la chiave si prende da YouTube Studio.",
     "Scegli Orizzontale 16:9 per una classica diretta YouTube; funziona anche il verticale.",
@@ -20,6 +21,15 @@
       "h2": "Prima della prima diretta: attiva lo streaming live",
       "blocks": [
         { "p": "Apri YouTube Studio e scegli <em>Crea → Trasmetti in diretta</em>. Se il canale non ha mai trasmesso, YouTube ti chiede di verificarlo con un numero di telefono e attiva lo streaming live; la prima attivazione può richiedere fino a 24 ore. Dopo, andare in diretta è immediato." }
+      ]
+    },
+    {
+      "id": "connect",
+      "h2": "Il modo semplice sul telefono: collega il tuo account YouTube",
+      "blocks": [
+        { "p": "In Stream My Drone per Android e iPhone aggiungi YouTube e scegli <strong>Collega account YouTube</strong>. Accedi una volta con Google; da lì in poi l’app prepara ogni diretta per te, senza YouTube Studio e senza chiave di streaming." },
+        { "list": ["Scegli il canale, il titolo della diretta, la visibilità (pubblica, non in elenco o privata) e se è destinata ai bambini.", "L’app crea la diretta su YouTube, che parte da sola appena arriva l’immagine del drone.", "Preferisci il metodo classico? Scegli <em>Inserisci una chiave manualmente</em>. Scollegando l’account si revoca anche l’accesso dell’app."] },
+        { "note": "Le dirette devono comunque essere attivate una volta sul canale (vedi sopra). Su Mac e Windows aggiungi YouTube con la chiave di streaming come spiegato sotto." }
       ]
     },
     {
@@ -66,6 +76,7 @@
     }
   ],
   "faq": [
+    { "q": "Mi serve una chiave di streaming di YouTube?", "a": "Sul telefono no. In Stream My Drone per Android e iPhone colleghi il tuo account YouTube con l’accesso Google e l’app prepara la diretta. Su Mac e Windows, o se preferisci, incolli la chiave da YouTube Studio." },
     { "q": "Un drone DJI può trasmettere direttamente su YouTube?", "a": "DJI Fly può inviare RTMP direttamente all'indirizzo di YouTube, ma non hai anteprima, nessun controllo sul formato e una sola destinazione. Mandare prima il flusso a Stream My Drone ti dà tutte e tre le cose, con la stessa chiave di streaming YouTube." },
     { "q": "Servono 50 iscritti per andare in diretta su YouTube?", "a": "Quel limite vale per le dirette dall'app mobile di YouTube. Con un software di streaming, come Stream My Drone, basta un canale con lo streaming live attivo." },
     { "q": "La chiave di streaming di YouTube cambia?", "a": "No. Resta la stessa finché non la reimposti in YouTube Studio, quindi la configuri una volta sola." },

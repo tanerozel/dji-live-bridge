@@ -4,10 +4,11 @@
   "title": "Diffuser un drone DJI en direct sur YouTube (guide RTMP)",
   "description": "Diffusez un drone DJI en direct sur YouTube : activez le direct, copiez la clé de flux dans YouTube Studio et envoyez le RTMP de DJI Fly via Stream My Drone. Réglages et conseils.",
   "h1": "Comment diffuser un drone DJI en direct sur YouTube",
-  "lead": "Dans YouTube Studio, choisissez <strong>Créer → Passer en direct → Logiciel de diffusion</strong> et copiez l'URL du flux et la clé de flux. Ajoutez-les comme destination YouTube dans Stream My Drone, envoyez l'image du drone depuis DJI Fly vers l'application en RTMP, et appuyez sur DÉMARRER LE DIRECT. La clé YouTube reste la même tant que vous ne la réinitialisez pas : vous ne la configurez qu'une fois.",
+  "lead": "<strong>Le plus simple sur téléphone :</strong> dans Stream My Drone pour Android et iPhone, connectez votre compte YouTube en vous identifiant avec Google. L’application crée la diffusion et la lance dès que l’image du drone arrive, sans clé de stream à copier. <strong>Sur ordinateur ou avec une clé :</strong> Dans YouTube Studio, choisissez <strong>Créer → Passer en direct → Logiciel de diffusion</strong> et copiez l'URL du flux et la clé de flux. Ajoutez-les comme destination YouTube dans Stream My Drone, envoyez l'image du drone depuis DJI Fly vers l'application en RTMP, et appuyez sur DÉMARRER LE DIRECT. La clé YouTube reste la même tant que vous ne la réinitialisez pas : vous ne la configurez qu'une fois.",
   "published": "2026-10-02",
-  "updated": "2026-10-02",
+  "updated": "2026-11-30",
   "summary": [
+    "Android et iPhone : connectez votre compte YouTube avec Google. L’application crée la diffusion et la lance dès que l’image du drone arrive, sans clé de stream.",
     "La première fois, le direct doit être activé sur la chaîne ; selon YouTube, cela peut prendre jusqu'à 24 heures.",
     "URL du flux : rtmps://a.rtmps.youtube.com:443/live2 ; la clé vient de YouTube Studio.",
     "Choisissez Horizontal 16:9 pour une diffusion YouTube classique ; le vertical fonctionne aussi.",
@@ -20,6 +21,15 @@
       "h2": "Avant votre premier direct : activer la diffusion en direct",
       "blocks": [
         { "p": "Ouvrez YouTube Studio et choisissez <em>Créer → Passer en direct</em>. Si la chaîne n'a jamais diffusé, YouTube vous demande de la valider avec un numéro de téléphone et active le direct ; la première activation peut prendre jusqu'à 24 heures. Ensuite, le passage en direct est immédiat." }
+      ]
+    },
+    {
+      "id": "connect",
+      "h2": "La méthode simple sur téléphone : connecter votre compte YouTube",
+      "blocks": [
+        { "p": "Dans Stream My Drone pour Android et iPhone, ajoutez YouTube et choisissez <strong>Connecter un compte YouTube</strong>. Identifiez-vous une fois avec Google ; ensuite, l’application prépare chaque diffusion pour vous, sans YouTube Studio et sans clé de stream." },
+        { "list": ["Choisissez la chaîne, le titre de la diffusion, la visibilité (publique, non répertoriée ou privée) et si elle est destinée aux enfants.", "L’application crée la diffusion sur YouTube, qui démarre automatiquement dès que l’image du drone arrive.", "Vous préférez la méthode classique ? Choisissez <em>Saisir une clé manuellement</em>. Déconnecter le compte retire aussi l’accès de l’application."] },
+        { "note": "Le direct doit tout de même être activé une fois sur la chaîne (voir plus haut). Sur Mac et Windows, ajoutez YouTube avec sa clé de stream comme ci-dessous." }
       ]
     },
     {
@@ -66,6 +76,7 @@
     }
   ],
   "faq": [
+    { "q": "Ai-je besoin d’une clé de stream YouTube ?", "a": "Pas sur un téléphone. Dans Stream My Drone pour Android et iPhone, vous connectez votre compte YouTube avec Google et l’application prépare la diffusion. Sur Mac et Windows, ou si vous préférez, vous collez la clé depuis YouTube Studio." },
     { "q": "Un drone DJI peut-il diffuser directement sur YouTube ?", "a": "DJI Fly peut pousser du RTMP directement vers l'adresse de YouTube, mais vous n'avez alors ni aperçu, ni contrôle du format, et une seule destination. Envoyer d'abord le flux à Stream My Drone vous donne les trois, avec la même clé de flux YouTube." },
     { "q": "Faut-il 50 abonnés pour diffuser sur YouTube ?", "a": "Cette limite concerne le passage en direct depuis l'application mobile YouTube. Un logiciel de diffusion, ce qu'est Stream My Drone, a besoin d'une chaîne où le direct est activé." },
     { "q": "La clé de flux YouTube change-t-elle ?", "a": "Non. Elle reste la même tant que vous ne la réinitialisez pas dans YouTube Studio ; vous ne la configurez donc qu'une fois." },

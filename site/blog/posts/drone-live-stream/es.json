@@ -6,7 +6,7 @@
   "h1": "Cómo hacer una transmisión en directo con un dron (paso a paso, 2026)",
   "lead": "Para transmitir en directo con un dron, activa <strong>RTMP</strong> en la app del dron (en DJI Fly: <strong>GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP</strong>) y envía la imagen a un receptor como <strong>Stream My Drone</strong> en un móvil u ordenador conectado a la misma Wi-Fi. El receptor la reenvía a YouTube, Instagram, TikTok, Facebook, Twitch o Kick, incluso a varias a la vez.",
   "published": "2026-11-08",
-  "updated": "2026-11-08",
+  "updated": "2026-11-30",
   "summary": [
     "Necesitas un dron cuya app ofrezca transmisión RTMP (la mayoría de los DJI actuales en DJI Fly), un segundo dispositivo que reciba la señal y una subida a internet estable.",
     "DJI Fly puede enviar RTMP directamente a una plataforma, pero solo RTMP sin cifrar: Instagram y Facebook exigen RTMPS cifrado, y no hay vista previa ni más de un destino.",
@@ -121,7 +121,7 @@
           "table": {
             "head": ["Plataforma", "Dónde está la clave", "A tener en cuenta"],
             "rows": [
-              ["YouTube", "YouTube Studio → Crear → Emitir en directo → Software de streaming", "Activar las emisiones la primera vez puede tardar hasta 24 horas; la clave no cambia. <a href=\"../como-transmitir-un-dron-dji-en-youtube/\">Guía de YouTube</a>"],
+              ["YouTube", "YouTube Studio → Crear → Emitir en directo → Software de streaming", "En el móvil puedes saltarte la clave: conecta tu cuenta de YouTube en la app iniciando sesión con Google. Activar las emisiones la primera vez puede tardar hasta 24 horas; la clave no cambia. <a href=\"../como-transmitir-un-dron-dji-en-youtube/\">Guía de YouTube</a>"],
               ["Instagram", "instagram.com → Crear (+) → Vídeo en directo", "Exige RTMPS y vídeo vertical, da una clave nueva en cada emisión y solo es pública tras pulsar Transmitir en directo. <a href=\"../como-hacer-un-directo-en-instagram-con-un-dron-dji/\">Guía de Instagram</a>"],
               ["TikTok", "Solo en cuentas a las que TikTok da clave de transmisión", "Sin clave, usa TikTok LIVE Studio con el dron como cámara virtual en un ordenador. <a href=\"../como-hacer-un-directo-en-tiktok-con-un-dron-dji/\">Guía de TikTok</a>"],
               ["Facebook", "Vídeo en directo → Software de streaming (Live Producer)", "Solo acepta RTMPS; pulsa Transmitir en directo en Live Producer"],

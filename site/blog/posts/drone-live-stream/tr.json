@@ -6,7 +6,7 @@
   "h1": "Drone ile canlı yayın nasıl yapılır? (Adım adım, 2026)",
   "lead": "Drone ile canlı yayın yapmak için drone uygulamasında <strong>RTMP</strong> yayınını açın (DJI Fly'da: <strong>GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP</strong>) ve görüntüyü aynı Wi-Fi'daki bir telefona veya bilgisayara, örneğin <strong>Stream My Drone</strong>'a gönderin. Uygulama görüntüyü YouTube, Instagram, TikTok, Facebook, Twitch veya Kick'e, isterseniz hepsine aynı anda iletir.",
   "published": "2026-11-08",
-  "updated": "2026-11-08",
+  "updated": "2026-11-30",
   "summary": [
     "Gerekenler: uygulamasında RTMP canlı yayın olan bir drone (DJI Fly'daki güncel DJI drone'ların çoğu), yayını alacak ikinci bir cihaz ve sabit bir yükleme (upload) hızı.",
     "DJI Fly tek bir platforma doğrudan RTMP gönderebilir ama yalnızca şifresiz RTMP: Instagram ve Facebook şifreli RTMPS ister; önizleme yoktur ve tek hedefe yayın yapılır.",
@@ -141,7 +141,7 @@
           "table": {
             "head": ["Platform", "Yayın anahtarı nerede", "Dikkat edilecekler"],
             "rows": [
-              ["YouTube", "YouTube Studio → Oluştur → Canlı yayın başlat → Yayın yazılımı", "Canlı yayını ilk kez açmak 24 saat sürebilir; anahtar değişmez. <a href=\"../drone-ile-youtube-canli-yayin-nasil-yapilir/\">YouTube rehberi</a>"],
+              ["YouTube", "YouTube Studio → Oluştur → Canlı yayın başlat → Yayın yazılımı", "Telefonda anahtara gerek yok: YouTube hesabınızı uygulamada Google ile giriş yaparak bağlayın. Canlı yayını ilk kez açmak 24 saat sürebilir; anahtar değişmez. <a href=\"../drone-ile-youtube-canli-yayin-nasil-yapilir/\">YouTube rehberi</a>"],
               ["Instagram", "instagram.com → Oluştur (+) → Canlı video", "RTMPS ve dikey video ister, her yayında yeni anahtar verir, Canlı yayına geç'e basmadan herkese açılmaz. <a href=\"../drone-ile-instagram-canli-yayin-nasil-yapilir/\">Instagram rehberi</a>"],
               ["TikTok", "Yalnızca TikTok'un yayın anahtarı verdiği hesaplarda", "Anahtar yoksa bilgisayarda drone'u sanal kamera yapıp TikTok LIVE Studio'yu kullanın. <a href=\"../drone-ile-tiktok-canli-yayin-nasil-yapilir/\">TikTok rehberi</a>"],
               ["Facebook", "Canlı video → Yayın yazılımı (Live Producer)", "Yalnızca RTMPS kabul eder; Live Producer'da Canlı yayına geç'e basın"],

@@ -4,10 +4,11 @@
   "title": "How to live stream a DJI drone to YouTube (RTMP guide)",
   "description": "Stream a DJI drone live to YouTube: enable live streaming, copy the stream key from YouTube Studio, send DJI Fly's RTMP through Stream My Drone. Settings and tips.",
   "h1": "How to live stream a DJI drone to YouTube",
-  "lead": "In YouTube Studio choose <strong>Create → Go live → Streaming software</strong> and copy the stream URL and stream key. Add them as a YouTube destination in Stream My Drone, send the drone's picture from DJI Fly to the app over RTMP, and press START LIVE. YouTube's key stays the same until you reset it, so you set it up once.",
+  "lead": "<strong>Easiest on a phone:</strong> in Stream My Drone for Android and iPhone, connect your YouTube account with a Google sign-in. The app creates the broadcast and starts it when the drone picture arrives, with no stream key to copy. <strong>On a computer, or with a key:</strong> In YouTube Studio choose <strong>Create → Go live → Streaming software</strong> and copy the stream URL and stream key. Add them as a YouTube destination in Stream My Drone, send the drone's picture from DJI Fly to the app over RTMP, and press START LIVE. YouTube's key stays the same until you reset it, so you set it up once.",
   "published": "2026-10-02",
-  "updated": "2026-10-02",
+  "updated": "2026-11-30",
   "summary": [
+    "Android and iPhone: connect your YouTube account with a Google sign-in. The app creates the broadcast and starts it when the drone picture arrives, no stream key needed.",
     "The first time, live streaming must be enabled on the channel; YouTube says this can take up to 24 hours.",
     "Stream URL: rtmps://a.rtmps.youtube.com:443/live2 — the key comes from YouTube Studio.",
     "Choose Horizontal 16:9 for a classic YouTube broadcast; vertical works too.",
@@ -22,6 +23,15 @@
         {
           "p": "Open YouTube Studio and choose <em>Create → Go live</em>. If the channel has never streamed, YouTube asks you to verify it with a phone number and enables live streaming; the first activation can take up to 24 hours. After that, going live is instant."
         }
+      ]
+    },
+    {
+      "id": "connect",
+      "h2": "The easy way on a phone: connect your YouTube account",
+      "blocks": [
+        { "p": "In Stream My Drone for Android and iPhone, add YouTube and choose <strong>Connect YouTube account</strong>. Sign in with Google once; from then on the app prepares each broadcast for you, without YouTube Studio and without a stream key." },
+        { "list": ["Choose the channel, the broadcast title, the visibility (public, unlisted or private) and whether it is made for kids.", "The app creates the broadcast on YouTube, and it starts automatically as soon as the drone picture arrives.", "Prefer the classic way? Choose <em>Enter a stream key instead</em>. Disconnecting the account also removes the app’s access to it."] },
+        { "note": "Live streaming must still be enabled on the channel once (see above). On Mac and Windows, add YouTube with its stream key as shown below." }
       ]
     },
     {
@@ -109,6 +119,7 @@
     }
   ],
   "faq": [
+    { "q": "Do I need a YouTube stream key?", "a": "Not on a phone. In Stream My Drone for Android and iPhone you connect your YouTube account with a Google sign-in and the app prepares the broadcast. On Mac and Windows, or if you prefer, you paste the stream key from YouTube Studio." },
     {
       "q": "Can a DJI drone stream straight to YouTube?",
       "a": "DJI Fly can push RTMP to YouTube's address directly, but you get no preview, no control over the format and only one destination. Sending the stream to Stream My Drone first gives you all three, with the same YouTube stream key."

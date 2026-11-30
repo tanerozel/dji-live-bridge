@@ -6,7 +6,7 @@
   "h1": "Como fazer transmissão ao vivo com drone (passo a passo, 2026)",
   "lead": "Para fazer uma transmissão ao vivo com drone, ative o <strong>RTMP</strong> no app do drone (no DJI Fly: <strong>GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP</strong>) e envie a imagem para um receptor como o <strong>Stream My Drone</strong> em um celular ou computador na mesma rede Wi-Fi. O receptor leva a imagem ao YouTube, Instagram, TikTok, Facebook, Twitch ou Kick, inclusive a vários ao mesmo tempo.",
   "published": "2026-11-08",
-  "updated": "2026-11-08",
+  "updated": "2026-11-30",
   "summary": [
     "Você precisa de um drone cujo app ofereça transmissão RTMP (a maioria dos DJI atuais no DJI Fly), um segundo aparelho para receber o sinal e um upload de internet estável.",
     "O DJI Fly consegue enviar RTMP direto para uma plataforma, mas só RTMP sem criptografia: Instagram e Facebook exigem RTMPS, e não há prévia nem mais de um destino.",
@@ -121,7 +121,7 @@
           "table": {
             "head": ["Plataforma", "Onde fica a chave", "Atenção"],
             "rows": [
-              ["YouTube", "YouTube Studio → Criar → Transmitir ao vivo → Software de streaming", "Ativar a transmissão pela primeira vez pode levar até 24 horas; a chave não muda. <a href=\"../como-transmitir-drone-dji-no-youtube/\">Guia do YouTube</a>"],
+              ["YouTube", "YouTube Studio → Criar → Transmitir ao vivo → Software de streaming", "No celular dá para dispensar a chave: conecte sua conta do YouTube no app com login do Google. Ativar a transmissão pela primeira vez pode levar até 24 horas; a chave não muda. <a href=\"../como-transmitir-drone-dji-no-youtube/\">Guia do YouTube</a>"],
               ["Instagram", "instagram.com → Criar (+) → Vídeo ao vivo", "Exige RTMPS e vídeo vertical, dá uma chave nova a cada transmissão e só fica pública depois de Entrar ao vivo. <a href=\"../como-fazer-live-no-instagram-com-drone-dji/\">Guia do Instagram</a>"],
               ["TikTok", "Só em contas que o TikTok libera com chave de transmissão", "Sem chave, use o TikTok LIVE Studio com o drone como câmera virtual em um computador. <a href=\"../como-fazer-live-no-tiktok-com-drone-dji/\">Guia do TikTok</a>"],
               ["Facebook", "Vídeo ao vivo → Software de streaming (Live Producer)", "Aceita só RTMPS; toque em Entrar ao vivo no Live Producer"],

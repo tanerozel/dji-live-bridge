@@ -4,10 +4,11 @@
   "title": "如何把 DJI 无人机直播到 YouTube（RTMP 推流教程）",
   "description": "把 DJI 无人机画面直播到 YouTube：开通直播功能，从 YouTube Studio 复制推流密钥，通过 Stream My Drone 转发 DJI Fly 的 RTMP 推流。附推荐设置和技巧。",
   "h1": "如何把 DJI 无人机直播到 YouTube",
-  "lead": "在 YouTube Studio 中选择 <strong>Create → Go live → Streaming software</strong>（创建 → 开始直播 → 直播软件），复制推流地址和推流密钥。把它们添加为 Stream My Drone 中的 YouTube 推流目标，通过 RTMP 从 DJI Fly 把无人机画面发送到应用，然后按“开始直播”。YouTube 的密钥在你重置之前一直不变，所以只需设置一次。",
+  "lead": "<strong>手机上最简单：</strong>在 Android 和 iPhone 版 Stream My Drone 中，用 Google 登录连接你的 YouTube 账号。应用会创建直播，并在无人机画面到达时自动开始，无需复制推流密钥。 <strong>在电脑上或使用密钥：</strong> 在 YouTube Studio 中选择 <strong>Create → Go live → Streaming software</strong>（创建 → 开始直播 → 直播软件），复制推流地址和推流密钥。把它们添加为 Stream My Drone 中的 YouTube 推流目标，通过 RTMP 从 DJI Fly 把无人机画面发送到应用，然后按“开始直播”。YouTube 的密钥在你重置之前一直不变，所以只需设置一次。",
   "published": "2026-10-02",
-  "updated": "2026-10-02",
+  "updated": "2026-11-30",
   "summary": [
+    "Android 和 iPhone：用 Google 登录连接 YouTube 账号。应用会创建直播，并在无人机画面到达时开始，无需推流密钥。",
     "第一次使用时，必须为频道开通直播功能；YouTube 表示这最多可能需要 24 小时。",
     "推流地址：rtmps://a.rtmps.youtube.com:443/live2——密钥来自 YouTube Studio。",
     "传统的 YouTube 直播选横屏 16:9；竖屏也可以。",
@@ -20,6 +21,15 @@
       "h2": "第一次直播前：开通直播功能",
       "blocks": [
         { "p": "打开 YouTube Studio，选择 <em>Create → Go live</em>。如果频道从未直播过，YouTube 会要求你用手机号验证并开通直播功能；首次开通最多可能需要 24 小时。之后就能随时立即开播。" }
+      ]
+    },
+    {
+      "id": "connect",
+      "h2": "手机上的简单方法：连接你的 YouTube 账号",
+      "blocks": [
+        { "p": "在 Android 和 iPhone 版 Stream My Drone 中添加 YouTube，选择<strong>连接 YouTube 账号</strong>。用 Google 登录一次，之后应用会为你准备每场直播，无需打开 YouTube Studio，也无需推流密钥。" },
+        { "list": ["选择频道、直播标题、公开范围（公开、不公开列出或私享），以及是否为儿童内容。", "应用会在 YouTube 上创建直播，无人机画面一到就自动开始。", "更喜欢传统方式？选择<em>手动输入直播密钥</em>。断开账号也会同时撤销应用的访问权限。"] },
+        { "note": "频道仍需开通一次直播功能（见上文）。在 Mac 和 Windows 上，请按下文用推流密钥添加 YouTube。" }
       ]
     },
     {
@@ -66,6 +76,7 @@
     }
   ],
   "faq": [
+    { "q": "我需要 YouTube 推流密钥吗？", "a": "在手机上不需要。在 Android 和 iPhone 版 Stream My Drone 中，用 Google 登录连接 YouTube 账号，应用会准备好直播。在 Mac 和 Windows 上，或者你愿意的话，可以粘贴 YouTube Studio 中的密钥。" },
     { "q": "DJI 无人机能直接推流到 YouTube 吗？", "a": "DJI Fly 可以直接把 RTMP 推送到 YouTube 的地址，但这样你没有预览、无法控制格式，也只能推流到一个目标。先把推流发送到 Stream My Drone，就能三者兼得，用的还是同一个 YouTube 推流密钥。" },
     { "q": "直播到 YouTube 需要 50 个订阅者吗？", "a": "这个限制只针对用 YouTube 手机应用开播。使用推流软件（Stream My Drone 就是这类软件）只需要一个已开通直播功能的频道。" },
     { "q": "YouTube 推流密钥会变吗？", "a": "不会。在你于 YouTube Studio 中重置之前它一直不变，所以只需设置一次。" },

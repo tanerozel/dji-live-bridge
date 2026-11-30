@@ -4,10 +4,11 @@
   "title": "Drone ile YouTube'da canlı yayın nasıl yapılır? (RTMP rehberi)",
   "description": "Drone ile YouTube'da canlı yayın: canlı yayını etkinleştirin, YouTube Studio'dan yayın anahtarını alın, DJI Fly'ın RTMP yayınını Stream My Drone ile gönderin.",
   "h1": "Drone ile YouTube'da canlı yayın nasıl yapılır?",
-  "lead": "DJI drone ile YouTube'da canlı yayın yapmak için YouTube Studio'da <strong>Oluştur → Canlı yayın başlat → Yayın yazılımı</strong> yolunu açın ve yayın URL'sini ve yayın anahtarını kopyalayın. Bunları Stream My Drone'a bir YouTube hedefi olarak ekleyin, drone'un görüntüsünü DJI Fly'dan RTMP ile uygulamaya gönderin ve YAYINI BAŞLAT'a basın. YouTube'un anahtarı siz sıfırlayana kadar değişmez, yani ayarı bir kez yaparsınız.",
+  "lead": "<strong>Telefonda en kolayı:</strong> Android ve iPhone için Stream My Drone'da YouTube hesabınızı Google ile giriş yaparak bağlayın. Uygulama yayını oluşturur ve drone görüntüsü gelince başlatır; kopyalanacak yayın anahtarı yoktur. <strong>Bilgisayarda ya da anahtarla:</strong> DJI drone ile YouTube'da canlı yayın yapmak için YouTube Studio'da <strong>Oluştur → Canlı yayın başlat → Yayın yazılımı</strong> yolunu açın ve yayın URL'sini ve yayın anahtarını kopyalayın. Bunları Stream My Drone'a bir YouTube hedefi olarak ekleyin, drone'un görüntüsünü DJI Fly'dan RTMP ile uygulamaya gönderin ve YAYINI BAŞLAT'a basın. YouTube'un anahtarı siz sıfırlayana kadar değişmez, yani ayarı bir kez yaparsınız.",
   "published": "2026-10-02",
-  "updated": "2026-10-02",
+  "updated": "2026-11-30",
   "summary": [
+    "Android ve iPhone: YouTube hesabınızı Google ile giriş yaparak bağlayın. Uygulama yayını oluşturur ve drone görüntüsü gelince başlatır; yayın anahtarı gerekmez.",
     "İlk seferde kanalda canlı yayının etkinleştirilmesi gerekir; YouTube'a göre bu 24 saate kadar sürebilir.",
     "Yayın URL'si: rtmps://a.rtmps.youtube.com:443/live2 — anahtar ise YouTube Studio'dan alınır.",
     "Klasik bir YouTube yayını için Yatay 16:9'u seçin; dikey de çalışır.",
@@ -22,6 +23,15 @@
         {
           "p": "YouTube Studio'yu açın ve <em>Oluştur → Canlı yayın başlat</em>'ı seçin. Kanal daha önce hiç yayın yapmadıysa YouTube sizden kanalı bir telefon numarasıyla doğrulamanızı ister ve canlı yayını etkinleştirir; ilk etkinleştirme 24 saate kadar sürebilir. Sonrasında canlı yayına geçmek anında olur."
         }
+      ]
+    },
+    {
+      "id": "connect",
+      "h2": "Telefonda kolay yol: YouTube hesabınızı bağlayın",
+      "blocks": [
+        { "p": "Android ve iPhone için Stream My Drone'da YouTube'u ekleyin ve <strong>YouTube hesabını bağla</strong> seçeneğine dokunun. Google ile bir kez giriş yapın; bundan sonra uygulama her yayını sizin için hazırlar, YouTube Studio'ya ve yayın anahtarına gerek kalmaz." },
+        { "list": ["Kanalı, yayın başlığını, görünürlüğü (herkese açık, liste dışı veya gizli) ve çocuklara yönelik olup olmadığını seçin.", "Uygulama yayını YouTube'da oluşturur; drone görüntüsü gelir gelmez yayın kendiliğinden başlar.", "Klasik yolu mu tercih ediyorsunuz? <em>Yayın anahtarını elle gir</em> seçeneğini kullanın. Hesabın bağlantısını kaldırmak uygulamanın erişimini de kaldırır."] },
+        { "note": "Kanalda canlı yayının bir kez etkinleştirilmesi yine gerekir (yukarıya bakın). Mac ve Windows'ta YouTube'u aşağıdaki gibi yayın anahtarıyla ekleyin." }
       ]
     },
     {
@@ -109,6 +119,7 @@
     }
   ],
   "faq": [
+    { "q": "YouTube yayın anahtarı gerekir mi?", "a": "Telefonda gerekmez. Android ve iPhone için Stream My Drone'da YouTube hesabınızı Google ile giriş yaparak bağlarsınız, uygulama yayını hazırlar. Mac ve Windows'ta ya da isterseniz YouTube Studio'daki yayın anahtarını yapıştırırsınız." },
     {
       "q": "DJI drone doğrudan YouTube'a yayın yapabilir mi?",
       "a": "DJI Fly, RTMP yayınını doğrudan YouTube'un adresine gönderebilir; ama o zaman önizleme olmaz, biçim üzerinde kontrolünüz olmaz ve yalnızca tek bir hedefe yayın yaparsınız. Yayını önce Stream My Drone'a göndermek, aynı YouTube yayın anahtarıyla bu üçünü de size kazandırır."

@@ -166,6 +166,11 @@ const POST_SHOTS = {
   "rc2-microphone": ["mic", "connect", "live", "preview", "multistream"],
   "livestream-error": ["connect", "preview", "reconnect", "live", "mic"],
   wedding: ["live", "multistream", "youtube", "mic", "preview"],
+  "drone-live-stream": ["live", "connect", "youtube", "multistream", "mic"],
+  "best-software": ["multistream", "youtube", "instagram", "connect", "live"],
+  "phone-vs-computer": ["live", "youtube", "mic", "connect", "multistream"],
+  "vs-moblin": ["youtube", "instagram", "multistream", "connect", "mic"],
+  "vs-yolobox": ["live", "multistream", "youtube", "connect", "reconnect"],
 };
 // Posts that mention the RC 2 point to the guide for DJI Fly's microphone
 // requirement on that controller, which the Android app works around.

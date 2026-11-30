@@ -6,7 +6,7 @@
   "h1": "드론으로 라이브 방송하는 방법 (5단계, 2026)",
   "lead": "드론으로 라이브 방송을 하려면 드론 앱에서 <strong>RTMP</strong>를 켜고(DJI Fly: <strong>GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP</strong>) 같은 Wi-Fi에 연결된 휴대폰이나 컴퓨터의 수신 앱, 예를 들어 <strong>Stream My Drone</strong>으로 화면을 보내면 됩니다. 수신 앱이 YouTube, Instagram, TikTok, Facebook, Twitch, Kick으로, 여러 곳에 동시에도 전달합니다.",
   "published": "2026-11-08",
-  "updated": "2026-11-08",
+  "updated": "2026-11-30",
   "summary": [
     "필요한 것은 앱에 RTMP 라이브 방송이 있는 드론(DJI Fly의 최신 DJI 드론 대부분), 방송을 받을 두 번째 기기, 안정적인 업로드 속도입니다.",
     "DJI Fly는 한 플랫폼으로 RTMP를 직접 보낼 수 있지만 암호화되지 않은 RTMP뿐입니다. Instagram과 Facebook은 RTMPS가 필요하고, 미리보기와 여러 대상 방송도 없습니다.",
@@ -121,7 +121,7 @@
           "table": {
             "head": ["플랫폼", "스트림 키 위치", "주의할 점"],
             "rows": [
-              ["YouTube", "YouTube 스튜디오 → 만들기 → 라이브 스트리밍 시작 → 스트리밍 소프트웨어", "처음 라이브를 활성화하는 데 최대 24시간, 키는 바뀌지 않습니다. <a href=\"../how-to-live-stream-a-dji-drone-to-youtube/\">YouTube 가이드</a>"],
+              ["YouTube", "YouTube 스튜디오 → 만들기 → 라이브 스트리밍 시작 → 스트리밍 소프트웨어", "휴대폰에서는 키 없이: 앱에서 Google 로그인으로 YouTube 계정을 연결하세요. 처음 라이브를 활성화하는 데 최대 24시간, 키는 바뀌지 않습니다. <a href=\"../how-to-live-stream-a-dji-drone-to-youtube/\">YouTube 가이드</a>"],
               ["Instagram", "instagram.com → 만들기(+) → 라이브 방송", "RTMPS와 세로 영상 필수, 방송마다 새 키, 라이브 시작을 눌러야 공개됩니다. <a href=\"../how-to-go-live-on-instagram-with-a-dji-drone/\">Instagram 가이드</a>"],
               ["TikTok", "TikTok이 키를 준 계정만", "키가 없으면 컴퓨터에서 드론을 가상 카메라로 만들어 TikTok LIVE Studio를 사용하세요. <a href=\"../how-to-go-live-on-tiktok-with-a-dji-drone/\">TikTok 가이드</a>"],
               ["Facebook", "라이브 방송 → 스트리밍 소프트웨어(Live Producer)", "RTMPS만 허용, Live Producer에서 라이브 시작을 누릅니다"],

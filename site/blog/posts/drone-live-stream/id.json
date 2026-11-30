@@ -6,7 +6,7 @@
   "h1": "Cara live streaming dengan drone (langkah demi langkah, 2026)",
   "lead": "Untuk live streaming dengan drone, aktifkan <strong>RTMP</strong> di aplikasi drone (di DJI Fly: <strong>GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP</strong>) lalu kirim gambarnya ke penerima seperti <strong>Stream My Drone</strong> di ponsel atau komputer yang terhubung ke Wi-Fi yang sama. Penerima meneruskannya ke YouTube, Instagram, TikTok, Facebook, Twitch, atau Kick, bahkan ke beberapa sekaligus.",
   "published": "2026-11-08",
-  "updated": "2026-11-08",
+  "updated": "2026-11-30",
   "summary": [
     "Anda butuh drone yang aplikasinya punya live streaming RTMP (sebagian besar drone DJI terbaru di DJI Fly), perangkat kedua untuk menerima stream, dan upload internet yang stabil.",
     "DJI Fly bisa mengirim RTMP langsung ke satu platform, tetapi hanya RTMP tanpa enkripsi: Instagram dan Facebook mewajibkan RTMPS, dan tidak ada pratinjau maupun tujuan lebih dari satu.",
@@ -121,7 +121,7 @@
           "table": {
             "head": ["Platform", "Letak stream key", "Perhatikan"],
             "rows": [
-              ["YouTube", "YouTube Studio → Buat → Live sekarang → Software streaming", "Aktivasi pertama bisa makan waktu hingga 24 jam; key tidak berubah. <a href=\"../cara-live-streaming-drone-dji-ke-youtube/\">Panduan YouTube</a>"],
+              ["YouTube", "YouTube Studio → Buat → Live sekarang → Software streaming", "Di ponsel Anda bisa tanpa key: hubungkan akun YouTube di aplikasi dengan masuk lewat Google. Aktivasi pertama bisa makan waktu hingga 24 jam; key tidak berubah. <a href=\"../cara-live-streaming-drone-dji-ke-youtube/\">Panduan YouTube</a>"],
               ["Instagram", "instagram.com → Buat (+) → Video live", "Wajib RTMPS dan video vertikal, key baru tiap siaran, dan baru publik setelah Go live. <a href=\"../cara-live-instagram-dengan-drone-dji/\">Panduan Instagram</a>"],
               ["TikTok", "Hanya di akun yang diberi stream key oleh TikTok", "Tanpa key, pakai TikTok LIVE Studio dengan drone sebagai kamera virtual di komputer. <a href=\"../cara-live-tiktok-dengan-drone-dji/\">Panduan TikTok</a>"],
               ["Facebook", "Video live → Software streaming (Live Producer)", "Hanya menerima RTMPS; ketuk Go live di Live Producer"],

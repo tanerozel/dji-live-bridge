@@ -4,10 +4,11 @@
   "title": "Cómo transmitir en directo con un dron DJI a YouTube (guía RTMP)",
   "description": "Transmite en directo con tu dron DJI a YouTube: activa las emisiones en directo, copia la clave de YouTube Studio y envía el RTMP de DJI Fly a Stream My Drone. Ajustes y consejos.",
   "h1": "Cómo transmitir en directo con un dron DJI a YouTube",
-  "lead": "En YouTube Studio, elige <strong>Crear → Emitir en directo → Software de streaming</strong> y copia la URL y la clave de transmisión. Añádelas como destino de YouTube en Stream My Drone, envía la imagen del dron desde DJI Fly a la app por RTMP y pulsa INICIAR TRANSMISIÓN. La clave de YouTube no cambia hasta que la restableces, así que solo la configuras una vez.",
+  "lead": "<strong>Lo más fácil en el móvil:</strong> en Stream My Drone para Android y iPhone, conecta tu cuenta de YouTube iniciando sesión con Google. La app crea la emisión y la inicia cuando llega la imagen del dron, sin copiar ninguna clave de transmisión. <strong>En el ordenador o con clave:</strong> En YouTube Studio, elige <strong>Crear → Emitir en directo → Software de streaming</strong> y copia la URL y la clave de transmisión. Añádelas como destino de YouTube en Stream My Drone, envía la imagen del dron desde DJI Fly a la app por RTMP y pulsa INICIAR TRANSMISIÓN. La clave de YouTube no cambia hasta que la restableces, así que solo la configuras una vez.",
   "published": "2026-10-02",
-  "updated": "2026-10-02",
+  "updated": "2026-11-30",
   "summary": [
+    "Android y iPhone: conecta tu cuenta de YouTube iniciando sesión con Google. La app crea la emisión y la inicia cuando llega la imagen del dron, sin clave de transmisión.",
     "La primera vez hay que activar las emisiones en directo en el canal; YouTube indica que puede tardar hasta 24 horas.",
     "URL de transmisión: rtmps://a.rtmps.youtube.com:443/live2; la clave se obtiene en YouTube Studio.",
     "Elige Horizontal 16:9 para una emisión clásica de YouTube; el formato vertical también funciona.",
@@ -20,6 +21,15 @@
       "h2": "Antes de tu primer directo: activa las emisiones en directo",
       "blocks": [
         { "p": "Abre YouTube Studio y elige <em>Crear → Emitir en directo</em>. Si el canal nunca ha emitido, YouTube te pide verificarlo con un número de teléfono y activa las emisiones en directo; la primera activación puede tardar hasta 24 horas. A partir de ahí, salir en directo es inmediato." }
+      ]
+    },
+    {
+      "id": "connect",
+      "h2": "La forma fácil en el móvil: conecta tu cuenta de YouTube",
+      "blocks": [
+        { "p": "En Stream My Drone para Android y iPhone, añade YouTube y elige <strong>Conectar cuenta de YouTube</strong>. Inicia sesión con Google una vez; a partir de ahí la app prepara cada emisión por ti, sin YouTube Studio y sin clave de transmisión." },
+        { "list": ["Elige el canal, el título de la emisión, la visibilidad (pública, oculta o privada) y si está dirigida a niños.", "La app crea la emisión en YouTube y esta empieza sola en cuanto llega la imagen del dron.", "¿Prefieres el método clásico? Elige <em>Introducir la clave manualmente</em>. Al desconectar la cuenta también se retira el acceso de la app."] },
+        { "note": "La transmisión en directo debe estar activada en el canal una vez (ver arriba). En Mac y Windows, añade YouTube con su clave de transmisión como se explica abajo." }
       ]
     },
     {
@@ -66,6 +76,7 @@
     }
   ],
   "faq": [
+    { "q": "¿Necesito una clave de transmisión de YouTube?", "a": "En el móvil, no. En Stream My Drone para Android y iPhone conectas tu cuenta de YouTube iniciando sesión con Google y la app prepara la emisión. En Mac y Windows, o si lo prefieres, pegas la clave de YouTube Studio." },
     { "q": "¿Puede un dron DJI transmitir directamente a YouTube?", "a": "DJI Fly puede enviar RTMP directamente a la dirección de YouTube, pero no tienes vista previa, ni control sobre el formato, y solo un destino. Si primero envías la transmisión a Stream My Drone, tienes las tres cosas, con la misma clave de transmisión de YouTube." },
     { "q": "¿Necesito 50 suscriptores para transmitir en YouTube?", "a": "Ese límite se aplica a emitir en directo desde la app móvil de YouTube. Para el software de streaming, que es lo que es Stream My Drone, basta con un canal con las emisiones en directo activadas." },
     { "q": "¿Cambia la clave de transmisión de YouTube?", "a": "No. No cambia hasta que la restableces en YouTube Studio, así que solo la configuras una vez." },

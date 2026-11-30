@@ -6,7 +6,7 @@
   "h1": "无人机怎么直播？（5 步教程，2026）",
   "lead": "用无人机直播，先在无人机 App 中打开 <strong>RTMP</strong>（DJI Fly：<strong>GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP</strong>），再把画面推流到同一 Wi-Fi 下手机或电脑上的接收端，例如 <strong>Stream My Drone</strong>。接收端会把画面转发到 YouTube、Instagram、TikTok、Facebook、Twitch 或 Kick，也可以同时推到多个平台。",
   "published": "2026-11-08",
-  "updated": "2026-11-08",
+  "updated": "2026-11-30",
   "summary": [
     "需要：App 支持 RTMP 直播的无人机（DJI Fly 中的大多数新款大疆机型）、一台接收推流的第二台设备，以及稳定的上传带宽。",
     "DJI Fly 可以直接向一个平台推 RTMP，但只能是未加密的 RTMP：Instagram 和 Facebook 要求 RTMPS，而且没有预览，也只能推一个目标。",
@@ -121,7 +121,7 @@
           "table": {
             "head": ["平台", "推流密钥在哪里", "注意"],
             "rows": [
-              ["YouTube", "YouTube Studio → 创建 → 开始直播 → 直播软件", "首次开通直播最多需要 24 小时；密钥不变。<a href=\"../how-to-live-stream-a-dji-drone-to-youtube/\">YouTube 教程</a>"],
+              ["YouTube", "YouTube Studio → 创建 → 开始直播 → 直播软件", "在手机上可以不用密钥：在应用中用 Google 登录连接 YouTube 账号。 首次开通直播最多需要 24 小时；密钥不变。<a href=\"../how-to-live-stream-a-dji-drone-to-youtube/\">YouTube 教程</a>"],
               ["Instagram", "instagram.com → Create (+) → Live video", "要求 RTMPS 和竖屏，每次直播都给新密钥，点击“开始直播”后才公开。<a href=\"../how-to-go-live-on-instagram-with-a-dji-drone/\">Instagram 教程</a>"],
               ["TikTok", "只有 TikTok 发放了密钥的账号才有", "没有密钥时，在电脑上把无人机作为虚拟摄像头，用 TikTok LIVE Studio 直播。<a href=\"../how-to-go-live-on-tiktok-with-a-dji-drone/\">TikTok 教程</a>"],
               ["Facebook", "Live video → Streaming software（Live Producer）", "只接受 RTMPS；在 Live Producer 中点击“开始直播”"],

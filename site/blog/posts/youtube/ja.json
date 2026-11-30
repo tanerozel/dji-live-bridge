@@ -4,10 +4,11 @@
   "title": "DJI ドローンで YouTube ライブ配信する方法（RTMP ガイド）",
   "description": "DJI ドローンの映像を YouTube でライブ配信する方法。ライブ配信を有効にし、YouTube Studio でストリームキーをコピーして、DJI Fly の RTMP を Stream My Drone 経由で送ります。設定とコツも紹介します。",
   "h1": "DJI ドローンで YouTube ライブ配信する方法",
-  "lead": "YouTube Studio で<strong>「作成」→「ライブ配信を開始」→「エンコーダ配信」</strong>を選び、ストリーム URL とストリームキーをコピーします。それを Stream My Drone に YouTube の配信先として追加し、DJI Fly からドローンの映像を RTMP でアプリに送って「配信を開始」を押します。YouTube のキーはリセットするまで変わらないので、設定は一度で済みます。",
+  "lead": "<strong>スマホならいちばん簡単：</strong>Android・iPhone版のStream My Droneで、GoogleにログインしてYouTubeアカウントを接続します。アプリが配信を作成し、ドローンの映像が届くと自動で開始。ストリームキーのコピーは不要です。 <strong>パソコンやキーを使う場合：</strong> YouTube Studio で<strong>「作成」→「ライブ配信を開始」→「エンコーダ配信」</strong>を選び、ストリーム URL とストリームキーをコピーします。それを Stream My Drone に YouTube の配信先として追加し、DJI Fly からドローンの映像を RTMP でアプリに送って「配信を開始」を押します。YouTube のキーはリセットするまで変わらないので、設定は一度で済みます。",
   "published": "2026-10-02",
-  "updated": "2026-10-02",
+  "updated": "2026-11-30",
   "summary": [
+    "Android・iPhone：GoogleログインでYouTubeアカウントを接続。アプリが配信を作成し、ドローンの映像が届くと開始します。ストリームキーは不要です。",
     "初回はチャンネルでライブ配信を有効にする必要があります。YouTube によると、最大 24 時間かかることがあります。",
     "ストリーム URL は rtmps://a.rtmps.youtube.com:443/live2。キーは YouTube Studio で取得します。",
     "一般的な YouTube の配信なら横 16:9 を選びます。縦型でも配信できます。",
@@ -22,6 +23,15 @@
         {
           "p": "YouTube Studio を開き、<em>「作成」→「ライブ配信を開始」</em>を選びます。一度も配信したことのないチャンネルでは、YouTube が電話番号による確認を求めてライブ配信を有効にします。最初の有効化には最大 24 時間かかることがあります。その後は、すぐに配信を始められます。"
         }
+      ]
+    },
+    {
+      "id": "connect",
+      "h2": "スマホなら簡単：YouTubeアカウントを接続",
+      "blocks": [
+        { "p": "Android・iPhone版のStream My DroneでYouTubeを追加し、<strong>YouTube アカウントを接続</strong>を選びます。Googleで一度ログインすれば、以後はアプリが毎回の配信を準備します。YouTube Studioもストリームキーも要りません。" },
+        { "list": ["チャンネル、配信タイトル、公開範囲（公開・限定公開・非公開）、子ども向けかどうかを選びます。", "アプリがYouTube上に配信を作成し、ドローンの映像が届くと自動で始まります。", "従来の方法がよければ<em>ストリームキーを手動で入力</em>を選んでください。アカウントの接続を解除すると、アプリのアクセス権も取り消されます。"] },
+        { "note": "チャンネルでライブ配信を一度有効にする必要はあります（上記参照）。MacとWindowsでは、下記の手順でストリームキーを使ってYouTubeを追加します。" }
       ]
     },
     {
@@ -109,6 +119,7 @@
     }
   ],
   "faq": [
+    { "q": "YouTubeのストリームキーは必要ですか？", "a": "スマホでは不要です。Android・iPhone版のStream My DroneではGoogleログインでYouTubeアカウントを接続し、アプリが配信を準備します。MacとWindowsでは、または好みに応じて、YouTube Studioのキーを貼り付けます。" },
     {
       "q": "DJI ドローンから YouTube に直接配信できますか？",
       "a": "DJI Fly から YouTube のアドレスへ直接 RTMP を送ることはできますが、プレビューがなく、形式も調整できず、配信先も 1 つだけです。先に Stream My Drone へ送れば、同じ YouTube のストリームキーのまま、その 3 つがすべて手に入ります。"

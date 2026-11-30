@@ -4,10 +4,11 @@
   "title": "DJI-Drohne live auf YouTube streamen (RTMP-Anleitung)",
   "description": "Ihre DJI-Drohne live auf YouTube streamen: Livestreaming aktivieren, Stream-Schlüssel aus YouTube Studio kopieren, RTMP von DJI Fly über Stream My Drone senden. Einstellungen und Tipps.",
   "h1": "So streamen Sie eine DJI-Drohne live auf YouTube",
-  "lead": "Wählen Sie in YouTube Studio <strong>Erstellen → Livestream starten → Streaming-Software</strong> und kopieren Sie Stream-URL und Stream-Schlüssel. Fügen Sie beides in Stream My Drone als YouTube-Ziel hinzu, senden Sie das Drohnenbild per RTMP aus DJI Fly an die App und drücken Sie LIVE STARTEN. Der YouTube-Schlüssel bleibt gleich, bis Sie ihn zurücksetzen – Sie richten ihn also nur einmal ein.",
+  "lead": "<strong>Am einfachsten auf dem Handy:</strong> Verbinden Sie in Stream My Drone für Android und iPhone Ihr YouTube-Konto per Google-Anmeldung. Die App legt die Übertragung an und startet sie, sobald das Drohnenbild ankommt – ohne Stream-Schlüssel. <strong>Am Computer oder mit Schlüssel:</strong> Wählen Sie in YouTube Studio <strong>Erstellen → Livestream starten → Streaming-Software</strong> und kopieren Sie Stream-URL und Stream-Schlüssel. Fügen Sie beides in Stream My Drone als YouTube-Ziel hinzu, senden Sie das Drohnenbild per RTMP aus DJI Fly an die App und drücken Sie LIVE STARTEN. Der YouTube-Schlüssel bleibt gleich, bis Sie ihn zurücksetzen – Sie richten ihn also nur einmal ein.",
   "published": "2026-10-02",
-  "updated": "2026-10-02",
+  "updated": "2026-11-30",
   "summary": [
+    "Android und iPhone: YouTube-Konto per Google-Anmeldung verbinden. Die App legt die Übertragung an und startet sie, sobald das Drohnenbild ankommt; kein Stream-Schlüssel nötig.",
     "Beim ersten Mal muss Livestreaming für den Kanal aktiviert werden; laut YouTube kann das bis zu 24 Stunden dauern.",
     "Stream-URL: rtmps://a.rtmps.youtube.com:443/live2 – der Schlüssel kommt aus YouTube Studio.",
     "Wählen Sie Querformat 16:9 für eine klassische YouTube-Übertragung; Hochformat geht auch.",
@@ -20,6 +21,15 @@
       "h2": "Vor dem ersten Stream: Livestreaming aktivieren",
       "blocks": [
         { "p": "Öffnen Sie YouTube Studio und wählen Sie <em>Erstellen → Livestream starten</em>. Hat der Kanal noch nie gestreamt, bittet YouTube Sie, ihn per Telefonnummer zu bestätigen, und aktiviert dann das Livestreaming; die erste Aktivierung kann bis zu 24 Stunden dauern. Danach geht es sofort live." }
+      ]
+    },
+    {
+      "id": "connect",
+      "h2": "Der einfache Weg auf dem Handy: YouTube-Konto verbinden",
+      "blocks": [
+        { "p": "Fügen Sie in Stream My Drone für Android und iPhone YouTube hinzu und wählen Sie <strong>YouTube-Konto verbinden</strong>. Melden Sie sich einmal mit Google an; danach bereitet die App jede Übertragung für Sie vor, ohne YouTube Studio und ohne Stream-Schlüssel." },
+        { "list": ["Wählen Sie Kanal, Titel der Übertragung, Sichtbarkeit (öffentlich, nicht gelistet oder privat) und ob sie für Kinder gedacht ist.", "Die App legt die Übertragung bei YouTube an, und sie startet automatisch, sobald das Drohnenbild ankommt.", "Lieber klassisch? Wählen Sie <em>Streamschlüssel manuell eingeben</em>. Wenn Sie das Konto trennen, entziehen Sie der App auch den Zugriff."] },
+        { "note": "Livestreaming muss auf dem Kanal trotzdem einmal aktiviert sein (siehe oben). Auf Mac und Windows fügen Sie YouTube wie unten mit dem Stream-Schlüssel hinzu." }
       ]
     },
     {
@@ -66,6 +76,7 @@
     }
   ],
   "faq": [
+    { "q": "Brauche ich einen YouTube-Stream-Schlüssel?", "a": "Auf dem Handy nicht. In Stream My Drone für Android und iPhone verbinden Sie Ihr YouTube-Konto per Google-Anmeldung, und die App bereitet die Übertragung vor. Auf Mac und Windows, oder wenn Sie möchten, fügen Sie den Schlüssel aus YouTube Studio ein." },
     { "q": "Kann eine DJI-Drohne direkt auf YouTube streamen?", "a": "DJI Fly kann RTMP direkt an die YouTube-Adresse senden, aber dann haben Sie keine Vorschau, keine Kontrolle über das Format und nur ein Ziel. Wenn Sie den Stream zuerst an Stream My Drone senden, bekommen Sie alle drei – mit demselben YouTube-Stream-Schlüssel." },
     { "q": "Brauche ich 50 Abonnenten, um auf YouTube zu streamen?", "a": "Diese Grenze gilt für Livestreams aus der YouTube-App auf dem Handy. Streaming-Software – und das ist Stream My Drone – braucht nur einen Kanal mit aktiviertem Livestreaming." },
     { "q": "Ändert sich der YouTube-Stream-Schlüssel?", "a": "Nein. Er bleibt gleich, bis Sie ihn in YouTube Studio zurücksetzen, Sie richten ihn also nur einmal ein." },

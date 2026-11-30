@@ -4,10 +4,11 @@
   "title": "Cara live streaming drone DJI ke YouTube (panduan RTMP)",
   "description": "Live streaming drone DJI ke YouTube: aktifkan fitur live, salin stream key dari YouTube Studio, kirim RTMP dari DJI Fly lewat Stream My Drone. Pengaturan dan tips.",
   "h1": "Cara live streaming drone DJI ke YouTube",
-  "lead": "Di YouTube Studio, pilih <strong>Buat → Mulai siaran langsung → Software streaming</strong> lalu salin URL stream dan stream key. Tambahkan keduanya sebagai tujuan YouTube di Stream My Drone, kirim gambar drone dari DJI Fly ke aplikasi lewat RTMP, lalu tekan MULAI SIARAN. Kunci YouTube tidak berubah sampai Anda mengatur ulangnya, jadi cukup diatur sekali.",
+  "lead": "<strong>Paling mudah di ponsel:</strong> di Stream My Drone untuk Android dan iPhone, hubungkan akun YouTube Anda dengan masuk lewat Google. Aplikasi membuat siaran dan memulainya saat gambar drone masuk, tanpa stream key yang perlu disalin. <strong>Di komputer atau dengan key:</strong> Di YouTube Studio, pilih <strong>Buat → Mulai siaran langsung → Software streaming</strong> lalu salin URL stream dan stream key. Tambahkan keduanya sebagai tujuan YouTube di Stream My Drone, kirim gambar drone dari DJI Fly ke aplikasi lewat RTMP, lalu tekan MULAI SIARAN. Kunci YouTube tidak berubah sampai Anda mengatur ulangnya, jadi cukup diatur sekali.",
   "published": "2026-10-02",
-  "updated": "2026-10-02",
+  "updated": "2026-11-30",
   "summary": [
+    "Android dan iPhone: hubungkan akun YouTube dengan masuk lewat Google. Aplikasi membuat siaran dan memulainya saat gambar drone masuk, tanpa stream key.",
     "Pertama kali, fitur live streaming harus diaktifkan di channel; menurut YouTube, proses ini bisa memakan waktu hingga 24 jam.",
     "URL stream: rtmps://a.rtmps.youtube.com:443/live2 — kuncinya didapat dari YouTube Studio.",
     "Pilih Horizontal 16:9 untuk siaran YouTube klasik; vertikal juga bisa.",
@@ -20,6 +21,15 @@
       "h2": "Sebelum siaran pertama: aktifkan live streaming",
       "blocks": [
         { "p": "Buka YouTube Studio dan pilih <em>Buat → Mulai siaran langsung</em>. Jika channel belum pernah siaran, YouTube meminta verifikasi dengan nomor telepon lalu mengaktifkan live streaming; aktivasi pertama bisa memakan waktu hingga 24 jam. Setelah itu, Anda bisa langsung live kapan saja." }
+      ]
+    },
+    {
+      "id": "connect",
+      "h2": "Cara mudah di ponsel: hubungkan akun YouTube Anda",
+      "blocks": [
+        { "p": "Di Stream My Drone untuk Android dan iPhone, tambahkan YouTube lalu pilih <strong>Hubungkan akun YouTube</strong>. Masuk dengan Google sekali; setelah itu aplikasi menyiapkan setiap siaran untuk Anda, tanpa YouTube Studio dan tanpa stream key." },
+        { "list": ["Pilih kanal, judul siaran, visibilitas (publik, tidak publik, atau pribadi), dan apakah siaran ditujukan untuk anak-anak.", "Aplikasi membuat siaran di YouTube, dan siaran dimulai otomatis begitu gambar drone masuk.", "Lebih suka cara klasik? Pilih <em>Masukkan kunci secara manual</em>. Memutus akun juga mencabut akses aplikasi."] },
+        { "note": "Live streaming tetap harus diaktifkan sekali di kanal (lihat di atas). Di Mac dan Windows, tambahkan YouTube dengan stream key seperti di bawah." }
       ]
     },
     {
@@ -66,6 +76,7 @@
     }
   ],
   "faq": [
+    { "q": "Apakah saya perlu stream key YouTube?", "a": "Tidak di ponsel. Di Stream My Drone untuk Android dan iPhone, Anda menghubungkan akun YouTube dengan masuk lewat Google dan aplikasi menyiapkan siaran. Di Mac dan Windows, atau jika Anda mau, tempelkan key dari YouTube Studio." },
     { "q": "Bisakah drone DJI siaran langsung ke YouTube?", "a": "DJI Fly bisa mendorong RTMP langsung ke alamat YouTube, tetapi Anda tidak mendapat pratinjau, tidak bisa mengatur format, dan hanya punya satu tujuan. Mengirim siaran ke Stream My Drone terlebih dahulu memberi Anda ketiganya, dengan stream key YouTube yang sama." },
     { "q": "Apakah saya perlu 50 subscriber untuk siaran ke YouTube?", "a": "Batas itu berlaku untuk live dari aplikasi seluler YouTube. Software streaming, seperti Stream My Drone, hanya memerlukan channel dengan fitur live streaming aktif." },
     { "q": "Apakah stream key YouTube berubah?", "a": "Tidak. Kunci tetap sama sampai Anda mengatur ulangnya di YouTube Studio, jadi cukup diatur sekali." },
