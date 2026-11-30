@@ -1,0 +1,187 @@
+{
+  "slug": "drone-live-streaming-phone-or-computer",
+  "platform": "手機還是電腦",
+  "title": "無人機直播：用手機還是電腦接收？各自擅長什麼",
+  "description": "DJI 無人機的直播畫面應該用手機還是筆電接收？從設定、畫質、直式影片、電量、TikTok 和 Instagram 幾方面比較兩者的優缺點，並給出每種情況下最合適的建議，幫你選好接收裝置。設定步驟也一併說明。適合新手閱讀。",
+  "h1": "無人機直播：用手機還是電腦接收串流？",
+  "lead": "在戶外直播、想要最輕便的配置時，用<strong>手機</strong>：它把 DJI Fly 的畫面原封不動轉送到各個平台，不需要筆電，也不需要線材。需要給 TikTok 和 Instagram 的直式 9:16 畫面、給 TikTok LIVE Studio 的虛擬攝影機、錄影或大螢幕預覽時，用<strong>電腦</strong>。Stream My Drone 在兩者上的設定方式相同。",
+  "published": "2026-11-30",
+  "updated": "2026-11-30",
+  "summary": [
+    "兩者都透過同一個 Wi-Fi 或熱點接收 DJI Fly 的 RTMP 串流，並同時送到 YouTube、Instagram、Facebook、TikTok、Twitch、Kick 和自訂伺服器。",
+    "手機不重新編碼，直接轉送影片：沒有額外的畫質損失，發熱少，還能放進口袋。",
+    "電腦會重新編碼畫面，因此可以產生帶模糊填滿的直式 1080×1920 畫面、當作虛擬攝影機並進行錄影。",
+    "使用 DJI RC 2 時，任何手機都能當接收端。使用 RC-N2 或 RC-N3 時，DJI Fly 已經在你的手機上執行，所以要用第二支手機或電腦接收。",
+    "手機上登入即可連結 YouTube 和 Instagram；電腦上用伺服器位址和串流金鑰新增每個平台。"
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "h2": "手機與電腦比較",
+      "blocks": [
+        {
+          "table": {
+            "head": [
+              "",
+              "手機（Android、iPhone）",
+              "電腦（Mac、Windows）"
+            ],
+            "rows": [
+              [
+                "最適合",
+                "戶外直播",
+                "活動、攝影棚、直式影片"
+              ],
+              [
+                "影片",
+                "照 DJI Fly 送出的原樣轉送",
+                "重新編碼為 1080×1920、30 fps、6 Mbps"
+              ],
+              [
+                "TikTok 和 Instagram 用的直式 9:16",
+                "不支援，輸出原始畫面",
+                "支援，用模糊填滿取代黑邊"
+              ],
+              [
+                "同時推多個平台",
+                "支援",
+                "支援"
+              ],
+              [
+                "連結平台",
+                "YouTube 和 Instagram 登入；其他平台用金鑰",
+                "伺服器位址和串流金鑰"
+              ],
+              [
+                "虛擬攝影機（TikTok LIVE Studio）",
+                "不支援",
+                "支援"
+              ],
+              [
+                "錄影",
+                "不支援",
+                "支援"
+              ],
+              [
+                "顯示資訊",
+                "畫面、接收位元率、卡頓",
+                "畫面、解析度、位元率、診斷"
+              ],
+              [
+                "DJI RC 2 必須有麥克風",
+                "Android App 可當作虛擬藍牙麥克風",
+                "替遙控器接上麥克風"
+              ],
+              [
+                "直播中你的聲音",
+                "手機麥克風開關",
+                "TikTok LIVE Studio 或 OBS 中的麥克風"
+              ],
+              [
+                "其他",
+                "自動重新連線；在 Android 上切到其他 App 時仍繼續執行",
+                "AI Vision 動物計數、OBS 場景"
+              ],
+              [
+                "價格",
+                "一次購買",
+                "免費下載；開播需要 Pro，一次付費 4.99 美元"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "h2": "什麼時候用手機接收比較好",
+      "blocks": [
+        {
+          "list": [
+            "<strong>在戶外直播。</strong>DJI RC 2 連上手機熱點，手機透過 4G 或 5G 串流。不用再帶其他設備。",
+            "<strong>想要原始畫質。</strong>手機不重新編碼，觀眾看到的就是 DJI Fly 送出的畫面。",
+            "<strong>用 DJI RC 2 飛行卻沒有麥克風。</strong>DJI Fly 1.16 及更新版本沒有麥克風就不開始直播；Android App 可以當作虛擬藍牙麥克風。詳情：<a href=\"../dji-rc-2-livestream-no-microphone-fix/\">RC 2 麥克風問題的解決方法</a>。",
+            "<strong>想和觀眾說話。</strong>打開手機麥克風，你的聲音會取代直播中的無人機聲音。",
+            "<strong>常在 Instagram 直播。</strong>Instagram 每次直播都會產生新金鑰；在手機上只要連結一次帳號。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "computer",
+      "h2": "什麼時候用電腦接收比較好",
+      "blocks": [
+        {
+          "list": [
+            "<strong>觀眾在 TikTok 或 Instagram。</strong>橫向空拍畫面會變成帶模糊填滿的標準直式 1080×1920 畫面。",
+            "<strong>你的 TikTok 帳號沒有串流金鑰。</strong>電腦把無人機變成 TikTok LIVE Studio 可用的攝影機。詳情：<a href=\"../use-your-dji-drone-as-a-webcam/\">把無人機當作網路攝影機</a>。",
+            "<strong>你用的是 RC-N2 或 RC-N3。</strong>DJI Fly 佔用了你的手機，所以同一網路中的筆電是最自然的接收端。",
+            "<strong>你在製作活動直播。</strong>大螢幕預覽、錄影、診斷，以及已經放好無人機畫面的 OBS 場景。",
+            "<strong>你要清點牲畜。</strong>AI Vision 在電腦本機標記並清點山羊、綿羊、牛等動物。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "h2": "兩者的設定方式相同",
+      "howto": true,
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "安裝 Stream My Drone",
+              "d": "Android 手機或 iPhone 從 Google Play 或 App Store 安裝，Mac 或 Windows 電腦從官網下載。"
+            },
+            {
+              "t": "連到同一網路",
+              "d": "讓遙控器和接收端連同一個 Wi-Fi，或開啟手機熱點讓遙控器連上。"
+            },
+            {
+              "t": "在 DJI Fly 輸入位址",
+              "d": "開啟 GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP，輸入 App 顯示的位址。"
+            },
+            {
+              "t": "選擇平台並開播",
+              "d": "開啟想要的平台，開始直播。"
+            }
+          ]
+        },
+        {
+          "note": "兩者都無法讓畫面比 DJI Fly 送出的更清晰：RC 2 為 720p，RC-N 遙控器加手機最高 1080p。請見<a href=\"../dji-drone-live-stream-720p-quality/\">為什麼直播只有 720p</a>。"
+        }
+      ]
+    },
+    {
+      "id": "both",
+      "h2": "可以兩個都用嗎？",
+      "blocks": [
+        {
+          "p": "可以，依不同的飛行來分：戶外快速直播用手機，活動和直式 TikTok 直播用電腦。DJI Fly 一次只能送到一個位址，所以每次飛行選一個接收端。與雲端服務、OBS 和 HDMI 硬體的完整比較，請看<a href=\"../best-drone-live-streaming-software/\">最佳無人機直播軟體</a>。"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "只用手機能做無人機直播嗎？",
+      "a": "可以。使用 DJI RC 2 時，在任何手機上執行 Stream My Drone，讓遙控器連上它的熱點。使用 RC-N2 或 RC-N3 時，DJI Fly 佔用你的手機，所以需要第二支手機當接收端。"
+    },
+    {
+      "q": "電腦的畫質比手機好嗎？",
+      "a": "不會。兩者從 DJI Fly 收到的是同一路串流。手機原樣轉送；電腦為了重新構圖而重新編碼，畫面變大，但不會更清晰。"
+    },
+    {
+      "q": "手機 App 能把直式影片送到 TikTok 嗎？",
+      "a": "它照 DJI Fly 送來的樣子傳送，通常是橫式。需要直式 1080×1920 畫面請用電腦版。"
+    },
+    {
+      "q": "手機和電腦要分別購買兩次嗎？",
+      "a": "是分開購買的：手機 App 在 Google Play 或 App Store 購買，電腦版購買 Pro，一次付費 4.99 美元。兩者都不是訂閱。"
+    },
+    {
+      "q": "哪個比較省電？",
+      "a": "手機不重新編碼，App 本身很輕，但同時開熱點的手機耗電更快。直播超過半小時請帶行動電源。"
+    }
+  ]
+}

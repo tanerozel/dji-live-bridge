@@ -1,0 +1,179 @@
+{
+  "slug": "yolobox-vs-phone-for-drone-live-streaming",
+  "platform": "YoloBoxかスマホか",
+  "title": "ドローンのライブ配信にYoloBoxとスマホどちら？専用機は買う価値がある？",
+  "description": "YoloBoxは1000ドル以上、スマホアプリは数ドル。DJIドローンのライブ配信でそれぞれ何ができるか、専用機が価値を発揮する場面、そして専用機でもドローン映像が鮮明にならない理由を解説します。スマホでの設定手順も紹介。",
+  "h1": "YoloBoxかスマホか：ドローンのライブ配信に必要なものは？",
+  "lead": "<strong>YoloBox</strong>は画面、バッテリー、カメラ切り替え、グラフィックを備えたオールインワンの配信機で、イベントでドローンが複数カメラの1台になるときに真価を発揮します。DJIドローン単体を配信するなら、<strong>Stream My Droneを入れたスマホ</strong>がわずかな費用で同じ役目を果たします。ドローンのライブ映像を決めるのは受信する機器ではなく、DJI Flyだからです。",
+  "published": "2026-11-30",
+  "updated": "2026-11-30",
+  "summary": [
+    "YoloBox Ultraは米国の販売店で約1,600ドル（2026年11月）。Stream My Droneは、すでに持っているスマホに入れる買い切りアプリです。",
+    "DJI Flyは受信側が何であっても720pか1080p、1〜5Mbpsで配信します。4K対応の機器でも、ドローンの映像にない精細さは足せません。",
+    "YoloBoxが価格に見合うのは複数カメラのとき。マルチビューのレイアウト、グラフィック、切り替え、内蔵の画面とバッテリーがそろっています。",
+    "DJI RC 2、RC-N2、RC-N3にはHDMI端子がないため、どのHDMI機器ともケーブル接続できません。それにはDJI RC Proのような送信機が必要です。",
+    "Stream My DroneはDJI Flyの映像をそのまま、YouTube、Instagram、Facebook、TikTok、Twitch、Kickへ同時に送ります。"
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "h2": "YoloBoxとスマホの比較",
+      "blocks": [
+        {
+          "note": "Stream My Droneは私たちが開発しています。YoloBoxの機能はYoloLivのドローン向けページ、価格は米国の販売店によるもので、いずれも2026年11月30日に確認しました。"
+        },
+        {
+          "table": {
+            "head": [
+              "",
+              "YoloBox（Ultra）",
+              "Stream My Droneを入れたスマホ"
+            ],
+            "rows": [
+              [
+                "価格",
+                "約1,600ドル",
+                "アプリの買い切り"
+              ],
+              [
+                "持ち物",
+                "本体とケーブルやネットワーク機器",
+                "すでに持っているスマホ"
+              ],
+              [
+                "ドローンの映像",
+                "DJI Flyが送るまま：720pか1080p、1〜5Mbps",
+                "同じ映像をそのまま転送"
+              ],
+              [
+                "複数カメラと切り替え",
+                "可、マルチビューのレイアウト付き",
+                "不可、ドローンのみ"
+              ],
+              [
+                "グラフィックとオーバーレイ",
+                "可",
+                "不可"
+              ],
+              [
+                "複数プラットフォーム同時配信",
+                "可：YouTube、Facebook、Twitch、独自のRTMPやSRT",
+                "可：YouTube、Instagram、Facebook、TikTok、Twitch、Kick、独自サーバー"
+              ],
+              [
+                "画面とバッテリー",
+                "内蔵画面、YoloLivによれば最大6時間のバッテリー",
+                "スマホの画面、モバイルバッテリーを用意"
+              ],
+              [
+                "録画",
+                "可、カメラ入力から最大4K",
+                "不可（パソコン版で録画）"
+              ],
+              [
+                "DJI RC 2のマイク必須問題",
+                "対象外",
+                "Androidアプリが仮想Bluetoothマイクになる"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "h2": "良い機器でもドローンは鮮明にならない",
+      "blocks": [
+        {
+          "p": "ライブ映像はDJI Fly自身がエンコードします。DJI RC 2とRC Pro 2では720p、RC-N送信機とスマホなら最大1080p、ビットレートは1〜5Mbpsです。受け取るのがスマホでもノートパソコンでもYoloBoxでも、出発点は同じ映像です。HDMIカメラから4Kで録画できる機器でも、ドローンのネットワーク配信を4Kにはできません。詳しくは<a href=\"../dji-drone-live-stream-720p-quality/\">DJIのライブ配信が720pになる理由</a>へ。"
+        }
+      ]
+    },
+    {
+      "id": "yolobox-wins",
+      "h2": "YoloBoxを買う価値がある場合",
+      "blocks": [
+        {
+          "list": [
+            "<strong>ドローンが複数カメラの1台。</strong>地上カメラもある結婚式、レース、コンサートで、映像を切り替えたり複数を同時に見せたりする場合。",
+            "<strong>グラフィックが必要。</strong>ロゴ、テロップ、スコアを機器だけで配信に乗せられます。",
+            "<strong>仕事用の専用機がほしい。</strong>配信だけを行い、専用の画面とバッテリーを持ち、着信や通知もない機器。",
+            "<strong>HDMI出力のある送信機で飛ばす。</strong>DJI RC ProのようなHDMI出力付きの送信機ならケーブルで接続できます。RC 2、RC-N2、RC-N3はできません。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phone-wins",
+      "h2": "スマホで十分な場合",
+      "blocks": [
+        {
+          "list": [
+            "<strong>ドローン単体で配信する。</strong>切り替えるほかのカメラがなければ、専用機は画質ではなく荷物を増やすだけです。",
+            "<strong>予算を抑えたい。</strong>アプリは配信機のごく一部の価格で、サブスクもありません。",
+            "<strong>身軽に移動したい。</strong>DJI RC 2をスマホのテザリングにつなぎ、スマホが4Gや5Gでアップロード。これで構成は完成です。",
+            "<strong>InstagramやTikTokで配信する。</strong>スマホ版はInstagramにRTMPSで送り、パソコン版は縦型9:16映像とTikTok LIVE Studio用カメラを作ります。",
+            "<strong>DJI RC 2で飛ばしている。</strong>AndroidアプリはDJI Flyのマイク必須問題も解決します。詳しくは<a href=\"../dji-rc-2-livestream-no-microphone-fix/\">RC 2のマイク問題の解決法</a>へ。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "h2": "スマホからドローンを配信する4ステップ",
+      "howto": true,
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "Stream My Droneをインストール",
+              "d": "Google PlayかApp Storeから入手します。"
+            },
+            {
+              "t": "同じネットワークにつなぐ",
+              "d": "スマホのテザリングをオンにして送信機を接続するか、両方を同じWi-Fiにつなぎます。"
+            },
+            {
+              "t": "DJI Flyにアドレスを入力",
+              "d": "GO FLY → ••• → Transmission → Live Streaming Platforms → RTMPを開き、アプリに表示されたアドレスを入力します。"
+            },
+            {
+              "t": "配信開始",
+              "d": "配信先をオンにして配信を始めます。"
+            }
+          ]
+        },
+        {
+          "note": "スマホかノートパソコンか迷ったら<a href=\"../drone-live-streaming-phone-or-computer/\">どちらで受けるべきか</a>を、クラウドサービスやOBSとの比較は<a href=\"../best-drone-live-streaming-software/\">おすすめのドローンライブ配信ソフト</a>をご覧ください。"
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "h2": "出典",
+      "blocks": [
+        {
+          "p": "YoloBoxのドローン向け機能：<a href=\"https://www.yololiv.com/drone\">YoloLivのドローン向けページ</a>。YoloBox Ultraの価格：<a href=\"https://www.sweetwater.com/store/detail/YOLOULTRA\">Sweetwater</a>（価格は販売店や地域により異なります）。DJI Flyのライブ配信の制限：<a href=\"https://repair.dji.com/help/content?customId=en-us03400006727&amp;documentType=artical&amp;lang=en&amp;paperDocType=paper&amp;re=US&amp;spaceId=34\">DJI Fly App Livestream Operation Guides</a>。いずれも2026年11月30日に確認。"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "ドローンのライブ配信にYoloBoxを買う価値はありますか？",
+      "a": "ドローンが複数カメラの1台で、切り替えやグラフィックが必要なら、あります。ドローン単体なら、配信の画質を決めるのはDJI Flyなので、スマホアプリでも視聴者に届く映像は同じです。"
+    },
+    {
+      "q": "YoloBoxを使えばドローン配信が4Kになりますか？",
+      "a": "なりません。DJI Flyの配信は最大1080pで、DJI RC 2とRC Pro 2では720pのみです。機器はその映像を受け取るだけで、解像度を上げることはできません。"
+    },
+    {
+      "q": "DJI RC 2をHDMIでYoloBoxにつなげますか？",
+      "a": "つなげません。DJI RC 2、RC-N2、RC-N3にはHDMI端子がありません。HDMI出力はDJI RC Proなどの送信機にあります。"
+    },
+    {
+      "q": "ドローンのライブ配信で一番安い方法は？",
+      "a": "DJI FlyはYouTubeへ無料で直接配信できます（配信先は1つ、プレビューなし）。Instagram、複数プラットフォーム同時配信、プレビューが必要なら、スマホにStream My Droneのような受信アプリを加えましょう。"
+    }
+  ]
+}

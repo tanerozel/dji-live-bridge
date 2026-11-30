@@ -1,0 +1,96 @@
+{
+  "slug": "directo-con-dron-movil-u-ordenador",
+  "platform": "Móvil u ordenador",
+  "title": "Directo con dron: ¿móvil u ordenador? Qué hace mejor cada uno",
+  "description": "¿Debe recibir el directo de tu dron DJI un móvil o un portátil? Comparamos configuración, calidad, vídeo vertical, batería, TikTok e Instagram, con una recomendación para cada caso.",
+  "h1": "Directo con dron: ¿debe recibir la señal un móvil o un ordenador?",
+  "lead": "Usa un <strong>móvil</strong> si transmites en el campo y quieres el equipo más ligero: reenvía la imagen de DJI Fly sin cambios a cada plataforma, sin portátil ni cables. Usa un <strong>ordenador</strong> si necesitas una imagen vertical 9:16 para TikTok e Instagram, una cámara virtual para TikTok LIVE Studio, grabación o una vista previa grande. Stream My Drone funciona en ambos con la misma configuración.",
+  "published": "2026-11-30",
+  "updated": "2026-11-30",
+  "summary": [
+    "Los dos reciben el stream RTMP de DJI Fly por la misma wifi o punto de acceso y lo envían a la vez a YouTube, Instagram, Facebook, TikTok, Twitch, Kick y servidores propios.",
+    "El móvil reenvía el vídeo sin volver a codificarlo: sin pérdida extra de calidad, poco calor y cabe en el bolsillo.",
+    "El ordenador vuelve a codificar la imagen, así que puede crear un cuadro vertical 1080×1920 con relleno desenfocado, hacer de cámara virtual y grabar.",
+    "Con un DJI RC 2 cualquier móvil puede ser el receptor. Con un RC-N2 o RC-N3, DJI Fly ya funciona en tu móvil, así que recibe en un segundo móvil o en un ordenador.",
+    "En el móvil conectas YouTube e Instagram iniciando sesión; en el ordenador añades cada plataforma con su URL de servidor y su clave de transmisión."
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "h2": "Móvil y ordenador, cara a cara",
+      "blocks": [
+        { "table": {
+          "head": ["", "Móvil (Android, iPhone)", "Ordenador (Mac, Windows)"],
+          "rows": [
+            ["Ideal para", "Transmitir en el campo", "Eventos, estudio, vídeo vertical"],
+            ["Vídeo", "Reenviado tal como lo envía DJI Fly", "Recodificado a 1080×1920, 30 fps, 6 Mbps"],
+            ["Vertical 9:16 para TikTok e Instagram", "No, sale el cuadro original", "Sí, con relleno desenfocado en vez de franjas negras"],
+            ["Varias plataformas a la vez", "Sí", "Sí"],
+            ["Conectar plataformas", "Inicio de sesión en YouTube e Instagram; clave para las demás", "URL del servidor y clave de transmisión"],
+            ["Cámara virtual (TikTok LIVE Studio)", "No", "Sí"],
+            ["Grabación", "No", "Sí"],
+            ["Qué muestra", "Imagen, tasa de bits recibida, congelaciones", "Imagen, resolución, tasa de bits, diagnóstico"],
+            ["Micrófono que exige el DJI RC 2", "La app de Android puede ser un micrófono Bluetooth virtual", "Conectar un micrófono al control"],
+            ["Tu voz en la emisión", "Interruptor del micrófono del móvil", "Micrófono en TikTok LIVE Studio u OBS"],
+            ["Extras", "Reconexión automática; en Android sigue funcionando mientras usas otra app", "Conteo de animales con AI Vision, escena de OBS"],
+            ["Precio", "Pago único", "Descarga gratis; Pro para emitir, pago único de 4,99 $"]
+          ]
+        } }
+      ]
+    },
+    {
+      "id": "phone",
+      "h2": "Cuándo es mejor recibir en un móvil",
+      "blocks": [
+        { "list": [
+          "<strong>Transmites al aire libre.</strong> El DJI RC 2 se une al punto de acceso del móvil y el móvil envía el stream por 4G o 5G. No hay que llevar nada más.",
+          "<strong>Quieres la calidad original.</strong> El móvil no vuelve a codificar el vídeo, así que el público ve exactamente lo que envía DJI Fly.",
+          "<strong>Vuelas con un DJI RC 2 y no tienes micrófono.</strong> DJI Fly 1.16 y posteriores no transmiten sin uno; la app de Android puede ser un micrófono Bluetooth virtual. Detalles: <a href=\"../dji-rc-2-transmision-en-directo-sin-microfono/\">la solución del micrófono del RC 2</a>.",
+          "<strong>Quieres hablar con el público.</strong> Activa el micrófono del móvil y tu voz sustituye el audio del dron en la emisión.",
+          "<strong>Transmites a menudo en Instagram.</strong> Instagram da una clave nueva en cada emisión; en el móvil conectas tu cuenta una sola vez."
+        ] }
+      ]
+    },
+    {
+      "id": "computer",
+      "h2": "Cuándo es mejor recibir en un ordenador",
+      "blocks": [
+        { "list": [
+          "<strong>Tu público está en TikTok o Instagram.</strong> Una toma horizontal del dron se convierte en una imagen vertical 1080×1920 correcta con relleno desenfocado.",
+          "<strong>Tu cuenta de TikTok no tiene clave de transmisión.</strong> El ordenador convierte el dron en una cámara para TikTok LIVE Studio. Detalles: <a href=\"../usar-tu-dron-dji-como-webcam/\">el dron como webcam</a>.",
+          "<strong>Usas un RC-N2 o RC-N3.</strong> DJI Fly ocupa tu móvil, así que un portátil en la misma red es el receptor natural.",
+          "<strong>Produces un evento.</strong> Vista previa grande, grabación, diagnóstico y una escena de OBS con el dron ya dentro.",
+          "<strong>Cuentas ganado.</strong> AI Vision marca y cuenta cabras, ovejas, vacas y otros animales en el propio ordenador."
+        ] }
+      ]
+    },
+    {
+      "id": "setup",
+      "h2": "La configuración es la misma en ambos",
+      "howto": true,
+      "blocks": [
+        { "steps": [
+          { "t": "Instala Stream My Drone", "d": "En un móvil Android o un iPhone desde Google Play o el App Store, o en un Mac o PC con Windows desde la web." },
+          { "t": "Conéctate a la misma red", "d": "Pon el control y el receptor en la misma wifi, o activa el punto de acceso del móvil y conecta el control a él." },
+          { "t": "Escribe la dirección en DJI Fly", "d": "Abre GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP e introduce la dirección que muestra la app." },
+          { "t": "Elige tus plataformas y sal en directo", "d": "Activa las plataformas que quieras e inicia la emisión." }
+        ] },
+        { "note": "Ninguno puede hacer el stream más nítido de lo que lo envía DJI Fly: 720p con el RC 2 y hasta 1080p con un control RC-N y un móvil. Mira <a href=\"../transmision-en-directo-dron-dji-720p-calidad/\">por qué el directo es 720p</a>." }
+      ]
+    },
+    {
+      "id": "both",
+      "h2": "¿Puedo usar los dos?",
+      "blocks": [
+        { "p": "Sí, en vuelos distintos: el móvil para directos rápidos al aire libre y el ordenador para eventos y emisiones verticales en TikTok. DJI Fly envía a una sola dirección a la vez, así que elige un receptor por vuelo. Para la comparación más amplia con servicios en la nube, OBS y hardware HDMI, mira <a href=\"../mejor-software-para-transmitir-en-directo-con-dron/\">el mejor software para transmitir con dron</a>." }
+      ]
+    }
+  ],
+  "faq": [
+    { "q": "¿Puedo transmitir un dron en directo solo con el móvil?", "a": "Sí. Con un DJI RC 2, abre Stream My Drone en cualquier móvil y conecta el control a su punto de acceso. Con un RC-N2 o RC-N3, DJI Fly usa tu móvil, así que necesitas un segundo móvil como receptor." },
+    { "q": "¿Da más calidad un ordenador que un móvil?", "a": "No. Los dos reciben el mismo stream de DJI Fly. El móvil lo reenvía sin cambios; el ordenador lo vuelve a codificar para poder reencuadrar la imagen, lo que la hace más grande pero no más detallada." },
+    { "q": "¿La app del móvil puede enviar vídeo vertical a TikTok?", "a": "Envía la imagen tal como la manda DJI Fly, normalmente horizontal. Para una imagen vertical 1080×1920, usa la app del ordenador." },
+    { "q": "¿Tengo que comprar la app dos veces para móvil y ordenador?", "a": "Son compras separadas: la app del móvil en Google Play o el App Store, y Pro para la app del ordenador, un pago único de 4,99 $. Ninguna es una suscripción." },
+    { "q": "¿Cuál gasta menos batería?", "a": "El móvil reenvía sin recodificar, así que la app es ligera, pero un móvil que además hace de punto de acceso se descarga antes. Lleva una batería externa para directos de más de media hora." }
+  ]
+}

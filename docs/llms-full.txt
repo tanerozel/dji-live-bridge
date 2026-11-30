@@ -72,6 +72,151 @@ That is Instagram's own behaviour: it issues a fresh stream key for every broadc
 ### Why is my picture 720p?
 The DJI controller often sends 720p over RTMP. The app shows the real input resolution and does not pretend the upscaled output is native 1080p.
 
+## What is the best drone live streaming software?
+Source: https://streammydrone.com/blog/best-drone-live-streaming-software/ (updated 2026-11-30)
+
+For most DJI pilots, the best drone live streaming software is a receiver app that takes the RTMP stream from DJI Fly on a phone or computer and sends it to several platforms at once. Stream My Drone does that on Android, iPhone, Mac and Windows for a one-time price: no subscription, no watermark and no cloud server in between. Cloud services, OBS and HDMI hardware are better in a few specific cases, listed below.
+
+- DJI Fly can stream to one platform by itself, but only as plain RTMP: no Instagram, no Facebook, no preview and one destination.
+- Stream My Drone receives the DJI Fly stream on a phone or computer and sends it to YouTube, Instagram, Facebook, TikTok, Twitch, Kick and custom servers at once, for a one-time price.
+- Restream and Castr are cloud services: no second device in the field, but a monthly bill for more than the basics, and the video passes through their servers.
+- OBS is free and powerful, but it needs a laptop, a separate RTMP server and setup time; it suits studio production more than a field.
+- HDMI routes (a controller with HDMI out and a capture card, or dedicated boxes) suit events, but cost hundreds of dollars and do not work with the DJI RC 2, RC-N2 or RC-N3 alone.
+
+### Drone live streaming software compared
+We make Stream My Drone, so this is the maker’s view. We say where other tools are better and link our sources; prices were checked on November 30, 2026.
+| Option | Runs on | Price | Instagram and Facebook | Several platforms at once | Main catch |
+| --- | --- | --- | --- | --- | --- |
+| DJI Fly on its own | The controller or the phone flying the drone | Free | No (plain RTMP only) | No | One destination, no preview |
+| Stream My Drone | Android, iPhone, Mac, Windows | One-time purchase (desktop Pro $4.99) | Yes, over RTMPS | Yes | A second device on the same network |
+| Restream, Castr (cloud) | Their servers | Free plan with limits, paid plans monthly | Depends on the plan | Yes | Subscription; video passes through a third party |
+| OBS Studio | Mac, Windows, Linux | Free | Yes | Only with a plugin | Needs a laptop and a separate RTMP server |
+| HDMI and a capture card or encoder box | Extra hardware | Hundreds of dollars | Yes | Depends on the device | Only controllers with HDMI out |
+There are other receiver apps too, such as Moblin, a free open-source iPhone app for IRL streamers that can accept an RTMP stream. It is powerful but built for technical users, and it is iPhone only.
+
+### What makes drone streaming software good
+- It fits your controller. A screen controller such as the DJI RC 2 needs a phone or computer to receive. With an RC-N2 or RC-N3, DJI Fly already runs on your phone, so the receiver must be a second device.
+- It reaches Instagram and Facebook. Both accept only encrypted RTMPS, which DJI Fly does not send.
+- It handles vertical video. TikTok and Instagram are 9:16; a landscape drone shot needs reshaping, not black bars.
+- It sends one flight to several platforms and reconnects on its own after a short network drop.
+- It does not cost you every month. A $19 monthly plan is $228 a year.
+- It keeps the video in your hands. Client sites, inspections and private events should not pass through a third-party server.
+
+### Why we think Stream My Drone is the best choice for most pilots
+- Phone or computer, your choice. The Android and iPhone apps cover the field with no laptop; the Mac and Windows app covers events and studio work. The setup is the same: type one address into DJI Fly and the picture appears within seconds.
+- Every major platform in one broadcast. YouTube, Instagram, Facebook, TikTok, Twitch, Kick and any custom RTMP or RTMPS server, switched on together.
+- Instagram just works. The app sends RTMPS, and on the phone you connect YouTube and Instagram by signing in instead of copying stream keys.
+- Pay once. No subscription, no watermark, no channel limit.
+- The video stays yours. The picture goes from your device straight to the platforms, never through our server. Stream keys stay in the system’s secure storage.
+- It fixes DJI’s own snags. On the DJI RC 2, DJI Fly will not stream without a microphone; the Android app can act as a virtual Bluetooth microphone. Destinations reconnect after a short drop, and the receiver shows the bitrate that actually arrives.
+- Desktop extras. A vertical 1080×1920 picture with a blurred fill for TikTok and Instagram, a virtual camera for TikTok LIVE Studio (no stream key needed), recording, and AI Vision that marks and counts animals on your own computer.
+- Built in the open. The desktop app is open source, signed and notarized by Apple, needs nothing else installed and speaks 15 languages.
+
+### When another option is better
+- You want no second device at all. For a quick test, DJI Fly straight to YouTube or Twitch is enough. For more, a cloud service like Restream takes the stream directly from the controller.
+- Your upload is weak and you need many platforms. A cloud relay uploads once and fans out; a local app uploads once per platform.
+- You need combined chat, analytics or team features. Restream and Castr offer them; Stream My Drone does not.
+- You produce a multi-camera show with graphics. Use OBS or a hardware switcher; Stream My Drone can still bring the drone into OBS.
+- You want a landscape webcam for Zoom or Teams. Our virtual camera is vertical 1080×1920, made for TikTok LIVE Studio.
+- You want vertical video from the phone app. The phone forwards the picture exactly as DJI Fly sends it; the vertical conversion is a computer feature.
+
+### Which one should you use?
+| Your situation | Our pick |
+| --- | --- |
+| DJI RC 2, streaming in the field | Stream My Drone on any phone, with the controller on the phone’s hotspot |
+| RC-N2 or RC-N3 with your phone | Stream My Drone on a second phone or a laptop |
+| Instagram Live from a drone | Stream My Drone, which sends RTMPS |
+| TikTok without a stream key | Stream My Drone on a computer, as a camera in TikTok LIVE Studio |
+| A quick YouTube test | DJI Fly straight to YouTube |
+| No second device and a monthly budget | Restream or another cloud relay |
+| A multi-camera event | OBS or a hardware switcher, with the drone brought in by Stream My Drone |
+
+### Try Stream My Drone in 4 steps
+1. **Install the app** Get it on Google Play or the App Store for your phone, or download it for Mac or Windows.
+2. **Put both devices on the same network** Join the controller and the receiver to the same Wi-Fi, or turn on the receiving phone’s hotspot.
+3. **Type the address into DJI Fly** In DJI Fly open GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP, enter the address the app shows and start the livestream.
+4. **Choose your platforms and go live** Switch on YouTube, Instagram, TikTok, Facebook, Twitch, Kick or a custom server and start the broadcast.
+Screenshots and fixes for every step: how to live stream from a drone.
+
+### Sources
+Restream’s free plan (2 channels, Restream branding): Restream support. DJI Fly livestream limits: DJI Fly App Livestream Operation Guides. Checked on November 30, 2026; plans and prices change, so check the current pages.
+Related: Stream My Drone vs Restream, multistreaming a drone, a drone in OBS without nginx and the RC 2 microphone fix.
+
+### FAQ
+**What is the best app to live stream a DJI drone?** For most pilots, a receiver app such as Stream My Drone: it takes the DJI Fly stream on a phone or computer and sends it to YouTube, Instagram, Facebook, TikTok, Twitch and Kick at once, for a one-time price. A cloud service is better if you cannot bring a second device.
+
+**Is there free drone live streaming software?** DJI Fly’s built-in RTMP and OBS are free, and Restream has a free plan with its branding and 2 channels. Stream My Drone for Mac and Windows is free to download for preview, recording and AI Vision; going live needs Pro, a one-time $4.99.
+
+**Can I live stream my drone to Instagram?** Not from DJI Fly alone, because Instagram accepts only RTMPS. Send DJI Fly’s stream to Stream My Drone, which forwards it to Instagram over RTMPS.
+
+**Do I need a computer to live stream a drone?** No. Stream My Drone on an Android phone or iPhone receives the stream and sends it to your platforms. A computer adds vertical video and the virtual camera.
+
+**Is Stream My Drone better than Restream?** For no subscription, no watermark, Instagram and vertical video, yes. Restream is better if you want no second device, have a weak upload, or need combined chat and analytics. You can also use both.
+
+**Does Stream My Drone work with cameras other than DJI drones?** It receives a standard RTMP stream, so it also works with DJI Osmo Action, Osmo Pocket and Osmo 360 cameras streaming from DJI Mimo, and with other devices that can send RTMP.
+
+## Drone live streaming: should a phone or a computer receive the stream?
+Source: https://streammydrone.com/blog/drone-live-streaming-phone-or-computer/ (updated 2026-11-30)
+
+Use a phone when you stream in the field and want the lightest setup: it forwards DJI Fly's picture unchanged to every platform, with no laptop and no cables. Use a computer when you need a vertical 9:16 picture for TikTok and Instagram, a virtual camera for TikTok LIVE Studio, recording or a big preview. Stream My Drone runs on both, with the same setup.
+
+- Both receive the RTMP stream from DJI Fly over the same Wi-Fi or hotspot and send it to YouTube, Instagram, Facebook, TikTok, Twitch, Kick and custom servers at once.
+- The phone forwards the video without encoding it again: no extra quality loss, little heat, and it fits in a pocket.
+- The computer encodes the picture again, so it can make a vertical 1080×1920 frame with a blurred fill, act as a virtual camera and record.
+- With a DJI RC 2, any phone can be the receiver. With an RC-N2 or RC-N3, DJI Fly already runs on your phone, so receive on a second phone or a computer.
+- On the phone you connect YouTube and Instagram by signing in; on the computer you add each platform with its server URL and stream key.
+
+### Phone and computer side by side
+|  | Phone (Android, iPhone) | Computer (Mac, Windows) |
+| --- | --- | --- |
+| Best for | Streaming in the field | Events, studio, vertical video |
+| Video | Forwarded as DJI Fly sends it | Encoded again at 1080×1920, 30 fps, 6 Mbps |
+| Vertical 9:16 for TikTok and Instagram | No, the original frame goes out | Yes, with a blurred fill instead of black bars |
+| Several platforms at once | Yes | Yes |
+| Connecting platforms | Sign in to YouTube and Instagram; key for the others | Server URL and stream key |
+| Virtual camera (TikTok LIVE Studio) | No | Yes |
+| Recording | No | Yes |
+| What it shows | Picture, received bitrate, freezes | Picture, resolution, bitrate, diagnostics |
+| DJI RC 2 microphone requirement | The Android app can act as a virtual Bluetooth microphone | Connect a microphone to the controller |
+| Your voice on the broadcast | Phone microphone switch | Microphone in TikTok LIVE Studio or OBS |
+| Extras | Automatic reconnection; on Android it keeps running while you use another app | AI Vision animal counting, OBS scene |
+| Price | One-time purchase | Free download; Pro to go live, one-time $4.99 |
+
+### When a phone is the better receiver
+- You stream outdoors. A DJI RC 2 joins the phone's hotspot, and the phone sends the stream over 4G or 5G. Nothing else to carry.
+- You want the original quality. The phone does not encode the video again, so viewers see exactly what DJI Fly sends.
+- You fly with a DJI RC 2 and have no microphone. DJI Fly 1.16 and newer will not stream without one; the Android app can be a virtual Bluetooth microphone. Details: the RC 2 microphone fix.
+- You want to talk to viewers. Switch on the phone microphone and your voice replaces the drone's audio on the broadcast.
+- You stream to Instagram often. Instagram gives a new key for every broadcast; on the phone you connect your account once instead.
+
+### When a computer is the better receiver
+- Your audience is on TikTok or Instagram. A landscape drone shot becomes a proper vertical 1080×1920 picture with a blurred fill.
+- Your TikTok account has no stream key. The computer turns the drone into a camera for TikTok LIVE Studio. Details: the drone as a webcam.
+- You use an RC-N2 or RC-N3. DJI Fly occupies your phone, so a laptop on the same network is the natural receiver.
+- You produce an event. A big preview, recording, diagnostics and an OBS scene with the drone already in it.
+- You count livestock. AI Vision marks and counts goats, sheep, cattle and other animals on the computer itself.
+
+### The setup is the same on both
+1. **Install Stream My Drone** On an Android phone or iPhone from Google Play or the App Store, or on a Mac or Windows PC from the website.
+2. **Join the same network** Put the controller and the receiver on the same Wi-Fi, or turn on the phone's hotspot and let the controller join it.
+3. **Type the address into DJI Fly** Open GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP and enter the address the app shows.
+4. **Choose your platforms and go live** Switch on the platforms you want and start the broadcast.
+Neither one can make the stream sharper than DJI Fly sends it: 720p on the RC 2, up to 1080p on an RC-N controller with a phone. See why the stream is 720p.
+
+### Can I use both?
+Yes, for different flights: the phone for quick outdoor streams, the computer for events and vertical TikTok broadcasts. DJI Fly sends to one address at a time, so pick one receiver per flight. For the wider comparison with cloud services, OBS and HDMI hardware, see the best drone live streaming software.
+
+### FAQ
+**Can I live stream a drone with just a phone?** Yes. With a DJI RC 2, run Stream My Drone on any phone and let the controller join its hotspot. With an RC-N2 or RC-N3, DJI Fly uses your phone, so you need a second phone as the receiver.
+
+**Does a computer give better quality than a phone?** No. Both get the same stream from DJI Fly. The phone forwards it unchanged; the computer encodes it again so it can reshape the picture, which makes it larger but not more detailed.
+
+**Can the phone app stream vertical video to TikTok?** It sends the picture as DJI Fly sends it, usually landscape. For a vertical 1080×1920 picture, use the computer app.
+
+**Do I need to buy the app twice for phone and computer?** They are separate purchases: the phone app in Google Play or the App Store, and Pro for the computer app, a one-time $4.99. Neither is a subscription.
+
+**Which uses less battery?** The phone forwards without encoding, so the app itself is light, but a phone that is also the hotspot drains faster. Bring a power bank for streams longer than half an hour.
+
 ## How to live stream from a drone (step by step, 2026)
 Source: https://streammydrone.com/blog/how-to-live-stream-from-a-drone/ (updated 2026-11-08)
 
@@ -2261,6 +2406,125 @@ If you already pay for Restream, keep the vertical picture and the preview from 
 **Can I use Stream My Drone and Restream together?** Yes. Add Restream as a custom RTMP destination in Stream My Drone.
 
 **Which one works without a computer?** Restream, because DJI Fly can stream to it directly over the internet. For Stream My Drone you need a computer, or the Android app Stream My Drone when you fly with a DJI RC 2.
+
+## Stream My Drone vs Moblin: which app for your drone?
+Source: https://streammydrone.com/blog/stream-my-drone-vs-moblin/ (updated 2026-11-30)
+
+Both can receive the RTMP stream from DJI Fly and send it to several platforms. Moblin is a free iPhone app for IRL streamers, with bonding and many protocols, where the drone is one video source among others. Stream My Drone is built around the drone: it runs on Android, iPhone, Mac and Windows, shows the picture as soon as DJI Fly connects and goes live in a few taps.
+
+- Moblin is free, iPhone only (with basic Mac support), and streams over RTMP, RTMPS, SRT, SRTLA or RIST, with RTMP(S) multistreaming and connection bonding.
+- Stream My Drone runs on Android, iPhone, Mac and Windows and is a one-time purchase, with no subscription.
+- Stream My Drone connects YouTube and Instagram on the phone by signing in, and its Android app solves the DJI RC 2 microphone requirement.
+- On a computer, Stream My Drone adds a vertical 1080×1920 picture, a virtual camera for TikTok LIVE Studio and recording.
+- Choose Moblin for free IRL streaming with bonding; choose Stream My Drone for a quick drone setup, Android, or desktop features.
+
+### Side by side
+We make Stream My Drone. Moblin’s details are from its own feature page, checked on November 30, 2026.
+|  | Stream My Drone | Moblin |
+| --- | --- | --- |
+| Made for | Receiving a drone or DJI camera stream | IRL streaming, mainly to Twitch |
+| Devices | Android, iPhone, Mac, Windows | iPhone and iPad; basic Mac support; no Android |
+| Price | One-time purchase (desktop Pro $4.99) | Free, with optional in-app icons |
+| Receives DJI Fly over RTMP | Yes, it is the main screen | Yes, as an RTMP server video source |
+| Several platforms at once | Yes | Yes, RTMP(S) multistreaming |
+| Output protocols | RTMP, RTMPS | RTMP, RTMPS, SRT, SRTLA, RIST |
+| Bonding (cellular + Wi-Fi together) | No | Yes |
+| Connect YouTube and Instagram by signing in | Yes, on the phone | Not described on its feature page |
+| DJI RC 2 microphone requirement | Android app acts as a virtual Bluetooth microphone | Not covered |
+| Vertical 1080×1920, virtual camera, recording | Yes, on Mac and Windows | Not a drone feature |
+
+### When Moblin is the better choice
+- Price is everything. Moblin is free.
+- Your mobile signal is unreliable. Moblin can bond a cellular and a Wi-Fi connection over SRTLA, if your platform or server accepts it.
+- You need SRT or RIST. Stream My Drone sends RTMP and RTMPS only.
+- You are an IRL streamer first. If you mostly stream with the iPhone camera and the drone is an occasional extra source, Moblin keeps everything in one app.
+- You like to tune every setting. Moblin exposes far more options; that power comes with a learning curve.
+
+### When Stream My Drone is the better choice
+- You use Android. Moblin has no Android app; Stream My Drone does.
+- You want it to just work at the field. Open the app, type one address into DJI Fly, see the picture, switch on your platforms, go live.
+- You stream to Instagram. On the phone you connect Instagram and YouTube once by signing in instead of pasting a new key every time.
+- You fly with a DJI RC 2. The Android app clears DJI Fly’s “no microphone” block. Details: the RC 2 microphone fix.
+- You also use a computer. The same app on Mac or Windows adds vertical video for TikTok and Instagram, a virtual camera for TikTok LIVE Studio, recording and AI Vision.
+
+### Stream a drone with Stream My Drone in 4 steps
+1. **Install the app** From Google Play or the App Store, or for Mac or Windows from the website.
+2. **Join the same network** Put the controller on the receiver’s Wi-Fi, or on the receiving phone’s hotspot.
+3. **Type the address into DJI Fly** GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP, then the address the app shows.
+4. **Go live** Switch on your platforms and start the broadcast.
+The wider comparison with cloud services, OBS and HDMI hardware: the best drone live streaming software.
+
+### Sources
+Moblin features, devices, protocols and price: Moblin’s website, checked on November 30, 2026. Moblin changes often, so check its page for the current state.
+
+### FAQ
+**Can Moblin receive a DJI drone stream?** Moblin lists an RTMP server as a video source, so DJI Fly can stream to it like to any RTMP server. It is iPhone only.
+
+**Is Stream My Drone a Moblin alternative for Android?** For drone streaming, yes. Moblin has no Android app; Stream My Drone receives DJI Fly on Android and sends it to YouTube, Instagram, Facebook, TikTok, Twitch, Kick and custom servers at once.
+
+**Why pay for Stream My Drone if Moblin is free?** For a drone-first setup that works in seconds, Android and computer apps, Instagram and YouTube sign-in, the RC 2 microphone fix and desktop features such as vertical video and a virtual camera. If you need none of that, Moblin is a good free choice.
+
+**Does Stream My Drone support SRT or bonding?** No. It sends RTMP and RTMPS, which every major platform accepts. For bonding several connections, Moblin is the better tool.
+
+## YoloBox or a phone: what do you need to live stream a drone?
+Source: https://streammydrone.com/blog/yolobox-vs-phone-for-drone-live-streaming/ (updated 2026-11-30)
+
+A YoloBox is an all-in-one streaming box with a screen, a battery, camera switching and graphics, and it shines when the drone is one camera among several at an event. To stream a DJI drone on its own, a phone running Stream My Drone does the job for a fraction of the price, because the drone’s live picture is limited by DJI Fly, not by the device that receives it.
+
+- The YoloBox Ultra lists at about $1,600 at US retailers (November 2026); Stream My Drone is a one-time app purchase on the phone you already carry.
+- DJI Fly streams 720p or 1080p at 1 to 5 Mbps whatever receives it. A 4K-capable box cannot add detail that the drone stream does not have.
+- A YoloBox earns its price with several cameras: multiview layouts, graphics, switching, a built-in screen and a battery.
+- The DJI RC 2, RC-N2 and RC-N3 have no HDMI port, so they cannot be cabled into any HDMI box; an HDMI connection needs a controller such as the DJI RC Pro.
+- Stream My Drone forwards DJI Fly’s picture unchanged to YouTube, Instagram, Facebook, TikTok, Twitch and Kick at once.
+
+### YoloBox and a phone side by side
+We make Stream My Drone. YoloBox features are from YoloLiv’s drone page and the price from a US retailer, both checked on November 30, 2026.
+|  | YoloBox (Ultra) | Phone with Stream My Drone |
+| --- | --- | --- |
+| Price | About $1,600 | One-time app purchase |
+| What you carry | The box, plus cables or network gear | The phone you already have |
+| Drone picture | What DJI Fly sends: 720p or 1080p, 1 to 5 Mbps | The same, forwarded unchanged |
+| Several cameras and switching | Yes, with multiview layouts | No, the drone only |
+| Graphics and overlays | Yes | No |
+| Several platforms at once | Yes: YouTube, Facebook, Twitch, custom RTMP or SRT | Yes: YouTube, Instagram, Facebook, TikTok, Twitch, Kick, custom |
+| Screen and battery | Built-in screen; up to 6 hours of battery, says YoloLiv | The phone’s screen; bring a power bank |
+| Recording | Yes, up to 4K from its camera inputs | No (the computer app records) |
+| DJI RC 2 microphone requirement | Not covered | Android app acts as a virtual Bluetooth microphone |
+
+### A better box does not mean a sharper drone
+DJI Fly encodes the live picture itself: 720p on the DJI RC 2 and RC Pro 2, up to 1080p on an RC-N controller with a phone, at 1 to 5 Mbps. Whatever receives that stream, a phone, a laptop or a YoloBox, starts from the same picture. A box that records 4K from an HDMI camera cannot make the drone’s network stream 4K. Details: why a DJI live stream is 720p.
+
+### When a YoloBox is worth it
+- The drone is one camera of several. A wedding, a race or a concert with ground cameras, where you switch between shots and show several at once.
+- You need graphics. Logos, lower thirds and scores on the broadcast, built into the device.
+- You want a dedicated device for client work. A box that does only streaming, with its own screen and battery, and no calls or notifications.
+- You fly with an HDMI controller. A controller with HDMI out, such as the DJI RC Pro, can be cabled into a box. The RC 2, RC-N2 and RC-N3 cannot.
+
+### When a phone is enough
+- You stream the drone on its own. Without other cameras to switch, the box adds weight, not picture quality.
+- Budget matters. The app costs a small fraction of a streaming box, with no subscription.
+- You travel light. The DJI RC 2 joins the phone’s hotspot, the phone uploads over 4G or 5G, and that is the whole setup.
+- You stream to Instagram or TikTok. The phone app sends RTMPS to Instagram, and the computer app makes a vertical 9:16 picture and a TikTok LIVE Studio camera.
+- You fly with a DJI RC 2. The Android app also clears DJI Fly’s microphone requirement. Details: the RC 2 microphone fix.
+
+### Stream a drone from a phone in 4 steps
+1. **Install Stream My Drone** From Google Play or the App Store.
+2. **Join the same network** Turn on the phone’s hotspot and connect the controller to it, or put both on the same Wi-Fi.
+3. **Type the address into DJI Fly** GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP, then the address the app shows.
+4. **Go live** Switch on your platforms and start the broadcast.
+Phone or laptop? See which receiver fits you, and the best drone live streaming software for cloud services and OBS.
+
+### Sources
+YoloBox drone features: YoloLiv drone page. YoloBox Ultra price: Sweetwater; prices differ by retailer and region. DJI Fly livestream limits: DJI Fly App Livestream Operation Guides. All checked on November 30, 2026.
+
+### FAQ
+**Is a YoloBox worth it for drone live streaming?** If the drone is one of several cameras and you need switching and graphics, yes. For the drone alone, a phone app gives viewers the same picture, because DJI Fly sets the stream quality.
+
+**Will a YoloBox make my drone stream 4K?** No. DJI Fly streams at most 1080p, and only 720p on the DJI RC 2 and RC Pro 2. The box receives that stream; it cannot add resolution to it.
+
+**Can I connect a DJI RC 2 to a YoloBox with HDMI?** No. The DJI RC 2, RC-N2 and RC-N3 have no HDMI port. HDMI out is found on controllers such as the DJI RC Pro.
+
+**What is the cheapest way to live stream a drone?** DJI Fly can stream straight to YouTube for free, to one platform without a preview. For Instagram, several platforms at once and a preview, add a receiver app such as Stream My Drone on a phone.
 
 ## Stream a DJI drone without setting up NGINX and OBS
 Source: https://streammydrone.com/blog/dji-drone-to-obs-without-nginx/ (updated 2026-10-03)

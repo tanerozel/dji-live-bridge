@@ -1,0 +1,96 @@
+{
+  "slug": "drone-canli-yayini-telefon-mu-bilgisayar-mi",
+  "platform": "Telefon mu bilgisayar mı",
+  "title": "Drone canlı yayını: telefon mu bilgisayar mı? Hangisi neyi daha iyi yapar",
+  "description": "DJI drone canlı yayınını telefon mu almalı, dizüstü mü? Kurulum, kalite, dikey video, pil, TikTok ve Instagram karşılaştırması ve her durum için önerimiz.",
+  "h1": "Drone canlı yayını: yayını telefon mu almalı, bilgisayar mı?",
+  "lead": "Sahada yayın yapıyor ve en hafif kurulumu istiyorsanız <strong>telefon</strong> kullanın: DJI Fly görüntüsünü değiştirmeden her platforma iletir; dizüstü ve kablo gerekmez. TikTok ve Instagram için dikey 9:16 görüntü, TikTok LIVE Studio için sanal kamera, kayıt ya da büyük bir önizleme gerekiyorsa <strong>bilgisayar</strong> kullanın. Stream My Drone ikisinde de aynı kurulumla çalışır.",
+  "published": "2026-11-30",
+  "updated": "2026-11-30",
+  "summary": [
+    "İkisi de DJI Fly'ın RTMP yayınını aynı Wi-Fi ya da hotspot üzerinden alır ve YouTube, Instagram, Facebook, TikTok, Twitch, Kick ve özel sunuculara aynı anda gönderir.",
+    "Telefon videoyu yeniden kodlamadan iletir: ek kalite kaybı yok, az ısınma var ve cebe sığar.",
+    "Bilgisayar görüntüyü yeniden kodlar; bu sayede bulanık dolgulu dikey 1080×1920 kare üretebilir, sanal kamera olabilir ve kayıt yapabilir.",
+    "DJI RC 2 ile herhangi bir telefon alıcı olabilir. RC-N2 veya RC-N3'te DJI Fly zaten telefonunuzda çalışır; yayını ikinci bir telefonda ya da bilgisayarda alın.",
+    "Telefonda YouTube ve Instagram'ı giriş yaparak bağlarsınız; bilgisayarda her platformu sunucu adresi ve yayın anahtarıyla eklersiniz."
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "h2": "Telefon ve bilgisayar yan yana",
+      "blocks": [
+        { "table": {
+          "head": ["", "Telefon (Android, iPhone)", "Bilgisayar (Mac, Windows)"],
+          "rows": [
+            ["En uygun olduğu yer", "Sahada yayın", "Etkinlik, stüdyo, dikey video"],
+            ["Video", "DJI Fly'ın gönderdiği gibi iletilir", "1080×1920, 30 fps, 6 Mbps olarak yeniden kodlanır"],
+            ["TikTok ve Instagram için dikey 9:16", "Hayır, orijinal kare gider", "Evet, siyah bant yerine bulanık dolguyla"],
+            ["Aynı anda birden fazla platform", "Evet", "Evet"],
+            ["Platformları bağlama", "YouTube ve Instagram'a giriş; diğerleri için anahtar", "Sunucu adresi ve yayın anahtarı"],
+            ["Sanal kamera (TikTok LIVE Studio)", "Hayır", "Evet"],
+            ["Kayıt", "Hayır", "Evet"],
+            ["Ekranda gördükleriniz", "Görüntü, gelen bit hızı, donmalar", "Görüntü, çözünürlük, bit hızı, tanılama"],
+            ["DJI RC 2 mikrofon şartı", "Android uygulaması sanal Bluetooth mikrofonu olabilir", "Kumandaya mikrofon takın"],
+            ["Yayında sizin sesiniz", "Telefon mikrofonu düğmesi", "TikTok LIVE Studio ya da OBS'deki mikrofon"],
+            ["Ekstralar", "Otomatik yeniden bağlanma; Android'de başka uygulama kullanırken de çalışır", "AI Vision hayvan sayımı, OBS sahnesi"],
+            ["Fiyat", "Tek seferlik satın alma", "Ücretsiz indirme; yayına geçmek için Pro, tek seferlik 4,99 $"]
+          ]
+        } }
+      ]
+    },
+    {
+      "id": "phone",
+      "h2": "Telefon ne zaman daha iyi alıcıdır",
+      "blocks": [
+        { "list": [
+          "<strong>Açık havada yayın yapıyorsanız.</strong> DJI RC 2 telefonun hotspot'una bağlanır, telefon yayını 4G veya 5G ile gönderir. Taşıyacak başka bir şey yok.",
+          "<strong>Orijinal kaliteyi istiyorsanız.</strong> Telefon videoyu yeniden kodlamaz; izleyiciler DJI Fly'ın gönderdiğini aynen görür.",
+          "<strong>DJI RC 2 ile uçuyor ve mikrofonunuz yoksa.</strong> DJI Fly 1.16 ve sonrası mikrofon olmadan yayın başlatmaz; Android uygulaması sanal Bluetooth mikrofonu olabilir. Ayrıntılar: <a href=\"../dji-rc-2-canli-yayin-mikrofon-hatasi-cozumu/\">RC 2 mikrofon hatası çözümü</a>.",
+          "<strong>İzleyicilerle konuşmak istiyorsanız.</strong> Telefon mikrofonunu açın; sesiniz yayında drone'un sesinin yerini alır.",
+          "<strong>Sık sık Instagram'da yayın yapıyorsanız.</strong> Instagram her yayında yeni anahtar verir; telefonda bunun yerine hesabınızı bir kez bağlarsınız."
+        ] }
+      ]
+    },
+    {
+      "id": "computer",
+      "h2": "Bilgisayar ne zaman daha iyi alıcıdır",
+      "blocks": [
+        { "list": [
+          "<strong>İzleyicileriniz TikTok veya Instagram'daysa.</strong> Yatay drone görüntüsü bulanık dolgulu, düzgün bir dikey 1080×1920 görüntüye dönüşür.",
+          "<strong>TikTok hesabınızda yayın anahtarı yoksa.</strong> Bilgisayar drone'u TikTok LIVE Studio için bir kameraya çevirir. Ayrıntılar: <a href=\"../drone-u-bilgisayarin-harici-kamerasi-yapin/\">drone'u web kamerası yapmak</a>.",
+          "<strong>RC-N2 veya RC-N3 kullanıyorsanız.</strong> DJI Fly telefonunuzu kullanır; aynı ağdaki bir dizüstü doğal alıcıdır.",
+          "<strong>Bir etkinlik yayınlıyorsanız.</strong> Büyük önizleme, kayıt, tanılama ve drone'un hazır olduğu bir OBS sahnesi.",
+          "<strong>Hayvan sayıyorsanız.</strong> AI Vision keçi, koyun, sığır ve diğer hayvanları bilgisayarın kendisinde işaretler ve sayar."
+        ] }
+      ]
+    },
+    {
+      "id": "setup",
+      "h2": "Kurulum ikisinde de aynı",
+      "howto": true,
+      "blocks": [
+        { "steps": [
+          { "t": "Stream My Drone'u kurun", "d": "Android telefona ya da iPhone'a Google Play veya App Store'dan, Mac ya da Windows bilgisayara web sitesinden." },
+          { "t": "Aynı ağa bağlanın", "d": "Kumandayı ve alıcıyı aynı Wi-Fi'a bağlayın ya da telefonun hotspot'unu açıp kumandayı ona bağlayın." },
+          { "t": "Adresi DJI Fly'a yazın", "d": "GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP'yi açın ve uygulamanın gösterdiği adresi girin." },
+          { "t": "Platformları seçin ve yayına geçin", "d": "İstediğiniz platformları açın ve yayını başlatın." }
+        ] },
+        { "note": "İkisi de yayını DJI Fly'ın gönderdiğinden daha net yapamaz: RC 2'de 720p, telefonlu RC-N kumandada en fazla 1080p. Bkz. <a href=\"../dji-drone-canli-yayin-720p-kalite/\">yayın neden 720p</a>." }
+      ]
+    },
+    {
+      "id": "both",
+      "h2": "İkisini birden kullanabilir miyim?",
+      "blocks": [
+        { "p": "Evet, farklı uçuşlar için: hızlı açık hava yayınlarında telefon, etkinliklerde ve dikey TikTok yayınlarında bilgisayar. DJI Fly aynı anda tek bir adrese gönderir, bu yüzden her uçuşta bir alıcı seçin. Bulut servisleri, OBS ve HDMI donanımıyla daha geniş karşılaştırma için: <a href=\"../en-iyi-drone-canli-yayin-programi/\">en iyi drone canlı yayın programı</a>." }
+      ]
+    }
+  ],
+  "faq": [
+    { "q": "Sadece telefonla drone canlı yayını yapılır mı?", "a": "Evet. DJI RC 2 ile herhangi bir telefonda Stream My Drone'u çalıştırın ve kumandayı telefonun hotspot'una bağlayın. RC-N2 veya RC-N3'te DJI Fly telefonunuzu kullanır; alıcı olarak ikinci bir telefon gerekir." },
+    { "q": "Bilgisayar telefondan daha iyi kalite verir mi?", "a": "Hayır. İkisi de DJI Fly'dan aynı yayını alır. Telefon değiştirmeden iletir; bilgisayar görüntüyü yeniden düzenleyebilmek için yeniden kodlar, bu da görüntüyü büyütür ama daha detaylı yapmaz." },
+    { "q": "Telefon uygulaması TikTok'a dikey video gönderebilir mi?", "a": "Görüntüyü DJI Fly'ın gönderdiği gibi, genellikle yatay gönderir. Dikey 1080×1920 görüntü için bilgisayar uygulamasını kullanın." },
+    { "q": "Telefon ve bilgisayar için uygulamayı iki kez mi almalıyım?", "a": "Ayrı satın almalardır: telefon uygulaması Google Play ya da App Store'da, bilgisayar uygulaması için Pro ise tek seferlik 4,99 $. İkisi de abonelik değildir." },
+    { "q": "Hangisi daha az pil harcar?", "a": "Telefon yeniden kodlama yapmadığı için uygulama hafiftir, ama aynı zamanda hotspot olan telefon daha hızlı biter. Yarım saatten uzun yayınlar için powerbank alın." }
+  ]
+}

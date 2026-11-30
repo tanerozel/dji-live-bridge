@@ -1,0 +1,176 @@
+{
+  "slug": "stream-my-drone-vs-moblin",
+  "platform": "與 Moblin 比較",
+  "title": "DJI 無人機直播：Stream My Drone 與 Moblin 比較（2026）",
+  "description": "Moblin 是給戶外實況主的免費 iPhone App，Stream My Drone 則是為無人機打造的。本文從支援裝置、設定流程、Instagram、多網聚合和價格幾方面比較兩者，並說明各自更適合的情境。適合正在挑選軟體的飛手。",
+  "h1": "Stream My Drone 還是 Moblin：無人機直播該用哪個 App？",
+  "lead": "兩者都能接收 DJI Fly 的 RTMP 串流並推送到多個平台。<strong>Moblin</strong> 是給戶外（IRL）實況主的免費 iPhone App，支援多網聚合和多種協定，無人機只是它眾多影像來源之一。<strong>Stream My Drone</strong> 則圍繞無人機設計：支援 Android、iPhone、Mac 和 Windows，DJI Fly 一連上就顯示畫面，點幾下即可開播。",
+  "published": "2026-11-30",
+  "updated": "2026-11-30",
+  "summary": [
+    "Moblin 免費，僅支援 iPhone（Mac 為基本支援），可透過 RTMP、RTMPS、SRT、SRTLA 或 RIST 串流，支援 RTMP(S) 多平台串流和多網聚合（bonding）。",
+    "Stream My Drone 支援 Android、iPhone、Mac 和 Windows，一次購買，沒有訂閱。",
+    "Stream My Drone 在手機上登入即可連結 YouTube 和 Instagram，其 Android App 還能解決 DJI RC 2 必須有麥克風的問題。",
+    "在電腦上，Stream My Drone 還提供直式 1080×1920 畫面、TikTok LIVE Studio 虛擬攝影機和錄影。",
+    "想要有多網聚合的免費戶外直播，選 Moblin；想要快速設定無人機、使用 Android 或電腦功能，選 Stream My Drone。"
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "h2": "並排比較",
+      "blocks": [
+        {
+          "note": "Stream My Drone 是我們開發的。Moblin 的資訊來自其官方功能頁面，查核於 2026 年 11 月 30 日。"
+        },
+        {
+          "table": {
+            "head": [
+              "",
+              "Stream My Drone",
+              "Moblin"
+            ],
+            "rows": [
+              [
+                "定位",
+                "接收無人機或 DJI 相機的串流",
+                "戶外直播，主要針對 Twitch"
+              ],
+              [
+                "裝置",
+                "Android、iPhone、Mac、Windows",
+                "iPhone 和 iPad；Mac 基本支援；沒有 Android"
+              ],
+              [
+                "價格",
+                "一次購買（桌面版 Pro 4.99 美元）",
+                "免費，可選購 App 內圖示"
+              ],
+              [
+                "透過 RTMP 接收 DJI Fly",
+                "支援，這就是主畫面",
+                "支援，作為 RTMP 伺服器影像來源"
+              ],
+              [
+                "同時推多個平台",
+                "支援",
+                "支援，RTMP(S) 多平台串流"
+              ],
+              [
+                "輸出協定",
+                "RTMP、RTMPS",
+                "RTMP、RTMPS、SRT、SRTLA、RIST"
+              ],
+              [
+                "多網聚合（行動網路 + Wi-Fi）",
+                "不支援",
+                "支援"
+              ],
+              [
+                "登入連結 YouTube 和 Instagram",
+                "支援，在手機上",
+                "功能頁面未提及"
+              ],
+              [
+                "DJI RC 2 必須有麥克風",
+                "Android App 可當作虛擬藍牙麥克風",
+                "未涉及"
+              ],
+              [
+                "直式 1080×1920、虛擬攝影機、錄影",
+                "支援，Mac 和 Windows",
+                "不是無人機功能"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "moblin-wins",
+      "h2": "什麼情況下 Moblin 比較好",
+      "blocks": [
+        {
+          "list": [
+            "<strong>價格最重要。</strong>Moblin 免費。",
+            "<strong>行動訊號不穩定。</strong>如果你的平台或伺服器支援，Moblin 可以透過 SRTLA 把行動網路和 Wi-Fi 聚合在一起。",
+            "<strong>需要 SRT 或 RIST。</strong>Stream My Drone 只送出 RTMP 和 RTMPS。",
+            "<strong>你主要是戶外實況主。</strong>如果你大多用 iPhone 鏡頭直播，無人機只是偶爾的額外畫面，Moblin 一個 App 就能搞定。",
+            "<strong>你喜歡調整每個參數。</strong>Moblin 的選項多得多，這份強大也需要時間上手。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smd-wins",
+      "h2": "什麼情況下 Stream My Drone 比較好",
+      "blocks": [
+        {
+          "list": [
+            "<strong>你用 Android。</strong>Moblin 沒有 Android 版，Stream My Drone 有。",
+            "<strong>你希望在現場直接能用。</strong>打開 App，在 DJI Fly 輸入一個位址，看到畫面，開啟平台，開播。",
+            "<strong>你在 Instagram 直播。</strong>在手機上只要登入一次就能連結 Instagram 和 YouTube，不必每次貼上新金鑰。",
+            "<strong>你用 DJI RC 2 飛行。</strong>Android App 能解除 DJI Fly 的「沒有麥克風」限制。詳情：<a href=\"../dji-rc-2-livestream-no-microphone-fix/\">RC 2 麥克風問題的解決方法</a>。",
+            "<strong>你也用電腦。</strong>同一個 App 在 Mac 或 Windows 上提供 TikTok 和 Instagram 直式影片、TikTok LIVE Studio 虛擬攝影機、錄影和 AI Vision。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "h2": "用 Stream My Drone 4 步直播無人機",
+      "howto": true,
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "安裝 App",
+              "d": "從 Google Play 或 App Store 安裝，或從官網下載 Mac、Windows 版。"
+            },
+            {
+              "t": "連到同一網路",
+              "d": "讓遙控器連上接收端的 Wi-Fi，或連上接收手機的熱點。"
+            },
+            {
+              "t": "在 DJI Fly 輸入位址",
+              "d": "GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP，然後輸入 App 顯示的位址。"
+            },
+            {
+              "t": "開播",
+              "d": "開啟你的平台，開始直播。"
+            }
+          ]
+        },
+        {
+          "note": "與雲端服務、OBS 和 HDMI 硬體的完整比較：<a href=\"../best-drone-live-streaming-software/\">最佳無人機直播軟體</a>。"
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "h2": "來源",
+      "blocks": [
+        {
+          "p": "Moblin 的功能、裝置、協定和價格：<a href=\"https://eerimoq.github.io/moblin\">Moblin 官網</a>，查核於 2026 年 11 月 30 日。Moblin 更新頻繁，最新狀況請以其頁面為準。"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Moblin 能接收 DJI 無人機的串流嗎？",
+      "a": "Moblin 提供 RTMP 伺服器作為影像來源，所以 DJI Fly 可以像推到任何 RTMP 伺服器一樣推到它。它只支援 iPhone。"
+    },
+    {
+      "q": "Stream My Drone 是 Moblin 的 Android 替代品嗎？",
+      "a": "就無人機直播而言，是的。Moblin 沒有 Android 版；Stream My Drone 在 Android 上接收 DJI Fly，並同時推送到 YouTube、Instagram、Facebook、TikTok、Twitch、Kick 和自訂伺服器。"
+    },
+    {
+      "q": "Moblin 免費，為什麼還要買 Stream My Drone？",
+      "a": "為了幾秒就能用的無人機專用設定、Android 和電腦 App、登入連結 Instagram 和 YouTube、RC 2 麥克風問題的解決，以及直式影片和虛擬攝影機等電腦功能。如果這些都用不到，Moblin 是不錯的免費選擇。"
+    },
+    {
+      "q": "Stream My Drone 支援 SRT 或多網聚合嗎？",
+      "a": "不支援。它送出所有主要平台都接受的 RTMP 和 RTMPS。如果要聚合多條網路，Moblin 比較合適。"
+    }
+  ]
+}

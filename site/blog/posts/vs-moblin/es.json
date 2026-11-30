@@ -1,0 +1,94 @@
+{
+  "slug": "stream-my-drone-o-moblin",
+  "platform": "vs Moblin",
+  "title": "Stream My Drone o Moblin para transmitir un dron DJI en directo (2026)",
+  "description": "Moblin es una app gratuita de iPhone para streamers IRL; Stream My Drone está hecho para el dron. Comparamos dispositivos, configuración, Instagram, bonding y precio.",
+  "h1": "Stream My Drone o Moblin: ¿qué app para tu dron?",
+  "lead": "Los dos pueden recibir el stream RTMP de DJI Fly y enviarlo a varias plataformas. <strong>Moblin</strong> es una app gratuita de iPhone para streamers IRL, con bonding y muchos protocolos, donde el dron es una fuente de vídeo más. <strong>Stream My Drone</strong> está pensado alrededor del dron: funciona en Android, iPhone, Mac y Windows, muestra la imagen en cuanto DJI Fly se conecta y sale en directo con unos pocos toques.",
+  "published": "2026-11-30",
+  "updated": "2026-11-30",
+  "summary": [
+    "Moblin es gratis, solo para iPhone (con soporte básico en Mac) y transmite por RTMP, RTMPS, SRT, SRTLA o RIST, con multistreaming RTMP(S) y unión de conexiones (bonding).",
+    "Stream My Drone funciona en Android, iPhone, Mac y Windows y es un pago único, sin suscripción.",
+    "Stream My Drone conecta YouTube e Instagram en el móvil iniciando sesión, y su app de Android resuelve el micrófono que exige el DJI RC 2.",
+    "En el ordenador, Stream My Drone añade imagen vertical 1080×1920, cámara virtual para TikTok LIVE Studio y grabación.",
+    "Elige Moblin para streaming IRL gratis con bonding; elige Stream My Drone para una configuración rápida del dron, Android o funciones de escritorio."
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "h2": "Cara a cara",
+      "blocks": [
+        { "note": "Nosotros hacemos Stream My Drone. Los datos de Moblin vienen de su propia página de funciones, revisada el 30 de noviembre de 2026." },
+        { "table": {
+          "head": ["", "Stream My Drone", "Moblin"],
+          "rows": [
+            ["Pensado para", "Recibir el stream de un dron o una cámara DJI", "Streaming IRL, sobre todo en Twitch"],
+            ["Dispositivos", "Android, iPhone, Mac, Windows", "iPhone e iPad; soporte básico en Mac; sin Android"],
+            ["Precio", "Pago único (Pro de escritorio 4,99 $)", "Gratis, con iconos opcionales de pago"],
+            ["Recibe DJI Fly por RTMP", "Sí, es la pantalla principal", "Sí, como fuente de vídeo de servidor RTMP"],
+            ["Varias plataformas a la vez", "Sí", "Sí, multistreaming RTMP(S)"],
+            ["Protocolos de salida", "RTMP, RTMPS", "RTMP, RTMPS, SRT, SRTLA, RIST"],
+            ["Bonding (datos móviles + wifi a la vez)", "No", "Sí"],
+            ["Conectar YouTube e Instagram iniciando sesión", "Sí, en el móvil", "No se describe en su página de funciones"],
+            ["Micrófono que exige el DJI RC 2", "La app de Android hace de micrófono Bluetooth virtual", "No lo cubre"],
+            ["Vertical 1080×1920, cámara virtual, grabación", "Sí, en Mac y Windows", "No es una función para drones"]
+          ]
+        } }
+      ]
+    },
+    {
+      "id": "moblin-wins",
+      "h2": "Cuándo es mejor Moblin",
+      "blocks": [
+        { "list": [
+          "<strong>El precio lo es todo.</strong> Moblin es gratis.",
+          "<strong>Tu señal móvil no es fiable.</strong> Moblin puede unir datos móviles y wifi por SRTLA, si tu plataforma o servidor lo acepta.",
+          "<strong>Necesitas SRT o RIST.</strong> Stream My Drone solo envía RTMP y RTMPS.",
+          "<strong>Eres ante todo streamer IRL.</strong> Si transmites sobre todo con la cámara del iPhone y el dron es una fuente ocasional, Moblin lo reúne todo en una app.",
+          "<strong>Te gusta ajustar cada opción.</strong> Moblin ofrece muchas más opciones; esa potencia exige aprender."
+        ] }
+      ]
+    },
+    {
+      "id": "smd-wins",
+      "h2": "Cuándo es mejor Stream My Drone",
+      "blocks": [
+        { "list": [
+          "<strong>Usas Android.</strong> Moblin no tiene app de Android; Stream My Drone sí.",
+          "<strong>Quieres que funcione sin más en el campo.</strong> Abres la app, escribes una dirección en DJI Fly, ves la imagen, activas las plataformas y sales en directo.",
+          "<strong>Transmites en Instagram.</strong> En el móvil conectas Instagram y YouTube una vez iniciando sesión, en lugar de pegar una clave nueva cada vez.",
+          "<strong>Vuelas con un DJI RC 2.</strong> La app de Android quita el bloqueo de «sin micrófono» de DJI Fly. Detalles: <a href=\"../dji-rc-2-transmision-en-directo-sin-microfono/\">la solución del micrófono del RC 2</a>.",
+          "<strong>También usas un ordenador.</strong> La misma app en Mac o Windows añade vídeo vertical para TikTok e Instagram, cámara virtual para TikTok LIVE Studio, grabación y AI Vision."
+        ] }
+      ]
+    },
+    {
+      "id": "setup",
+      "h2": "Transmite un dron con Stream My Drone en 4 pasos",
+      "howto": true,
+      "blocks": [
+        { "steps": [
+          { "t": "Instala la app", "d": "Desde Google Play o el App Store, o para Mac o Windows desde la web." },
+          { "t": "Conéctate a la misma red", "d": "Conecta el control a la wifi del receptor o al punto de acceso del móvil receptor." },
+          { "t": "Escribe la dirección en DJI Fly", "d": "GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP y luego la dirección que muestra la app." },
+          { "t": "Sal en directo", "d": "Activa tus plataformas e inicia la emisión." }
+        ] },
+        { "note": "La comparación más amplia con servicios en la nube, OBS y hardware HDMI: <a href=\"../mejor-software-para-transmitir-en-directo-con-dron/\">el mejor software para transmitir con dron</a>." }
+      ]
+    },
+    {
+      "id": "sources",
+      "h2": "Fuentes",
+      "blocks": [
+        { "p": "Funciones, dispositivos, protocolos y precio de Moblin: <a href=\"https://eerimoq.github.io/moblin\">web de Moblin</a>, revisada el 30 de noviembre de 2026. Moblin cambia a menudo; consulta su página para ver su estado actual." }
+      ]
+    }
+  ],
+  "faq": [
+    { "q": "¿Moblin puede recibir el stream de un dron DJI?", "a": "Moblin incluye un servidor RTMP como fuente de vídeo, así que DJI Fly puede transmitir a él como a cualquier servidor RTMP. Solo funciona en iPhone." },
+    { "q": "¿Es Stream My Drone una alternativa a Moblin para Android?", "a": "Para transmitir con dron, sí. Moblin no tiene app de Android; Stream My Drone recibe DJI Fly en Android y lo envía a la vez a YouTube, Instagram, Facebook, TikTok, Twitch, Kick y servidores propios." },
+    { "q": "¿Por qué pagar por Stream My Drone si Moblin es gratis?", "a": "Por una configuración pensada para el dron que funciona en segundos, apps para Android y ordenador, inicio de sesión en Instagram y YouTube, la solución del micrófono del RC 2 y funciones de escritorio como vídeo vertical y cámara virtual. Si no necesitas nada de eso, Moblin es una buena opción gratuita." },
+    { "q": "¿Stream My Drone admite SRT o bonding?", "a": "No. Envía RTMP y RTMPS, que aceptan todas las grandes plataformas. Para unir varias conexiones, Moblin es mejor herramienta." }
+  ]
+}

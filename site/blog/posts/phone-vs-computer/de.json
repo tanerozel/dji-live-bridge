@@ -1,0 +1,96 @@
+{
+  "slug": "drohnen-livestream-handy-oder-computer",
+  "platform": "Handy oder Computer",
+  "title": "Drohnen-Livestream: Handy oder Computer? Was beide jeweils besser können",
+  "description": "Soll ein Handy oder ein Laptop den Livestream Ihrer DJI-Drohne empfangen? Einrichtung, Qualität, Hochformat, Akku, TikTok und Instagram im Vergleich, mit einer Empfehlung je Situation.",
+  "h1": "Drohnen-Livestream: Soll ein Handy oder ein Computer den Stream empfangen?",
+  "lead": "Nehmen Sie ein <strong>Handy</strong>, wenn Sie im Gelände streamen und die leichteste Ausrüstung wollen: Es leitet das Bild von DJI Fly unverändert an jede Plattform weiter, ohne Laptop und ohne Kabel. Nehmen Sie einen <strong>Computer</strong>, wenn Sie ein Hochformatbild in 9:16 für TikTok und Instagram, eine virtuelle Kamera für TikTok LIVE Studio, eine Aufnahme oder eine große Vorschau brauchen. Stream My Drone läuft auf beiden, mit derselben Einrichtung.",
+  "published": "2026-11-30",
+  "updated": "2026-11-30",
+  "summary": [
+    "Beide empfangen den RTMP-Stream von DJI Fly über dasselbe WLAN oder einen Hotspot und senden ihn gleichzeitig an YouTube, Instagram, Facebook, TikTok, Twitch, Kick und eigene Server.",
+    "Das Handy leitet das Video weiter, ohne es neu zu kodieren: kein zusätzlicher Qualitätsverlust, wenig Wärme, und es passt in die Tasche.",
+    "Der Computer kodiert das Bild neu und kann so ein Hochformat in 1080×1920 mit unscharfer Füllung erzeugen, als virtuelle Kamera dienen und aufnehmen.",
+    "Mit einer DJI RC 2 kann jedes Handy der Empfänger sein. Mit einer RC-N2 oder RC-N3 läuft DJI Fly schon auf Ihrem Handy, empfangen Sie also auf einem zweiten Handy oder einem Computer.",
+    "Auf dem Handy verbinden Sie YouTube und Instagram per Anmeldung; am Computer fügen Sie jede Plattform mit Server-URL und Stream-Schlüssel hinzu."
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "h2": "Handy und Computer im Vergleich",
+      "blocks": [
+        { "table": {
+          "head": ["", "Handy (Android, iPhone)", "Computer (Mac, Windows)"],
+          "rows": [
+            ["Am besten für", "Streamen im Gelände", "Events, Studio, Hochformat"],
+            ["Video", "Weitergeleitet, wie DJI Fly es sendet", "Neu kodiert in 1080×1920, 30 fps, 6 Mbps"],
+            ["Hochformat 9:16 für TikTok und Instagram", "Nein, das Originalbild geht hinaus", "Ja, mit unscharfer Füllung statt schwarzer Balken"],
+            ["Mehrere Plattformen gleichzeitig", "Ja", "Ja"],
+            ["Plattformen verbinden", "Anmeldung bei YouTube und Instagram; Schlüssel für die anderen", "Server-URL und Stream-Schlüssel"],
+            ["Virtuelle Kamera (TikTok LIVE Studio)", "Nein", "Ja"],
+            ["Aufnahme", "Nein", "Ja"],
+            ["Was angezeigt wird", "Bild, empfangene Bitrate, Standbilder", "Bild, Auflösung, Bitrate, Diagnose"],
+            ["Mikrofonpflicht der DJI RC 2", "Die Android-App kann ein virtuelles Bluetooth-Mikrofon sein", "Ein Mikrofon an die Fernsteuerung anschließen"],
+            ["Ihre Stimme in der Übertragung", "Schalter für das Handymikrofon", "Mikrofon in TikTok LIVE Studio oder OBS"],
+            ["Extras", "Automatische Neuverbindung; unter Android läuft es weiter, während Sie eine andere App nutzen", "AI-Vision-Tierzählung, OBS-Szene"],
+            ["Preis", "Einmalkauf", "Kostenloser Download; Pro zum Live-Gehen, einmalig 4,99 $"]
+          ]
+        } }
+      ]
+    },
+    {
+      "id": "phone",
+      "h2": "Wann ein Handy der bessere Empfänger ist",
+      "blocks": [
+        { "list": [
+          "<strong>Sie streamen draußen.</strong> Eine DJI RC 2 verbindet sich mit dem Hotspot des Handys, und das Handy sendet über 4G oder 5G. Mehr müssen Sie nicht tragen.",
+          "<strong>Sie wollen die Originalqualität.</strong> Das Handy kodiert das Video nicht neu; die Zuschauer sehen genau, was DJI Fly sendet.",
+          "<strong>Sie fliegen mit einer DJI RC 2 ohne Mikrofon.</strong> DJI Fly 1.16 und neuer streamt nicht ohne; die Android-App kann ein virtuelles Bluetooth-Mikrofon sein. Mehr dazu: <a href=\"../dji-rc-2-livestream-ohne-mikrofon/\">die Lösung für das RC-2-Mikrofon</a>.",
+          "<strong>Sie wollen mit den Zuschauern sprechen.</strong> Schalten Sie das Handymikrofon ein; Ihre Stimme ersetzt den Ton der Drohne in der Übertragung.",
+          "<strong>Sie streamen oft auf Instagram.</strong> Instagram vergibt für jede Übertragung einen neuen Schlüssel; auf dem Handy verbinden Sie stattdessen einmal Ihr Konto."
+        ] }
+      ]
+    },
+    {
+      "id": "computer",
+      "h2": "Wann ein Computer der bessere Empfänger ist",
+      "blocks": [
+        { "list": [
+          "<strong>Ihr Publikum ist auf TikTok oder Instagram.</strong> Eine Drohnenaufnahme im Querformat wird zu einem sauberen Hochformatbild in 1080×1920 mit unscharfer Füllung.",
+          "<strong>Ihr TikTok-Konto hat keinen Stream-Schlüssel.</strong> Der Computer macht die Drohne zur Kamera für TikTok LIVE Studio. Mehr dazu: <a href=\"../dji-drohne-als-webcam-nutzen/\">die Drohne als Webcam</a>.",
+          "<strong>Sie nutzen eine RC-N2 oder RC-N3.</strong> DJI Fly belegt Ihr Handy, also ist ein Laptop im selben Netz der natürliche Empfänger.",
+          "<strong>Sie produzieren ein Event.</strong> Große Vorschau, Aufnahme, Diagnose und eine OBS-Szene, in der die Drohne schon steckt.",
+          "<strong>Sie zählen Tiere.</strong> AI Vision markiert und zählt Ziegen, Schafe, Rinder und andere Tiere direkt auf dem Computer."
+        ] }
+      ]
+    },
+    {
+      "id": "setup",
+      "h2": "Die Einrichtung ist auf beiden gleich",
+      "howto": true,
+      "blocks": [
+        { "steps": [
+          { "t": "Stream My Drone installieren", "d": "Auf einem Android-Handy oder iPhone über Google Play oder den App Store, auf einem Mac oder Windows-PC über die Website." },
+          { "t": "Ins selbe Netz gehen", "d": "Fernsteuerung und Empfänger ins selbe WLAN bringen, oder den Hotspot des Handys einschalten und die Fernsteuerung damit verbinden." },
+          { "t": "Die Adresse in DJI Fly eintippen", "d": "GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP öffnen und die Adresse aus der App eingeben." },
+          { "t": "Plattformen wählen und live gehen", "d": "Die gewünschten Plattformen einschalten und die Übertragung starten." }
+        ] },
+        { "note": "Keiner von beiden macht den Stream schärfer, als DJI Fly ihn sendet: 720p mit der RC 2, bis zu 1080p mit einer RC-N-Fernsteuerung und Handy. Siehe <a href=\"../dji-drohne-livestream-720p-qualitaet/\">warum der Stream nur 720p hat</a>." }
+      ]
+    },
+    {
+      "id": "both",
+      "h2": "Kann ich beides nutzen?",
+      "blocks": [
+        { "p": "Ja, für verschiedene Flüge: das Handy für schnelle Streams draußen, den Computer für Events und TikTok im Hochformat. DJI Fly sendet immer nur an eine Adresse, wählen Sie also pro Flug einen Empfänger. Den größeren Vergleich mit Cloud-Diensten, OBS und HDMI-Hardware finden Sie unter <a href=\"../beste-drohnen-livestream-software/\">die beste Drohnen-Livestream-Software</a>." }
+      ]
+    }
+  ],
+  "faq": [
+    { "q": "Kann ich eine Drohne nur mit dem Handy live streamen?", "a": "Ja. Mit einer DJI RC 2 lassen Sie Stream My Drone auf einem beliebigen Handy laufen und verbinden die Fernsteuerung mit dessen Hotspot. Mit einer RC-N2 oder RC-N3 nutzt DJI Fly Ihr Handy, Sie brauchen also ein zweites Handy als Empfänger." },
+    { "q": "Liefert ein Computer bessere Qualität als ein Handy?", "a": "Nein. Beide bekommen denselben Stream von DJI Fly. Das Handy leitet ihn unverändert weiter; der Computer kodiert ihn neu, um das Bild umzugestalten. Dadurch wird es größer, aber nicht detailreicher." },
+    { "q": "Kann die Handy-App Hochformat an TikTok senden?", "a": "Sie sendet das Bild so, wie DJI Fly es schickt, meist im Querformat. Für ein Hochformat in 1080×1920 nutzen Sie die Computer-App." },
+    { "q": "Muss ich die App für Handy und Computer zweimal kaufen?", "a": "Es sind getrennte Käufe: die Handy-App bei Google Play oder im App Store, und Pro für die Computer-App, einmalig 4,99 $. Keines davon ist ein Abo." },
+    { "q": "Was braucht weniger Akku?", "a": "Das Handy leitet ohne Neukodierung weiter, die App selbst ist also sparsam; ein Handy, das zugleich Hotspot ist, entlädt sich aber schneller. Nehmen Sie für Streams über eine halbe Stunde eine Powerbank mit." }
+  ]
+}

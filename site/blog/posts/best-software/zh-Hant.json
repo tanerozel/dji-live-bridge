@@ -1,0 +1,247 @@
+{
+  "slug": "best-drone-live-streaming-software",
+  "platform": "最佳無人機直播軟體",
+  "title": "2026 年最佳無人機直播軟體：一份坦白的比較",
+  "description": "只用 DJI Fly、Restream、OBS、HDMI 硬體，還是 Stream My Drone？從價格、Instagram 與 TikTok、手機或電腦以及隱私幾方面比較無人機直播軟體，並說明每種方案最適合的使用情境。",
+  "h1": "無人機直播用什麼軟體最好？",
+  "lead": "對大多數 DJI 飛手來說，最好的無人機直播軟體是一款接收 App：在手機或電腦上接收 DJI Fly 的 RTMP 串流，再同時推送到多個平台。<strong>Stream My Drone</strong> 在 <strong>Android、iPhone、Mac 和 Windows</strong> 上做到這一點，一次付費：沒有訂閱、沒有浮水印，中間也沒有雲端伺服器。雲端服務、OBS 和 HDMI 硬體在少數特定情況下更合適，請見下文。",
+  "published": "2026-11-30",
+  "updated": "2026-11-30",
+  "summary": [
+    "DJI Fly 自己就能串流到一個平台，但只支援一般 RTMP：不支援 Instagram 和 Facebook，沒有預覽，只能推一個目標。",
+    "Stream My Drone 在手機或電腦上接收 DJI Fly 的串流，一次付費即可同時推送到 YouTube、Instagram、Facebook、TikTok、Twitch、Kick 和自訂伺服器。",
+    "Restream 和 Castr 是雲端服務：現場不需要第二台裝置，但超出基本功能就要按月付費，而且影片會經過它們的伺服器。",
+    "OBS 免費又強大，但需要筆電、另外的 RTMP 伺服器和設定時間；比較適合攝影棚而不是戶外。",
+    "HDMI 方案（有 HDMI 輸出的遙控器加擷取卡，或專用設備）適合活動現場，但要花數百美元，而且單靠 DJI RC 2、RC-N2 或 RC-N3 無法使用。"
+  ],
+  "sections": [
+    {
+      "id": "options",
+      "h2": "無人機直播軟體比較",
+      "blocks": [
+        {
+          "note": "Stream My Drone 是我們開發的，所以這是開發者的觀點。我們也會寫出其他工具較好的地方，並附上來源；價格查核於 2026 年 11 月 30 日。"
+        },
+        {
+          "table": {
+            "head": [
+              "方案",
+              "執行於",
+              "價格",
+              "Instagram 與 Facebook",
+              "同時推多個平台",
+              "主要缺點"
+            ],
+            "rows": [
+              [
+                "只用 DJI Fly",
+                "遙控器或操控無人機的手機",
+                "免費",
+                "不支援（僅一般 RTMP）",
+                "不支援",
+                "只有一個目標，沒有預覽"
+              ],
+              [
+                "<strong>Stream My Drone</strong>",
+                "Android、iPhone、Mac、Windows",
+                "一次購買（桌面版 Pro 4.99 美元）",
+                "支援，透過 RTMPS",
+                "支援",
+                "需要同一網路中的第二台裝置"
+              ],
+              [
+                "Restream、Castr（雲端）",
+                "它們的伺服器",
+                "有限制的免費方案，付費方案按月計費",
+                "依方案而定",
+                "支援",
+                "訂閱；影片經過第三方"
+              ],
+              [
+                "OBS Studio",
+                "Mac、Windows、Linux",
+                "免費",
+                "支援",
+                "需要外掛",
+                "需要筆電和另外的 RTMP 伺服器"
+              ],
+              [
+                "HDMI 加擷取卡或編碼器",
+                "額外硬體",
+                "數百美元",
+                "支援",
+                "依設備而定",
+                "只適用有 HDMI 輸出的遙控器"
+              ]
+            ]
+          }
+        },
+        {
+          "p": "也有其他接收 App，例如 Moblin，一款給戶外實況主的免費開源 iPhone App，可以接收 RTMP 串流。它功能強大，但為技術型使用者設計，而且只支援 iPhone。"
+        }
+      ]
+    },
+    {
+      "id": "criteria",
+      "h2": "好的無人機直播軟體應該具備什麼",
+      "blocks": [
+        {
+          "list": [
+            "<strong>適合你的遙控器。</strong>DJI RC 2 這類有螢幕的遙控器需要手機或電腦來接收。使用 RC-N2 或 RC-N3 時，DJI Fly 已經在你的手機上執行，所以接收端必須是第二台裝置。",
+            "<strong>能推到 Instagram 和 Facebook。</strong>兩者都只接受加密的 RTMPS，而 DJI Fly 不會送出 RTMPS。",
+            "<strong>支援直式影片。</strong>TikTok 和 Instagram 是 9:16；橫向的空拍畫面需要重新構圖，而不是加黑邊送出。",
+            "<strong>一次飛行推送到多個平台</strong>，網路短暫中斷後能自動重新連線。",
+            "<strong>不必每月付費。</strong>每月 19 美元的方案一年就是 228 美元。",
+            "<strong>影片留在你手上。</strong>客戶現場、巡檢和私人活動的畫面不應經過第三方伺服器。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "h2": "為什麼我們認為 Stream My Drone 是大多數飛手的最佳選擇",
+      "blocks": [
+        {
+          "list": [
+            "<strong>手機或電腦，由你決定。</strong>Android 和 iPhone App 不用筆電就能搞定外拍；Mac 和 Windows App 負責活動和攝影棚。設定方式相同：在 DJI Fly 輸入一個位址，幾秒內畫面就出現。",
+            "<strong>一場直播涵蓋所有主要平台。</strong>YouTube、Instagram、Facebook、TikTok、Twitch、Kick 以及任何自訂 RTMP 或 RTMPS 伺服器，一起開啟。",
+            "<strong>Instagram 直接可用。</strong>App 以 RTMPS 串流；在手機上只要登入就能連結 YouTube 和 Instagram，不必複製串流金鑰。",
+            "<strong>只付一次。</strong>沒有訂閱、沒有浮水印、沒有頻道數量限制。",
+            "<strong>影片永遠屬於你。</strong>畫面從你的裝置直接送往各平台，從不經過我們的伺服器。串流金鑰保存在系統的安全儲存區。",
+            "<strong>解決 DJI 自己的麻煩。</strong>在 DJI RC 2 上，沒有麥克風 DJI Fly 就不開始直播；Android App 可以當作虛擬藍牙麥克風。各目標在短暫斷線後會重新連線，接收端會顯示實際收到的位元率。",
+            "<strong>電腦版的額外功能。</strong>為 TikTok 和 Instagram 產生帶模糊填滿的直式 1080×1920 畫面、可用於 TikTok LIVE Studio 的虛擬攝影機（不需要串流金鑰）、錄影，以及在你自己電腦上標記並清點動物的 AI Vision。",
+            "<strong>公開開發。</strong>桌面版開源，經過 Apple 簽署與公證，不需要另外安裝任何東西，支援 15 種語言。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "others",
+      "h2": "什麼情況下其他方案比較好",
+      "blocks": [
+        {
+          "list": [
+            "<strong>完全不想帶第二台裝置。</strong>簡單測試的話，DJI Fly 直接推到 YouTube 或 Twitch 就夠了。需要更多功能時，Restream 這類雲端服務可以直接從遙控器接收串流。",
+            "<strong>上傳頻寬弱但平台很多。</strong>雲端轉播只上傳一次再分發；本機 App 每個平台各上傳一次。",
+            "<strong>需要整合聊天室、數據分析或團隊功能。</strong>Restream 和 Castr 有這些功能，Stream My Drone 沒有。",
+            "<strong>製作有圖文包裝的多機位節目。</strong>使用 OBS 或硬體導播機；Stream My Drone 仍然可以把無人機畫面帶進 OBS。",
+            "<strong>想要給 Zoom 或 Teams 用的橫式網路攝影機。</strong>我們的虛擬攝影機是直式 1080×1920，專為 TikTok LIVE Studio 設計。",
+            "<strong>想從手機 App 直接輸出直式影片。</strong>手機會原樣轉送 DJI Fly 傳來的畫面；轉成直式是電腦版的功能。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pick",
+      "h2": "該選哪一個？",
+      "blocks": [
+        {
+          "table": {
+            "head": [
+              "你的情況",
+              "我們的建議"
+            ],
+            "rows": [
+              [
+                "DJI RC 2，在戶外直播",
+                "任何手機上的 Stream My Drone，遙控器連手機熱點"
+              ],
+              [
+                "RC-N2 或 RC-N3 加你的手機",
+                "第二支手機或筆電上的 Stream My Drone"
+              ],
+              [
+                "用無人機做 Instagram 直播",
+                "送出 RTMPS 的 Stream My Drone"
+              ],
+              [
+                "沒有串流金鑰也想上 TikTok",
+                "電腦上的 Stream My Drone，當作 TikTok LIVE Studio 的攝影機"
+              ],
+              [
+                "快速測試 YouTube",
+                "DJI Fly 直接推到 YouTube"
+              ],
+              [
+                "沒有第二台裝置，有每月預算",
+                "Restream 或其他雲端轉播"
+              ],
+              [
+                "多機位活動",
+                "OBS 或硬體導播機，無人機畫面經 Stream My Drone 接入"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "h2": "4 步試用 Stream My Drone",
+      "howto": true,
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "安裝 App",
+              "d": "手機從 Google Play 或 App Store 下載，或下載 Mac 或 Windows 版。"
+            },
+            {
+              "t": "讓兩台裝置在同一網路",
+              "d": "將遙控器和接收端連到同一個 Wi-Fi，或開啟接收手機的熱點。"
+            },
+            {
+              "t": "在 DJI Fly 輸入位址",
+              "d": "在 DJI Fly 開啟 GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP，輸入 App 顯示的位址並開始直播。"
+            },
+            {
+              "t": "選擇平台並開播",
+              "d": "開啟 YouTube、Instagram、TikTok、Facebook、Twitch、Kick 或自訂伺服器，開始直播。"
+            }
+          ]
+        },
+        {
+          "note": "每一步的截圖與解決方法：<a href=\"../how-to-live-stream-from-a-drone/\">如何用無人機直播</a>。"
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "h2": "來源",
+      "blocks": [
+        {
+          "p": "Restream 免費方案（2 個頻道，帶 Restream 品牌標示）：<a href=\"https://support.restream.io/en/articles/9127747-can-i-use-restream-for-free-yes\">Restream 說明中心</a>。DJI Fly 直播限制：<a href=\"https://repair.dji.com/help/content?customId=en-us03400006727&amp;documentType=artical&amp;lang=en&amp;paperDocType=paper&amp;re=US&amp;spaceId=34\">DJI Fly App Livestream Operation Guides</a>。查核於 2026 年 11 月 30 日；方案和價格會變動，請查看最新頁面。"
+        },
+        {
+          "p": "相關文章：<a href=\"../dji-live-bridge-vs-restream/\">Stream My Drone 與 Restream 比較</a>、<a href=\"../stream-a-dji-drone-to-multiple-platforms-at-once/\">無人機多平台同時直播</a>、<a href=\"../dji-drone-to-obs-without-nginx/\">不裝 nginx 把無人機接入 OBS</a> 和 <a href=\"../dji-rc-2-livestream-no-microphone-fix/\">RC 2 麥克風問題的解決方法</a>。"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "DJI 無人機直播用什麼 App 最好？",
+      "a": "對大多數飛手來說，是 Stream My Drone 這樣的接收 App：它在手機或電腦上接收 DJI Fly 的串流，一次付費即可同時推送到 YouTube、Instagram、Facebook、TikTok、Twitch 和 Kick。如果無法攜帶第二台裝置，雲端服務比較合適。"
+    },
+    {
+      "q": "有免費的無人機直播軟體嗎？",
+      "a": "DJI Fly 內建的 RTMP 和 OBS 是免費的，Restream 也有帶品牌標示、2 個頻道的免費方案。Mac 和 Windows 版 Stream My Drone 可免費下載，用於預覽、錄影和 AI Vision；開播需要 Pro，一次付費 4.99 美元。"
+    },
+    {
+      "q": "能用無人機做 Instagram 直播嗎？",
+      "a": "只用 DJI Fly 不行，因為 Instagram 只接受 RTMPS。把 DJI Fly 的串流送到 Stream My Drone，它會透過 RTMPS 轉送到 Instagram。"
+    },
+    {
+      "q": "無人機直播需要電腦嗎？",
+      "a": "不需要。Android 手機或 iPhone 上的 Stream My Drone 就能接收串流並送到你的平台。用電腦則多了直式影片和虛擬攝影機。"
+    },
+    {
+      "q": "Stream My Drone 比 Restream 好嗎？",
+      "a": "如果你想要沒有訂閱、沒有浮水印，並且需要 Instagram 和直式影片，那麼是的。如果你不想用第二台裝置、上傳頻寬弱，或需要整合聊天室和數據分析，Restream 比較合適。兩者也可以一起用。"
+    },
+    {
+      "q": "Stream My Drone 能用於 DJI 無人機以外的相機嗎？",
+      "a": "它接收標準 RTMP 串流，所以也適用於透過 DJI Mimo 直播的 DJI Osmo Action、Osmo Pocket 和 Osmo 360，以及其他能送出 RTMP 的裝置。"
+    }
+  ]
+}

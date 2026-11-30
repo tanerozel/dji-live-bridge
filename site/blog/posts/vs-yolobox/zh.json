@@ -1,0 +1,179 @@
+{
+  "slug": "yolobox-vs-phone-for-drone-live-streaming",
+  "platform": "YoloBox 还是手机",
+  "title": "无人机直播用 YoloBox 还是手机？专用硬件值不值得买",
+  "description": "YoloBox 要一千多美元，手机应用只要几美元。本文说明两者在 DJI 无人机直播中各能做什么、什么情况下专用盒子值得买，以及为什么它无法让无人机画面更清晰，帮你在预算和需求之间做出选择。另附手机直播的设置步骤。一读就懂。",
+  "h1": "YoloBox 还是手机：无人机直播到底需要什么？",
+  "lead": "<strong>YoloBox</strong> 是集屏幕、电池、机位切换和图文包装于一体的直播设备，当无人机是活动现场多个机位之一时最能发挥作用。如果只是直播一台 DJI 无人机，<strong>装有 Stream My Drone 的手机</strong>就能以极小的成本完成同样的工作，因为无人机直播画面的上限由 DJI Fly 决定，而不是由接收设备决定。",
+  "published": "2026-11-30",
+  "updated": "2026-11-30",
+  "summary": [
+    "YoloBox Ultra 在美国零售商的售价约 1,600 美元（2026 年 11 月）；Stream My Drone 只是在你随身手机上一次性购买的应用。",
+    "无论谁来接收，DJI Fly 都以 720p 或 1080p、1–5 Mbps 推流。支持 4K 的盒子也无法添加无人机推流里本来没有的细节。",
+    "YoloBox 的价值在于多机位：多画面布局、图文包装、切换，以及内置屏幕和电池。",
+    "DJI RC 2、RC-N2 和 RC-N3 没有 HDMI 接口，无法用线连接任何 HDMI 设备；这需要 DJI RC Pro 这类遥控器。",
+    "Stream My Drone 把 DJI Fly 的画面原样同时推送到 YouTube、Instagram、Facebook、TikTok、Twitch 和 Kick。"
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "h2": "YoloBox 与手机对比",
+      "blocks": [
+        {
+          "note": "Stream My Drone 是我们开发的。YoloBox 的功能来自 YoloLiv 的无人机页面，价格来自美国零售商，均核实于 2026 年 11 月 30 日。"
+        },
+        {
+          "table": {
+            "head": [
+              "",
+              "YoloBox（Ultra）",
+              "装有 Stream My Drone 的手机"
+            ],
+            "rows": [
+              [
+                "价格",
+                "约 1,600 美元",
+                "应用一次性购买"
+              ],
+              [
+                "需要携带",
+                "盒子，外加线缆或网络设备",
+                "你已有的手机"
+              ],
+              [
+                "无人机画面",
+                "DJI Fly 发出的：720p 或 1080p，1–5 Mbps",
+                "同样的画面，原样转发"
+              ],
+              [
+                "多机位与切换",
+                "支持，带多画面布局",
+                "不支持，只有无人机"
+              ],
+              [
+                "图文包装与叠加",
+                "支持",
+                "不支持"
+              ],
+              [
+                "同时推多个平台",
+                "支持：YouTube、Facebook、Twitch、自定义 RTMP 或 SRT",
+                "支持：YouTube、Instagram、Facebook、TikTok、Twitch、Kick、自定义"
+              ],
+              [
+                "屏幕与电池",
+                "内置屏幕；据 YoloLiv 称电池最长 6 小时",
+                "手机屏幕；带上充电宝"
+              ],
+              [
+                "录制",
+                "支持，摄像机输入最高 4K",
+                "不支持（电脑版可录制）"
+              ],
+              [
+                "DJI RC 2 必须有麦克风",
+                "未涉及",
+                "Android 应用可作虚拟蓝牙麦克风"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "h2": "更好的盒子不等于更清晰的无人机画面",
+      "blocks": [
+        {
+          "p": "直播画面由 DJI Fly 自己编码：DJI RC 2 和 RC Pro 2 为 720p，RC-N 遥控器加手机最高 1080p，码率 1–5 Mbps。无论接收这路推流的是手机、笔记本还是 YoloBox，起点都是同一个画面。能从 HDMI 摄像机录 4K 的盒子，也无法把无人机的网络推流变成 4K。详情：<a href=\"../dji-drone-live-stream-720p-quality/\">为什么 DJI 直播只有 720p</a>。"
+        }
+      ]
+    },
+    {
+      "id": "yolobox-wins",
+      "h2": "什么时候值得买 YoloBox",
+      "blocks": [
+        {
+          "list": [
+            "<strong>无人机是多个机位之一。</strong>婚礼、比赛或演唱会有地面机位，需要切换镜头、同时展示多个画面。",
+            "<strong>需要图文包装。</strong>台标、字幕条和比分直接在设备里加到直播上。",
+            "<strong>想要一台接活专用的设备。</strong>只做直播的盒子，有自己的屏幕和电池，不会来电话或弹通知。",
+            "<strong>你用带 HDMI 的遥控器飞行。</strong>DJI RC Pro 这类有 HDMI 输出的遥控器可以用线连接盒子；RC 2、RC-N2 和 RC-N3 不行。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phone-wins",
+      "h2": "什么时候手机就够了",
+      "blocks": [
+        {
+          "list": [
+            "<strong>只直播无人机。</strong>没有其他机位可切换时，盒子只增加重量，不提升画质。",
+            "<strong>预算有限。</strong>应用的价格只是直播盒子的零头，而且没有订阅。",
+            "<strong>想轻装出行。</strong>DJI RC 2 连上手机热点，手机通过 4G 或 5G 上传，这就是全部配置。",
+            "<strong>在 Instagram 或 TikTok 直播。</strong>手机版以 RTMPS 推到 Instagram，电脑版可生成竖屏 9:16 画面和 TikTok LIVE Studio 摄像头。",
+            "<strong>用 DJI RC 2 飞行。</strong>Android 应用还能解决 DJI Fly 必须有麦克风的问题。详情：<a href=\"../dji-rc-2-livestream-no-microphone-fix/\">RC 2 麦克风问题的解决办法</a>。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "h2": "4 步用手机直播无人机",
+      "howto": true,
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "安装 Stream My Drone",
+              "d": "从 Google Play 或 App Store 安装。"
+            },
+            {
+              "t": "连到同一网络",
+              "d": "打开手机热点让遥控器连上，或让两者连同一个 Wi-Fi。"
+            },
+            {
+              "t": "在 DJI Fly 中输入地址",
+              "d": "GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP，然后输入应用显示的地址。"
+            },
+            {
+              "t": "开播",
+              "d": "打开你的平台，开始直播。"
+            }
+          ]
+        },
+        {
+          "note": "手机还是笔记本？请看<a href=\"../drone-live-streaming-phone-or-computer/\">哪种接收端适合你</a>；云服务和 OBS 的对比请看<a href=\"../best-drone-live-streaming-software/\">最佳无人机直播软件</a>。"
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "h2": "来源",
+      "blocks": [
+        {
+          "p": "YoloBox 无人机功能：<a href=\"https://www.yololiv.com/drone\">YoloLiv 无人机页面</a>。YoloBox Ultra 价格：<a href=\"https://www.sweetwater.com/store/detail/YOLOULTRA\">Sweetwater</a>；价格因零售商和地区而异。DJI Fly 直播限制：<a href=\"https://repair.dji.com/help/content?customId=en-us03400006727&amp;documentType=artical&amp;lang=en&amp;paperDocType=paper&amp;re=US&amp;spaceId=34\">DJI Fly App Livestream Operation Guides</a>。均核实于 2026 年 11 月 30 日。"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "无人机直播值得买 YoloBox 吗？",
+      "a": "如果无人机是多个机位之一，并且需要切换和图文包装，值得。只直播无人机的话，画质由 DJI Fly 决定，手机应用给观众的画面是一样的。"
+    },
+    {
+      "q": "YoloBox 能让无人机直播变成 4K 吗？",
+      "a": "不能。DJI Fly 最高推 1080p，在 DJI RC 2 和 RC Pro 2 上只有 720p。盒子接收这路推流，无法提高它的分辨率。"
+    },
+    {
+      "q": "DJI RC 2 能用 HDMI 连接 YoloBox 吗？",
+      "a": "不能。DJI RC 2、RC-N2 和 RC-N3 都没有 HDMI 接口。DJI RC Pro 等遥控器才有 HDMI 输出。"
+    },
+    {
+      "q": "无人机直播最便宜的方法是什么？",
+      "a": "DJI Fly 可以免费直接推流到 YouTube，但只能推一个平台，没有预览。需要 Instagram、多平台同时推流和预览时，在手机上加一个 Stream My Drone 这样的接收应用。"
+    }
+  ]
+}

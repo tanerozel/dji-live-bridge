@@ -1,0 +1,247 @@
+{
+  "slug": "best-drone-live-streaming-software",
+  "platform": "おすすめのドローン配信ソフト",
+  "title": "2026年のドローンライブ配信ソフトおすすめ：正直な比較",
+  "description": "DJI Fly単体、Restream、OBS、HDMI機器、それともStream My Drone？ドローンのライブ配信ソフトを価格、InstagramとTikTok、スマホかパソコンか、プライバシーで比較します。それぞれが向く場面も紹介します。",
+  "h1": "ドローンのライブ配信に一番おすすめのソフトは？",
+  "lead": "多くのDJIパイロットにとって最適なライブ配信ソフトは、DJI FlyのRTMP映像をスマホやパソコンで受け取り、複数のプラットフォームへ同時に送る受信アプリです。<strong>Stream My Drone</strong>は<strong>Android、iPhone、Mac、Windows</strong>でこれを買い切りで実現します。サブスクなし、透かしなし、途中にクラウドサーバーもありません。クラウドサービス、OBS、HDMI機器が向いているのは、下に挙げるいくつかの場面です。",
+  "published": "2026-11-30",
+  "updated": "2026-11-30",
+  "summary": [
+    "DJI Flyは単体でも1つのプラットフォームに配信できますが、通常のRTMPだけです。Instagram、Facebook、プレビューには対応せず、配信先は1つです。",
+    "Stream My DroneはDJI Flyの映像をスマホやパソコンで受け取り、YouTube、Instagram、Facebook、TikTok、Twitch、Kick、独自サーバーへ買い切りで同時配信します。",
+    "RestreamやCastrはクラウドサービスです。現場に2台目の端末は要りませんが、基本機能を超えると月額料金がかかり、映像は相手のサーバーを通ります。",
+    "OBSは無料で高機能ですが、ノートパソコン、別のRTMPサーバー、設定の手間が必要です。現場よりスタジオ向きです。",
+    "HDMIを使う方法（HDMI出力付き送信機とキャプチャーカード、または専用機器）はイベント向きですが、数百ドルかかり、DJI RC 2、RC-N2、RC-N3だけでは使えません。"
+  ],
+  "sections": [
+    {
+      "id": "options",
+      "h2": "ドローンライブ配信ソフトの比較",
+      "blocks": [
+        {
+          "note": "Stream My Droneは私たちが開発しているため、これは開発元の視点です。他のツールが優れている点も書き、出典を載せています。価格は2026年11月30日に確認しました。"
+        },
+        {
+          "table": {
+            "head": [
+              "選択肢",
+              "動作環境",
+              "価格",
+              "InstagramとFacebook",
+              "複数プラットフォーム同時配信",
+              "主な弱点"
+            ],
+            "rows": [
+              [
+                "DJI Fly単体",
+                "送信機、またはドローンを操縦するスマホ",
+                "無料",
+                "不可（通常のRTMPのみ）",
+                "不可",
+                "配信先は1つ、プレビューなし"
+              ],
+              [
+                "<strong>Stream My Drone</strong>",
+                "Android、iPhone、Mac、Windows",
+                "買い切り（パソコン版Pro 4.99ドル）",
+                "可、RTMPSで送信",
+                "可",
+                "同じネットワークに2台目の端末が必要"
+              ],
+              [
+                "Restream、Castr（クラウド）",
+                "各社のサーバー",
+                "制限付き無料プラン、有料プランは月額",
+                "プランによる",
+                "可",
+                "サブスク。映像が第三者を通る"
+              ],
+              [
+                "OBS Studio",
+                "Mac、Windows、Linux",
+                "無料",
+                "可",
+                "プラグインが必要",
+                "ノートパソコンと別のRTMPサーバーが必要"
+              ],
+              [
+                "HDMI＋キャプチャーカードやエンコーダー",
+                "追加の機器",
+                "数百ドル",
+                "可",
+                "機器による",
+                "HDMI出力付きの送信機のみ"
+              ]
+            ]
+          }
+        },
+        {
+          "p": "ほかにも受信アプリはあります。たとえばMoblinはIRL配信者向けの無料オープンソースのiPhoneアプリで、RTMP映像を受け取れます。高機能ですが技術に詳しい人向けで、iPhone専用です。"
+        }
+      ]
+    },
+    {
+      "id": "criteria",
+      "h2": "良いドローン配信ソフトの条件",
+      "blocks": [
+        {
+          "list": [
+            "<strong>手持ちの送信機に合うこと。</strong>DJI RC 2のような画面付き送信機では、受信用にスマホかパソコンが必要です。RC-N2やRC-N3ではDJI Flyがすでにスマホで動いているので、受信側は2台目の端末になります。",
+            "<strong>InstagramとFacebookに届くこと。</strong>どちらも暗号化されたRTMPSしか受け付けず、DJI Flyはそれを送りません。",
+            "<strong>縦型動画に対応すること。</strong>TikTokとInstagramは9:16です。横長のドローン映像は黒帯で送るのではなく、組み直す必要があります。",
+            "<strong>1回のフライトを複数のプラットフォームに送れること</strong>、そして短い回線切れのあと自動で再接続すること。",
+            "<strong>毎月お金がかからないこと。</strong>月19ドルのプランは年間228ドルになります。",
+            "<strong>映像を自分の手元に置けること。</strong>顧客の現場、点検、プライベートなイベントの映像は第三者のサーバーを通すべきではありません。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "h2": "Stream My Droneが多くのパイロットにとって最適だと考える理由",
+      "blocks": [
+        {
+          "list": [
+            "<strong>スマホでもパソコンでも。</strong>AndroidとiPhoneのアプリはノートパソコンなしで現場をカバーし、MacとWindowsのアプリはイベントやスタジオをカバーします。設定は同じで、DJI Flyにアドレスを1つ入力すれば数秒で映像が届きます。",
+            "<strong>主要プラットフォームを1回の配信で。</strong>YouTube、Instagram、Facebook、TikTok、Twitch、Kick、任意のRTMP／RTMPSサーバーをまとめてオンにできます。",
+            "<strong>Instagramもそのまま使える。</strong>アプリはRTMPSで送信し、スマホ版ではストリームキーをコピーせず、ログインするだけでYouTubeとInstagramをつなげます。",
+            "<strong>支払いは一度だけ。</strong>サブスクなし、透かしなし、チャンネル数の制限なし。",
+            "<strong>映像はあなたのもの。</strong>映像は端末から各プラットフォームへ直接送られ、私たちのサーバーを通ることはありません。ストリームキーはシステムの安全な保管場所に保存されます。",
+            "<strong>DJI側のつまずきも解消。</strong>DJI RC 2ではマイクがないとDJI Flyが配信を始めませんが、Androidアプリが仮想Bluetoothマイクになれます。配信先は短い切断のあと再接続し、受信側は実際に届いているビットレートを表示します。",
+            "<strong>パソコン版の追加機能。</strong>TikTokとInstagram向けのぼかし背景付き縦型1080×1920映像、TikTok LIVE Studio用の仮想カメラ（ストリームキー不要）、録画、そして自分のパソコン上で動物に印を付けて数えるAI Vision。",
+            "<strong>オープンに開発。</strong>パソコン版はオープンソースで、Appleの署名と公証を受けており、追加のインストールは不要、15言語に対応しています。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "others",
+      "h2": "ほかの選択肢が向いている場合",
+      "blocks": [
+        {
+          "list": [
+            "<strong>2台目の端末をまったく使いたくない。</strong>ちょっとした試しならDJI FlyからYouTubeやTwitchへ直接で十分です。それ以上なら、Restreamのようなクラウドサービスが送信機から直接映像を受け取ります。",
+            "<strong>上り回線が弱く、配信先が多い。</strong>クラウドの中継は1回アップロードして分配し、ローカルアプリはプラットフォームごとにアップロードします。",
+            "<strong>チャットの統合、分析、チーム機能が必要。</strong>RestreamやCastrにはありますが、Stream My Droneにはありません。",
+            "<strong>グラフィック付きのマルチカメラ番組を作る。</strong>OBSやハードウェアスイッチャーを使いましょう。ドローン映像はStream My DroneでOBSに取り込めます。",
+            "<strong>ZoomやTeams用に横長のWebカメラがほしい。</strong>私たちの仮想カメラは縦型1080×1920で、TikTok LIVE Studio向けです。",
+            "<strong>スマホアプリから縦型動画を出したい。</strong>スマホはDJI Flyが送ったままの映像を転送します。縦型への変換はパソコン版の機能です。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pick",
+      "h2": "どれを使うべき？",
+      "blocks": [
+        {
+          "table": {
+            "head": [
+              "あなたの状況",
+              "おすすめ"
+            ],
+            "rows": [
+              [
+                "DJI RC 2で現場から配信",
+                "どのスマホでもStream My Drone。送信機はスマホのテザリングに接続"
+              ],
+              [
+                "RC-N2またはRC-N3とスマホ",
+                "2台目のスマホかノートパソコンでStream My Drone"
+              ],
+              [
+                "ドローンからInstagramライブ",
+                "RTMPSで送るStream My Drone"
+              ],
+              [
+                "ストリームキーなしでTikTok",
+                "パソコンのStream My Droneを、TikTok LIVE Studioのカメラとして"
+              ],
+              [
+                "YouTubeで手早くテスト",
+                "DJI FlyからYouTubeへ直接"
+              ],
+              [
+                "2台目の端末なし、月額予算あり",
+                "Restreamなどのクラウド中継"
+              ],
+              [
+                "マルチカメラのイベント",
+                "OBSやハードウェアスイッチャー。ドローンはStream My Droneで取り込む"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "h2": "4ステップでStream My Droneを試す",
+      "howto": true,
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "アプリをインストール",
+              "d": "スマホならGoogle PlayかApp Storeから、MacやWindowsならダウンロードして入手します。"
+            },
+            {
+              "t": "2台を同じネットワークに",
+              "d": "送信機と受信側を同じWi-Fiにつなぐか、受信するスマホのテザリングをオンにします。"
+            },
+            {
+              "t": "DJI Flyにアドレスを入力",
+              "d": "DJI FlyでGO FLY → ••• → Transmission → Live Streaming Platforms → RTMPを開き、アプリに表示されたアドレスを入力してライブ配信を開始します。"
+            },
+            {
+              "t": "配信先を選んでライブ開始",
+              "d": "YouTube、Instagram、TikTok、Facebook、Twitch、Kick、または独自サーバーをオンにして配信を始めます。"
+            }
+          ]
+        },
+        {
+          "note": "各ステップのスクリーンショットと対処法：<a href=\"../how-to-live-stream-from-a-drone/\">ドローンでライブ配信する方法</a>。"
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "h2": "出典",
+      "blocks": [
+        {
+          "p": "Restreamの無料プラン（2チャンネル、Restreamのロゴ表示）：<a href=\"https://support.restream.io/en/articles/9127747-can-i-use-restream-for-free-yes\">Restreamサポート</a>。DJI Flyのライブ配信の制限：<a href=\"https://repair.dji.com/help/content?customId=en-us03400006727&amp;documentType=artical&amp;lang=en&amp;paperDocType=paper&amp;re=US&amp;spaceId=34\">DJI Fly App Livestream Operation Guides</a>。2026年11月30日に確認。プランや価格は変わるため、最新のページを確認してください。"
+        },
+        {
+          "p": "関連記事：<a href=\"../dji-live-bridge-vs-restream/\">Stream My DroneとRestreamの比較</a>、<a href=\"../stream-a-dji-drone-to-multiple-platforms-at-once/\">ドローンを複数のプラットフォームに同時配信</a>、<a href=\"../dji-drone-to-obs-without-nginx/\">nginxなしでドローンをOBSに</a>、<a href=\"../dji-rc-2-livestream-no-microphone-fix/\">RC 2のマイク問題の解決法</a>。"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "DJIドローンのライブ配信に一番おすすめのアプリは？",
+      "a": "多くのパイロットには、Stream My Droneのような受信アプリです。DJI Flyの映像をスマホやパソコンで受け取り、YouTube、Instagram、Facebook、TikTok、Twitch、Kickへ買い切りで同時配信します。2台目の端末を持っていけないならクラウドサービスが向いています。"
+    },
+    {
+      "q": "無料のドローン配信ソフトはありますか？",
+      "a": "DJI Fly内蔵のRTMPとOBSは無料で、Restreamにもロゴ表示と2チャンネルの無料プランがあります。Mac／Windows版のStream My Droneはプレビュー、録画、AI Visionまで無料でダウンロードして使え、ライブ配信には買い切り4.99ドルのProが必要です。"
+    },
+    {
+      "q": "ドローンでInstagramライブはできますか？",
+      "a": "DJI Fly単体ではできません。InstagramはRTMPSしか受け付けないためです。DJI Flyの映像をStream My Droneに送れば、RTMPSでInstagramに転送します。"
+    },
+    {
+      "q": "ドローンのライブ配信にパソコンは必要ですか？",
+      "a": "いいえ。AndroidスマホやiPhoneのStream My Droneが映像を受け取り、各プラットフォームに送ります。パソコンを使うと縦型動画と仮想カメラが加わります。"
+    },
+    {
+      "q": "Stream My DroneはRestreamより優れていますか？",
+      "a": "サブスクや透かしなしで、Instagramと縦型動画を使いたいなら、はい。2台目の端末を使いたくない、上り回線が弱い、チャットや分析を統合したいならRestreamが向いています。両方を組み合わせることもできます。"
+    },
+    {
+      "q": "Stream My DroneはDJIドローン以外のカメラでも使えますか？",
+      "a": "標準的なRTMP映像を受け取るので、DJI Mimoから配信するDJI Osmo Action、Osmo Pocket、Osmo 360や、RTMPを送れるほかの機器でも使えます。"
+    }
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "slug": "diretta-drone-telefono-o-computer",
+  "platform": "Telefono o computer",
+  "title": "Diretta con il drone: telefono o computer? Cosa fa meglio ciascuno",
+  "description": "Ricevere la diretta del drone DJI su un telefono o su un portatile? Configurazione, qualità, video verticale, batteria, TikTok e Instagram a confronto, con una scelta per ogni caso.",
+  "h1": "Diretta con il drone: lo stream deve riceverlo un telefono o un computer?",
+  "lead": "Usa un <strong>telefono</strong> se trasmetti sul campo e vuoi l’attrezzatura più leggera: inoltra l’immagine di DJI Fly senza modificarla a ogni piattaforma, senza portatile né cavi. Usa un <strong>computer</strong> se ti serve un’immagine verticale 9:16 per TikTok e Instagram, una videocamera virtuale per TikTok LIVE Studio, la registrazione o un’anteprima grande. Stream My Drone funziona su entrambi, con la stessa configurazione.",
+  "published": "2026-11-30",
+  "updated": "2026-11-30",
+  "summary": [
+    "Entrambi ricevono lo stream RTMP di DJI Fly sullo stesso Wi-Fi o hotspot e lo inviano insieme a YouTube, Instagram, Facebook, TikTok, Twitch, Kick e server personalizzati.",
+    "Il telefono inoltra il video senza ricodificarlo: nessuna perdita di qualità in più, poco calore e sta in tasca.",
+    "Il computer ricodifica l’immagine, quindi può creare un fotogramma verticale 1080×1920 con riempimento sfocato, fare da videocamera virtuale e registrare.",
+    "Con un DJI RC 2 qualsiasi telefono può ricevere. Con un RC-N2 o RC-N3 DJI Fly gira già sul tuo telefono, quindi ricevi su un secondo telefono o su un computer.",
+    "Sul telefono colleghi YouTube e Instagram con l’accesso; sul computer aggiungi ogni piattaforma con URL del server e chiave di streaming."
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "h2": "Telefono e computer a confronto",
+      "blocks": [
+        {
+          "table": {
+            "head": [
+              "",
+              "Telefono (Android, iPhone)",
+              "Computer (Mac, Windows)"
+            ],
+            "rows": [
+              [
+                "Ideale per",
+                "Dirette sul campo",
+                "Eventi, studio, video verticale"
+              ],
+              [
+                "Video",
+                "Inoltrato come lo invia DJI Fly",
+                "Ricodificato a 1080×1920, 30 fps, 6 Mbps"
+              ],
+              [
+                "Verticale 9:16 per TikTok e Instagram",
+                "No, esce il fotogramma originale",
+                "Sì, con riempimento sfocato invece delle bande nere"
+              ],
+              [
+                "Più piattaforme insieme",
+                "Sì",
+                "Sì"
+              ],
+              [
+                "Collegare le piattaforme",
+                "Accesso a YouTube e Instagram; chiave per le altre",
+                "URL del server e chiave di streaming"
+              ],
+              [
+                "Videocamera virtuale (TikTok LIVE Studio)",
+                "No",
+                "Sì"
+              ],
+              [
+                "Registrazione",
+                "No",
+                "Sì"
+              ],
+              [
+                "Cosa mostra",
+                "Immagine, bitrate ricevuto, blocchi",
+                "Immagine, risoluzione, bitrate, diagnostica"
+              ],
+              [
+                "Microfono richiesto dal DJI RC 2",
+                "L’app Android può fare da microfono Bluetooth virtuale",
+                "Collegare un microfono al radiocomando"
+              ],
+              [
+                "La tua voce in diretta",
+                "Interruttore del microfono del telefono",
+                "Microfono in TikTok LIVE Studio o OBS"
+              ],
+              [
+                "Extra",
+                "Riconnessione automatica; su Android continua mentre usi un’altra app",
+                "Conteggio animali con AI Vision, scena OBS"
+              ],
+              [
+                "Prezzo",
+                "Acquisto una tantum",
+                "Download gratuito; Pro per andare in diretta, 4,99 $ una tantum"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "h2": "Quando conviene ricevere sul telefono",
+      "blocks": [
+        {
+          "list": [
+            "<strong>Trasmetti all’aperto.</strong> Il DJI RC 2 si collega all’hotspot del telefono e il telefono invia lo stream in 4G o 5G. Nient’altro da portare.",
+            "<strong>Vuoi la qualità originale.</strong> Il telefono non ricodifica il video: gli spettatori vedono esattamente ciò che invia DJI Fly.",
+            "<strong>Voli con un DJI RC 2 e non hai un microfono.</strong> DJI Fly 1.16 e successivi non trasmettono senza; l’app Android può fare da microfono Bluetooth virtuale. Dettagli: <a href=\"../dji-rc-2-diretta-senza-microfono/\">la soluzione per il microfono dell’RC 2</a>.",
+            "<strong>Vuoi parlare con gli spettatori.</strong> Attiva il microfono del telefono e la tua voce sostituisce l’audio del drone nella diretta.",
+            "<strong>Trasmetti spesso su Instagram.</strong> Instagram dà una chiave nuova a ogni diretta; sul telefono colleghi invece il tuo account una volta sola."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "computer",
+      "h2": "Quando conviene ricevere sul computer",
+      "blocks": [
+        {
+          "list": [
+            "<strong>Il tuo pubblico è su TikTok o Instagram.</strong> Un’inquadratura orizzontale del drone diventa una vera immagine verticale 1080×1920 con riempimento sfocato.",
+            "<strong>Il tuo account TikTok non ha la chiave di streaming.</strong> Il computer trasforma il drone in una videocamera per TikTok LIVE Studio. Dettagli: <a href=\"../usare-il-drone-dji-come-webcam/\">il drone come webcam</a>.",
+            "<strong>Usi un RC-N2 o RC-N3.</strong> DJI Fly occupa il tuo telefono, quindi un portatile sulla stessa rete è il ricevitore naturale.",
+            "<strong>Produci un evento.</strong> Anteprima grande, registrazione, diagnostica e una scena OBS con il drone già dentro.",
+            "<strong>Conti il bestiame.</strong> AI Vision segna e conta capre, pecore, bovini e altri animali sul computer stesso."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "h2": "La configurazione è la stessa su entrambi",
+      "howto": true,
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "Installa Stream My Drone",
+              "d": "Su un telefono Android o un iPhone da Google Play o dall’App Store, su un Mac o un PC Windows dal sito."
+            },
+            {
+              "t": "Collegati alla stessa rete",
+              "d": "Metti radiocomando e ricevitore sullo stesso Wi-Fi, oppure attiva l’hotspot del telefono e collegaci il radiocomando."
+            },
+            {
+              "t": "Scrivi l’indirizzo in DJI Fly",
+              "d": "Apri GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP e inserisci l’indirizzo mostrato dall’app."
+            },
+            {
+              "t": "Scegli le piattaforme e vai in diretta",
+              "d": "Attiva le piattaforme che vuoi e avvia la trasmissione."
+            }
+          ]
+        },
+        {
+          "note": "Nessuno dei due può rendere lo stream più nitido di quanto lo invii DJI Fly: 720p con l’RC 2, fino a 1080p con un radiocomando RC-N e un telefono. Vedi <a href=\"../diretta-drone-dji-720p-qualita/\">perché la diretta è a 720p</a>."
+        }
+      ]
+    },
+    {
+      "id": "both",
+      "h2": "Posso usarli entrambi?",
+      "blocks": [
+        {
+          "p": "Sì, per voli diversi: il telefono per dirette veloci all’aperto, il computer per eventi e dirette verticali su TikTok. DJI Fly invia a un solo indirizzo alla volta, quindi scegli un ricevitore per volo. Per il confronto più ampio con servizi cloud, OBS e hardware HDMI, vedi <a href=\"../miglior-software-per-dirette-con-il-drone/\">il miglior software per dirette con il drone</a>."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Posso fare una diretta con il drone usando solo il telefono?",
+      "a": "Sì. Con un DJI RC 2 apri Stream My Drone su qualsiasi telefono e collega il radiocomando al suo hotspot. Con un RC-N2 o RC-N3 DJI Fly usa il tuo telefono, quindi serve un secondo telefono come ricevitore."
+    },
+    {
+      "q": "Un computer dà una qualità migliore di un telefono?",
+      "a": "No. Entrambi ricevono lo stesso stream da DJI Fly. Il telefono lo inoltra invariato; il computer lo ricodifica per poter riadattare l’immagine, che diventa più grande ma non più dettagliata."
+    },
+    {
+      "q": "L’app per telefono può inviare video verticale a TikTok?",
+      "a": "Invia l’immagine così come la manda DJI Fly, di solito orizzontale. Per un’immagine verticale 1080×1920 usa l’app per computer."
+    },
+    {
+      "q": "Devo comprare l’app due volte per telefono e computer?",
+      "a": "Sono acquisti separati: l’app per telefono su Google Play o App Store e Pro per l’app per computer, 4,99 $ una tantum. Nessuno dei due è un abbonamento."
+    },
+    {
+      "q": "Quale consuma meno batteria?",
+      "a": "Il telefono inoltra senza ricodificare, quindi l’app è leggera, ma un telefono che fa anche da hotspot si scarica prima. Porta un power bank per dirette di oltre mezz’ora."
+    }
+  ]
+}

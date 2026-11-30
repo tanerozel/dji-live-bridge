@@ -1,0 +1,179 @@
+{
+  "slug": "yolobox-vs-phone-for-drone-live-streaming",
+  "platform": "YoloBox 還是手機",
+  "title": "無人機直播用 YoloBox 還是手機？專用硬體值不值得買",
+  "description": "YoloBox 要一千多美元，手機 App 只要幾美元。本文說明兩者在 DJI 無人機直播中各能做什麼、什麼情況下專用設備值得買，以及為什麼它無法讓無人機畫面更清晰，幫你在預算和需求之間做出選擇。另附手機直播的設定步驟。",
+  "h1": "YoloBox 還是手機：無人機直播到底需要什麼？",
+  "lead": "<strong>YoloBox</strong> 是集螢幕、電池、機位切換和圖文包裝於一體的直播設備，當無人機是活動現場多個機位之一時最能發揮作用。如果只是直播一台 DJI 無人機，<strong>裝有 Stream My Drone 的手機</strong>就能以極小的成本完成同樣的工作，因為無人機直播畫面的上限由 DJI Fly 決定，而不是由接收設備決定。",
+  "published": "2026-11-30",
+  "updated": "2026-11-30",
+  "summary": [
+    "YoloBox Ultra 在美國零售商的售價約 1,600 美元（2026 年 11 月）；Stream My Drone 只是在你隨身手機上一次購買的 App。",
+    "無論誰來接收，DJI Fly 都以 720p 或 1080p、1–5 Mbps 串流。支援 4K 的設備也無法加入無人機串流裡本來沒有的細節。",
+    "YoloBox 的價值在於多機位：多畫面版面、圖文包裝、切換，以及內建螢幕和電池。",
+    "DJI RC 2、RC-N2 和 RC-N3 沒有 HDMI 連接埠，無法用線連接任何 HDMI 設備；這需要 DJI RC Pro 這類遙控器。",
+    "Stream My Drone 把 DJI Fly 的畫面原樣同時推送到 YouTube、Instagram、Facebook、TikTok、Twitch 和 Kick。"
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "h2": "YoloBox 與手機比較",
+      "blocks": [
+        {
+          "note": "Stream My Drone 是我們開發的。YoloBox 的功能來自 YoloLiv 的無人機頁面，價格來自美國零售商，均查核於 2026 年 11 月 30 日。"
+        },
+        {
+          "table": {
+            "head": [
+              "",
+              "YoloBox（Ultra）",
+              "裝有 Stream My Drone 的手機"
+            ],
+            "rows": [
+              [
+                "價格",
+                "約 1,600 美元",
+                "App 一次購買"
+              ],
+              [
+                "需要攜帶",
+                "設備本體，加上線材或網路設備",
+                "你已有的手機"
+              ],
+              [
+                "無人機畫面",
+                "DJI Fly 送出的：720p 或 1080p，1–5 Mbps",
+                "同樣的畫面，原樣轉送"
+              ],
+              [
+                "多機位與切換",
+                "支援，有多畫面版面",
+                "不支援，只有無人機"
+              ],
+              [
+                "圖文包裝與疊加",
+                "支援",
+                "不支援"
+              ],
+              [
+                "同時推多個平台",
+                "支援：YouTube、Facebook、Twitch、自訂 RTMP 或 SRT",
+                "支援：YouTube、Instagram、Facebook、TikTok、Twitch、Kick、自訂"
+              ],
+              [
+                "螢幕與電池",
+                "內建螢幕；YoloLiv 表示電池最長 6 小時",
+                "手機螢幕；帶上行動電源"
+              ],
+              [
+                "錄影",
+                "支援，攝影機輸入最高 4K",
+                "不支援（電腦版可錄影）"
+              ],
+              [
+                "DJI RC 2 必須有麥克風",
+                "未涉及",
+                "Android App 可當作虛擬藍牙麥克風"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "h2": "更好的設備不等於更清晰的無人機畫面",
+      "blocks": [
+        {
+          "p": "直播畫面由 DJI Fly 自己編碼：DJI RC 2 和 RC Pro 2 為 720p，RC-N 遙控器加手機最高 1080p，位元率 1–5 Mbps。無論接收這路串流的是手機、筆電還是 YoloBox，起點都是同一個畫面。能從 HDMI 攝影機錄 4K 的設備，也無法把無人機的網路串流變成 4K。詳情：<a href=\"../dji-drone-live-stream-720p-quality/\">為什麼 DJI 直播只有 720p</a>。"
+        }
+      ]
+    },
+    {
+      "id": "yolobox-wins",
+      "h2": "什麼時候值得買 YoloBox",
+      "blocks": [
+        {
+          "list": [
+            "<strong>無人機是多個機位之一。</strong>婚禮、比賽或演唱會有地面機位，需要切換鏡頭、同時呈現多個畫面。",
+            "<strong>需要圖文包裝。</strong>台標、字幕條和比分直接在設備裡加到直播上。",
+            "<strong>想要一台接案專用的設備。</strong>只做直播的設備，有自己的螢幕和電池，不會來電或跳通知。",
+            "<strong>你用有 HDMI 的遙控器飛行。</strong>DJI RC Pro 這類有 HDMI 輸出的遙控器可以用線連接設備；RC 2、RC-N2 和 RC-N3 不行。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phone-wins",
+      "h2": "什麼時候手機就夠了",
+      "blocks": [
+        {
+          "list": [
+            "<strong>只直播無人機。</strong>沒有其他機位可切換時，設備只增加重量，不提升畫質。",
+            "<strong>預算有限。</strong>App 的價格只是直播設備的零頭，而且沒有訂閱。",
+            "<strong>想輕裝出門。</strong>DJI RC 2 連上手機熱點，手機透過 4G 或 5G 上傳，這就是全部配置。",
+            "<strong>在 Instagram 或 TikTok 直播。</strong>手機版以 RTMPS 推到 Instagram，電腦版可產生直式 9:16 畫面和 TikTok LIVE Studio 攝影機。",
+            "<strong>用 DJI RC 2 飛行。</strong>Android App 還能解決 DJI Fly 必須有麥克風的問題。詳情：<a href=\"../dji-rc-2-livestream-no-microphone-fix/\">RC 2 麥克風問題的解決方法</a>。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "h2": "4 步用手機直播無人機",
+      "howto": true,
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "安裝 Stream My Drone",
+              "d": "從 Google Play 或 App Store 安裝。"
+            },
+            {
+              "t": "連到同一網路",
+              "d": "開啟手機熱點讓遙控器連上，或讓兩者連同一個 Wi-Fi。"
+            },
+            {
+              "t": "在 DJI Fly 輸入位址",
+              "d": "GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP，然後輸入 App 顯示的位址。"
+            },
+            {
+              "t": "開播",
+              "d": "開啟你的平台，開始直播。"
+            }
+          ]
+        },
+        {
+          "note": "手機還是筆電？請看<a href=\"../drone-live-streaming-phone-or-computer/\">哪種接收端適合你</a>；雲端服務和 OBS 的比較請看<a href=\"../best-drone-live-streaming-software/\">最佳無人機直播軟體</a>。"
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "h2": "來源",
+      "blocks": [
+        {
+          "p": "YoloBox 無人機功能：<a href=\"https://www.yololiv.com/drone\">YoloLiv 無人機頁面</a>。YoloBox Ultra 價格：<a href=\"https://www.sweetwater.com/store/detail/YOLOULTRA\">Sweetwater</a>；價格因零售商和地區而異。DJI Fly 直播限制：<a href=\"https://repair.dji.com/help/content?customId=en-us03400006727&amp;documentType=artical&amp;lang=en&amp;paperDocType=paper&amp;re=US&amp;spaceId=34\">DJI Fly App Livestream Operation Guides</a>。均查核於 2026 年 11 月 30 日。"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "無人機直播值得買 YoloBox 嗎？",
+      "a": "如果無人機是多個機位之一，並且需要切換和圖文包裝，值得。只直播無人機的話，畫質由 DJI Fly 決定，手機 App 給觀眾的畫面是一樣的。"
+    },
+    {
+      "q": "YoloBox 能讓無人機直播變成 4K 嗎？",
+      "a": "不能。DJI Fly 最高推 1080p，在 DJI RC 2 和 RC Pro 2 上只有 720p。設備接收這路串流，無法提高它的解析度。"
+    },
+    {
+      "q": "DJI RC 2 能用 HDMI 連接 YoloBox 嗎？",
+      "a": "不能。DJI RC 2、RC-N2 和 RC-N3 都沒有 HDMI 連接埠。DJI RC Pro 等遙控器才有 HDMI 輸出。"
+    },
+    {
+      "q": "無人機直播最便宜的方法是什麼？",
+      "a": "DJI Fly 可以免費直接串流到 YouTube，但只能推一個平台，沒有預覽。需要 Instagram、多平台同時串流和預覽時，在手機上加一個 Stream My Drone 這樣的接收 App。"
+    }
+  ]
+}

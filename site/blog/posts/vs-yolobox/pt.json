@@ -1,0 +1,99 @@
+{
+  "slug": "yolobox-ou-celular-para-live-com-drone",
+  "platform": "YoloBox ou celular",
+  "title": "YoloBox ou celular para live com drone: o hardware vale a pena?",
+  "description": "Um YoloBox custa mais de mil dólares; um app de celular, poucos. O que cada um faz numa live com drone DJI, quando a caixa compensa e por que ela não deixa o drone mais nítido.",
+  "h1": "YoloBox ou celular: do que você precisa para fazer live com drone?",
+  "lead": "O <strong>YoloBox</strong> é um aparelho de transmissão tudo-em-um com tela, bateria, troca de câmeras e gráficos, e brilha quando o drone é uma entre várias câmeras num evento. Para transmitir um drone DJI sozinho, um <strong>celular com o Stream My Drone</strong> faz o mesmo trabalho por uma fração do preço, porque a imagem ao vivo do drone é limitada pelo DJI Fly, não pelo aparelho que a recebe.",
+  "published": "2026-11-30",
+  "updated": "2026-11-30",
+  "summary": [
+    "O YoloBox Ultra custa cerca de US$ 1.600 em lojas dos EUA (novembro de 2026); o Stream My Drone é uma compra única no celular que você já carrega.",
+    "O DJI Fly transmite em 720p ou 1080p, de 1 a 5 Mbps, seja quem for o receptor. Uma caixa que grava em 4K não acrescenta detalhes que o stream do drone não tem.",
+    "O YoloBox justifica o preço com várias câmeras: layouts multiview, gráficos, troca de câmeras, tela e bateria embutidas.",
+    "O DJI RC 2, o RC-N2 e o RC-N3 não têm porta HDMI, então não se ligam por cabo a nenhum aparelho HDMI; para isso é preciso um controle como o DJI RC Pro.",
+    "O Stream My Drone repassa a imagem do DJI Fly sem mudanças para YouTube, Instagram, Facebook, TikTok, Twitch e Kick ao mesmo tempo."
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "h2": "YoloBox e celular lado a lado",
+      "blocks": [
+        { "note": "Nós fazemos o Stream My Drone. Os recursos do YoloBox vêm da página de drones da YoloLiv e o preço de uma loja dos EUA, ambos conferidos em 30 de novembro de 2026." },
+        { "table": {
+          "head": ["", "YoloBox (Ultra)", "Celular com Stream My Drone"],
+          "rows": [
+            ["Preço", "Cerca de US$ 1.600", "Compra única do app"],
+            ["O que você carrega", "A caixa, mais cabos ou equipamento de rede", "O celular que você já tem"],
+            ["Imagem do drone", "O que o DJI Fly envia: 720p ou 1080p, de 1 a 5 Mbps", "A mesma, repassada sem mudanças"],
+            ["Várias câmeras e troca de câmeras", "Sim, com layouts multiview", "Não, só o drone"],
+            ["Gráficos e sobreposições", "Sim", "Não"],
+            ["Várias plataformas ao mesmo tempo", "Sim: YouTube, Facebook, Twitch, RTMP ou SRT próprio", "Sim: YouTube, Instagram, Facebook, TikTok, Twitch, Kick, próprio"],
+            ["Tela e bateria", "Tela embutida; até 6 horas de bateria, segundo a YoloLiv", "A tela do celular; leve um power bank"],
+            ["Gravação", "Sim, até 4K das entradas de câmera", "Não (o app do computador grava)"],
+            ["Microfone exigido pelo DJI RC 2", "Não tratado", "O app Android vira um microfone Bluetooth virtual"]
+          ]
+        } }
+      ]
+    },
+    {
+      "id": "quality",
+      "h2": "Caixa melhor não significa drone mais nítido",
+      "blocks": [
+        { "p": "É o próprio DJI Fly que codifica a imagem ao vivo: 720p no DJI RC 2 e no RC Pro 2, até 1080p num controle RC-N com celular, de 1 a 5 Mbps. Seja quem receber esse stream, celular, notebook ou YoloBox, todos partem da mesma imagem. Uma caixa que grava em 4K de uma câmera HDMI não transforma em 4K o stream de rede do drone. Detalhes: <a href=\"../transmissao-ao-vivo-drone-dji-720p-qualidade/\">por que uma live da DJI é 720p</a>." }
+      ]
+    },
+    {
+      "id": "yolobox-wins",
+      "h2": "Quando um YoloBox vale a pena",
+      "blocks": [
+        { "list": [
+          "<strong>O drone é uma entre várias câmeras.</strong> Um casamento, uma corrida ou um show com câmeras no chão, em que você troca de câmera e mostra várias ao mesmo tempo.",
+          "<strong>Você precisa de gráficos.</strong> Logos, tarjas e placares na transmissão, dentro do próprio aparelho.",
+          "<strong>Você quer um aparelho dedicado a trabalhos para clientes.</strong> Uma caixa que só transmite, com tela e bateria próprias, sem ligações nem notificações.",
+          "<strong>Você voa com um controle com HDMI.</strong> Um controle com saída HDMI, como o DJI RC Pro, pode ser ligado por cabo a uma caixa. O RC 2, o RC-N2 e o RC-N3 não."
+        ] }
+      ]
+    },
+    {
+      "id": "phone-wins",
+      "h2": "Quando o celular basta",
+      "blocks": [
+        { "list": [
+          "<strong>Você transmite só o drone.</strong> Sem outras câmeras para alternar, a caixa acrescenta peso, não qualidade de imagem.",
+          "<strong>O orçamento importa.</strong> O app custa uma pequena fração de uma caixa de transmissão, sem assinatura.",
+          "<strong>Você viaja leve.</strong> O DJI RC 2 entra no hotspot do celular, o celular envia por 4G ou 5G, e esse é todo o equipamento.",
+          "<strong>Você faz live no Instagram ou no TikTok.</strong> O app do celular envia RTMPS ao Instagram, e o app do computador cria imagem vertical 9:16 e uma câmera para o TikTok LIVE Studio.",
+          "<strong>Você voa com um DJI RC 2.</strong> O app Android também resolve a exigência de microfone do DJI Fly. Detalhes: <a href=\"../dji-rc-2-transmissao-ao-vivo-sem-microfone/\">a solução do microfone do RC 2</a>."
+        ] }
+      ]
+    },
+    {
+      "id": "setup",
+      "h2": "Faça live com drone pelo celular em 4 passos",
+      "howto": true,
+      "blocks": [
+        { "steps": [
+          { "t": "Instale o Stream My Drone", "d": "Pelo Google Play ou pela App Store." },
+          { "t": "Entre na mesma rede", "d": "Ligue o hotspot do celular e conecte o controle a ele, ou coloque os dois no mesmo Wi-Fi." },
+          { "t": "Digite o endereço no DJI Fly", "d": "GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP, depois o endereço que o app mostra." },
+          { "t": "Entre ao vivo", "d": "Ative as plataformas e comece a transmissão." }
+        ] },
+        { "note": "Celular ou notebook? Veja <a href=\"../live-com-drone-celular-ou-computador/\">qual receptor combina com você</a>, e <a href=\"../melhor-software-para-transmissao-ao-vivo-com-drone/\">o melhor software de live com drone</a> para serviços em nuvem e OBS." }
+      ]
+    },
+    {
+      "id": "sources",
+      "h2": "Fontes",
+      "blocks": [
+        { "p": "Recursos do YoloBox para drones: <a href=\"https://www.yololiv.com/drone\">página de drones da YoloLiv</a>. Preço do YoloBox Ultra: <a href=\"https://www.sweetwater.com/store/detail/YOLOULTRA\">Sweetwater</a>; os preços variam por loja e região. Limites de transmissão do DJI Fly: <a href=\"https://repair.dji.com/help/content?customId=en-us03400006727&amp;documentType=artical&amp;lang=en&amp;paperDocType=paper&amp;re=US&amp;spaceId=34\">DJI Fly App Livestream Operation Guides</a>. Tudo conferido em 30 de novembro de 2026." }
+      ]
+    }
+  ],
+  "faq": [
+    { "q": "Vale a pena um YoloBox para live com drone?", "a": "Se o drone é uma entre várias câmeras e você precisa de troca de câmeras e gráficos, sim. Só para o drone, um app de celular entrega a mesma imagem ao público, porque quem define a qualidade é o DJI Fly." },
+    { "q": "O YoloBox deixa minha live de drone em 4K?", "a": "Não. O DJI Fly transmite no máximo em 1080p, e só em 720p no DJI RC 2 e no RC Pro 2. A caixa recebe esse stream; não consegue acrescentar resolução." },
+    { "q": "Posso ligar um DJI RC 2 a um YoloBox por HDMI?", "a": "Não. O DJI RC 2, o RC-N2 e o RC-N3 não têm porta HDMI. A saída HDMI fica em controles como o DJI RC Pro." },
+    { "q": "Qual é o jeito mais barato de fazer live com drone?", "a": "O DJI Fly pode transmitir de graça direto para o YouTube, para uma plataforma e sem pré-visualização. Para Instagram, várias plataformas ao mesmo tempo e pré-visualização, acrescente no celular um app receptor como o Stream My Drone." }
+  ]
+}

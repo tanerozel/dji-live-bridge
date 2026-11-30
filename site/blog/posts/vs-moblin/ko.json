@@ -1,0 +1,94 @@
+{
+  "slug": "stream-my-drone-vs-moblin",
+  "platform": "Moblin 비교",
+  "title": "DJI 드론 라이브 스트리밍, Stream My Drone과 Moblin 비교 (2026)",
+  "description": "Moblin은 IRL 스트리머를 위한 무료 iPhone 앱이고, Stream My Drone은 드론을 위해 만든 앱입니다. 기기, 설정, Instagram, 본딩, 가격을 비교하고 각각 더 나은 경우를 정리했습니다.",
+  "h1": "Stream My Drone과 Moblin, 드론에는 어떤 앱이 맞을까?",
+  "lead": "둘 다 DJI Fly의 RTMP 스트림을 받아 여러 플랫폼으로 보낼 수 있습니다. <strong>Moblin</strong>은 IRL 스트리머를 위한 무료 iPhone 앱으로 본딩과 많은 프로토콜을 지원하며, 드론은 여러 영상 소스 중 하나입니다. <strong>Stream My Drone</strong>은 드론을 중심으로 만들어졌습니다. Android, iPhone, Mac, Windows에서 실행되고, DJI Fly가 연결되면 바로 화면을 보여 주며, 몇 번의 탭으로 방송을 시작합니다.",
+  "published": "2026-11-30",
+  "updated": "2026-11-30",
+  "summary": [
+    "Moblin은 무료이며 iPhone 전용(Mac은 기본 지원)입니다. RTMP, RTMPS, SRT, SRTLA, RIST로 송출하고, RTMP(S) 멀티스트리밍과 연결 본딩을 지원합니다.",
+    "Stream My Drone은 Android, iPhone, Mac, Windows에서 실행되며 구독 없는 한 번 구매입니다.",
+    "Stream My Drone은 휴대폰에서 로그인만으로 YouTube와 Instagram을 연결하고, Android 앱은 DJI RC 2의 마이크 요구 문제를 해결합니다.",
+    "컴퓨터에서 Stream My Drone은 세로 1080×1920 화면, TikTok LIVE Studio용 가상 카메라, 녹화를 더합니다.",
+    "본딩이 있는 무료 IRL 방송이라면 Moblin, 빠른 드론 설정이나 Android, 데스크톱 기능이라면 Stream My Drone을 고르세요."
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "h2": "나란히 비교",
+      "blocks": [
+        { "note": "Stream My Drone은 저희가 만듭니다. Moblin 정보는 Moblin의 기능 소개 페이지에서 가져왔으며 2026년 11월 30일에 확인했습니다." },
+        { "table": {
+          "head": ["", "Stream My Drone", "Moblin"],
+          "rows": [
+            ["용도", "드론이나 DJI 카메라 스트림 수신", "IRL 방송, 주로 Twitch"],
+            ["기기", "Android, iPhone, Mac, Windows", "iPhone과 iPad, Mac 기본 지원, Android 없음"],
+            ["가격", "한 번 구매(데스크톱 Pro 4.99달러)", "무료, 선택형 앱 내 아이콘 구매"],
+            ["RTMP로 DJI Fly 수신", "가능, 메인 화면 그 자체", "가능, RTMP 서버를 영상 소스로"],
+            ["여러 플랫폼 동시 송출", "가능", "가능, RTMP(S) 멀티스트리밍"],
+            ["출력 프로토콜", "RTMP, RTMPS", "RTMP, RTMPS, SRT, SRTLA, RIST"],
+            ["본딩(모바일 데이터 + Wi-Fi 동시)", "불가", "가능"],
+            ["로그인으로 YouTube와 Instagram 연결", "가능, 휴대폰에서", "기능 소개 페이지에 설명 없음"],
+            ["DJI RC 2 마이크 요구", "Android 앱이 가상 블루투스 마이크 역할", "다루지 않음"],
+            ["세로 1080×1920, 가상 카메라, 녹화", "가능, Mac과 Windows", "드론 기능 아님"]
+          ]
+        } }
+      ]
+    },
+    {
+      "id": "moblin-wins",
+      "h2": "Moblin이 더 나은 경우",
+      "blocks": [
+        { "list": [
+          "<strong>가격이 가장 중요할 때.</strong> Moblin은 무료입니다.",
+          "<strong>모바일 신호가 불안정할 때.</strong> 플랫폼이나 서버가 받아 준다면 Moblin은 SRTLA로 모바일 데이터와 Wi-Fi를 묶을 수 있습니다.",
+          "<strong>SRT나 RIST가 필요할 때.</strong> Stream My Drone은 RTMP와 RTMPS만 보냅니다.",
+          "<strong>무엇보다 IRL 스트리머일 때.</strong> 주로 iPhone 카메라로 방송하고 드론은 가끔 쓰는 소스라면 Moblin 하나로 모두 해결됩니다.",
+          "<strong>모든 설정을 직접 만지고 싶을 때.</strong> Moblin은 옵션이 훨씬 많고, 그만큼 익히는 데 시간이 걸립니다."
+        ] }
+      ]
+    },
+    {
+      "id": "smd-wins",
+      "h2": "Stream My Drone이 더 나은 경우",
+      "blocks": [
+        { "list": [
+          "<strong>Android를 쓸 때.</strong> Moblin은 Android 앱이 없지만 Stream My Drone은 있습니다.",
+          "<strong>현장에서 바로 되길 원할 때.</strong> 앱을 열고, DJI Fly에 주소 하나를 입력하고, 화면을 확인하고, 플랫폼을 켜고, 방송을 시작합니다.",
+          "<strong>Instagram으로 방송할 때.</strong> 휴대폰에서는 매번 새 키를 붙여 넣는 대신 Instagram과 YouTube에 한 번 로그인하면 됩니다.",
+          "<strong>DJI RC 2로 비행할 때.</strong> Android 앱이 DJI Fly의 '마이크 없음' 차단을 풀어 줍니다. 자세한 내용: <a href=\"../dji-rc-2-livestream-no-microphone-fix/\">RC 2 마이크 문제 해결</a>.",
+          "<strong>컴퓨터도 쓸 때.</strong> Mac이나 Windows의 같은 앱이 TikTok과 Instagram용 세로 영상, TikTok LIVE Studio용 가상 카메라, 녹화, AI Vision을 더합니다."
+        ] }
+      ]
+    },
+    {
+      "id": "setup",
+      "h2": "Stream My Drone으로 4단계 드론 방송",
+      "howto": true,
+      "blocks": [
+        { "steps": [
+          { "t": "앱 설치", "d": "Google Play나 App Store에서, 또는 Mac이나 Windows용은 웹사이트에서 설치합니다." },
+          { "t": "같은 네트워크에 연결", "d": "조종기를 수신기의 Wi-Fi나 수신 휴대폰의 핫스팟에 연결합니다." },
+          { "t": "DJI Fly에 주소 입력", "d": "GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP를 열고 앱에 표시된 주소를 입력합니다." },
+          { "t": "방송 시작", "d": "플랫폼을 켜고 방송을 시작합니다." }
+        ] },
+        { "note": "클라우드 서비스, OBS, HDMI 장비까지 포함한 비교: <a href=\"../best-drone-live-streaming-software/\">최고의 드론 라이브 스트리밍 소프트웨어</a>." }
+      ]
+    },
+    {
+      "id": "sources",
+      "h2": "출처",
+      "blocks": [
+        { "p": "Moblin 기능, 기기, 프로토콜, 가격: <a href=\"https://eerimoq.github.io/moblin\">Moblin 웹사이트</a>, 2026년 11월 30일 확인. Moblin은 자주 바뀌므로 최신 상태는 해당 페이지에서 확인하세요." }
+      ]
+    }
+  ],
+  "faq": [
+    { "q": "Moblin으로 DJI 드론 스트림을 받을 수 있나요?", "a": "Moblin은 영상 소스로 RTMP 서버를 제공하므로 DJI Fly가 다른 RTMP 서버처럼 그곳으로 송출할 수 있습니다. 단, iPhone 전용입니다." },
+    { "q": "Stream My Drone은 Android용 Moblin 대안인가요?", "a": "드론 방송이라면 그렇습니다. Moblin은 Android 앱이 없습니다. Stream My Drone은 Android에서 DJI Fly를 받아 YouTube, Instagram, Facebook, TikTok, Twitch, Kick, 직접 지정한 서버로 동시에 보냅니다." },
+    { "q": "Moblin이 무료인데 왜 Stream My Drone에 돈을 내나요?", "a": "몇 초 만에 되는 드론 중심 설정, Android와 컴퓨터 앱, Instagram과 YouTube 로그인 연결, RC 2 마이크 해결, 세로 영상과 가상 카메라 같은 데스크톱 기능 때문입니다. 이 중 필요한 것이 없다면 Moblin은 좋은 무료 선택입니다." },
+    { "q": "Stream My Drone은 SRT나 본딩을 지원하나요?", "a": "아니요. 모든 주요 플랫폼이 받는 RTMP와 RTMPS로 보냅니다. 여러 연결을 묶으려면 Moblin이 더 알맞습니다." }
+  ]
+}

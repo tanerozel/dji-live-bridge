@@ -1,0 +1,96 @@
+{
+  "slug": "live-drone-ponsel-atau-komputer",
+  "platform": "Ponsel atau komputer",
+  "title": "Live streaming drone: ponsel atau komputer? Kelebihan masing-masing",
+  "description": "Sebaiknya ponsel atau laptop yang menerima live stream drone DJI Anda? Perbandingan penyiapan, kualitas, video vertikal, baterai, TikTok, dan Instagram, dengan saran untuk tiap situasi.",
+  "h1": "Live streaming drone: ponsel atau komputer yang sebaiknya menerima stream?",
+  "lead": "Pakai <strong>ponsel</strong> saat live di lapangan dan ingin perlengkapan paling ringan: ponsel meneruskan gambar DJI Fly apa adanya ke setiap platform, tanpa laptop dan tanpa kabel. Pakai <strong>komputer</strong> saat Anda butuh gambar vertikal 9:16 untuk TikTok dan Instagram, kamera virtual untuk TikTok LIVE Studio, perekaman, atau pratinjau besar. Stream My Drone berjalan di keduanya dengan penyiapan yang sama.",
+  "published": "2026-11-30",
+  "updated": "2026-11-30",
+  "summary": [
+    "Keduanya menerima stream RTMP dari DJI Fly lewat Wi-Fi atau hotspot yang sama dan mengirimkannya sekaligus ke YouTube, Instagram, Facebook, TikTok, Twitch, Kick, dan server sendiri.",
+    "Ponsel meneruskan video tanpa encode ulang: tidak ada penurunan kualitas tambahan, sedikit panas, dan muat di saku.",
+    "Komputer meng-encode ulang gambar, sehingga bisa membuat bingkai vertikal 1080×1920 dengan isian blur, menjadi kamera virtual, dan merekam.",
+    "Dengan DJI RC 2, ponsel apa pun bisa menjadi penerima. Dengan RC-N2 atau RC-N3, DJI Fly sudah berjalan di ponsel Anda, jadi terima di ponsel kedua atau komputer.",
+    "Di ponsel Anda menghubungkan YouTube dan Instagram dengan masuk ke akun; di komputer Anda menambahkan tiap platform dengan URL server dan stream key."
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "h2": "Ponsel dan komputer berdampingan",
+      "blocks": [
+        { "table": {
+          "head": ["", "Ponsel (Android, iPhone)", "Komputer (Mac, Windows)"],
+          "rows": [
+            ["Paling cocok untuk", "Live di lapangan", "Acara, studio, video vertikal"],
+            ["Video", "Diteruskan seperti yang dikirim DJI Fly", "Di-encode ulang ke 1080×1920, 30 fps, 6 Mbps"],
+            ["Vertikal 9:16 untuk TikTok dan Instagram", "Tidak, bingkai asli yang dikirim", "Ya, dengan isian blur, bukan bilah hitam"],
+            ["Beberapa platform sekaligus", "Ya", "Ya"],
+            ["Menghubungkan platform", "Masuk ke YouTube dan Instagram; key untuk yang lain", "URL server dan stream key"],
+            ["Kamera virtual (TikTok LIVE Studio)", "Tidak", "Ya"],
+            ["Perekaman", "Tidak", "Ya"],
+            ["Yang ditampilkan", "Gambar, bitrate yang diterima, gambar beku", "Gambar, resolusi, bitrate, diagnostik"],
+            ["Syarat mikrofon DJI RC 2", "Aplikasi Android bisa jadi mikrofon Bluetooth virtual", "Pasang mikrofon ke remote"],
+            ["Suara Anda di siaran", "Tombol mikrofon ponsel", "Mikrofon di TikTok LIVE Studio atau OBS"],
+            ["Tambahan", "Sambung ulang otomatis; di Android tetap berjalan saat Anda memakai aplikasi lain", "Penghitung hewan AI Vision, scene OBS"],
+            ["Harga", "Sekali beli", "Unduh gratis; Pro untuk live, sekali bayar US$4,99"]
+          ]
+        } }
+      ]
+    },
+    {
+      "id": "phone",
+      "h2": "Kapan ponsel menjadi penerima yang lebih baik",
+      "blocks": [
+        { "list": [
+          "<strong>Anda live di luar ruangan.</strong> DJI RC 2 tersambung ke hotspot ponsel, lalu ponsel mengirim stream lewat 4G atau 5G. Tidak ada barang lain yang perlu dibawa.",
+          "<strong>Anda ingin kualitas asli.</strong> Ponsel tidak meng-encode ulang video, jadi penonton melihat persis apa yang dikirim DJI Fly.",
+          "<strong>Anda terbang dengan DJI RC 2 tanpa mikrofon.</strong> DJI Fly 1.16 ke atas tidak mau live tanpa mikrofon; aplikasi Android bisa menjadi mikrofon Bluetooth virtual. Selengkapnya: <a href=\"../dji-rc-2-live-streaming-tanpa-mikrofon/\">solusi mikrofon RC 2</a>.",
+          "<strong>Anda ingin berbicara dengan penonton.</strong> Nyalakan mikrofon ponsel dan suara Anda menggantikan audio drone di siaran.",
+          "<strong>Anda sering live di Instagram.</strong> Instagram memberi key baru di setiap siaran; di ponsel Anda cukup menghubungkan akun sekali."
+        ] }
+      ]
+    },
+    {
+      "id": "computer",
+      "h2": "Kapan komputer menjadi penerima yang lebih baik",
+      "blocks": [
+        { "list": [
+          "<strong>Penonton Anda ada di TikTok atau Instagram.</strong> Gambar drone horizontal menjadi gambar vertikal 1080×1920 yang rapi dengan isian blur.",
+          "<strong>Akun TikTok Anda tidak punya stream key.</strong> Komputer mengubah drone menjadi kamera untuk TikTok LIVE Studio. Selengkapnya: <a href=\"../jadikan-drone-dji-sebagai-webcam/\">drone sebagai webcam</a>.",
+          "<strong>Anda memakai RC-N2 atau RC-N3.</strong> DJI Fly memakai ponsel Anda, jadi laptop di jaringan yang sama adalah penerima yang paling wajar.",
+          "<strong>Anda memproduksi acara.</strong> Pratinjau besar, perekaman, diagnostik, dan scene OBS yang sudah berisi drone.",
+          "<strong>Anda menghitung ternak.</strong> AI Vision menandai dan menghitung kambing, domba, sapi, dan hewan lain langsung di komputer."
+        ] }
+      ]
+    },
+    {
+      "id": "setup",
+      "h2": "Penyiapannya sama di keduanya",
+      "howto": true,
+      "blocks": [
+        { "steps": [
+          { "t": "Pasang Stream My Drone", "d": "Di ponsel Android atau iPhone dari Google Play atau App Store, di Mac atau PC Windows dari situs web." },
+          { "t": "Masuk ke jaringan yang sama", "d": "Sambungkan remote dan penerima ke Wi-Fi yang sama, atau nyalakan hotspot ponsel lalu sambungkan remote ke sana." },
+          { "t": "Ketik alamatnya di DJI Fly", "d": "Buka GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP dan masukkan alamat yang ditampilkan aplikasi." },
+          { "t": "Pilih platform dan mulai live", "d": "Nyalakan platform yang Anda inginkan dan mulai siaran." }
+        ] },
+        { "note": "Keduanya tidak bisa membuat stream lebih tajam daripada yang dikirim DJI Fly: 720p di RC 2, hingga 1080p dengan remote RC-N dan ponsel. Lihat <a href=\"../kualitas-live-streaming-drone-dji-720p/\">mengapa live hanya 720p</a>." }
+      ]
+    },
+    {
+      "id": "both",
+      "h2": "Bisakah saya memakai keduanya?",
+      "blocks": [
+        { "p": "Bisa, untuk penerbangan yang berbeda: ponsel untuk live cepat di luar ruangan, komputer untuk acara dan live vertikal di TikTok. DJI Fly mengirim ke satu alamat dalam satu waktu, jadi pilih satu penerima per penerbangan. Untuk perbandingan yang lebih luas dengan layanan cloud, OBS, dan perangkat HDMI, lihat <a href=\"../software-live-streaming-drone-terbaik/\">software live streaming drone terbaik</a>." }
+      ]
+    }
+  ],
+  "faq": [
+    { "q": "Bisakah live streaming drone hanya dengan ponsel?", "a": "Bisa. Dengan DJI RC 2, jalankan Stream My Drone di ponsel apa pun dan sambungkan remote ke hotspot-nya. Dengan RC-N2 atau RC-N3, DJI Fly memakai ponsel Anda, jadi Anda butuh ponsel kedua sebagai penerima." },
+    { "q": "Apakah komputer memberi kualitas lebih baik daripada ponsel?", "a": "Tidak. Keduanya menerima stream yang sama dari DJI Fly. Ponsel meneruskannya tanpa perubahan; komputer meng-encode ulang agar bisa menata ulang gambar, sehingga lebih besar tetapi tidak lebih detail." },
+    { "q": "Bisakah aplikasi ponsel mengirim video vertikal ke TikTok?", "a": "Aplikasi ini mengirim gambar seperti yang dikirim DJI Fly, biasanya horizontal. Untuk gambar vertikal 1080×1920, gunakan aplikasi komputer." },
+    { "q": "Apakah saya harus membeli aplikasinya dua kali untuk ponsel dan komputer?", "a": "Itu pembelian terpisah: aplikasi ponsel di Google Play atau App Store, dan Pro untuk aplikasi komputer, sekali bayar US$4,99. Keduanya bukan langganan." },
+    { "q": "Mana yang lebih hemat baterai?", "a": "Ponsel meneruskan tanpa encode ulang, jadi aplikasinya ringan, tetapi ponsel yang sekaligus menjadi hotspot lebih cepat habis. Bawa power bank untuk live lebih dari setengah jam." }
+  ]
+}

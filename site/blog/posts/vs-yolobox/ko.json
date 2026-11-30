@@ -1,0 +1,99 @@
+{
+  "slug": "yolobox-vs-phone-for-drone-live-streaming",
+  "platform": "YoloBox 또는 휴대폰",
+  "title": "드론 라이브 스트리밍, YoloBox와 휴대폰 중 무엇? 전용 장비는 값어치가 있을까",
+  "description": "YoloBox는 천 달러가 넘고 휴대폰 앱은 몇 달러입니다. DJI 드론 방송에서 각각 무엇을 하는지, 전용 장비가 값어치를 하는 경우, 그리고 장비가 드론 화면을 더 선명하게 만들 수 없는 이유를 정리했습니다.",
+  "h1": "YoloBox 또는 휴대폰: 드론 라이브 스트리밍에 무엇이 필요할까?",
+  "lead": "<strong>YoloBox</strong>는 화면, 배터리, 카메라 전환, 그래픽을 갖춘 올인원 방송 장비로, 행사에서 드론이 여러 카메라 중 하나일 때 빛을 발합니다. DJI 드론 하나만 방송한다면 <strong>Stream My Drone을 설치한 휴대폰</strong>이 훨씬 적은 비용으로 같은 일을 합니다. 드론의 라이브 화면을 제한하는 것은 수신 장비가 아니라 DJI Fly이기 때문입니다.",
+  "published": "2026-11-30",
+  "updated": "2026-11-30",
+  "summary": [
+    "YoloBox Ultra는 미국 판매점에서 약 1,600달러입니다(2026년 11월). Stream My Drone은 이미 가지고 다니는 휴대폰에 한 번 구매하는 앱입니다.",
+    "DJI Fly는 무엇이 받든 720p나 1080p, 1~5Mbps로 송출합니다. 4K를 지원하는 장비도 드론 스트림에 없는 디테일을 더할 수는 없습니다.",
+    "YoloBox는 여러 카메라를 쓸 때 값어치를 합니다. 멀티뷰 레이아웃, 그래픽, 전환, 내장 화면과 배터리가 있습니다.",
+    "DJI RC 2, RC-N2, RC-N3에는 HDMI 포트가 없어 어떤 HDMI 장비에도 케이블로 연결할 수 없습니다. 그러려면 DJI RC Pro 같은 조종기가 필요합니다.",
+    "Stream My Drone은 DJI Fly 화면을 그대로 YouTube, Instagram, Facebook, TikTok, Twitch, Kick에 동시에 보냅니다."
+  ],
+  "sections": [
+    {
+      "id": "compare",
+      "h2": "YoloBox와 휴대폰 비교",
+      "blocks": [
+        { "note": "Stream My Drone은 저희가 만듭니다. YoloBox 기능은 YoloLiv의 드론 페이지에서, 가격은 미국 판매점에서 가져왔으며 2026년 11월 30일에 확인했습니다." },
+        { "table": {
+          "head": ["", "YoloBox(Ultra)", "Stream My Drone을 설치한 휴대폰"],
+          "rows": [
+            ["가격", "약 1,600달러", "앱 한 번 구매"],
+            ["챙길 것", "본체와 케이블 또는 네트워크 장비", "이미 가진 휴대폰"],
+            ["드론 화면", "DJI Fly가 보내는 그대로: 720p 또는 1080p, 1~5Mbps", "같은 화면을 그대로 전달"],
+            ["여러 카메라와 전환", "가능, 멀티뷰 레이아웃", "불가, 드론만"],
+            ["그래픽과 오버레이", "가능", "불가"],
+            ["여러 플랫폼 동시 송출", "가능: YouTube, Facebook, Twitch, 사용자 지정 RTMP 또는 SRT", "가능: YouTube, Instagram, Facebook, TikTok, Twitch, Kick, 사용자 지정"],
+            ["화면과 배터리", "내장 화면, YoloLiv 기준 최대 6시간 배터리", "휴대폰 화면, 보조 배터리 준비"],
+            ["녹화", "가능, 카메라 입력에서 최대 4K", "불가(컴퓨터 앱이 녹화)"],
+            ["DJI RC 2 마이크 요구", "다루지 않음", "Android 앱이 가상 블루투스 마이크 역할"]
+          ]
+        } }
+      ]
+    },
+    {
+      "id": "quality",
+      "h2": "더 좋은 장비가 더 선명한 드론을 뜻하지는 않습니다",
+      "blocks": [
+        { "p": "라이브 화면은 DJI Fly가 직접 인코딩합니다. DJI RC 2와 RC Pro 2는 720p, RC-N 조종기와 휴대폰은 최대 1080p이며 1~5Mbps입니다. 이 스트림을 휴대폰, 노트북, YoloBox 중 무엇이 받든 출발점은 같은 화면입니다. HDMI 카메라에서 4K로 녹화하는 장비라도 드론의 네트워크 스트림을 4K로 만들 수는 없습니다. 자세한 내용: <a href=\"../dji-drone-live-stream-720p-quality/\">DJI 라이브 스트림이 720p인 이유</a>." }
+      ]
+    },
+    {
+      "id": "yolobox-wins",
+      "h2": "YoloBox가 값어치를 하는 경우",
+      "blocks": [
+        { "list": [
+          "<strong>드론이 여러 카메라 중 하나일 때.</strong> 지상 카메라가 있는 결혼식, 경기, 콘서트처럼 화면을 전환하고 여러 화면을 동시에 보여 줄 때.",
+          "<strong>그래픽이 필요할 때.</strong> 로고, 자막, 점수를 장비 안에서 바로 방송에 올립니다.",
+          "<strong>고객 작업용 전용 장비가 필요할 때.</strong> 방송만 하는 장비로, 자체 화면과 배터리가 있고 전화나 알림이 없습니다.",
+          "<strong>HDMI 출력이 있는 조종기로 비행할 때.</strong> DJI RC Pro처럼 HDMI 출력이 있는 조종기는 케이블로 연결할 수 있습니다. RC 2, RC-N2, RC-N3는 안 됩니다."
+        ] }
+      ]
+    },
+    {
+      "id": "phone-wins",
+      "h2": "휴대폰으로 충분한 경우",
+      "blocks": [
+        { "list": [
+          "<strong>드론만 방송할 때.</strong> 전환할 다른 카메라가 없다면 장비는 화질이 아니라 무게만 더합니다.",
+          "<strong>예산이 중요할 때.</strong> 앱은 방송 장비 가격의 극히 일부이며 구독도 없습니다.",
+          "<strong>가볍게 다닐 때.</strong> DJI RC 2를 휴대폰 핫스팟에 연결하고 휴대폰이 4G나 5G로 업로드하면 그것으로 끝입니다.",
+          "<strong>Instagram이나 TikTok으로 방송할 때.</strong> 휴대폰 앱은 Instagram에 RTMPS로 보내고, 컴퓨터 앱은 세로 9:16 화면과 TikTok LIVE Studio용 카메라를 만듭니다.",
+          "<strong>DJI RC 2로 비행할 때.</strong> Android 앱이 DJI Fly의 마이크 요구 문제도 해결합니다. 자세한 내용: <a href=\"../dji-rc-2-livestream-no-microphone-fix/\">RC 2 마이크 문제 해결</a>."
+        ] }
+      ]
+    },
+    {
+      "id": "setup",
+      "h2": "휴대폰으로 4단계 드론 방송",
+      "howto": true,
+      "blocks": [
+        { "steps": [
+          { "t": "Stream My Drone 설치", "d": "Google Play나 App Store에서 설치합니다." },
+          { "t": "같은 네트워크에 연결", "d": "휴대폰 핫스팟을 켜고 조종기를 연결하거나, 둘 다 같은 Wi-Fi에 연결합니다." },
+          { "t": "DJI Fly에 주소 입력", "d": "GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP를 열고 앱에 표시된 주소를 입력합니다." },
+          { "t": "방송 시작", "d": "플랫폼을 켜고 방송을 시작합니다." }
+        ] },
+        { "note": "휴대폰과 노트북 중 고민이라면 <a href=\"../drone-live-streaming-phone-or-computer/\">어떤 수신기가 맞는지</a>, 클라우드 서비스와 OBS는 <a href=\"../best-drone-live-streaming-software/\">최고의 드론 라이브 스트리밍 소프트웨어</a>를 보세요." }
+      ]
+    },
+    {
+      "id": "sources",
+      "h2": "출처",
+      "blocks": [
+        { "p": "YoloBox 드론 기능: <a href=\"https://www.yololiv.com/drone\">YoloLiv 드론 페이지</a>. YoloBox Ultra 가격: <a href=\"https://www.sweetwater.com/store/detail/YOLOULTRA\">Sweetwater</a>, 가격은 판매점과 지역에 따라 다릅니다. DJI Fly 라이브 스트리밍 제한: <a href=\"https://repair.dji.com/help/content?customId=en-us03400006727&amp;documentType=artical&amp;lang=en&amp;paperDocType=paper&amp;re=US&amp;spaceId=34\">DJI Fly App Livestream Operation Guides</a>. 모두 2026년 11월 30일 확인." }
+      ]
+    }
+  ],
+  "faq": [
+    { "q": "드론 라이브 스트리밍에 YoloBox를 살 만한가요?", "a": "드론이 여러 카메라 중 하나이고 전환과 그래픽이 필요하다면 그렇습니다. 드론만이라면 스트림 화질은 DJI Fly가 정하므로 휴대폰 앱으로도 시청자는 같은 화면을 봅니다." },
+    { "q": "YoloBox를 쓰면 드론 방송이 4K가 되나요?", "a": "아니요. DJI Fly는 최대 1080p, DJI RC 2와 RC Pro 2에서는 720p로만 송출합니다. 장비는 그 스트림을 받을 뿐 해상도를 더할 수 없습니다." },
+    { "q": "DJI RC 2를 HDMI로 YoloBox에 연결할 수 있나요?", "a": "아니요. DJI RC 2, RC-N2, RC-N3에는 HDMI 포트가 없습니다. HDMI 출력은 DJI RC Pro 같은 조종기에 있습니다." },
+    { "q": "드론 라이브 스트리밍의 가장 저렴한 방법은?", "a": "DJI Fly는 YouTube로 무료로 바로 송출할 수 있습니다(플랫폼 하나, 미리보기 없음). Instagram, 여러 플랫폼 동시 송출, 미리보기가 필요하면 휴대폰에 Stream My Drone 같은 수신 앱을 더하세요." }
+  ]
+}
