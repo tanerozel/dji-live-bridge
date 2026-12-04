@@ -227,8 +227,8 @@ struct Output {
     outbound_bytes: AtomicU64,
     dropped_frames: AtomicU64,
     reconnect_attempts: AtomicU64,
-    /// Frames for this output were lost before it could read them.
-    overflowed: AtomicBool,
+    /// Sequence of the newest frame lost before this output could read it; 0 for none.
+    lost_through: AtomicU64,
 }
 
 impl Output {
@@ -243,8 +243,15 @@ impl Output {
             outbound_bytes: AtomicU64::new(0),
             dropped_frames: AtomicU64::new(0),
             reconnect_attempts: AtomicU64::new(0),
-            overflowed: AtomicBool::new(false),
+            lost_through: AtomicU64::new(0),
         }
+    }
+
+    /// Frame `sequence` never reached this output. Whatever was queued before it is an old
+    /// backlog, and its video cannot go on past the hole: it resumes at a later keyframe.
+    fn lose(&self, sequence: u64) {
+        self.dropped_frames.fetch_add(1, Ordering::Relaxed);
+        self.lost_through.fetch_max(sequence, Ordering::Release);
     }
 
     fn set_status(&self, status: &str) {
@@ -303,6 +310,8 @@ impl Output {
 /// noticed in order even when the queue overflowed. Every output shares the same payload.
 struct OutboundFrame {
     source: u64,
+    /// Where the frame stands among everything offered to the outputs (see [Output::lose]).
+    sequence: u64,
     frame_type: FrameType,
     timestamp: u32,
     payload: Arc<[u8]>,
@@ -333,6 +342,9 @@ static AUDIO_FRAMES: AtomicU64 = AtomicU64::new(0);
 static REJECTED_PUBLISH_ATTEMPTS: AtomicU64 = AtomicU64::new(0);
 /// Grows whenever the source ends or another publisher takes over.
 static SOURCE_GENERATION: AtomicU64 = AtomicU64::new(0);
+/// Numbers the frames offered to the outputs, from 1, so that an output that lost one can
+/// tell which of its queued frames came before the loss.
+static OUTBOUND_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 /// A publisher is sending right now.
 static SOURCE_ACTIVE: AtomicBool = AtomicBool::new(false);
 /// The connection whose frames are relayed; frames of a connection it replaced are dropped.
@@ -424,9 +436,9 @@ fn handle_frame(frame: &Frame) {
 
     if frame.size as usize > MAX_QUEUED_FRAME_BYTES || (frame.size > 0 && frame.data.is_null()) {
         if let Ok(handles) = outputs().read() {
+            let sequence = next_outbound_sequence();
             for handle in handles.iter() {
-                handle.output.dropped_frames.fetch_add(1, Ordering::Relaxed);
-                handle.output.overflowed.store(true, Ordering::Release);
+                handle.output.lose(sequence);
             }
         }
         return;
@@ -494,9 +506,11 @@ fn send_to_outputs(
         return;
     }
     let shared: Arc<[u8]> = Arc::from(payload);
+    let sequence = next_outbound_sequence();
     for handle in handles {
         let message = OutboundFrame {
             source,
+            sequence,
             frame_type,
             timestamp,
             payload: Arc::clone(&shared),
@@ -504,13 +518,14 @@ fn send_to_outputs(
         match handle.sender.try_send(message) {
             Ok(()) => {}
             // A slow platform only loses its own frames; the others are unaffected.
-            Err(TrySendError::Full(_)) => {
-                handle.output.dropped_frames.fetch_add(1, Ordering::Relaxed);
-                handle.output.overflowed.store(true, Ordering::Release);
-            }
+            Err(TrySendError::Full(_)) => handle.output.lose(sequence),
             Err(TrySendError::Disconnected(_)) => {}
         }
     }
+}
+
+fn next_outbound_sequence() -> u64 {
+    OUTBOUND_SEQUENCE.fetch_add(1, Ordering::Relaxed) + 1
 }
 
 fn notify_source_ended() {
@@ -1378,16 +1393,13 @@ fn run_outbound(
     let mut holding_since: Option<Instant> = None;
     // Congestion: video waits for a keyframe that finds the uplink caught up; audio goes on.
     let mut skipping_video = false;
+    // The newest lost frame this thread knows of (see Output::lose); 0 for none.
+    let mut loss_point = 0u64;
     let mut rate = RateMeter::new();
     let mut stall = StallWatch::default();
     let mut pacer = Pacer::new(OUTPUT_DELAY);
 
     while !stop.load(Ordering::Acquire) {
-        if output.overflowed.swap(false, Ordering::AcqRel) && client.is_some() {
-            // Frames were lost on the way here; resume at a keyframe on the same connection.
-            skipping_video = true;
-        }
-
         let frame = match next_paced_frame(&receiver, &mut pacer, Duration::from_millis(50)) {
             Ok(frame) => frame,
             Err(mpsc::RecvTimeoutError::Timeout) => {
@@ -1438,6 +1450,7 @@ fn run_outbound(
         };
         let OutboundFrame {
             source: frame_source,
+            sequence,
             frame_type,
             timestamp,
             payload,
@@ -1501,6 +1514,20 @@ fn run_outbound(
                     continue;
                 }
             }
+        }
+        // Checked after connecting: frames are lost mostly while a connection is being made.
+        let lost = output.lost_through.load(Ordering::Acquire);
+        if lost > loss_point {
+            loss_point = lost;
+            // Video goes on from a keyframe after the hole, as it does under congestion; a new
+            // connection still starts audio and video together at that keyframe.
+            skipping_video = true;
+        }
+        if sequence <= loss_point {
+            // Queued before the loss: an old backlog. Sending it would put the platform
+            // behind, and a keyframe from it would lead into the hole.
+            output.dropped_frames.fetch_add(1, Ordering::Relaxed);
+            continue;
         }
         let Some(active_client) = client.as_mut() else {
             continue;
@@ -1597,12 +1624,19 @@ fn run_outbound(
             while let Ok(frame) = receiver.try_recv() {
                 pacer.push(frame, Instant::now());
             }
+            // A loss the loop did not get to: past it the video has a hole, the audio has not.
+            let lost = output.lost_through.load(Ordering::Acquire);
+            let hole = (lost > loss_point).then_some(lost);
             let deadline = Instant::now() + PACER_DRAIN_LIMIT;
             for frame in pacer.take_all() {
                 if Instant::now() >= deadline || frame.source != source {
                     break;
                 }
-                if skipping_video && frame.frame_type == FrameType::Video {
+                if frame.sequence <= loss_point {
+                    continue;
+                }
+                let past_hole = hole.is_some_and(|hole| frame.sequence > hole);
+                if (skipping_video || past_hole) && frame.frame_type == FrameType::Video {
                     continue;
                 }
                 let Some(timestamp) = clock.map(frame.timestamp) else {
@@ -2065,6 +2099,7 @@ mod tests {
     fn paced(source: u64, timestamp: u32) -> OutboundFrame {
         OutboundFrame {
             source,
+            sequence: 0,
             frame_type: FrameType::Video,
             timestamp,
             payload: Arc::from(&[0x27, 0x01, 0x00][..]),
@@ -2217,6 +2252,7 @@ mod tests {
         let big: Arc<[u8]> = vec![0u8; PACER_MAX_BYTES].into();
         let frame = |timestamp| OutboundFrame {
             source: 1,
+            sequence: 0,
             frame_type: FrameType::Video,
             timestamp,
             payload: Arc::clone(&big),
@@ -2259,6 +2295,223 @@ mod tests {
             next_paced_frame(&receiver, &mut pacer, ms(50)).err(),
             Some(mpsc::RecvTimeoutError::Disconnected)
         );
+    }
+
+    /// What the local platform received, in order.
+    static PLATFORM_FRAMES: Mutex<Vec<Vec<u8>>> = Mutex::new(Vec::new());
+    /// One local platform at a time, as they share PLATFORM_FRAMES.
+    static PLATFORM_LOCK: Mutex<()> = Mutex::new(());
+
+    fn record_platform_frame(frame: &Frame) {
+        let payload = if frame.size == 0 || frame.data.is_null() {
+            Vec::new()
+        } else {
+            // SAFETY: librtmp2 keeps the frame data valid during this callback.
+            unsafe { std::slice::from_raw_parts(frame.data, frame.size as usize) }.to_vec()
+        };
+        PLATFORM_FRAMES.lock().unwrap().push(payload);
+    }
+
+    /// A local RTMP server in place of a platform; stops when dropped.
+    struct LocalPlatform {
+        url: String,
+        stop: Arc<AtomicBool>,
+        thread: Option<JoinHandle<()>>,
+    }
+
+    impl LocalPlatform {
+        fn start() -> Self {
+            PLATFORM_FRAMES.lock().unwrap().clear();
+            let port = std::net::TcpListener::bind("127.0.0.1:0")
+                .and_then(|listener| listener.local_addr())
+                .unwrap()
+                .port();
+            let stop = Arc::new(AtomicBool::new(false));
+            let (ready, started) = mpsc::channel();
+            let thread = {
+                let stop = Arc::clone(&stop);
+                thread::spawn(move || {
+                    let mut server = Server::new(ServerConfig {
+                        max_connections: 4,
+                        chunk_size: 4096,
+                        tls_enabled: 0,
+                        tls_cert_file: ptr::null(),
+                        tls_key_file: ptr::null(),
+                        tls_ca_file: ptr::null(),
+                        tls_insecure: 0,
+                        max_pending_tls_per_addr: 0,
+                        max_connections_per_addr: 2,
+                    })
+                    .unwrap();
+                    server.on_publish_cb = Some(|_, _, _| true);
+                    server.on_frame_cb = Some(record_platform_frame);
+                    server.listen(&format!("127.0.0.1:{port}")).unwrap();
+                    ready.send(()).unwrap();
+                    while !stop.load(Ordering::Acquire) {
+                        server.poll(1).unwrap();
+                    }
+                    server.stop();
+                })
+            };
+            started.recv().unwrap();
+            Self {
+                url: format!("rtmp://127.0.0.1:{port}/live"),
+                stop,
+                thread: Some(thread),
+            }
+        }
+
+        /// The sequences of the test media received (see `media`), once `last` is among them
+        /// or after ten seconds.
+        fn received_through(&self, last: u64) -> Vec<u64> {
+            let deadline = Instant::now() + Duration::from_secs(10);
+            loop {
+                let received: Vec<u64> = PLATFORM_FRAMES
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .filter(|payload| payload.len() >= 10 && payload[1] == 1)
+                    .map(|payload| {
+                        u64::from_be_bytes(payload[payload.len() - 8..].try_into().unwrap())
+                    })
+                    .collect();
+                if received.contains(&last) || Instant::now() >= deadline {
+                    return received;
+                }
+                thread::sleep(ms(20));
+            }
+        }
+    }
+
+    impl Drop for LocalPlatform {
+        fn drop(&mut self) {
+            self.stop.store(true, Ordering::Release);
+            if let Some(thread) = self.thread.take() {
+                let _ = thread.join();
+            }
+        }
+    }
+
+    /// An output thread sending to `url`, fed by the test instead of the ingest.
+    struct TestOutput {
+        output: Arc<Output>,
+        sender: SyncSender<OutboundFrame>,
+        stop: Arc<AtomicBool>,
+        thread: JoinHandle<()>,
+    }
+
+    impl TestOutput {
+        fn start(url: &str) -> Self {
+            let output = Arc::new(Output::new("test", false));
+            let destination = build_destination(url, "test-key-1234", "").unwrap();
+            let (sender, receiver) = mpsc::sync_channel(64);
+            let stop = Arc::new(AtomicBool::new(false));
+            let mut bootstrap = MediaBootstrap::default();
+            bootstrap.observe(FrameType::Video, &[0x17, 0x00, 0x00, 0x00, 0x00]);
+            bootstrap.observe(FrameType::Audio, &[0xAF, 0x00, 0x12, 0x10]);
+            let thread = {
+                let output = Arc::clone(&output);
+                let stop = Arc::clone(&stop);
+                thread::spawn(move || {
+                    run_outbound(output, destination, receiver, stop, bootstrap, 1)
+                })
+            };
+            Self {
+                output,
+                sender,
+                stop,
+                thread,
+            }
+        }
+
+        fn send(&self, frames: &[(u64, char)]) {
+            for &(sequence, kind) in frames {
+                self.sender.send(media(sequence, kind)).unwrap();
+            }
+        }
+
+        fn finish(self) {
+            self.stop.store(true, Ordering::Release);
+            drop(self.sender);
+            self.thread.join().unwrap();
+        }
+    }
+
+    /// Frame `sequence` of a test stream, 20 ms apart: 'K' keyframe, 'P' other video, 'A'
+    /// audio. The payload ends with the sequence, so the platform's copy can be told apart.
+    fn media(sequence: u64, kind: char) -> OutboundFrame {
+        let (frame_type, mut payload) = match kind {
+            'K' => (FrameType::Video, vec![0x17, 0x01, 0x00, 0x00, 0x00]),
+            'P' => (FrameType::Video, vec![0x27, 0x01, 0x00, 0x00, 0x00]),
+            _ => (FrameType::Audio, vec![0xAF, 0x01]),
+        };
+        payload.extend(sequence.to_be_bytes());
+        OutboundFrame {
+            source: 1,
+            sequence,
+            frame_type,
+            timestamp: sequence as u32 * 20,
+            payload: payload.into(),
+        }
+    }
+
+    #[test]
+    fn after_a_loss_a_new_connection_starts_at_a_keyframe_from_after_it() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let output = TestOutput::start(&platform.url);
+        // Frame 6 was lost while the connection was being made. Keyframe 1 is older than the
+        // hole: the P-frames after it would point at a frame the platform never got.
+        output.output.lose(6);
+        output.send(&[
+            (1, 'K'),
+            (2, 'A'),
+            (3, 'P'),
+            (4, 'A'),
+            (5, 'P'),
+            (7, 'A'),
+            (8, 'P'),
+            (9, 'A'),
+            (10, 'K'),
+            (11, 'A'),
+            (12, 'P'),
+        ]);
+        assert_eq!(platform.received_through(12), vec![10, 11, 12]);
+        output.finish();
+    }
+
+    #[test]
+    fn a_loss_on_a_live_connection_drops_the_backlog_and_resumes_video_after_the_hole() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let output = TestOutput::start(&platform.url);
+        output.send(&[(1, 'K'), (2, 'A'), (3, 'P')]);
+        assert_eq!(platform.received_through(3), vec![1, 2, 3]);
+        // The output fell behind: by the time it reads 4 to 8, frame 9 is already lost.
+        output.output.lose(9);
+        output.send(&[
+            (4, 'A'),
+            (5, 'K'),
+            (6, 'A'),
+            (7, 'P'),
+            (8, 'A'),
+            (10, 'A'),
+            (11, 'P'),
+            (12, 'A'),
+            (13, 'K'),
+            (14, 'A'),
+            (15, 'P'),
+        ]);
+        // Audio goes on right after the hole; video waits for keyframe 13.
+        assert_eq!(
+            platform.received_through(15),
+            vec![1, 2, 3, 10, 12, 13, 14, 15]
+        );
+        output.finish();
     }
 
     #[test]
