@@ -32,8 +32,9 @@ pub fn chunk_write(
     let ext_ts = ts >= 0xFFFFFF;
 
     // --- First chunk: basic header + conditional message header ---
-    let hdr = basic_header(csid, fmt);
-    out.write(&hdr).map_err(|_| ErrorCode::Internal)?;
+    let (mut header_bytes, header_len) = basic_header(csid, fmt);
+    let header = &mut header_bytes[..header_len];
+    out.write(header).map_err(|_| ErrorCode::Internal)?;
 
     // fmt=0: timestamp+length+type+streamid (11 bytes)
     // fmt=1: timestamp+length+type         ( 7 bytes, no stream id)
@@ -76,6 +77,8 @@ pub fn chunk_write(
     }
 
     // --- Payload: fragment across multiple chunks ---
+    // Continuations use the same encoded CSID and set both format bits (fmt=3).
+    header[0] |= 3 << 6;
     let mut offset = 0;
     while offset < payload_len {
         let to_write = (payload_len - offset).min(chunk_size);
@@ -84,9 +87,7 @@ pub fn chunk_write(
         offset += to_write;
 
         if offset < payload_len {
-            // Continuation chunk header (fmt=3, no message header)
-            let chdr = basic_header(csid, 3);
-            out.write(&chdr).map_err(|_| ErrorCode::Internal)?;
+            out.write(header).map_err(|_| ErrorCode::Internal)?;
             if ext_ts {
                 out.write(&ts.to_be_bytes())
                     .map_err(|_| ErrorCode::Internal)?;
@@ -111,17 +112,15 @@ pub fn chunk_write_extended_timestamp(out: &mut Buffer, timestamp: u32) -> Resul
 }
 
 /// Build a basic header for the given csid and fmt.
-fn basic_header(csid: u32, fmt: u8) -> Vec<u8> {
+fn basic_header(csid: u32, fmt: u8) -> ([u8; 3], usize) {
+    let format_bits = fmt << 6;
     if csid < 64 {
-        vec![(fmt << 6) | (csid as u8)]
+        ([format_bits | csid as u8, 0, 0], 1)
     } else if csid < 320 {
-        vec![fmt << 6, (csid - 64) as u8]
+        ([format_bits, (csid - 64) as u8, 0], 2)
     } else {
-        vec![
-            (fmt << 6) | 1,
-            ((csid - 64) & 0xFF) as u8,
-            (((csid - 64) >> 8) & 0xFF) as u8,
-        ]
+        let [lo, hi] = ((csid - 64) as u16).to_le_bytes();
+        ([format_bits | 1, lo, hi], 3)
     }
 }
 
@@ -137,6 +136,30 @@ mod tests {
     use super::*;
     use crate::chunk::reader::chunk_read;
     use crate::chunk::state::ChunkRegistry;
+
+    #[test]
+    fn fragmented_wire_bytes_cover_basic_header_widths_and_formats() {
+        let cases: &[(u8, u32, &[u8], &[u8])] = &[
+            (0, 63, &[0x3f], &[0xff]),
+            (1, 64, &[0x40, 0], &[0xc0, 0]),
+            (2, 319, &[0x80, 0xff], &[0xc0, 0xff]),
+            (3, 320, &[0xc1, 0, 1], &[0xc1, 0, 1]),
+        ];
+        for &(fmt, csid, first, continuation) in cases {
+            let msg = ChunkMessage {
+                fmt,
+                csid,
+                timestamp: 0x0102_0304,
+                msg_length: 2,
+                ..ChunkMessage::default()
+            };
+            let mut wire = Buffer::new();
+            chunk_write(&mut wire, &msg, b"ab", 2, 1).unwrap();
+            let tail = [b"a", continuation, &[1, 2, 3, 4], b"b"].concat();
+            assert!(wire.as_slice().starts_with(first), "fmt={fmt} csid={csid}");
+            assert!(wire.as_slice().ends_with(&tail), "fmt={fmt} csid={csid}");
+        }
+    }
 
     #[test]
     fn single_chunk_round_trips_through_reader() {

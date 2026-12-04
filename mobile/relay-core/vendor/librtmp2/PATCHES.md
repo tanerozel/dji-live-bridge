@@ -22,3 +22,15 @@ finish the handshake without its own verification and calls that function before
 transport; a chain it rejects fails the connect with `ErrorCode::Handshake`, before any RTMP
 byte is sent. The relay installs a verifier on Apple systems only (`SecTrustEvaluateWithError`
 with an SSL policy for the host name). A CA file, `insecure` and servers are unaffected.
+
+## Outbound chunk size
+
+Upstream's client writes every chunk at the RTMP default of 128 bytes. `Client::set_chunk_size`
+(128 to 65536) makes `connect()` announce another size with SetChunkSize right after the
+handshake, in the same write as the `connect` command, and write every later chunk at that size,
+as OBS does with 4096. The default stays 128 with no announcement. The relay sets 4096 for every
+platform.
+
+`chunk_write` also builds a message's basic header once and reuses it, with the format bits set
+to 3, for every continuation chunk instead of building a new one per chunk. The bytes on the
+wire are unchanged.

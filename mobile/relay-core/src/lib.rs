@@ -28,6 +28,9 @@ const MAX_QUEUED_FRAME_BYTES: usize = 16 * 1024 * 1024;
 const OUTPUT_CONNECT_TIMEOUT: Duration = Duration::from_secs(3);
 const OUTPUT_PUBLISH_TIMEOUT: Duration = Duration::from_secs(10);
 const OUTPUT_RETRY_MAX_DELAY: Duration = Duration::from_secs(15);
+/// Chunk size announced to every platform, as OBS does: a video frame then goes out in a few
+/// large chunks instead of one every 128 bytes, each with its own header.
+const OUTPUT_CHUNK_SIZE: u32 = 4096;
 /// How long the platform connection stays open while the drone reconnects. DJI Fly usually
 /// returns within a few seconds after a Wi-Fi drop; closing at once can end the broadcast.
 const SOURCE_HOLD: Duration = Duration::from_secs(20);
@@ -1046,6 +1049,9 @@ fn output_retry_delay(consecutive_failures: u32) -> Duration {
 
 fn connect_output(destination: &Destination) -> Result<Client, Failure> {
     let mut client = Client::new();
+    client
+        .set_chunk_size(OUTPUT_CHUNK_SIZE)
+        .map_err(|error| Failure::new("connect_failed", error))?;
     client.set_connect_timeout(OUTPUT_CONNECT_TIMEOUT);
     if destination.secure {
         client.set_tls_client_config(destination.tls_ca_file.clone(), false);
@@ -2439,12 +2445,16 @@ mod tests {
 
     /// Frame `sequence` of a test stream, 20 ms apart: 'K' keyframe, 'P' other video, 'A'
     /// audio. The payload ends with the sequence, so the platform's copy can be told apart.
+    /// Keyframes are 20 kB, several chunks of OUTPUT_CHUNK_SIZE.
     fn media(sequence: u64, kind: char) -> OutboundFrame {
         let (frame_type, mut payload) = match kind {
             'K' => (FrameType::Video, vec![0x17, 0x01, 0x00, 0x00, 0x00]),
             'P' => (FrameType::Video, vec![0x27, 0x01, 0x00, 0x00, 0x00]),
             _ => (FrameType::Audio, vec![0xAF, 0x01]),
         };
+        if kind == 'K' {
+            payload.extend((0..20_000u32).map(|value| value as u8));
+        }
         payload.extend(sequence.to_be_bytes());
         OutboundFrame {
             source: 1,

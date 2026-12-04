@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use crate::buffer::Buffer;
 use crate::chunk::reader::{ChunkMessage, chunk_read_owned};
-use crate::chunk::state::{ChunkRegistry, DEFAULT_MAX_MSG_LENGTH};
+use crate::chunk::state::{ChunkRegistry, DEFAULT_CHUNK_SIZE, DEFAULT_MAX_MSG_LENGTH};
 use crate::chunk::writer::chunk_write;
 use crate::ertmp::multitrack_media::{foreach_track, is_multitrack_container};
 use crate::handshake::{self, Handshake};
@@ -271,6 +271,11 @@ pub struct Client {
     inbound_ping_responses: usize,
     /// E-RTMP capabilities negotiated during `connect` (used for ModEx unwrap).
     negotiated_caps: NegotiatedCaps,
+    /// Chunk size announced at every `connect()` (see [`Client::set_chunk_size`]).
+    chunk_size: u32,
+    /// Size of the chunks written now: the RTMP default until `connect()` announces
+    /// `chunk_size`.
+    active_chunk_size: usize,
 }
 
 impl Client {
@@ -296,7 +301,21 @@ impl Client {
             inbound_ping_window_start: None,
             inbound_ping_responses: 0,
             negotiated_caps: NegotiatedCaps::default(),
+            chunk_size: DEFAULT_CHUNK_SIZE,
+            active_chunk_size: DEFAULT_CHUNK_SIZE as usize,
         }
+    }
+
+    /// Size of the chunks this client sends from subsequent `connect()` calls on. Other than
+    /// the default 128, it is announced with SetChunkSize right after the handshake, before
+    /// `connect`, as OBS does with 4096: a large message then needs far fewer chunk headers.
+    /// Accepts 128 to 65536, the largest a librtmp2 server takes from a peer.
+    pub fn set_chunk_size(&mut self, chunk_size: u32) -> Result<()> {
+        if !(DEFAULT_CHUNK_SIZE..=control::MAX_INBOUND_CHUNK_SIZE).contains(&chunk_size) {
+            return Err(ErrorCode::Chunk);
+        }
+        self.chunk_size = chunk_size;
+        Ok(())
     }
 
     /// Configure `rtmps://` verification for subsequent `connect()` calls.
@@ -476,6 +495,14 @@ impl Client {
             0,
             advertised_caps.as_ref(),
         )?;
+        if self.chunk_size != DEFAULT_CHUNK_SIZE {
+            // Goes out with connect, in the same write: everything after it uses the new size.
+            self.queue_control_message(
+                msg_dispatch::RTMP_MSG_SET_CHUNK_SIZE,
+                &self.chunk_size.to_be_bytes(),
+            )?;
+            self.active_chunk_size = self.chunk_size as usize;
+        }
         self.send_command_msg(0, connect_amf.as_slice(), Some(deadline))?;
         let mut result = self.wait_for_command("_result", Some(deadline))?;
         command::read_connect_result_with_caps(&mut result, Some(&mut self.negotiated_caps))?;
@@ -558,7 +585,13 @@ impl Client {
         }
         cmsg.fmt = 0;
 
-        chunk_write(&mut self.send_buffer, &cmsg, payload, payload.len(), 128)?;
+        chunk_write(
+            &mut self.send_buffer,
+            &cmsg,
+            payload,
+            payload.len(),
+            self.active_chunk_size,
+        )?;
 
         // Non-blocking flush: a malicious server that stops reading must not
         // stall the embedder's thread for up to 10s per frame via blocking send.
@@ -983,13 +1016,24 @@ impl Client {
     }
 
     fn queue_user_control_message(&mut self, payload: &[u8]) -> Result<()> {
+        self.queue_control_message(msg_dispatch::RTMP_MSG_USER_CONTROL, payload)
+    }
+
+    /// Queues a protocol control message (chunk stream 2, message stream 0).
+    fn queue_control_message(&mut self, msg_type_id: u8, payload: &[u8]) -> Result<()> {
         let mut cmsg = ChunkMessage::default();
         cmsg.csid = 2;
         cmsg.fmt = 0;
         cmsg.msg_length = payload.len() as u32;
-        cmsg.msg_type_id = msg_dispatch::RTMP_MSG_USER_CONTROL;
+        cmsg.msg_type_id = msg_type_id;
         cmsg.msg_stream_id = 0;
-        chunk_write(&mut self.send_buffer, &cmsg, payload, payload.len(), 128)?;
+        chunk_write(
+            &mut self.send_buffer,
+            &cmsg,
+            payload,
+            payload.len(),
+            self.active_chunk_size,
+        )?;
         Ok(())
     }
 
@@ -1171,6 +1215,7 @@ impl Client {
         self.inbound_ping_window_start = None;
         self.inbound_ping_responses = 0;
         self.negotiated_caps = NegotiatedCaps::default();
+        self.active_chunk_size = DEFAULT_CHUNK_SIZE as usize;
     }
 
     /// Drive the legacy C0/C1/C2 client handshake to completion over `transport`.
@@ -1211,7 +1256,13 @@ impl Client {
         cmsg.msg_length = amf_data.len() as u32;
         cmsg.msg_type_id = 0x14; // AMF0_COMMAND
         cmsg.msg_stream_id = msg_stream_id;
-        chunk_write(&mut self.send_buffer, &cmsg, amf_data, amf_data.len(), 128)?;
+        chunk_write(
+            &mut self.send_buffer,
+            &cmsg,
+            amf_data,
+            amf_data.len(),
+            self.active_chunk_size,
+        )?;
 
         let data = self.send_buffer.peek().to_vec();
         if let Some(ref mut transport) = self.transport {
@@ -2539,5 +2590,84 @@ mod tests {
             parse_rtmp_url("rtmp://example.com/live"),
             Err(ErrorCode::Internal)
         );
+    }
+
+    #[test]
+    fn chunk_size_must_be_one_a_server_accepts() {
+        let mut client = Client::new();
+        assert_eq!(client.set_chunk_size(127), Err(ErrorCode::Chunk));
+        assert_eq!(client.set_chunk_size(65_537), Err(ErrorCode::Chunk));
+        assert_eq!(client.set_chunk_size(4096), Ok(()));
+        assert_eq!(client.chunk_size, 4096);
+        // Announced at connect: until then the client writes at the RTMP default.
+        assert_eq!(client.active_chunk_size, 128);
+    }
+
+    static LOOPBACK_FRAMES: Mutex<Vec<Vec<u8>>> = Mutex::new(Vec::new());
+
+    fn record_loopback_frame(frame: &Frame) {
+        // SAFETY: the server keeps the frame data valid during this callback.
+        let payload = unsafe { std::slice::from_raw_parts(frame.data, frame.size as usize) };
+        LOOPBACK_FRAMES.lock().unwrap().push(payload.to_vec());
+    }
+
+    #[test]
+    fn an_announced_chunk_size_carries_a_large_frame_to_a_server() {
+        let port = std::net::TcpListener::bind("127.0.0.1:0")
+            .and_then(|listener| listener.local_addr())
+            .unwrap()
+            .port();
+        let (ready, started) = mpsc::channel();
+        let (result, finished) = mpsc::channel();
+        let server_thread = std::thread::spawn(move || {
+            let mut server = crate::server::Server::new(ServerConfig {
+                max_connections: 4,
+                chunk_size: 4096,
+                tls_enabled: 0,
+                tls_cert_file: std::ptr::null(),
+                tls_key_file: std::ptr::null(),
+                tls_ca_file: std::ptr::null(),
+                tls_insecure: 0,
+                max_pending_tls_per_addr: 0,
+                max_connections_per_addr: 2,
+            })
+            .unwrap();
+            server.on_publish_cb = Some(|_, _, _| true);
+            server.on_frame_cb = Some(record_loopback_frame);
+            server.listen(&format!("127.0.0.1:{port}")).unwrap();
+            ready.send(()).unwrap();
+            let deadline = Instant::now() + Duration::from_secs(10);
+            while LOOPBACK_FRAMES.lock().unwrap().is_empty() && Instant::now() < deadline {
+                server.poll(1).unwrap();
+            }
+            // The size the server reads this client's chunks at.
+            let inbound = server
+                .connections
+                .first()
+                .map(|connection| connection.chunk_reg.default_chunk_size);
+            result.send(inbound).unwrap();
+        });
+        started.recv().unwrap();
+
+        let mut client = Client::new();
+        client.set_chunk_size(4096).unwrap();
+        client
+            .connect(&format!("rtmp://127.0.0.1:{port}/live/test-key"))
+            .unwrap();
+        client.publish().unwrap();
+        // A keyframe of several 4096-byte chunks: read at any other size it falls apart.
+        let mut payload = vec![0x17, 0x01, 0x00, 0x00, 0x00];
+        payload.extend((0..20_000u32).map(|value| value as u8));
+        client
+            .send_frame_payload(FrameType::Video, 40, &payload)
+            .unwrap();
+        while client.send_buffer.available() > 0 {
+            client.poll(10).unwrap();
+        }
+
+        let inbound = finished.recv_timeout(Duration::from_secs(15)).unwrap();
+        server_thread.join().unwrap();
+        assert_eq!(inbound, Some(4096));
+        assert_eq!(LOOPBACK_FRAMES.lock().unwrap().as_slice(), &[payload]);
     }
 }
