@@ -58,6 +58,12 @@ jobs:
           cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked
 
+      # Only a release must be purchasable; ordinary pushes still build.
+      - name: Check the Polar licence settings
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: ./scripts/check-license-config.sh
+
       - name: Build the app
         run: npx tauri build --target x86_64-pc-windows-msvc
 

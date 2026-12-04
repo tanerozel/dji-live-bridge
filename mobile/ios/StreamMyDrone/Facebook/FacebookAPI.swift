@@ -191,7 +191,9 @@ struct FacebookAPI {
         let result = try await transport.request("GET", "me/accounts", params: ["fields": "id,name,tasks", "limit": "100"], token: token)
         return (result["data"] as? [[String: Any]] ?? []).compactMap { item in
             guard let id = item["id"] as? String, !id.isEmpty else { return nil }
-            if let tasks = item["tasks"] as? [String], !tasks.contains("CREATE_CONTENT") { return nil }
+            // New Pages Experience can return PROFILE_PLUS_* instead of the classic task.
+            let publishingTasks: Set<String> = ["CREATE_CONTENT", "PROFILE_PLUS_CREATE_CONTENT", "PROFILE_PLUS_FULL_CONTROL"]
+            if let tasks = item["tasks"] as? [String], publishingTasks.isDisjoint(with: tasks) { return nil }
             let name = (item["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? id
             return FacebookPage(id: id, name: name)
         }

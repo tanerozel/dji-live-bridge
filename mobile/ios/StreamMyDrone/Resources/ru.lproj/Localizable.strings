@@ -253,6 +253,7 @@
 "platform_added" = "Добавлено: %1$@";
 "platform_custom" = "Свой RTMP";
 "platform_deleted" = "Удалено: %1$@";
+"platform_settings_subtitle" = "Настройки трансляции";
 "platforms" = "Платформы";
 "platforms_active" = "Активно: %1$ld/%2$ld";
 "preview_badge" = "Предпросмотр";
@@ -392,6 +393,7 @@
 "wifi_roaming_tip" = "Он переходит между 2,4 и 5 ГГц, и каждое переключение может на мгновение остановить изображение. Включите точку доступа на этом телефоне и подключите к ней пульт или задайте сети 5 ГГц на роутере отдельное имя.";
 "wifi_roaming_title" = "Wi-Fi этого телефона постоянно переключает диапазон";
 "youtube_audience" = "Аудитория";
+"youtube_audience_hint" = "Укажите, предназначена ли трансляция для детей.";
 "youtube_auto_hint" = "YouTube запускает трансляцию автоматически при получении видео. Проверьте её на YouTube.";
 "youtube_channel" = "Канал";
 "youtube_connect" = "Подключить аккаунт YouTube";
@@ -410,6 +412,13 @@
 "youtube_error_setup" = "Подключение к YouTube в этом приложении не настроено. Обратитесь в поддержку.";
 "youtube_error_title" = "Введите название до 100 символов без < и >.";
 "youtube_kids" = "Для детей";
+"youtube_latency" = "Задержка трансляции";
+"youtube_latency_normal" = "Обычная";
+"youtube_latency_normal_hint" = "Самое плавное воспроизведение; зрители дальше всего отстают от эфира.";
+"youtube_latency_low" = "Низкая";
+"youtube_latency_low_hint" = "Зрители смотрят ближе к прямому эфиру.";
+"youtube_latency_ultra_low" = "Ультранизкая";
+"youtube_latency_ultra_low_hint" = "Ближе всего к прямому эфиру. До 1080p; при медленном соединении возможна буферизация.";
 "youtube_manual" = "Ввести ключ вручную";
 "youtube_not_kids" = "Не для детей";
 "youtube_open_broadcast" = "Открыть на YouTube";

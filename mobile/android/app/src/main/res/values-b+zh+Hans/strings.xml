@@ -305,8 +305,17 @@
     <string name="youtube_unlisted">不公开</string>
     <string name="youtube_public">公开</string>
     <string name="youtube_audience">受众</string>
+    <string name="youtube_audience_hint">告诉 YouTube 此直播是否为儿童打造。</string>
+    <string name="platform_settings_subtitle">直播设置</string>
     <string name="youtube_not_kids">不是面向儿童的内容</string>
     <string name="youtube_kids">面向儿童的内容</string>
+    <string name="youtube_latency">直播延迟</string>
+    <string name="youtube_latency_normal">正常</string>
+    <string name="youtube_latency_normal_hint">播放最流畅；观众落后直播最多。</string>
+    <string name="youtube_latency_low">低延迟</string>
+    <string name="youtube_latency_low_hint">观众看到的画面更接近直播。</string>
+    <string name="youtube_latency_ultra_low">超低延迟</string>
+    <string name="youtube_latency_ultra_low_hint">最接近直播。最高 1080p；网络较慢的观众可能会出现缓冲。</string>
     <string name="youtube_manual">手动输入直播密钥</string>
     <string name="youtube_disconnect">断开 YouTube 账号</string>
     <string name="youtube_disconnect_message">这会删除已保存的平台并撤销此 Google 账号的 YouTube 访问权限。使用此账号的其他连接也需要重新授权。</string>

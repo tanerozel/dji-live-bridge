@@ -253,6 +253,7 @@
 "platform_added" = "%1$@ 추가됨";
 "platform_custom" = "RTMP 서버";
 "platform_deleted" = "%1$@ 삭제됨";
+"platform_settings_subtitle" = "라이브 스트림 설정";
 "platforms" = "플랫폼";
 "platforms_active" = "%1$ld/%2$ld 활성";
 "preview_badge" = "미리보기";
@@ -392,6 +393,7 @@
 "wifi_roaming_tip" = "2.4 GHz와 5 GHz 사이를 오가며, 바뀔 때마다 영상이 잠깐 멈출 수 있습니다. 이 휴대폰의 핫스팟을 켜고 조종기를 연결하거나, 공유기의 5 GHz 네트워크에 별도의 이름을 지정하세요.";
 "wifi_roaming_title" = "이 휴대폰의 Wi-Fi가 대역을 계속 바꿉니다";
 "youtube_audience" = "시청자층";
+"youtube_audience_hint" = "스트림이 아동용인지 YouTube에 알려 주세요.";
 "youtube_auto_hint" = "영상이 도착하면 YouTube가 자동으로 방송을 시작합니다. YouTube에서 방송을 확인하세요.";
 "youtube_channel" = "채널";
 "youtube_connect" = "YouTube 계정 연결";
@@ -410,6 +412,13 @@
 "youtube_error_setup" = "이 앱의 YouTube 연결이 설정되지 않았습니다. 지원팀에 문의하세요.";
 "youtube_error_title" = "< 또는 > 없이 100자 이내의 제목을 입력하세요.";
 "youtube_kids" = "아동용";
+"youtube_latency" = "스트림 지연 시간";
+"youtube_latency_normal" = "일반";
+"youtube_latency_normal_hint" = "가장 매끄러운 재생. 시청자가 실시간보다 가장 많이 늦습니다.";
+"youtube_latency_low" = "짧음";
+"youtube_latency_low_hint" = "시청자가 실시간에 더 가깝게 봅니다.";
+"youtube_latency_ultra_low" = "매우 짧음";
+"youtube_latency_ultra_low_hint" = "실시간에 가장 가깝습니다. 최대 1080p이며 연결이 느린 시청자는 버퍼링이 생길 수 있습니다.";
 "youtube_manual" = "스트림 키 직접 입력";
 "youtube_not_kids" = "아동용이 아님";
 "youtube_open_broadcast" = "YouTube에서 열기";

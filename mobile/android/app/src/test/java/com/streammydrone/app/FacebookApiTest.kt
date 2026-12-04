@@ -191,6 +191,28 @@ class FacebookApiTest {
         assertEquals(granted, FacebookLogin.fromJson(login.toJson()).scopes)
     }
 
+    @Test fun `Page selection includes classic and New Pages Experience publishing access`() {
+        val items = org.json.JSONArray()
+        fun add(id: String, vararg tasks: String) {
+            items.put(JSONObject().put("id", id).put("name", id)
+                .put("tasks", org.json.JSONArray(tasks.toList())))
+        }
+        add("classic", "CREATE_CONTENT")
+        add("new-content", "PROFILE_PLUS_CREATE_CONTENT")
+        add("new-full-control", "PROFILE_PLUS_FULL_CONTROL")
+        add("moderator", "MODERATE", "PROFILE_PLUS_MODERATE")
+        add("advertiser", "ADVERTISE")
+        add("no-access")
+        val transport = FakeTransport { request ->
+            assertEquals("GET", request.method)
+            assertEquals("me/accounts", request.path)
+            assertEquals("id,name,tasks", request.params["fields"])
+            JSONObject().put("data", items)
+        }
+        assertEquals(listOf("classic", "new-content", "new-full-control"),
+            FacebookApi(transport).pages("token").map { it.id })
+    }
+
     @Test fun `saved connections round-trip and reject a profile aimed at someone else`() {
         assertEquals(page, FacebookConnection.fromJson(page.toJson()))
         assertEquals(profile, FacebookConnection.fromJson(profile.toJson()))

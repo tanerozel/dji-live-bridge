@@ -253,6 +253,7 @@
 "platform_added" = "%1$@ जोड़ा गया";
 "platform_custom" = "कस्टम RTMP";
 "platform_deleted" = "%1$@ हटाया गया";
+"platform_settings_subtitle" = "लाइव स्ट्रीम सेटिंग";
 "platforms" = "प्लेटफ़ॉर्म";
 "platforms_active" = "%1$ld/%2$ld चालू";
 "preview_badge" = "प्रीव्यू";
@@ -392,6 +393,7 @@
 "wifi_roaming_tip" = "यह 2.4 और 5 GHz के बीच आता-जाता है, और हर बदलाव पर तस्वीर पल भर के लिए अटक सकती है। इस फ़ोन का हॉटस्पॉट चालू करें और रिमोट को उससे जोड़ें, या राउटर के 5 GHz नेटवर्क को अलग नाम दें।";
 "wifi_roaming_title" = "इस फ़ोन का Wi-Fi बार-बार बैंड बदल रहा है";
 "youtube_audience" = "दर्शक";
+"youtube_audience_hint" = "YouTube को बताएँ कि स्ट्रीम बच्चों के लिए बनी है या नहीं।";
 "youtube_auto_hint" = "वीडियो मिलने पर YouTube अपने आप प्रसारण शुरू करता है। YouTube पर अपना प्रसारण जाँचें।";
 "youtube_channel" = "चैनल";
 "youtube_connect" = "YouTube खाता जोड़ें";
@@ -410,6 +412,13 @@
 "youtube_error_setup" = "इस ऐप का YouTube कनेक्शन सेट नहीं है। सहायता से संपर्क करें।";
 "youtube_error_title" = "< या > के बिना अधिकतम 100 अक्षरों का शीर्षक दर्ज करें।";
 "youtube_kids" = "बच्चों के लिए है";
+"youtube_latency" = "स्ट्रीम लेटेंसी";
+"youtube_latency_normal" = "सामान्य";
+"youtube_latency_normal_hint" = "सबसे सहज प्लेबैक; दर्शक लाइव से सबसे ज़्यादा पीछे रहते हैं।";
+"youtube_latency_low" = "कम";
+"youtube_latency_low_hint" = "दर्शक लाइव के ज़्यादा क़रीब देखते हैं।";
+"youtube_latency_ultra_low" = "बहुत कम";
+"youtube_latency_ultra_low_hint" = "लाइव के सबसे क़रीब। 1080p तक; धीमे कनेक्शन वाले दर्शकों को बफ़रिंग दिख सकती है।";
 "youtube_manual" = "स्ट्रीम कुंजी खुद दर्ज करें";
 "youtube_not_kids" = "बच्चों के लिए नहीं है";
 "youtube_open_broadcast" = "YouTube पर खोलें";

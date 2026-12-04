@@ -253,6 +253,7 @@
 "platform_added" = "%1$@ ditambahkan";
 "platform_custom" = "RTMP khusus";
 "platform_deleted" = "%1$@ dihapus";
+"platform_settings_subtitle" = "Pengaturan siaran langsung";
 "platforms" = "Platform";
 "platforms_active" = "%1$ld/%2$ld aktif";
 "preview_badge" = "Pratinjau";
@@ -392,6 +393,7 @@
 "wifi_roaming_tip" = "Ponsel berpindah-pindah antara 2,4 dan 5 GHz, dan setiap perpindahan bisa membuat gambar macet sesaat. Nyalakan hotspot ponsel ini lalu sambungkan remote ke sana, atau beri jaringan 5 GHz router nama tersendiri.";
 "wifi_roaming_title" = "Wi-Fi ponsel ini terus berpindah band";
 "youtube_audience" = "Audiens";
+"youtube_audience_hint" = "Beri tahu YouTube apakah siaran ini dibuat untuk anak-anak.";
 "youtube_auto_hint" = "YouTube mulai otomatis saat menerima video. Periksa siaran Anda di YouTube.";
 "youtube_channel" = "Channel";
 "youtube_connect" = "Hubungkan akun YouTube";
@@ -410,6 +412,13 @@
 "youtube_error_setup" = "Koneksi YouTube aplikasi ini belum dikonfigurasi. Hubungi dukungan.";
 "youtube_error_title" = "Masukkan judul hingga 100 karakter, tanpa < atau >.";
 "youtube_kids" = "Dibuat untuk anak-anak";
+"youtube_latency" = "Latensi streaming";
+"youtube_latency_normal" = "Normal";
+"youtube_latency_normal_hint" = "Pemutaran paling lancar; penonton paling jauh tertinggal dari siaran langsung.";
+"youtube_latency_low" = "Rendah";
+"youtube_latency_low_hint" = "Penonton menonton lebih dekat dengan siaran langsung.";
+"youtube_latency_ultra_low" = "Sangat rendah";
+"youtube_latency_ultra_low_hint" = "Paling dekat dengan siaran langsung. Maksimal 1080p; penonton dengan koneksi lambat mungkin mengalami buffering.";
 "youtube_manual" = "Masukkan kunci secara manual";
 "youtube_not_kids" = "Bukan untuk anak-anak";
 "youtube_open_broadcast" = "Buka di YouTube";

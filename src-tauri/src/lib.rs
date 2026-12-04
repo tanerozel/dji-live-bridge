@@ -6,6 +6,7 @@ mod console;
 mod diagnostics;
 mod error;
 mod ffmpeg;
+mod license;
 mod mediamtx;
 mod network;
 mod obs;
@@ -205,6 +206,12 @@ async fn set_obs_virtual_camera(
     state: State<'_, Arc<AppState>>,
     active: bool,
 ) -> Result<bool, ErrorPayload> {
+    if active {
+        state
+            .require_pro(&app, "the virtual camera")
+            .await
+            .map_err(ErrorPayload::from)?;
+    }
     let config = state.config.read().await.clone();
     let active = state
         .obs
@@ -334,6 +341,46 @@ async fn stop_live(
 }
 
 #[tauri::command]
+async fn refresh_license(
+    app: tauri::AppHandle,
+    state: State<'_, Arc<AppState>>,
+) -> Result<license::LicenseState, ErrorPayload> {
+    Ok(state.refresh_license(&app).await)
+}
+
+#[tauri::command]
+async fn activate_license(
+    app: tauri::AppHandle,
+    state: State<'_, Arc<AppState>>,
+    key: String,
+) -> Result<license::LicenseState, ErrorPayload> {
+    state.activate_license(&app, &key).await.map_err(Into::into)
+}
+
+/// Frees this computer's activation so the key can move to another computer.
+#[tauri::command]
+async fn deactivate_license(
+    app: tauri::AppHandle,
+    state: State<'_, Arc<AppState>>,
+) -> Result<license::LicenseState, ErrorPayload> {
+    state.deactivate_license(&app).await.map_err(Into::into)
+}
+
+/// Opens the Polar checkout of Stream My Drone Pro.
+#[tauri::command]
+async fn open_purchase_page(state: State<'_, Arc<AppState>>) -> Result<(), ErrorPayload> {
+    let url = state.license.checkout_url()?;
+    platform::open_url(&url).map_err(Into::into)
+}
+
+/// Opens Polar's customer portal: a lost key, or computers to free.
+#[tauri::command]
+async fn open_license_portal(state: State<'_, Arc<AppState>>) -> Result<(), ErrorPayload> {
+    let url = state.license.portal_url()?;
+    platform::open_url(&url).map_err(Into::into)
+}
+
+#[tauri::command]
 async fn set_vision_settings(
     app: tauri::AppHandle,
     state: State<'_, Arc<AppState>>,
@@ -422,6 +469,11 @@ pub fn run() {
             set_rtmp_destination_enabled,
             start_live,
             stop_live,
+            refresh_license,
+            activate_license,
+            deactivate_license,
+            open_purchase_page,
+            open_license_portal,
             set_vision_settings,
             reset_vision_counter,
             get_ffmpeg_capabilities,

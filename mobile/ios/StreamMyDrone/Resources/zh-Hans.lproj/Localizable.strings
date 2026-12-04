@@ -253,6 +253,7 @@
 "platform_added" = "已添加 %1$@";
 "platform_custom" = "自定义 RTMP";
 "platform_deleted" = "已删除 %1$@";
+"platform_settings_subtitle" = "直播设置";
 "platforms" = "平台";
 "platforms_active" = "已开启 %1$ld/%2$ld";
 "preview_badge" = "预览";
@@ -392,6 +393,7 @@
 "wifi_roaming_tip" = "它在 2.4 GHz 和 5 GHz 之间来回切换，每次切换都可能让画面卡顿一下。请打开这部手机的热点并让遥控器连接它，或者给路由器的 5 GHz 网络单独起一个名称。";
 "wifi_roaming_title" = "这部手机的 Wi-Fi 频繁切换频段";
 "youtube_audience" = "受众";
+"youtube_audience_hint" = "告诉 YouTube 此直播是否为儿童打造。";
 "youtube_auto_hint" = "收到视频后 YouTube 会自动开始直播。请在 YouTube 上检查直播。";
 "youtube_channel" = "频道";
 "youtube_connect" = "连接 YouTube 账号";
@@ -410,6 +412,13 @@
 "youtube_error_setup" = "此应用尚未配置 YouTube 连接。请联系支持。";
 "youtube_error_title" = "请输入不超过 100 个字符且不含 < 或 > 的标题。";
 "youtube_kids" = "面向儿童的内容";
+"youtube_latency" = "直播延迟";
+"youtube_latency_normal" = "正常";
+"youtube_latency_normal_hint" = "播放最流畅；观众落后直播最多。";
+"youtube_latency_low" = "低延迟";
+"youtube_latency_low_hint" = "观众看到的画面更接近直播。";
+"youtube_latency_ultra_low" = "超低延迟";
+"youtube_latency_ultra_low_hint" = "最接近直播。最高 1080p；网络较慢的观众可能会出现缓冲。";
 "youtube_manual" = "手动输入直播密钥";
 "youtube_not_kids" = "不是面向儿童的内容";
 "youtube_open_broadcast" = "在 YouTube 打开";

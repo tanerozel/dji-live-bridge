@@ -60,6 +60,7 @@ fi
 echo "cargo: $(command -v cargo)"
 
 [ -d node_modules ] || die "node_modules missing (run: npm ci)"
+./scripts/check-license-config.sh || die "Polar licence settings are missing"
 [ -f src-tauri/embedded.provisionprofile ] || die "src-tauri/embedded.provisionprofile missing (needed for system-extension entitlement)"
 
 SIDECAR="src-tauri/binaries/mediamtx-$TARGET"

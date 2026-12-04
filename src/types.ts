@@ -138,6 +138,20 @@ export interface AudioInputDevice {
   transport: string | null;
 }
 
+export type LicenseStatus = "Checking" | "Free" | "Pro";
+
+/** Stream My Drone Pro (one-time purchase): going live and the virtual camera. */
+export interface LicenseState {
+  status: LicenseStatus;
+  /** The activated Polar licence key, masked for display. */
+  displayKey: string | null;
+  /** False when this build cannot sell (no Polar settings). */
+  purchaseAvailable: boolean;
+  /** True when Polar's customer portal can be opened (lost key, free a computer). */
+  portalAvailable: boolean;
+  lastError: string | null;
+}
+
 export interface BridgeSnapshot {
   workflow: WorkflowState;
   interfaces: NetworkInterface[];
@@ -154,6 +168,7 @@ export interface BridgeSnapshot {
   production: ProductionState;
   virtualCamera: VirtualCameraState;
   vision: VisionState;
+  license: LicenseState;
   audioInputs: AudioInputDevice[];
   videoInputs: VideoInputDevice[];
   processes: ProcessSnapshot[];

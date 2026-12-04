@@ -12,6 +12,11 @@ internal enum class YouTubePrivacy(val apiValue: String) {
     PRIVATE("private"), UNLISTED("unlisted"), PUBLIC("public");
 }
 
+/** YouTube's latencyPreference: how far behind live viewers watch. Normal is YouTube's own default. */
+internal enum class YouTubeLatency(val apiValue: String) {
+    NORMAL("normal"), LOW("low"), ULTRA_LOW("ultraLow");
+}
+
 /** Public metadata only. Tokens and stream keys must never be added to this record. */
 data class YouTubeConnection(
     val accountEmail: String,
@@ -21,18 +26,23 @@ data class YouTubeConnection(
     val title: String,
     val privacy: String,
     val madeForKids: Boolean,
+    /** Saved before this setting existed: [YouTubeLatency.NORMAL]. */
+    val latency: String = YouTubeLatency.NORMAL.apiValue,
 ) {
     internal fun toJson(): JSONObject = JSONObject()
         .put("accountEmail", accountEmail).put("channelId", channelId).put("channelTitle", channelTitle)
         .put("streamId", streamId).put("title", title).put("privacy", privacy).put("madeForKids", madeForKids)
+        .put("latency", latency)
 
     companion object {
         internal fun fromJson(value: JSONObject): YouTubeConnection = YouTubeConnection(
             value.getString("accountEmail"), value.getString("channelId"), value.getString("channelTitle"),
             value.getString("streamId"), value.getString("title"), value.getString("privacy"), value.getBoolean("madeForKids"),
+            value.optString("latency", YouTubeLatency.NORMAL.apiValue),
         ).also {
             require(it.accountEmail.isNotBlank() && it.channelId.isNotBlank() && it.streamId.isNotBlank())
             require(it.privacy in YouTubePrivacy.entries.map(YouTubePrivacy::apiValue))
+            require(it.latency in YouTubeLatency.entries.map(YouTubeLatency::apiValue))
             validateYouTubeTitle(it.title)
         }
     }
@@ -170,6 +180,7 @@ internal class YouTubeApi(private val transport: YouTubeTransport) {
             .put("scheduledStartTime", Instant.now().plusSeconds(10).toString()))
             .put("status", JSONObject().put("privacyStatus", connection.privacy).put("selfDeclaredMadeForKids", connection.madeForKids))
             .put("contentDetails", JSONObject().put("enableAutoStart", true).put("enableAutoStop", true)
+                .put("latencyPreference", connection.latency)
                 .put("monitorStream", JSONObject().put("enableMonitorStream", false))),
     ).getString("id")
 

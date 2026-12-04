@@ -192,6 +192,8 @@ struct PrimaryButton: View {
     let title: String
     var systemImage: String?
     var enabled = true
+    var fill: Color?
+    var onFill: Color = .white
     let action: () -> Void
     @Environment(\.palette) private var palette
 
@@ -202,8 +204,8 @@ struct PrimaryButton: View {
                 Text(title).font(.headline)
             }
             .frame(maxWidth: .infinity, minHeight: 54)
-            .foregroundStyle(enabled ? .white : palette.muted)
-            .background(enabled ? palette.action : palette.fieldStrong, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .foregroundStyle(enabled ? onFill : palette.muted)
+            .background(enabled ? fill ?? palette.action : palette.fieldStrong, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
@@ -242,6 +244,148 @@ struct OptionCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? [.isSelected] : [])
+    }
+}
+
+/// The colour a platform's settings screen marks its choices and its Save button with.
+struct PlatformAccent {
+    let fill: Color
+    let onFill: Color
+
+    static func of(_ kind: DestinationKind, _ palette: BridgePalette) -> PlatformAccent {
+        switch kind {
+        case .facebook: PlatformAccent(fill: Color(hex: 0x0866FF), onFill: .white)
+        // YouTube's own controls are near-black on light and near-white on dark.
+        default: PlatformAccent(fill: palette.text, onFill: palette.background)
+        }
+    }
+}
+
+/// A few short choices side by side in one pill, so a settings screen fits without scrolling.
+/// Nothing is chosen while `selected` is nil.
+struct SegmentedChoice<Value: Hashable>: View {
+    let options: [Value]
+    let selected: Value?
+    let accent: PlatformAccent
+    let label: (Value) -> String
+    var icon: ((Value) -> String)?
+    let select: (Value) -> Void
+    @Environment(\.palette) private var palette
+    @Environment(\.isEnabled) private var enabled
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(options, id: \.self) { option in
+                let chosen = option == selected
+                Button { select(option) } label: {
+                    HStack(spacing: 6) {
+                        if let icon { Image(systemName: icon(option)).font(.subheadline) }
+                        Text(label(option))
+                            .font(.subheadline.weight(.semibold))
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.85)
+                    }
+                    .foregroundStyle(chosen ? accent.onFill : palette.text)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .frame(minHeight: 44)
+                    .background(chosen ? accent.fill : .clear, in: Capsule())
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(chosen ? [.isSelected] : [])
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(4)
+        .background(palette.field, in: Capsule())
+        .overlay(Capsule().strokeBorder(palette.border, lineWidth: 1))
+        .opacity(enabled ? 1 : 0.5)
+    }
+}
+
+/// One group of settings: an icon, a title and a line saying what it does, then the control.
+struct SettingsBlock<Content: View>: View {
+    let icon: String
+    let title: String
+    var subtitle: String?
+    @ViewBuilder let content: () -> Content
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 14) {
+                Image(systemName: icon)
+                    .font(.title3)
+                    .foregroundStyle(palette.text)
+                    .frame(width: 44, height: 44)
+                    .background(palette.field, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+                    if let subtitle { Text(subtitle).font(.footnote).foregroundStyle(palette.muted) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The thin line between two settings blocks.
+struct SectionDivider: View {
+    @Environment(\.palette) private var palette
+    var body: some View { Rectangle().fill(palette.border).frame(height: 1) }
+}
+
+/// The soft wave behind a connected platform's heading.
+private struct HeaderWave: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: 0, y: rect.height * 0.55))
+        path.addCurve(to: CGPoint(x: rect.width, y: rect.height * 0.25),
+                      control1: CGPoint(x: rect.width * 0.3, y: rect.height * 1.15),
+                      control2: CGPoint(x: rect.width * 0.65, y: rect.height * 0.1))
+        path.addLine(to: CGPoint(x: rect.width, y: rect.height))
+        path.addLine(to: CGPoint(x: 0, y: rect.height))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// A platform screen's heading. Before an account is connected it explains what connecting does;
+/// after that it is one row, the platform's tile beside its name, over a soft wave.
+struct PlatformHeader: View {
+    let kind: DestinationKind
+    let name: String
+    let help: String
+    let subtitle: String
+    let compact: Bool
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        if compact {
+            HStack(spacing: 16) {
+                PlatformTile(kind: kind, size: 56)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name).font(.title2.weight(.bold)).accessibilityAddTraits(.isHeader)
+                    Text(subtitle).font(.subheadline).foregroundStyle(palette.muted)
+                }
+            }
+            .padding(.vertical, 20)
+            .frame(maxWidth: .infinity)
+            .background(HeaderWave().fill(palette.border.opacity(0.45)))
+        } else {
+            VStack(spacing: 16) {
+                PlatformTile(kind: kind, size: 64)
+                VStack(spacing: 6) {
+                    Text(name).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                    Text(help).font(.subheadline).foregroundStyle(palette.muted).multilineTextAlignment(.center)
+                }
+            }
+        }
     }
 }
 

@@ -45,6 +45,7 @@ struct YouTubeProfileEditor: View {
     private let title: String
     @State private var privacy: String
     @State private var kids: Bool?
+    @State private var latency: String
     @State private var busy = false
     @State private var error: UiText?
     @State private var disconnect = false
@@ -57,8 +58,10 @@ struct YouTubeProfileEditor: View {
         _channels = State(initialValue: old.map { [YouTubeChannel(id: $0.channelId, title: $0.channelTitle)] } ?? [])
         _channelId = State(initialValue: old?.channelId ?? "")
         title = old?.title ?? "Stream My Drone"
-        _privacy = State(initialValue: old?.privacy ?? "unlisted")
-        _kids = State(initialValue: old?.madeForKids)
+        // A new connection starts public, not made for kids, at normal latency; Save works at once.
+        _privacy = State(initialValue: old?.privacy ?? "public")
+        _kids = State(initialValue: old?.madeForKids ?? false)
+        _latency = State(initialValue: old?.latencyPreference ?? "normal")
     }
 
     var body: some View {
@@ -74,36 +77,44 @@ struct YouTubeProfileEditor: View {
             ProgressView().progressViewStyle(.linear).tint(palette.accent).opacity(busy ? 1 : 0)
             ScrollView {
                 VStack(spacing: 16) {
-                    PlatformTile(kind: .youtube, size: 64)
-                    VStack(spacing: 6) {
-                        Text("YouTube").font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                        Text(tr("youtube_connection_help")).font(.subheadline).foregroundStyle(palette.muted).multilineTextAlignment(.center)
-                    }
+                    PlatformHeader(kind: .youtube, name: "YouTube", help: tr("youtube_connection_help"),
+                                   subtitle: tr("platform_settings_subtitle"), compact: connected)
                     if !connected {
                         HowItWorksCard(steps: [tr("youtube_step_account"), tr("youtube_step_prepare"), tr("youtube_auto_hint")])
                     } else {
                         accountCard
                         if channels.count > 1 {
-                            section(tr("youtube_channel")) {
+                            SettingsBlock(icon: "play.rectangle", title: tr("youtube_channel")) {
                                 ForEach(channels) { channel in
                                     OptionCard(label: channel.title, selected: channelId == channel.id) { channelId = channel.id }
                                 }
                             }
+                            SectionDivider()
                         }
-                        section(tr("youtube_privacy")) {
-                            ForEach(["private", "unlisted", "public"], id: \.self) { value in
-                                OptionCard(label: tr("youtube_\(value)"), hint: tr("youtube_\(value)_hint"), selected: privacy == value) { privacy = value }
-                            }
+                        // The line under each title says what the current choice means.
+                        SettingsBlock(icon: "eye", title: tr("youtube_privacy"), subtitle: tr("youtube_\(privacy)_hint")) {
+                            SegmentedChoice(options: ["private", "unlisted", "public"], selected: privacy, accent: accent,
+                                            label: { tr("youtube_\($0)") }, icon: { Self.privacyIcon($0) }) { privacy = $0 }
                         }
-                        section(tr("youtube_audience")) {
-                            OptionCard(label: tr("youtube_not_kids"), selected: kids == false) { kids = false }
-                            OptionCard(label: tr("youtube_kids"), selected: kids == true) { kids = true }
+                        SectionDivider()
+                        SettingsBlock(icon: "person.2", title: tr("youtube_audience"), subtitle: tr("youtube_audience_hint")) {
+                            SegmentedChoice(options: [false, true], selected: kids, accent: accent,
+                                            label: { tr($0 ? "youtube_kids" : "youtube_not_kids") },
+                                            icon: { $0 ? "figure.and.child.holdinghands" : "face.smiling" }) { kids = $0 }
+                        }
+                        SectionDivider()
+                        SettingsBlock(icon: "bolt", title: tr("youtube_latency"), subtitle: tr("\(Self.latencyKey(latency))_hint")) {
+                            SegmentedChoice(options: YouTubeConnection.latencies, selected: latency, accent: accent,
+                                            label: { tr(Self.latencyKey($0)) }) { latency = $0 }
                         }
                     }
                     if let error { AlertBanner(title: tr("save_failed"), message: error.resolve()) }
                     if request.profile != nil {
-                        Button(tr("youtube_disconnect"), role: .destructive) { disconnect = true }
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(palette.dangerText).disabled(busy)
+                        SectionDivider()
+                        Button(role: .destructive) { disconnect = true } label: {
+                            Label(tr("youtube_disconnect"), systemImage: "minus.circle")
+                        }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(palette.dangerText).disabled(busy)
                     }
                     Link(tr("privacy_policy"), destination: URL(string: "https://tanerozel.github.io/dji-live-bridge/privacy-policy.html#google-youtube")!)
                         .font(.caption)
@@ -113,7 +124,8 @@ struct YouTubeProfileEditor: View {
             }.scrollDismissesKeyboard(.interactively)
             Group {
                 if connected {
-                    PrimaryButton(title: tr("save"), enabled: !busy && !channelId.isEmpty && kids != nil) { save() }
+                    PrimaryButton(title: tr("save"), systemImage: "dot.radiowaves.left.and.right", enabled: !busy && !channelId.isEmpty && kids != nil,
+                                  fill: accent.fill, onFill: accent.onFill) { save() }
                 } else {
                     // Both ways in sit together: connect the account, or paste a key by hand.
                     VStack(spacing: 4) {
@@ -140,6 +152,20 @@ struct YouTubeProfileEditor: View {
         } message: { Text(tr("youtube_disconnect_message")) }
     }
 
+    private var accent: PlatformAccent { .of(.youtube, palette) }
+
+    private static func privacyIcon(_ value: String) -> String {
+        switch value {
+        case "private": "lock"
+        case "unlisted": "link"
+        default: "globe"
+        }
+    }
+
+    private static func latencyKey(_ value: String) -> String {
+        "youtube_latency_\(value == "ultraLow" ? "ultra_low" : value)"
+    }
+
     /// The Google account in use, with a way to pick another.
     private var accountCard: some View {
         BridgeCard(padding: EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 8)) {
@@ -156,19 +182,14 @@ struct YouTubeProfileEditor: View {
                     Text(email).font(.footnote).foregroundStyle(palette.muted).lineLimit(1).truncationMode(.middle)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Button(tr("change")) { connect() }.font(.subheadline.weight(.semibold)).disabled(busy || model.liveYouTube)
+                Button { connect() } label: { Image(systemName: "arrow.left.arrow.right") }
+                    .font(.body.weight(.semibold)).foregroundStyle(palette.text)
+                    .frame(width: 44, height: 44).overlay(Circle().strokeBorder(palette.border, lineWidth: 1))
+                    .accessibilityLabel(tr("change")).disabled(busy || model.liveYouTube)
             }
         }
     }
 
-    /// A heading over one group of settings.
-    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(palette.muted).accessibilityAddTraits(.isHeader)
-            content()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
 
     private func connect() {
         guard !model.liveYouTube else { error = .tr("youtube_error_edit_live"); return }
@@ -191,7 +212,7 @@ struct YouTubeProfileEditor: View {
         busy = true
         error = nil
         Task {
-            error = await model.saveYouTube(request, email: email, channel: channel, title: title, privacy: privacy, madeForKids: kids)
+            error = await model.saveYouTube(request, email: email, channel: channel, title: title, privacy: privacy, madeForKids: kids, latency: latency)
             busy = false
         }
     }

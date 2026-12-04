@@ -253,6 +253,7 @@
 "platform_added" = "تمت إضافة %1$@";
 "platform_custom" = "‏RTMP مخصص";
 "platform_deleted" = "تم حذف %1$@";
+"platform_settings_subtitle" = "إعدادات البث المباشر";
 "platforms" = "المنصات";
 "platforms_active" = "%1$ld/%2$ld مفعّلة";
 "preview_badge" = "معاينة";
@@ -392,6 +393,7 @@
 "wifi_roaming_tip" = "ينتقل الهاتف بين ‎2.4 و‎5 GHz، وقد يجمّد كل انتقال الصورة للحظة. شغّل نقطة الاتصال في هذا الهاتف واربط وحدة التحكم بها، أو امنح شبكة ‎5 GHz في الراوتر اسمًا مستقلًا.";
 "wifi_roaming_title" = "شبكة Wi-Fi في هذا الهاتف تبدّل النطاق باستمرار";
 "youtube_audience" = "الجمهور";
+"youtube_audience_hint" = "أخبر YouTube ما إذا كان البث موجّهًا للأطفال.";
 "youtube_auto_hint" = "يبدأ YouTube تلقائيًا عند استلام الفيديو. تحقّق من البث على YouTube.";
 "youtube_channel" = "القناة";
 "youtube_connect" = "ربط حساب YouTube";
@@ -410,6 +412,13 @@
 "youtube_error_setup" = "لم يُضبط اتصال YouTube لهذا التطبيق. تواصل مع الدعم.";
 "youtube_error_title" = "أدخل عنوانًا لا يتجاوز 100 حرف ولا يحتوي على < أو >.";
 "youtube_kids" = "مخصّص للأطفال";
+"youtube_latency" = "زمن تأخر البث";
+"youtube_latency_normal" = "عادي";
+"youtube_latency_normal_hint" = "أسلس تشغيل؛ يتأخر المشاهدون أكثر عن البث المباشر.";
+"youtube_latency_low" = "منخفض";
+"youtube_latency_low_hint" = "يشاهد المشاهدون أقرب إلى البث المباشر.";
+"youtube_latency_ultra_low" = "منخفض جدًا";
+"youtube_latency_ultra_low_hint" = "الأقرب إلى البث المباشر. حتى 1080p؛ قد يتوقف التشغيل للتحميل لدى أصحاب الاتصال البطيء.";
 "youtube_manual" = "إدخال مفتاح البث يدويًا";
 "youtube_not_kids" = "غير مخصّص للأطفال";
 "youtube_open_broadcast" = "فتح في YouTube";

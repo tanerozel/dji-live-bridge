@@ -10,7 +10,7 @@ struct FacebookProfileEditor: View {
     @State private var targetId: String
     /// Only a fallback for the first broadcast's title: Go live asks for the title every time.
     private let title: String
-    /// Not chosen yet for a new profile connection: the user decides who can watch.
+    /// Who can watch on the profile; a Page is always public.
     @State private var privacy: FacebookPrivacy?
     @State private var busy = false
     @State private var error: UiText?
@@ -24,7 +24,8 @@ struct FacebookProfileEditor: View {
         _pages = State(initialValue: old.flatMap { $0.page ? [FacebookPage(id: $0.targetId, name: $0.targetName)] : nil } ?? [])
         _targetId = State(initialValue: old?.targetId ?? "")
         title = old?.title ?? "Stream My Drone"
-        _privacy = State(initialValue: old.flatMap { $0.page ? nil : FacebookPrivacy(rawValue: $0.privacy) })
+        // A new connection, or one that streamed to a Page, starts public.
+        _privacy = State(initialValue: old.flatMap { $0.page ? nil : FacebookPrivacy(rawValue: $0.privacy) } ?? .everyone)
     }
 
     var body: some View {
@@ -40,26 +41,23 @@ struct FacebookProfileEditor: View {
             ProgressView().progressViewStyle(.linear).tint(palette.accent).opacity(busy ? 1 : 0)
             ScrollView {
                 VStack(spacing: 16) {
-                    PlatformTile(kind: .facebook, size: 64)
-                    VStack(spacing: 6) {
-                        Text("Facebook").font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                        Text(tr("facebook_connection_help")).font(.subheadline).foregroundStyle(palette.muted).multilineTextAlignment(.center)
-                    }
+                    PlatformHeader(kind: .facebook, name: "Facebook", help: tr("facebook_connection_help"),
+                                   subtitle: tr("platform_settings_subtitle"), compact: user != nil)
                     if let user {
                         accountCard(user)
-                        section(tr("facebook_target")) {
+                        SettingsBlock(icon: "person.crop.circle", title: tr("facebook_target")) {
                             OptionCard(label: user.name, hint: tr("facebook_target_profile"), selected: targetId == user.id) { targetId = user.id }
                             ForEach(pages) { page in
                                 OptionCard(label: page.name, hint: tr("facebook_target_page"), selected: targetId == page.id) { targetId = page.id }
                             }
                         }
-                        section(tr("facebook_privacy")) {
-                            if onPage {
-                                Text(tr("facebook_page_public_hint")).font(.subheadline).foregroundStyle(palette.muted)
-                            } else {
-                                ForEach(FacebookPrivacy.allCases, id: \.self) { value in
-                                    OptionCard(label: tr(value.labelKey), hint: tr("\(value.labelKey)_hint"), selected: privacy == value) { privacy = value }
-                                }
+                        SectionDivider()
+                        // The line under the title says what the current choice means; a Page is always public.
+                        SettingsBlock(icon: "eye", title: tr("facebook_privacy"),
+                                      subtitle: onPage ? tr("facebook_page_public_hint") : privacy.map { tr("\($0.labelKey)_hint") }) {
+                            if !onPage {
+                                SegmentedChoice(options: FacebookPrivacy.allCases, selected: privacy, accent: accent,
+                                                label: { tr($0.labelKey) }, icon: { Self.privacyIcon($0) }) { privacy = $0 }
                             }
                         }
                     } else {
@@ -67,8 +65,11 @@ struct FacebookProfileEditor: View {
                     }
                     if let error { AlertBanner(title: tr("save_failed"), message: error.resolve()) }
                     if request.profile != nil {
-                        Button(tr("facebook_disconnect"), role: .destructive) { disconnect = true }
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(palette.dangerText).disabled(busy)
+                        SectionDivider()
+                        Button(role: .destructive) { disconnect = true } label: {
+                            Label(tr("facebook_disconnect"), systemImage: "minus.circle")
+                        }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(palette.dangerText).disabled(busy)
                     }
                     Link(tr("privacy_policy"), destination: URL(string: "https://tanerozel.github.io/dji-live-bridge/privacy-policy.html#facebook")!)
                         .font(.caption)
@@ -78,7 +79,8 @@ struct FacebookProfileEditor: View {
             }.scrollDismissesKeyboard(.interactively)
             Group {
                 if user != nil {
-                    PrimaryButton(title: tr("save"), enabled: !busy && (onPage || privacy != nil)) { save() }
+                    PrimaryButton(title: tr("save"), systemImage: "dot.radiowaves.left.and.right", enabled: !busy && (onPage || privacy != nil),
+                                  fill: accent.fill, onFill: accent.onFill) { save() }
                 } else {
                     // Both ways in sit together: connect the account, or paste a key by hand.
                     VStack(spacing: 4) {
@@ -106,6 +108,16 @@ struct FacebookProfileEditor: View {
         } message: { Text(tr("facebook_disconnect_message")) }
     }
 
+    private var accent: PlatformAccent { .of(.facebook, palette) }
+
+    private static func privacyIcon(_ value: FacebookPrivacy) -> String {
+        switch value {
+        case .onlyMe: "lock"
+        case .friends: "person.2"
+        case .everyone: "globe"
+        }
+    }
+
     /// The Facebook account in use, with a way to pick another.
     private func accountCard(_ user: FacebookUser) -> some View {
         BridgeCard(padding: EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 8)) {
@@ -117,30 +129,28 @@ struct FacebookProfileEditor: View {
                     .background(palette.accentSoft, in: Circle())
                 Text(user.name).font(.subheadline.weight(.semibold)).lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Button(tr("change")) {
+                Button {
                     // Another account: forget this one first, or Facebook offers it again.
                     FacebookAuthorization.shared.forget()
                     connect()
-                }.font(.subheadline.weight(.semibold)).disabled(busy || model.liveFacebook)
+                } label: { Image(systemName: "arrow.left.arrow.right") }
+                    .font(.body.weight(.semibold)).foregroundStyle(palette.text)
+                    .frame(width: 44, height: 44).overlay(Circle().strokeBorder(palette.border, lineWidth: 1))
+                    .accessibilityLabel(tr("change")).disabled(busy || model.liveFacebook)
             }
         }
     }
 
-    /// A heading over one group of settings.
-    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(palette.muted).accessibilityAddTraits(.isHeader)
-            content()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
 
     /// Lists the Pages again when the same Facebook user is still logged in.
     private func refreshPages() async {
-        guard let user, let login = FacebookAuthorization.shared.current, login.userId == user.id, login.usable(),
-              FacebookPermissions.allow(login.scopes, page: true) else { return }
-        if let available = try? await FacebookAPI(transport: GraphFacebookTransport()).pages(token: login.token) {
-            pages = available
+        guard let user, let login = FacebookAuthorization.shared.current, login.userId == user.id, login.usable() else { return }
+        do {
+            pages = login.scopes.contains("pages_show_list")
+                ? try await FacebookAPI(transport: GraphFacebookTransport()).pages(token: login.token) : []
+            error = FacebookPermissions.allow(login.scopes, page: true) ? nil : .tr("facebook_error_auth")
+        } catch {
+            self.error = facebookErrorText(error)
         }
     }
 
@@ -157,10 +167,13 @@ struct FacebookProfileEditor: View {
                     return
                 }
                 let login = connected.login
-                let available = FacebookPermissions.allow(login.scopes, page: true)
+                let available = login.scopes.contains("pages_show_list")
                     ? try await FacebookAPI(transport: GraphFacebookTransport()).pages(token: login.token) : []
                 user = connected.user
                 pages = available
+                // A partial Page grant must not silently look like a profile-only account.
+                // Saving and publishing still require all Page permissions.
+                error = FacebookPermissions.allow(login.scopes, page: true) ? nil : .tr("facebook_error_auth")
                 if targetId != connected.user.id && !available.contains(where: { $0.id == targetId }) { targetId = connected.user.id }
             } catch { self.error = facebookErrorText(error) }
             busy = false

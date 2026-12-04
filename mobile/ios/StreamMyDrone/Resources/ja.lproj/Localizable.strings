@@ -253,6 +253,7 @@
 "platform_added" = "%1$@ を追加しました";
 "platform_custom" = "カスタムRTMP";
 "platform_deleted" = "%1$@ を削除しました";
+"platform_settings_subtitle" = "ライブ配信の設定";
 "platforms" = "配信先";
 "platforms_active" = "有効 %1$ld/%2$ld";
 "preview_badge" = "プレビュー";
@@ -392,6 +393,7 @@
 "wifi_roaming_tip" = "2.4 GHz と 5 GHz の間を行き来していて、切り替わるたびに映像が一瞬止まることがあります。このスマートフォンのテザリングをオンにして送信機をつなぐか、ルーターの 5 GHz ネットワークに別の名前を付けてください。";
 "wifi_roaming_title" = "このスマートフォンの Wi-Fi が帯域を何度も切り替えています";
 "youtube_audience" = "視聴者";
+"youtube_audience_hint" = "配信が子ども向けかどうかを YouTube に伝えます。";
 "youtube_auto_hint" = "動画が届くと YouTube が自動で配信を開始します。YouTube で配信を確認してください。";
 "youtube_channel" = "チャンネル";
 "youtube_connect" = "YouTube アカウントを接続";
@@ -410,6 +412,13 @@
 "youtube_error_setup" = "このアプリの YouTube 接続が設定されていません。サポートにお問い合わせください。";
 "youtube_error_title" = "< と > を含まない 100 文字以内のタイトルを入力してください。";
 "youtube_kids" = "子ども向け";
+"youtube_latency" = "ストリームの遅延";
+"youtube_latency_normal" = "通常";
+"youtube_latency_normal_hint" = "最も安定した再生。視聴者はライブから最も遅れます。";
+"youtube_latency_low" = "低遅延";
+"youtube_latency_low_hint" = "視聴者はよりライブに近い映像を見られます。";
+"youtube_latency_ultra_low" = "超低遅延";
+"youtube_latency_ultra_low_hint" = "ライブに最も近い映像。1080p まで。回線が遅い視聴者はバッファリングが起きることがあります。";
 "youtube_manual" = "ストリームキーを手動で入力";
 "youtube_not_kids" = "子ども向けではない";
 "youtube_open_broadcast" = "YouTubeで開く";

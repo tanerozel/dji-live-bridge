@@ -410,7 +410,7 @@ final class AppModel {
     var liveYouTube: Bool { liveDestinations.contains { $0.kind == .youtube } }
 
     func saveYouTube(_ request: ProfileEditorRequest, email: String, channel: YouTubeChannel,
-                     title: String, privacy: String, madeForKids: Bool) async -> UiText? {
+                     title: String, privacy: String, madeForKids: Bool, latency: String) async -> UiText? {
         guard !liveYouTube else { return .tr("youtube_error_edit_live") }
         var created: (YouTubeAPI, YouTubeStream)?
         do {
@@ -429,7 +429,7 @@ final class AppModel {
             }
             guard !liveYouTube else { throw YouTubeError("youtube_error_edit_live") }
             let connection = YouTubeConnection(accountEmail: email, channelId: channel.id, channelTitle: channel.title,
-                streamId: stream.id, title: title, privacy: privacy, madeForKids: madeForKids)
+                streamId: stream.id, title: title, privacy: privacy, madeForKids: madeForKids, latency: latency)
             destinations = try store.save(existingId: request.profile?.id, name: request.profile?.name ?? "YouTube",
                 kind: .youtube, serverUrl: stream.serverUrl, streamKey: stream.key, youtube: connection)
             profileError = nil

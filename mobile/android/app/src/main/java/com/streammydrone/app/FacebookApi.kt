@@ -175,7 +175,10 @@ internal class FacebookApi(private val transport: FacebookTransport) {
         return (0 until items.length()).mapNotNull { index ->
             val item = items.optJSONObject(index) ?: return@mapNotNull null
             val tasks = item.optJSONArray("tasks")
-            val canPost = tasks == null || (0 until tasks.length()).any { tasks.optString(it) == "CREATE_CONTENT" }
+            // New Pages Experience can return PROFILE_PLUS_* instead of the classic task.
+            val canPost = tasks == null || (0 until tasks.length()).any {
+                tasks.optString(it) in setOf("CREATE_CONTENT", "PROFILE_PLUS_CREATE_CONTENT", "PROFILE_PLUS_FULL_CONTROL")
+            }
             val id = item.optString("id")
             if (!canPost || id.isBlank()) null else FacebookPage(id, item.optString("name").ifBlank { id })
         }

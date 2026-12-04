@@ -253,6 +253,7 @@
 "platform_added" = "%1$@ añadido";
 "platform_custom" = "RTMP propio";
 "platform_deleted" = "%1$@ eliminado";
+"platform_settings_subtitle" = "Ajustes del directo";
 "platforms" = "Plataformas";
 "platforms_active" = "%1$ld/%2$ld activas";
 "preview_badge" = "Vista previa";
@@ -392,6 +393,7 @@
 "wifi_roaming_tip" = "Pasa de 2,4 a 5 GHz y viceversa, y cada cambio puede congelar la imagen. Activa el punto de acceso de este teléfono y conecta el control a él, o ponle un nombre propio a la red de 5 GHz del router.";
 "wifi_roaming_title" = "El Wi-Fi de este teléfono cambia de banda constantemente";
 "youtube_audience" = "Audiencia";
+"youtube_audience_hint" = "Indica a YouTube si el directo está dirigido a niños.";
 "youtube_auto_hint" = "YouTube comienza automáticamente al recibir vídeo. Comprueba tu directo en YouTube.";
 "youtube_channel" = "Canal";
 "youtube_connect" = "Conectar cuenta de YouTube";
@@ -410,6 +412,13 @@
 "youtube_error_setup" = "La conexión de YouTube de esta app no está configurada. Contacta con soporte.";
 "youtube_error_title" = "Introduce un título de hasta 100 caracteres sin < ni >.";
 "youtube_kids" = "Creado para niños";
+"youtube_latency" = "Latencia de la emisión";
+"youtube_latency_normal" = "Normal";
+"youtube_latency_normal_hint" = "La reproducción más fluida; los espectadores van más por detrás del directo.";
+"youtube_latency_low" = "Baja";
+"youtube_latency_low_hint" = "Los espectadores ven más cerca del directo.";
+"youtube_latency_ultra_low" = "Ultrabaja";
+"youtube_latency_ultra_low_hint" = "Lo más cerca del directo. Hasta 1080p; con conexiones lentas puede haber pausas para cargar.";
 "youtube_manual" = "Introducir la clave manualmente";
 "youtube_not_kids" = "No creado para niños";
 "youtube_open_broadcast" = "Abrir en YouTube";

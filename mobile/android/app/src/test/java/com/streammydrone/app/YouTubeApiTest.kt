@@ -49,6 +49,22 @@ class YouTubeApiTest {
         assertTrue(body.getJSONObject("contentDetails").getBoolean("enableAutoStart"))
         assertTrue(body.getJSONObject("contentDetails").getBoolean("enableAutoStop"))
         assertFalse(body.getJSONObject("contentDetails").getJSONObject("monitorStream").getBoolean("enableMonitorStream"))
+        assertEquals("normal", body.getJSONObject("contentDetails").getString("latencyPreference"))
+    }
+
+    @Test fun `the chosen latency reaches the broadcast request`() {
+        YouTubeLatency.entries.forEach { latency ->
+            val transport = FakeTransport { JSONObject().put("id", "broadcast-a") }
+            YouTubeApi(transport).createBroadcast(connection.copy(latency = latency.apiValue))
+            val details = transport.requests.single().body!!.getJSONObject("contentDetails")
+            assertEquals(latency.apiValue, details.getString("latencyPreference"))
+        }
+    }
+
+    @Test fun `a connection saved before the latency setting existed keeps normal latency`() {
+        val saved = connection.copy(latency = "ultraLow").toJson().apply { remove("latency") }
+        assertEquals(connection, YouTubeConnection.fromJson(saved))
+        assertEquals("normal", YouTubeConnection.fromJson(saved).latency)
     }
 
     @Test fun `shared start title reaches the real broadcast request without changing the saved audience`() {
@@ -191,6 +207,11 @@ class YouTubeApiTest {
         assertFalse(value.has("accessToken"))
         assertThrows(IllegalArgumentException::class.java) {
             YouTubeConnection.fromJson(connection.copy(privacy = "unexpected").toJson())
+        }
+        val low = connection.copy(latency = "low")
+        assertEquals(low, YouTubeConnection.fromJson(low.toJson()))
+        assertThrows(IllegalArgumentException::class.java) {
+            YouTubeConnection.fromJson(connection.copy(latency = "fastest").toJson())
         }
     }
 

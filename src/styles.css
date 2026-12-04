@@ -471,6 +471,30 @@ input[type="checkbox"] { width: auto; accent-color: var(--accent); }
 .diagnostic summary { cursor: pointer; }
 .diagnostic code { display: block; margin-top: 4px; overflow-wrap: anywhere; }
 
+/* ---------- Stream My Drone Pro ---------- */
+
+.modal-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .45); }
+.modal { width: min(460px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; }
+.pro-badge { display: inline-block; margin-bottom: 6px; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; }
+.pro-features { display: grid; gap: 7px; margin: 4px 0 12px; padding: 0; list-style: none; font-size: 13px; }
+.pro-features li { position: relative; padding-inline-start: 22px; color: var(--text); line-height: 1.45; }
+.pro-features li::before { content: "✓"; position: absolute; inset-inline-start: 0; color: var(--green-text); font-weight: 700; }
+.pro-dialog .callout { display: flex; align-items: center; gap: 8px; }
+.pro-dialog .callout .spinner, .pro-dialog button.soft .spinner { border-color: var(--accent-border); border-top-color: var(--accent); }
+.pro-code { display: grid; gap: 6px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.pro-code .row-start { margin-top: 4px; flex-wrap: nowrap; }
+.pro-code-input { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pro-code > code { overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pro-code button.link { justify-self: start; }
+.pro-code .row-start button.link { align-self: center; }
+.pro-chip { padding: 5px 11px; border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; }
+.pro-chip:hover:not(:disabled) { background: var(--accent); color: #fff; }
+.lock-icon { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.about-license { margin-top: 0; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.about-license > span { display: grid; gap: 2px; min-width: 0; }
+.about-license small { overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+[dir="rtl"] .pro-code code, [dir="rtl"] .about-license small, [dir="rtl"] .pro-code-input { direction: ltr; unicode-bidi: isolate; }
+
 @media (max-width: 1080px) {
   .live-layout { grid-template-columns: 1fr; }
   .stage { position: static; order: -1; }

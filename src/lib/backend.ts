@@ -5,6 +5,7 @@ import type {
   DiagnosticItem,
   ErrorPayload,
   FfmpegCapabilities,
+  LicenseState,
   NativeProductionSettings,
   RtmpDestinationKind,
 } from "../types";
@@ -139,6 +140,28 @@ export function startLive() {
 
 export function stopLive() {
   return invoke<void>("stop_live");
+}
+
+export function refreshLicense() {
+  return invoke<LicenseState>("refresh_license");
+}
+
+/** Activates a Polar licence key on this computer. */
+export function activateLicense(key: string) {
+  return invoke<LicenseState>("activate_license", { key });
+}
+
+/** Frees this computer's activation so the key can be used elsewhere. */
+export function deactivateLicense() {
+  return invoke<LicenseState>("deactivate_license");
+}
+
+export function openPurchasePage() {
+  return invoke<void>("open_purchase_page");
+}
+
+export function openLicensePortal() {
+  return invoke<void>("open_license_portal");
 }
 
 export function getDiagnostics() {

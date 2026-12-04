@@ -305,8 +305,17 @@
     <string name="youtube_unlisted">限定公開</string>
     <string name="youtube_public">公開</string>
     <string name="youtube_audience">視聴者</string>
+    <string name="youtube_audience_hint">配信が子ども向けかどうかを YouTube に伝えます。</string>
+    <string name="platform_settings_subtitle">ライブ配信の設定</string>
     <string name="youtube_not_kids">子ども向けではない</string>
     <string name="youtube_kids">子ども向け</string>
+    <string name="youtube_latency">ストリームの遅延</string>
+    <string name="youtube_latency_normal">通常</string>
+    <string name="youtube_latency_normal_hint">最も安定した再生。視聴者はライブから最も遅れます。</string>
+    <string name="youtube_latency_low">低遅延</string>
+    <string name="youtube_latency_low_hint">視聴者はよりライブに近い映像を見られます。</string>
+    <string name="youtube_latency_ultra_low">超低遅延</string>
+    <string name="youtube_latency_ultra_low_hint">ライブに最も近い映像。1080p まで。回線が遅い視聴者はバッファリングが起きることがあります。</string>
     <string name="youtube_manual">ストリームキーを手動で入力</string>
     <string name="youtube_disconnect">YouTube アカウントの接続を解除</string>
     <string name="youtube_disconnect_message">保存済みの配信先を削除し、この Google アカウントの YouTube へのアクセス権を取り消します。同じアカウントの他の接続も再承認が必要です。</string>

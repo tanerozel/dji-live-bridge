@@ -253,6 +253,7 @@
 "platform_added" = "%1$@ hinzugefügt";
 "platform_custom" = "Eigenes RTMP";
 "platform_deleted" = "%1$@ gelöscht";
+"platform_settings_subtitle" = "Livestream-Einstellungen";
 "platforms" = "Plattformen";
 "platforms_active" = "%1$ld/%2$ld aktiv";
 "preview_badge" = "Vorschau";
@@ -392,6 +393,7 @@
 "wifi_roaming_tip" = "Es springt zwischen 2,4 und 5 GHz, und jeder Wechsel kann das Bild kurz einfrieren. Schalte den Hotspot dieses Handys ein und verbinde die Fernsteuerung damit, oder gib dem 5-GHz-WLAN des Routers einen eigenen Namen.";
 "wifi_roaming_title" = "Das WLAN dieses Handys wechselt ständig das Band";
 "youtube_audience" = "Zielgruppe";
+"youtube_audience_hint" = "Gib an, ob der Stream speziell für Kinder ist.";
 "youtube_auto_hint" = "YouTube startet automatisch, sobald Video ankommt. Prüfe deinen Livestream auf YouTube.";
 "youtube_channel" = "Kanal";
 "youtube_connect" = "YouTube-Konto verbinden";
@@ -410,6 +412,13 @@
 "youtube_error_setup" = "Die YouTube-Verbindung dieser App ist nicht eingerichtet. Wende dich an den Support.";
 "youtube_error_title" = "Gib einen Titel mit höchstens 100 Zeichen ohne < oder > ein.";
 "youtube_kids" = "Speziell für Kinder";
+"youtube_latency" = "Streamlatenz";
+"youtube_latency_normal" = "Normal";
+"youtube_latency_normal_hint" = "Die flüssigste Wiedergabe; Zuschauer sind am weitesten hinter dem Live-Geschehen.";
+"youtube_latency_low" = "Gering";
+"youtube_latency_low_hint" = "Zuschauer sehen näher am Live-Geschehen.";
+"youtube_latency_ultra_low" = "Ultraniedrig";
+"youtube_latency_ultra_low_hint" = "Am nächsten am Live-Geschehen. Bis 1080p; bei langsamer Verbindung kann es zu Pufferung kommen.";
 "youtube_manual" = "Streamschlüssel manuell eingeben";
 "youtube_not_kids" = "Nicht speziell für Kinder";
 "youtube_open_broadcast" = "Auf YouTube öffnen";

@@ -7,6 +7,22 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Face
+import androidx.compose.material.icons.outlined.FamilyRestroom
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.LinkOff
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Sensors
+import androidx.compose.material.icons.outlined.Subscriptions
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -68,8 +84,10 @@ internal class YouTubeEditorState(connection: YouTubeConnection?) {
     var channelId by mutableStateOf(connection?.channelId)
     /** Only a fallback for the first broadcast's title: Go live asks for the title every time. */
     val title = connection?.title ?: "Stream My Drone"
-    var privacy by mutableStateOf(connection?.privacy ?: YouTubePrivacy.UNLISTED.apiValue)
-    var madeForKids by mutableStateOf(connection?.madeForKids)
+    // A new connection starts public, not made for kids, at normal latency; Save works at once.
+    var privacy by mutableStateOf(connection?.privacy ?: YouTubePrivacy.PUBLIC.apiValue)
+    var madeForKids by mutableStateOf<Boolean?>(connection?.madeForKids ?: false)
+    var latency by mutableStateOf(connection?.latency ?: YouTubeLatency.NORMAL.apiValue)
     var busy by mutableStateOf(false)
     var error by mutableStateOf<UiText?>(null)
     var touched by mutableStateOf(false)
@@ -180,7 +198,7 @@ internal fun YouTubeProfileEditor(
                     withContext(Dispatchers.IO + NonCancellable) { created = api.createStream() }
                 }
                 val connection = YouTubeConnection(email, channel.id, channel.title, reuse?.streamId ?: created!!.id,
-                    title, editor.privacy, kids)
+                    title, editor.privacy, kids, editor.latency)
                 editor.error = onSave(connection, created?.serverUrl ?: state.profile!!.serverUrl, created?.key.orEmpty())
                 saved = editor.error == null
             } catch (error: Exception) {
@@ -201,6 +219,7 @@ internal fun YouTubeProfileEditor(
     BackHandler(onBack = ::dismiss)
     val connected = editor.email != null && editor.channels.isNotEmpty()
     val channel = editor.channels.firstOrNull { it.id == editor.channelId }
+    val accent = platformAccent(DestinationKind.YOUTUBE)
     Scaffold(
         containerColor = colors.background,
         contentWindowInsets = WindowInsets.safeDrawing,
@@ -229,6 +248,9 @@ internal fun YouTubeProfileEditor(
                         text = stringResource(R.string.save),
                         onClick = ::save,
                         enabled = !editor.busy && editor.madeForKids != null,
+                        icon = Icons.Outlined.Sensors,
+                        containerColor = accent.fill,
+                        contentColor = accent.onFill,
                     )
                 } else {
                     // Both ways in sit together: connect the account, or paste a key by hand.
@@ -252,15 +274,10 @@ internal fun YouTubeProfileEditor(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                PlatformTile(DestinationKind.YOUTUBE, size = 64.dp)
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("YouTube", style = MaterialTheme.typography.headlineSmall, color = colors.text,
-                        modifier = Modifier.semantics { heading() })
-                    Text(stringResource(R.string.youtube_connection_help), style = MaterialTheme.typography.bodyMedium,
-                        color = colors.muted, textAlign = TextAlign.Center)
-                }
+                PlatformHeader(DestinationKind.YOUTUBE, "YouTube", stringResource(R.string.youtube_connection_help),
+                    stringResource(R.string.platform_settings_subtitle), compact = connected)
                 editor.email?.let { email ->
                     AccountCard(
                         email = email,
@@ -283,7 +300,7 @@ internal fun YouTubeProfileEditor(
                 }
                 if (connected) {
                     if (editor.channels.size > 1) {
-                        SettingsSection(stringResource(R.string.youtube_channel)) {
+                        SettingsBlock(Icons.Outlined.Subscriptions, stringResource(R.string.youtube_channel)) {
                             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 editor.channels.forEach { option ->
                                     ChoiceRow(option.title, null, editor.channelId == option.id, !editor.busy) {
@@ -292,39 +309,44 @@ internal fun YouTubeProfileEditor(
                                 }
                             }
                         }
+                        SectionDivider()
                     }
-                    SettingsSection(stringResource(R.string.youtube_privacy)) {
-                        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            YouTubePrivacy.entries.forEach { privacy ->
-                                val (label, hint) = when (privacy) {
-                                    YouTubePrivacy.PRIVATE -> R.string.youtube_private to R.string.youtube_private_hint
-                                    YouTubePrivacy.UNLISTED -> R.string.youtube_unlisted to R.string.youtube_unlisted_hint
-                                    YouTubePrivacy.PUBLIC -> R.string.youtube_public to R.string.youtube_public_hint
-                                }
-                                ChoiceRow(stringResource(label), stringResource(hint), editor.privacy == privacy.apiValue, !editor.busy) {
-                                    editor.privacy = privacy.apiValue; editor.touched = true
-                                }
-                            }
+                    val privacy = YouTubePrivacy.entries.firstOrNull { it.apiValue == editor.privacy }
+                    // The line under the title says what the current choice means.
+                    SettingsBlock(Icons.Outlined.Visibility, stringResource(R.string.youtube_privacy), privacy?.let { stringResource(it.hint) }) {
+                        SegmentedChoice(YouTubePrivacy.entries, privacy, !editor.busy, accent, label = { stringResource(it.label) }, icon = { it.icon }) {
+                            editor.privacy = it.apiValue; editor.touched = true
                         }
                     }
-                    SettingsSection(stringResource(R.string.youtube_audience)) {
-                        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ChoiceRow(stringResource(R.string.youtube_not_kids), null, editor.madeForKids == false, !editor.busy) {
-                                editor.madeForKids = false; editor.touched = true
-                            }
-                            ChoiceRow(stringResource(R.string.youtube_kids), null, editor.madeForKids == true, !editor.busy) {
-                                editor.madeForKids = true; editor.touched = true
-                            }
+                    SectionDivider()
+                    SettingsBlock(Icons.Outlined.Groups, stringResource(R.string.youtube_audience), stringResource(R.string.youtube_audience_hint)) {
+                        SegmentedChoice(
+                            options = listOf(false, true),
+                            selected = editor.madeForKids,
+                            enabled = !editor.busy,
+                            accent = accent,
+                            label = { stringResource(if (it) R.string.youtube_kids else R.string.youtube_not_kids) },
+                            icon = { if (it) Icons.Outlined.FamilyRestroom else Icons.Outlined.Face },
+                        ) { editor.madeForKids = it; editor.touched = true }
+                    }
+                    SectionDivider()
+                    val latency = YouTubeLatency.entries.firstOrNull { it.apiValue == editor.latency }
+                    SettingsBlock(Icons.Outlined.Bolt, stringResource(R.string.youtube_latency), latency?.let { stringResource(it.hint) }) {
+                        SegmentedChoice(YouTubeLatency.entries, latency, !editor.busy, accent, label = { stringResource(it.label) }) {
+                            editor.latency = it.apiValue; editor.touched = true
                         }
                     }
                 }
                 editor.error?.let { AlertBanner(title = it.asString()) }
                 if (original != null && onDelete != null) {
+                    SectionDivider()
                     TextButton(
                         onClick = { editor.confirmDisconnect = true },
                         enabled = !editor.busy,
                         colors = ButtonDefaults.textButtonColors(contentColor = colors.dangerText),
                     ) {
+                        Icon(Icons.Outlined.LinkOff, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.youtube_disconnect))
                     }
                 }
@@ -383,7 +405,10 @@ internal fun AccountCard(email: String, channel: String?, enabled: Boolean, onCh
                 channel?.let { Text(it, style = MaterialTheme.typography.titleSmall, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 Text(email, style = MaterialTheme.typography.bodySmall, color = colors.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            TextButton(onClick = onChange, enabled = enabled) { Text(stringResource(R.string.change)) }
+            // Another account: a round swap button, as on the platform's own pickers.
+            OutlinedIconButton(onClick = onChange, enabled = enabled, border = BorderStroke(1.dp, colors.border)) {
+                Icon(Icons.Rounded.SwapHoriz, contentDescription = stringResource(R.string.change), tint = colors.text)
+            }
         }
     }
 }
@@ -400,4 +425,34 @@ internal fun SettingsSection(title: String, content: @Composable () -> Unit) {
         )
         content()
     }
+}
+
+private val YouTubePrivacy.label get() = when (this) {
+    YouTubePrivacy.PRIVATE -> R.string.youtube_private
+    YouTubePrivacy.UNLISTED -> R.string.youtube_unlisted
+    YouTubePrivacy.PUBLIC -> R.string.youtube_public
+}
+
+private val YouTubePrivacy.hint get() = when (this) {
+    YouTubePrivacy.PRIVATE -> R.string.youtube_private_hint
+    YouTubePrivacy.UNLISTED -> R.string.youtube_unlisted_hint
+    YouTubePrivacy.PUBLIC -> R.string.youtube_public_hint
+}
+
+private val YouTubeLatency.label get() = when (this) {
+    YouTubeLatency.NORMAL -> R.string.youtube_latency_normal
+    YouTubeLatency.LOW -> R.string.youtube_latency_low
+    YouTubeLatency.ULTRA_LOW -> R.string.youtube_latency_ultra_low
+}
+
+private val YouTubeLatency.hint get() = when (this) {
+    YouTubeLatency.NORMAL -> R.string.youtube_latency_normal_hint
+    YouTubeLatency.LOW -> R.string.youtube_latency_low_hint
+    YouTubeLatency.ULTRA_LOW -> R.string.youtube_latency_ultra_low_hint
+}
+
+private val YouTubePrivacy.icon get() = when (this) {
+    YouTubePrivacy.PRIVATE -> Icons.Outlined.Lock
+    YouTubePrivacy.UNLISTED -> Icons.Outlined.Link
+    YouTubePrivacy.PUBLIC -> Icons.Outlined.Public
 }

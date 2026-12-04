@@ -9,10 +9,18 @@ struct YouTubeConnection: Codable, Equatable {
     var title: String
     var privacy: String
     var madeForKids: Bool
+    /// YouTube's latencyPreference; nil in a connection saved before this setting existed.
+    var latency: String?
+
+    /// What createBroadcast asks for: YouTube's own default when nothing was chosen.
+    var latencyPreference: String { latency ?? "normal" }
+
+    static let latencies = ["normal", "low", "ultraLow"]
 
     func validate() throws {
         guard !accountEmail.isEmpty, !channelId.isEmpty, !streamId.isEmpty,
-              ["private", "unlisted", "public"].contains(privacy) else { throw YouTubeError("youtube_error_api") }
+              ["private", "unlisted", "public"].contains(privacy),
+              Self.latencies.contains(latencyPreference) else { throw YouTubeError("youtube_error_api") }
         _ = try validateYouTubeTitle(title)
     }
 }
@@ -169,7 +177,8 @@ struct YouTubeAPI {
         let result = try await transport.request("POST", "youtube/v3/liveBroadcasts", query: ["part": "id,snippet,status,contentDetails"], body: [
             "snippet": ["title": try validateYouTubeTitle(connection.title), "scheduledStartTime": ISO8601DateFormatter().string(from: Date().addingTimeInterval(10))],
             "status": ["privacyStatus": connection.privacy, "selfDeclaredMadeForKids": connection.madeForKids],
-            "contentDetails": ["enableAutoStart": true, "enableAutoStop": true, "monitorStream": ["enableMonitorStream": false]],
+            "contentDetails": ["enableAutoStart": true, "enableAutoStop": true, "latencyPreference": connection.latencyPreference,
+                               "monitorStream": ["enableMonitorStream": false]],
         ])
         return try identifier(result)
     }

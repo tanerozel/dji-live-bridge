@@ -143,6 +143,24 @@ final class FacebookAPITests: XCTestCase {
         XCTAssertFalse(FacebookPermissions.allow(["publish_video"], page: true))
         XCTAssertTrue(FacebookPermissions.allow(["pages_show_list", "pages_read_engagement", "pages_manage_posts"], page: true))
     }
+
+    func testPageSelectionIncludesClassicAndNewPagesExperiencePublishingAccess() async throws {
+        let remote = FakeFacebook { call in
+            XCTAssertEqual(call.method, "GET")
+            XCTAssertEqual(call.path, "me/accounts")
+            XCTAssertEqual(call.params["fields"], "id,name,tasks")
+            return ["data": [
+                ["id": "classic", "name": "Classic", "tasks": ["CREATE_CONTENT"]],
+                ["id": "new-content", "name": "New content", "tasks": ["PROFILE_PLUS_CREATE_CONTENT"]],
+                ["id": "new-full-control", "name": "New full control", "tasks": ["PROFILE_PLUS_FULL_CONTROL"]],
+                ["id": "moderator", "tasks": ["MODERATE", "PROFILE_PLUS_MODERATE"]],
+                ["id": "advertiser", "tasks": ["ADVERTISE"]],
+                ["id": "no-access", "tasks": [String]()],
+            ]]
+        }
+        let pages = try await FacebookAPI(transport: remote).pages(token: "token")
+        XCTAssertEqual(pages.map(\.id), ["classic", "new-content", "new-full-control"])
+    }
 }
 
 @MainActor

@@ -315,8 +315,17 @@
     <string name="youtube_unlisted">Non in elenco</string>
     <string name="youtube_public">Pubblico</string>
     <string name="youtube_audience">Pubblico di destinazione</string>
+    <string name="youtube_audience_hint">Indica a YouTube se lo stream è destinato ai bambini.</string>
+    <string name="platform_settings_subtitle">Impostazioni della diretta</string>
     <string name="youtube_not_kids">Non destinato ai bambini</string>
     <string name="youtube_kids">Destinato ai bambini</string>
+    <string name="youtube_latency">Latenza dello stream</string>
+    <string name="youtube_latency_normal">Normale</string>
+    <string name="youtube_latency_normal_hint">Riproduzione più fluida; gli spettatori sono più indietro rispetto alla diretta.</string>
+    <string name="youtube_latency_low">Bassa</string>
+    <string name="youtube_latency_low_hint">Gli spettatori guardano più vicino alla diretta.</string>
+    <string name="youtube_latency_ultra_low">Molto bassa</string>
+    <string name="youtube_latency_ultra_low_hint">Il più vicino alla diretta. Fino a 1080p; con connessioni lente può esserci buffering.</string>
     <string name="youtube_manual">Inserisci una chiave manualmente</string>
     <string name="youtube_disconnect">Scollega account YouTube</string>
     <string name="youtube_disconnect_message">La piattaforma salvata viene rimossa e l’accesso a YouTube per questo account Google revocato. Le altre connessioni con questo account richiederanno una nuova autorizzazione.</string>

@@ -56,6 +56,31 @@ final class YouTubeAPITests: XCTestCase {
         XCTAssertEqual(details["enableAutoStart"] as? Bool, true)
         XCTAssertEqual(details["enableAutoStop"] as? Bool, true)
         XCTAssertEqual((details["monitorStream"] as? [String: Any])?["enableMonitorStream"] as? Bool, false)
+        XCTAssertEqual(details["latencyPreference"] as? String, "normal")
+    }
+
+    func testChosenLatencyReachesTheBroadcastRequest() async throws {
+        for latency in YouTubeConnection.latencies {
+            let remote = FakeYouTube()
+            var settings = connection()
+            settings.latency = latency
+            _ = try await YouTubeAPI(transport: remote).createBroadcast(settings)
+            let details = try XCTUnwrap(remote.calls.last?.body?["contentDetails"] as? [String: Any])
+            XCTAssertEqual(details["latencyPreference"] as? String, latency)
+        }
+        var invalid = connection()
+        invalid.latency = "fastest"
+        XCTAssertThrowsError(try invalid.validate())
+    }
+
+    func testConnectionSavedBeforeLatencySettingKeepsNormalLatency() throws {
+        let saved = #"{"accountEmail":"test@example.com","channelId":"channel","channelTitle":"My channel","streamId":"stream","title":"Drone flight","privacy":"unlisted","madeForKids":false}"#
+        let decoded = try JSONDecoder().decode(YouTubeConnection.self, from: Data(saved.utf8))
+        XCTAssertNil(decoded.latency)
+        XCTAssertEqual(decoded.latencyPreference, "normal")
+        var low = connection()
+        low.latency = "low"
+        XCTAssertEqual(try JSONDecoder().decode(YouTubeConnection.self, from: JSONEncoder().encode(low)), low)
     }
 
     func testInvalidTitleNeverCreatesRemoteEvent() async throws {

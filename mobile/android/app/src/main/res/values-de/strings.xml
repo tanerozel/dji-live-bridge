@@ -310,8 +310,17 @@
     <string name="youtube_unlisted">Nicht gelistet</string>
     <string name="youtube_public">Öffentlich</string>
     <string name="youtube_audience">Zielgruppe</string>
+    <string name="youtube_audience_hint">Gib an, ob der Stream speziell für Kinder ist.</string>
+    <string name="platform_settings_subtitle">Livestream-Einstellungen</string>
     <string name="youtube_not_kids">Nicht speziell für Kinder</string>
     <string name="youtube_kids">Speziell für Kinder</string>
+    <string name="youtube_latency">Streamlatenz</string>
+    <string name="youtube_latency_normal">Normal</string>
+    <string name="youtube_latency_normal_hint">Die flüssigste Wiedergabe; Zuschauer sind am weitesten hinter dem Live-Geschehen.</string>
+    <string name="youtube_latency_low">Gering</string>
+    <string name="youtube_latency_low_hint">Zuschauer sehen näher am Live-Geschehen.</string>
+    <string name="youtube_latency_ultra_low">Ultraniedrig</string>
+    <string name="youtube_latency_ultra_low_hint">Am nächsten am Live-Geschehen. Bis 1080p; bei langsamer Verbindung kann es zu Pufferung kommen.</string>
     <string name="youtube_manual">Streamschlüssel manuell eingeben</string>
     <string name="youtube_disconnect">YouTube-Konto trennen</string>
     <string name="youtube_disconnect_message">Die gespeicherte Plattform wird entfernt und der YouTube-Zugriff für dieses Google-Konto widerrufen. Andere Verbindungen mit diesem Konto benötigen erneut eine Erlaubnis.</string>

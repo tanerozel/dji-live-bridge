@@ -19,6 +19,14 @@ pub enum BridgeError {
     VirtualCamera(String),
     #[error("AI Vision error: {0}")]
     Vision(String),
+    #[error("Licence error: {0}")]
+    License(String),
+    #[error("Stream My Drone Pro is required: {0}")]
+    LicenseRequired(String),
+    #[error("Licence key not accepted: {0}")]
+    LicenseInvalid(String),
+    #[error("Licence key cannot be used on this computer: {0}")]
+    LicenseLimit(String),
     #[error("Invalid workflow transition: {0}")]
     InvalidTransition(String),
     #[error("Unsupported automation: {0}")]
@@ -66,6 +74,24 @@ impl From<BridgeError> for ErrorPayload {
                 "errors.action.virtualCamera",
             ),
             BridgeError::Vision(_) => ("VISION", "errors.message.vision", "errors.action.vision"),
+            BridgeError::License(_) => {
+                ("LICENSE", "errors.message.license", "errors.action.license")
+            }
+            BridgeError::LicenseRequired(_) => (
+                "LICENSE_REQUIRED",
+                "errors.message.licenseRequired",
+                "errors.action.licenseRequired",
+            ),
+            BridgeError::LicenseInvalid(_) => (
+                "LICENSE_INVALID",
+                "errors.message.licenseInvalid",
+                "errors.action.licenseInvalid",
+            ),
+            BridgeError::LicenseLimit(_) => (
+                "LICENSE_LIMIT",
+                "errors.message.licenseLimit",
+                "errors.action.licenseLimit",
+            ),
             BridgeError::InvalidTransition(_) => (
                 "INVALID_TRANSITION",
                 "errors.message.transition",

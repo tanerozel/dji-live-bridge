@@ -19,6 +19,7 @@ use crate::{
     },
     error::{BridgeError, BridgeResult, ErrorPayload},
     ffmpeg,
+    license::{LicenseManager, LicenseState, LicenseStatus},
     mediamtx::{ForwardStatus, MediaMtxController},
     network,
     obs::ObsController,
@@ -41,6 +42,7 @@ pub struct AppState {
     pub vision: VisionEngine,
     pub media_mtx: MediaMtxController,
     pub obs: ObsController,
+    pub license: LicenseManager,
     pub obs_monitoring: AtomicBool,
     shutting_down: AtomicBool,
     pub active_destination_ids: RwLock<Vec<String>>,
@@ -54,6 +56,7 @@ impl AppState {
         let mut config = config_store.load()?;
         migrate_legacy_destination(&mut config, &config_store)?;
         let media_mtx = MediaMtxController::new(&config_store)?;
+        let license = LicenseManager::new(config_store.app_support_dir());
         let supervisor = ProcessSupervisor::default();
         let vision = VisionEngine::new(
             config_store.app_support_dir(),
@@ -68,6 +71,7 @@ impl AppState {
             vision,
             media_mtx,
             obs: ObsController::default(),
+            license,
             obs_monitoring: AtomicBool::new(false),
             shutting_down: AtomicBool::new(false),
             active_destination_ids: RwLock::new(Vec::new()),
@@ -79,6 +83,17 @@ impl AppState {
         // Starts the model download now if AI Vision was left on.
         let vision_settings = self.config.read().await.vision.clone();
         self.vision.apply(vision_settings).await;
+        let license = self.license.state().await;
+        self.state
+            .mutate(&app, |snapshot| snapshot.license = license)
+            .await;
+        tauri::async_runtime::spawn({
+            let state = self.clone();
+            let app = app.clone();
+            async move {
+                state.refresh_license(&app).await;
+            }
+        });
         if let Err(error) = self.run_bootstrap(&app).await {
             self.publish_error(&app, error).await;
         }
@@ -796,6 +811,44 @@ impl AppState {
         Ok(())
     }
 
+    pub async fn refresh_license(&self, app: &AppHandle) -> LicenseState {
+        let license = self.license.refresh().await;
+        self.publish_license(app, license.clone()).await;
+        license
+    }
+
+    pub async fn activate_license(&self, app: &AppHandle, key: &str) -> BridgeResult<LicenseState> {
+        let license = self.license.activate(key).await?;
+        self.publish_license(app, license.clone()).await;
+        Ok(license)
+    }
+
+    pub async fn deactivate_license(&self, app: &AppHandle) -> BridgeResult<LicenseState> {
+        let license = self.license.deactivate().await?;
+        self.publish_license(app, license.clone()).await;
+        Ok(license)
+    }
+
+    async fn publish_license(&self, app: &AppHandle, license: LicenseState) {
+        self.state
+            .mutate(app, |snapshot| snapshot.license = license)
+            .await;
+    }
+
+    /// Going live and the virtual camera are part of Stream My Drone Pro.
+    pub async fn require_pro(&self, app: &AppHandle, feature: &str) -> BridgeResult<()> {
+        let license = self.license.ensure_checked().await;
+        let unlocked = license.status == LicenseStatus::Pro;
+        self.publish_license(app, license).await;
+        if unlocked {
+            Ok(())
+        } else {
+            Err(BridgeError::LicenseRequired(format!(
+                "{feature} needs a Stream My Drone Pro purchase"
+            )))
+        }
+    }
+
     pub async fn activate_virtual_camera_extension(&self, app: &AppHandle) -> BridgeResult<()> {
         tokio::task::spawn_blocking(virtual_camera::request_activation)
             .await
@@ -826,6 +879,7 @@ impl AppState {
                     "Virtual camera requires an active DJI or Test Drone publisher".into(),
                 ));
             }
+            self.require_pro(app, "the virtual camera").await?;
             // The cached status can be up to 30 s old, and macOS deactivates the
             // extension whenever the app in /Applications is replaced. Check
             // the live state; if it is not active, start activation instead of
@@ -879,6 +933,7 @@ impl AppState {
                 "START LIVE requires the Ready state".into(),
             ));
         }
+        self.require_pro(app, "going live").await?;
         let config = self.config.read().await.clone();
         let enabled = config
             .rtmp_destinations

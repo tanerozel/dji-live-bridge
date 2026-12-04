@@ -18,7 +18,17 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.LinkOff
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.People
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Sensors
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -59,8 +69,9 @@ internal class FacebookEditorState(connection: FacebookConnection?) {
     var targetId by mutableStateOf(connection?.targetId)
     /** Only a fallback for the first broadcast's title: Go live asks for the title every time. */
     val title = connection?.title ?: "Stream My Drone"
-    /** Not chosen yet for a new profile connection: the user decides who can watch. */
-    var privacy by mutableStateOf(connection?.takeIf { !it.page }?.privacy)
+    /** Who can watch on the profile; a Page is always public. */
+    // A new connection, or one that streamed to a Page, starts public.
+    var privacy by mutableStateOf<String?>(connection?.takeIf { !it.page }?.privacy ?: FacebookPrivacy.EVERYONE.apiValue)
     var busy by mutableStateOf(false)
     var error by mutableStateOf<UiText?>(null)
     var touched by mutableStateOf(false)
@@ -93,11 +104,16 @@ internal fun FacebookProfileEditor(
         editor.busy = true
         scope.launch {
             try {
+                val canListPages = "pages_show_list" in login.scopes
+                val canPublishPages = facebookLoginAllows(login, page = true)
                 val pages = withContext(Dispatchers.IO) {
-                    if (facebookLoginAllows(login, page = true)) FacebookApi(GraphFacebookTransport()).pages(login.token) else emptyList()
+                    if (canListPages) FacebookApi(GraphFacebookTransport()).pages(login.token) else emptyList()
                 }
                 editor.user = user
                 editor.pages = pages
+                // Listing and publishing need different permissions. Never silently turn a
+                // partial Page grant into a profile-only connection; saving still checks all grants.
+                editor.error = if (canPublishPages) null else uiText(R.string.facebook_error_auth)
                 editor.targetId = editor.targetId?.takeIf { id -> id == user.id || pages.any { it.id == id } } ?: user.id
                 if (userChosen) editor.touched = true
             } catch (error: Exception) {
@@ -184,6 +200,7 @@ internal fun FacebookProfileEditor(
     BackHandler(onBack = ::dismiss)
     val user = editor.user
     val onPage = user != null && editor.targetId != user.id
+    val accent = platformAccent(DestinationKind.FACEBOOK)
     Scaffold(
         containerColor = colors.background,
         contentWindowInsets = WindowInsets.safeDrawing,
@@ -212,6 +229,9 @@ internal fun FacebookProfileEditor(
                         text = stringResource(R.string.save),
                         onClick = ::save,
                         enabled = !editor.busy && (onPage || editor.privacy != null),
+                        icon = Icons.Outlined.Sensors,
+                        containerColor = accent.fill,
+                        contentColor = accent.onFill,
                     )
                 } else {
                     // Both ways in sit together: connect the account, or paste a key by hand.
@@ -235,18 +255,13 @@ internal fun FacebookProfileEditor(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                PlatformTile(DestinationKind.FACEBOOK, size = 64.dp)
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Facebook", style = MaterialTheme.typography.headlineSmall, color = colors.text,
-                        modifier = Modifier.semantics { heading() })
-                    Text(stringResource(R.string.facebook_connection_help), style = MaterialTheme.typography.bodyMedium,
-                        color = colors.muted, textAlign = TextAlign.Center)
-                }
+                PlatformHeader(DestinationKind.FACEBOOK, "Facebook", stringResource(R.string.facebook_connection_help),
+                    stringResource(R.string.platform_settings_subtitle), compact = user != null)
                 if (user != null) {
                     AccountCard(email = user.name, channel = null, enabled = !editor.busy, onChange = ::connect)
-                    SettingsSection(stringResource(R.string.facebook_target)) {
+                    SettingsBlock(Icons.Outlined.AccountCircle, stringResource(R.string.facebook_target)) {
                         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             ChoiceRow(user.name, stringResource(R.string.facebook_target_profile), editor.targetId == user.id, !editor.busy) {
                                 editor.targetId = user.id; editor.touched = true
@@ -258,21 +273,14 @@ internal fun FacebookProfileEditor(
                             }
                         }
                     }
-                    SettingsSection(stringResource(R.string.facebook_privacy)) {
-                        if (onPage) {
-                            Text(stringResource(R.string.facebook_page_public_hint), style = MaterialTheme.typography.bodyMedium, color = colors.muted)
-                        } else {
-                            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FacebookPrivacy.entries.forEach { privacy ->
-                                    val (label, hint) = when (privacy) {
-                                        FacebookPrivacy.SELF -> R.string.facebook_only_me to R.string.facebook_only_me_hint
-                                        FacebookPrivacy.ALL_FRIENDS -> R.string.facebook_friends to R.string.facebook_friends_hint
-                                        FacebookPrivacy.EVERYONE -> R.string.facebook_public to R.string.facebook_public_hint
-                                    }
-                                    ChoiceRow(stringResource(label), stringResource(hint), editor.privacy == privacy.apiValue, !editor.busy) {
-                                        editor.privacy = privacy.apiValue; editor.touched = true
-                                    }
-                                }
+                    SectionDivider()
+                    val privacy = FacebookPrivacy.entries.firstOrNull { it.apiValue == editor.privacy }
+                    // The line under the title says what the current choice means; a Page is always public.
+                    val privacyHint = if (onPage) stringResource(R.string.facebook_page_public_hint) else privacy?.let { stringResource(it.hint) }
+                    SettingsBlock(Icons.Outlined.Visibility, stringResource(R.string.facebook_privacy), privacyHint) {
+                        if (!onPage) {
+                            SegmentedChoice(FacebookPrivacy.entries, privacy, !editor.busy, accent, label = { stringResource(it.label) }, icon = { it.icon }) {
+                                editor.privacy = it.apiValue; editor.touched = true
                             }
                         }
                     }
@@ -290,11 +298,14 @@ internal fun FacebookProfileEditor(
                 }
                 editor.error?.let { AlertBanner(title = it.asString()) }
                 if (original != null && onDelete != null) {
+                    SectionDivider()
                     TextButton(
                         onClick = { editor.confirmDisconnect = true },
                         enabled = !editor.busy,
                         colors = ButtonDefaults.textButtonColors(contentColor = colors.dangerText),
                     ) {
+                        Icon(Icons.Outlined.LinkOff, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.facebook_disconnect))
                     }
                 }
@@ -331,4 +342,22 @@ internal fun FacebookProfileEditor(
             },
             dismissButton = { TextButton(onClick = { editor.confirmDisconnect = false }) { Text(stringResource(R.string.cancel)) } })
     }
+}
+
+private val FacebookPrivacy.label get() = when (this) {
+    FacebookPrivacy.SELF -> R.string.facebook_only_me
+    FacebookPrivacy.ALL_FRIENDS -> R.string.facebook_friends
+    FacebookPrivacy.EVERYONE -> R.string.facebook_public
+}
+
+private val FacebookPrivacy.hint get() = when (this) {
+    FacebookPrivacy.SELF -> R.string.facebook_only_me_hint
+    FacebookPrivacy.ALL_FRIENDS -> R.string.facebook_friends_hint
+    FacebookPrivacy.EVERYONE -> R.string.facebook_public_hint
+}
+
+private val FacebookPrivacy.icon get() = when (this) {
+    FacebookPrivacy.SELF -> Icons.Outlined.Lock
+    FacebookPrivacy.ALL_FRIENDS -> Icons.Outlined.People
+    FacebookPrivacy.EVERYONE -> Icons.Outlined.Public
 }

@@ -253,6 +253,7 @@
 "platform_added" = "%1$@ eklendi";
 "platform_custom" = "Özel RTMP";
 "platform_deleted" = "%1$@ silindi";
+"platform_settings_subtitle" = "Canlı yayın ayarları";
 "platforms" = "Platformlar";
 "platforms_active" = "%1$ld/%2$ld aktif";
 "preview_badge" = "Önizleme";
@@ -392,6 +393,7 @@
 "wifi_roaming_tip" = "2,4 ile 5 GHz arasında gidip geliyor ve her geçiş görüntüyü bir an dondurabilir. Bu telefonun hotspot'unu aç ve kumandayı ona bağla ya da modemin 5 GHz ağına ayrı bir ad ver.";
 "wifi_roaming_title" = "Bu telefonun Wi-Fi'ı sürekli bant değiştiriyor";
 "youtube_audience" = "Kitle";
+"youtube_audience_hint" = "YouTube’a yayının çocuklara özel olup olmadığını bildir.";
 "youtube_auto_hint" = "Görüntü ulaştığında YouTube yayını otomatik başlatır. Yayınını YouTube üzerinden kontrol et.";
 "youtube_channel" = "Kanal";
 "youtube_connect" = "YouTube hesabını bağla";
@@ -410,6 +412,13 @@
 "youtube_error_setup" = "Bu uygulamanın YouTube bağlantısı yapılandırılmamış. Destek ile iletişime geç.";
 "youtube_error_title" = "< veya > içermeyen, en fazla 100 karakterlik bir başlık gir.";
 "youtube_kids" = "Çocuklara özel";
+"youtube_latency" = "Yayın gecikmesi";
+"youtube_latency_normal" = "Normal";
+"youtube_latency_normal_hint" = "En akıcı oynatma; izleyiciler canlıdan en geride kalır.";
+"youtube_latency_low" = "Düşük";
+"youtube_latency_low_hint" = "İzleyiciler canlıya daha yakından izler.";
+"youtube_latency_ultra_low" = "Çok düşük";
+"youtube_latency_ultra_low_hint" = "Canlıya en yakın. En fazla 1080p; yavaş bağlantıdaki izleyicilerde takılma olabilir.";
 "youtube_manual" = "Yayın anahtarını elle gir";
 "youtube_not_kids" = "Çocuklara özel değil";
 "youtube_open_broadcast" = "YouTube’da aç";

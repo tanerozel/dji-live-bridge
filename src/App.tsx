@@ -6,6 +6,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { WhepPreview } from "./components/WhepPreview";
 import { StatusPill } from "./components/StatusPill";
 import { DetectionLayer, VisionBadge, VisionCard } from "./components/Vision";
+import { ProDialog } from "./components/Pro";
 import { LANGUAGES, loadLanguage, saveLanguage, translate, type Language, type TranslationParams } from "./i18n";
 import { THEMES, applyTheme, loadTheme, saveTheme, watchSystemTheme, type Theme } from "./theme";
 import {
@@ -14,6 +15,7 @@ import {
   getDiagnostics,
   getFfmpegCapabilities,
   hasHomebrew,
+  normalizeError,
   installFfmpeg,
   openAboutLink,
   openObs,
@@ -38,6 +40,7 @@ import {
   stopLive,
   upsertRtmpDestination,
 } from "./lib/backend";
+import { OpenProContext, useOpenPro, type ProReason } from "./lib/pro";
 import { useBridgeStore } from "./store";
 import type {
   BridgeSnapshot,
@@ -90,6 +93,9 @@ function App() {
   const [theme, setTheme] = useState<Theme>(loadTheme);
   const [liveSince, setLiveSince] = useState<number>();
   const [ffmpegMissing, setFfmpegMissing] = useState(false);
+  const [proReason, setProReason] = useState<ProReason>();
+  const openPro = useCallback((reason: ProReason) => setProReason(reason), []);
+  const closePro = useCallback(() => setProReason(undefined), []);
   const live = snapshot?.production.active ?? false;
   const t = useCallback<Translate>(
     (key, params) => translate(language, key, params),
@@ -165,7 +171,12 @@ function App() {
       try {
         await operation();
       } catch (error) {
-        setUiError(error);
+        // The backend is the gate for paid features; answer with the offer, not an error.
+        if (normalizeError(error).code === "LICENSE_REQUIRED") {
+          setProReason(name.includes("cam") ? "camera" : "live");
+        } else {
+          setUiError(error);
+        }
       } finally {
         setBusy(undefined);
       }
@@ -180,6 +191,7 @@ function App() {
   const error = uiError ?? snapshot.lastError;
 
   return (
+    <OpenProContext.Provider value={openPro}>
     <main className="app-shell">
       <header className="topbar">
         <div className="brand">
@@ -201,6 +213,9 @@ function App() {
         </nav>
 
         <div className="header-tools">
+          {snapshot.license.status === "Free" && (
+            <button className="pro-chip" onClick={() => openPro("info")}>{t("pro.upgrade")}</button>
+          )}
           <HeaderStatus snapshot={snapshot} t={t} />
           <select className="compact-select" aria-label={t("theme.label")} title={t("theme.label")} value={theme} onChange={(event) => setTheme(event.target.value as Theme)}>
             {THEMES.map((item) => <option key={item} value={item}>{t(`theme.${item}`)}</option>)}
@@ -237,7 +252,9 @@ function App() {
       )}
       {tab === "camera" && <CameraTab snapshot={snapshot} busy={busy} act={act} t={t} />}
       {tab === "advanced" && <AdvancedTab snapshot={snapshot} settings={settings} act={act} t={t} />}
+      {proReason && <ProDialog license={snapshot.license} reason={proReason} t={t} onClose={closePro} />}
     </main>
+    </OpenProContext.Provider>
   );
 }
 
@@ -889,8 +906,13 @@ function GoLivePanel({
   const workflowAllowsStart = snapshot.workflow === "DroneConnected" || snapshot.workflow === "Ready";
   const canStart = checks.every((check) => check.ok) && workflowAllowsStart && !busy;
 
-  const goLive = () =>
-    act("go-live", async () => {
+  const openPro = useOpenPro();
+  const goLive = () => {
+    if (snapshot.license.status === "Free") {
+      openPro("live");
+      return;
+    }
+    return act("go-live", async () => {
       try {
         setPhase("preparing");
         await prepareNativeProduction(settings);
@@ -900,6 +922,7 @@ function GoLivePanel({
         setPhase(undefined);
       }
     });
+  };
 
   if (live) {
     const partial = snapshot.production.forwardState === "partial";
@@ -959,7 +982,7 @@ function GoLivePanel({
       <button className={`go-button ${accent}`} disabled={!canStart} onClick={() => void goLive()}>
         {phase === "preparing" ? <><span className="spinner" />{t("go.preparing")}</>
           : phase === "connecting" ? <><span className="spinner" />{t("go.connecting", { target: targetNames })}</>
-          : t("go.start")}
+          : <>{snapshot.license.status === "Free" && <LockIcon />}{t("go.start")}</>}
       </button>
       {canStart && <p className="hint center">{t("go.ready")}</p>}
     </section>
@@ -969,6 +992,8 @@ function GoLivePanel({
 /* -------------------------------------------------------------- Camera tab */
 
 function CameraTab({ snapshot, busy, act, t }: { snapshot: BridgeSnapshot; busy?: string; act: Act; t: Translate }) {
+  const openPro = useOpenPro();
+  const locked = snapshot.license.status === "Free";
   const active = snapshot.virtualCamera.feedActive;
   const ready = snapshot.virtualCamera.status === "Ready";
   return (
@@ -995,8 +1020,12 @@ function CameraTab({ snapshot, busy, act, t }: { snapshot: BridgeSnapshot; busy?
               {snapshot.virtualCamera.status === "Starting" ? t("camera.waitingApproval") : t("camera.enableOnce")}
             </button>
           ) : !active ? (
-            <button className="primary" disabled={!snapshot.publisherPresent || busy === "native-camera"} onClick={() => void act("native-camera", () => setNativeVirtualCamera(true))}>
-              {snapshot.publisherPresent ? t("camera.start") : t("camera.waitingForVideo")}
+            <button
+              className="primary"
+              disabled={!snapshot.publisherPresent || busy === "native-camera"}
+              onClick={() => locked ? openPro("camera") : void act("native-camera", () => setNativeVirtualCamera(true))}
+            >
+              {snapshot.publisherPresent ? <>{locked && <LockIcon />}{t("camera.start")}</> : t("camera.waitingForVideo")}
             </button>
           ) : (
             <>
@@ -1116,16 +1145,24 @@ function AdvancedTab({ snapshot, settings, act, t }: { snapshot: BridgeSnapshot;
           </div>
         </section>
 
-        <AboutCard act={act} t={t} />
+        <AboutCard license={snapshot.license} act={act} t={t} />
       </div>
     </div>
   );
 }
 
-function AboutCard({ act, t }: { act: Act; t: Translate }) {
+function AboutCard({ license, act, t }: { license: BridgeSnapshot["license"]; act: Act; t: Translate }) {
+  const openPro = useOpenPro();
   return (
     <section className="card about-card">
       <header className="card-head"><h2>{t("about.title")}</h2></header>
+      <div className="row-between about-license">
+        <span>
+          <strong>{license.status === "Pro" ? t("pro.statusPro") : license.status === "Checking" ? t("pro.statusChecking") : t("pro.statusFree")}</strong>
+          {license.displayKey && <small className="hint">{license.displayKey}</small>}
+        </span>
+        <button className="soft" onClick={() => openPro("info")}>{license.status === "Pro" ? t("pro.details") : t("pro.upgrade")}</button>
+      </div>
       <p className="about-name">Taner Özel</p>
       <p className="hint">{t("about.developer")}</p>
       <div className="row-start">
@@ -1135,6 +1172,15 @@ function AboutCard({ act, t }: { act: Act; t: Translate }) {
       </div>
       <p className="hint about-version">Stream My Drone {APP_VERSION} · {t("about.license")}</p>
     </section>
+  );
+}
+
+function LockIcon() {
+  return (
+    <svg className="lock-icon" viewBox="0 0 16 16" aria-hidden="true">
+      <rect x="3" y="7" width="10" height="7" rx="1.6" />
+      <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+    </svg>
   );
 }
 

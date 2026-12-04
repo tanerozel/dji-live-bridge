@@ -8,7 +8,9 @@ import UIKit
  * profile; the `pages_*` permissions list the user's Pages and publish to them.
  */
 enum FacebookPermissions {
-    static let all = ["public_profile", "publish_video", "pages_show_list", "pages_read_engagement", "pages_manage_posts"]
+    // Business-owned Pages need business_management to appear in /me/accounts. Keep it
+    // optional for publishing to other Pages; the config_id flow is configured in Meta's console.
+    static let all = ["public_profile", "publish_video", "pages_show_list", "pages_read_engagement", "pages_manage_posts", "business_management"]
     static let profile: Set<String> = ["publish_video"]
     static let page: Set<String> = ["pages_show_list", "pages_read_engagement", "pages_manage_posts"]
 
