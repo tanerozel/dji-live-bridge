@@ -32,7 +32,7 @@
 "detail_reconnects" = "Neuverbindungen";
 "detail_rejected" = "Abgelehnte Sendeversuche";
 "detail_source" = "Quelle";
-"detail_source_reconnects" = "Neuverbindungen der Fernsteuerung";
+"detail_source_reconnects" = "Neuverbindungen von DJI Fly";
 "detail_source_waiting" = "Warte auf eine Verbindung";
 "detail_stalls" = "Bildaussetzer";
 "detail_stalls_value" = "%1$ld (max. %2$@ s)";
@@ -43,7 +43,7 @@
 "device_waiting" = "Wartet";
 "discard_message" = "Deine Eingaben verwerfen?";
 "discard_title" = "Nicht gespeichert";
-"dji_fly_instructions" = "Trage dies in DJI Fly als RTMP-Adresse ein und starte den Stream. Das Bild erscheint hier; an die Plattformen geht es erst, wenn du live gehst.";
+"dji_fly_instructions" = "Öffne DJI Fly auf der Fernsteuerung oder dem daran angeschlossenen Handy, trage dies als RTMP-Adresse ein und starte den Stream. Das Bild erscheint hier; an die Plattformen geht es erst, wenn du live gehst.";
 "dji_fly_path" = "DJI Fly → GO FLY → ••• → Übertragung → Livestream-Plattformen → RTMP";
 "drone_picture" = "Drohnenbild";
 "edit" = "Bearbeiten";
@@ -107,7 +107,7 @@
 "go_live_needs_picture" = "Du kannst live gehen, sobald das Drohnenbild ankommt";
 "guide_connect_body" = "Gib die angezeigte Adresse in DJI Fly ins RTMP-Feld ein. Das Drohnenbild erscheint sofort auf dem Handy; du bist noch nirgends live.";
 "guide_connect_title" = "Zuerst die Drohne verbinden";
-"guide_flow_body" = "DJI Fly auf der Fernsteuerung sendet das Bild an dieses Handy, und das Handy leitet es an die Plattformen weiter, die du auswählst.";
+"guide_flow_body" = "DJI Fly auf der Fernsteuerung oder dem daran angeschlossenen Handy sendet das Bild an dieses Handy, und dieses leitet es an die Plattformen weiter, die du auswählst.";
 "guide_flow_title" = "Von der Drohne zum Livestream";
 "guide_live_body" = "Wähle eine oder mehrere Plattformen, füge den Stream-Schlüssel ein und tippe auf „Live gehen“. Die Server-Adressen sind schon eingetragen.";
 "guide_live_title" = "Dann live gehen";
@@ -116,16 +116,18 @@
 "guide_skip" = "Überspringen";
 "guide_start" = "Los geht’s";
 "hero_drone_lost" = "Drohne getrennt";
-"hero_drone_lost_subtitle" = "Der Stream bleibt offen; sobald sich die Fernsteuerung wieder verbindet, geht es dort weiter, wo es aufgehört hat.";
+"hero_drone_lost_subtitle" = "Der Stream bleibt offen; sobald sich DJI Fly wieder verbindet, geht es dort weiter, wo es aufgehört hat.";
 "hero_receiver_stopped" = "Empfänger gestoppt";
 "how_it_works" = "So funktioniert es";
 "how_to_use" = "Anleitung";
+"instagram_account_ready" = "Verbunden. Wenn du live gehst, bereitet die App die Instagram-Übertragung auf diesem Konto selbst vor.";
 "instagram_audience" = "Instagram-Publikum";
 "instagram_audience_practice" = "Übung";
 "instagram_audience_practice_hint" = "Nur du siehst es. Ideal für einen Testlauf.";
 "instagram_audience_public" = "Öffentlich";
 "instagram_audience_public_hint" = "Deine Follower können zusehen.";
 "instagram_automatic_setup" = "Die Verbindung wird automatisch vorbereitet.";
+"instagram_change_account" = "Anderes Instagram-Konto verwenden";
 "instagram_clear_session" = "Sitzung löschen";
 "instagram_connect" = "Instagram verbinden";
 "instagram_connected" = "Instagram-Verbindung gespeichert.";
@@ -149,6 +151,8 @@
 "instagram_publish_starting" = "Instagram-Übertragung wird gestartet…";
 "instagram_setup_unavailable" = "Die Instagram-Vorbereitung wurde nicht abgeschlossen. Erneut versuchen oder das Instagram-Fenster öffnen.";
 "instagram_show_live_control" = "Instagram-Live-Schaltfläche anzeigen";
+"instagram_sign_out" = "Von Instagram abmelden";
+"instagram_signed_out" = "Von Instagram abgemeldet. Verbinde Instagram erneut, um ein anderes Konto zu verwenden.";
 "instagram_step_prepare" = "Für jede Übertragung bereitet die App den Streamschlüssel selbst vor; du musst nichts kopieren.";
 "instagram_step_signin" = "Melde dich einmal bei Instagram an, in einem Fenster in der App.";
 "instagram_waiting_video" = "Instagram wartet auf Video…";
@@ -203,7 +207,7 @@
 "not_connecting_exact_address" = "Gib die Adresse exakt ein; sie muss auf :1935/drone enden.";
 "not_connecting_guest_vpn" = "Gastnetzwerke und ein VPN auf dem Handy können verhindern, dass sich die Geräte gegenseitig sehen.";
 "not_connecting_same_network" = "Fernsteuerung und Handy müssen im selben WLAN sein, oder die Fernsteuerung muss mit dem Hotspot dieses Handys verbunden sein.";
-"notification_connected" = "Fernsteuerung verbunden";
+"notification_connected" = "DJI Fly verbunden";
 "notification_connecting" = "Verbindung zur Plattform wird aufgebaut";
 "notification_drone" = "Drohnenbild wird empfangen";
 "notification_holding" = "Drohne getrennt · Stream bleibt offen";
@@ -257,7 +261,7 @@
 "platforms" = "Plattformen";
 "platforms_active" = "%1$ld/%2$ld aktiv";
 "preview_badge" = "Vorschau";
-"preview_connected" = "Fernsteuerung verbunden; das Bild kommt gleich.";
+"preview_connected" = "DJI Fly verbunden; das Bild kommt gleich.";
 "preview_unsupported" = "Die Vorschau kann dieses Videoformat nicht anzeigen";
 "preview_waiting" = "Warte auf das Bild…";
 "privacy_policy" = "Datenschutzerklärung";
@@ -413,10 +417,10 @@
 "youtube_error_title" = "Gib einen Titel mit höchstens 100 Zeichen ohne < oder > ein.";
 "youtube_kids" = "Speziell für Kinder";
 "youtube_latency" = "Streamlatenz";
-"youtube_latency_normal" = "Normal";
-"youtube_latency_normal_hint" = "Die flüssigste Wiedergabe; Zuschauer sind am weitesten hinter dem Live-Geschehen.";
 "youtube_latency_low" = "Gering";
 "youtube_latency_low_hint" = "Zuschauer sehen näher am Live-Geschehen.";
+"youtube_latency_normal" = "Normal";
+"youtube_latency_normal_hint" = "Die flüssigste Wiedergabe; Zuschauer sind am weitesten hinter dem Live-Geschehen.";
 "youtube_latency_ultra_low" = "Ultraniedrig";
 "youtube_latency_ultra_low_hint" = "Am nächsten am Live-Geschehen. Bis 1080p; bei langsamer Verbindung kann es zu Pufferung kommen.";
 "youtube_manual" = "Streamschlüssel manuell eingeben";

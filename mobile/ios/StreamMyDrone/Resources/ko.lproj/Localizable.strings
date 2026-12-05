@@ -32,7 +32,7 @@
 "detail_reconnects" = "재연결 횟수";
 "detail_rejected" = "거부된 송출 시도";
 "detail_source" = "소스";
-"detail_source_reconnects" = "조종기 재연결";
+"detail_source_reconnects" = "DJI Fly 재연결";
 "detail_source_waiting" = "연결을 기다리는 중";
 "detail_stalls" = "영상 멈춤";
 "detail_stalls_value" = "%1$ld회 (최장 %2$@초)";
@@ -43,7 +43,7 @@
 "device_waiting" = "대기 중";
 "discard_message" = "입력한 내용을 삭제할까요?";
 "discard_title" = "저장되지 않았습니다";
-"dji_fly_instructions" = "DJI Fly에 이 주소를 RTMP 주소로 입력하고 송출을 시작하세요. 영상은 여기에 표시되며, 방송을 시작해야 플랫폼으로 전송됩니다.";
+"dji_fly_instructions" = "조종기 또는 조종기에 연결된 휴대폰에서 DJI Fly를 열고 이 주소를 RTMP 주소로 입력한 뒤 송출을 시작하세요. 영상은 여기에 표시되며, 방송을 시작해야 플랫폼으로 전송됩니다.";
 "dji_fly_path" = "DJI Fly → GO FLY → ••• → 전송 → 라이브 방송 플랫폼 → RTMP";
 "drone_picture" = "드론 영상";
 "edit" = "편집";
@@ -107,7 +107,7 @@
 "go_live_needs_picture" = "드론 영상이 들어오면 방송을 시작할 수 있습니다";
 "guide_connect_body" = "화면에 표시된 주소를 DJI Fly의 RTMP 주소 칸에 입력하세요. 드론 영상이 바로 휴대폰에 나타나며, 아직 어디에도 방송되지 않습니다.";
 "guide_connect_title" = "먼저 드론을 연결하세요";
-"guide_flow_body" = "조종기의 DJI Fly가 이 휴대폰으로 영상을 보내면, 휴대폰이 선택한 플랫폼으로 영상을 전달합니다.";
+"guide_flow_body" = "조종기 또는 조종기에 연결된 휴대폰의 DJI Fly가 이 휴대폰으로 영상을 보내면, 이 휴대폰이 선택한 플랫폼으로 영상을 전달합니다.";
 "guide_flow_title" = "드론에서 라이브 방송까지";
 "guide_live_body" = "플랫폼을 하나 이상 선택하고 스트림 키를 붙여넣은 뒤 방송 시작을 누르세요. 서버 주소는 이미 준비되어 있습니다.";
 "guide_live_title" = "그다음 방송을 시작하세요";
@@ -116,16 +116,18 @@
 "guide_skip" = "건너뛰기";
 "guide_start" = "시작하기";
 "hero_drone_lost" = "드론 연결 끊김";
-"hero_drone_lost_subtitle" = "방송은 유지됩니다. 조종기가 다시 연결되면 이어서 방송됩니다.";
+"hero_drone_lost_subtitle" = "방송은 유지됩니다. DJI Fly가 다시 연결되면 이어서 방송됩니다.";
 "hero_receiver_stopped" = "수신기 중지됨";
 "how_it_works" = "작동 방식";
 "how_to_use" = "사용 방법";
+"instagram_account_ready" = "연결되었습니다. 방송을 시작하면 앱이 이 계정에서 Instagram 방송을 자동으로 준비합니다.";
 "instagram_audience" = "Instagram 공개 범위";
 "instagram_audience_practice" = "연습";
 "instagram_audience_practice_hint" = "나만 볼 수 있습니다. 테스트 방송에 적합합니다.";
 "instagram_audience_public" = "공개";
 "instagram_audience_public_hint" = "팔로워가 시청할 수 있습니다.";
 "instagram_automatic_setup" = "연결이 자동으로 준비됩니다.";
+"instagram_change_account" = "다른 Instagram 계정 사용";
 "instagram_clear_session" = "세션 지우기";
 "instagram_connect" = "Instagram 연결";
 "instagram_connected" = "Instagram 연결을 저장했습니다.";
@@ -149,6 +151,8 @@
 "instagram_publish_starting" = "Instagram 방송 시작 중…";
 "instagram_setup_unavailable" = "Instagram 준비를 완료하지 못했습니다. 다시 시도하거나 Instagram을 열어 준비를 완료하세요.";
 "instagram_show_live_control" = "Instagram 라이브 시작 버튼 표시";
+"instagram_sign_out" = "Instagram에서 로그아웃";
+"instagram_signed_out" = "Instagram에서 로그아웃했습니다. 다른 계정을 사용하려면 Instagram을 다시 연결하세요.";
 "instagram_step_prepare" = "방송할 때마다 앱이 스트림 키를 직접 준비합니다. 복사할 것이 없습니다.";
 "instagram_step_signin" = "앱 안의 창에서 Instagram에 한 번 로그인하세요.";
 "instagram_waiting_video" = "Instagram에서 영상을 기다리는 중…";
@@ -203,7 +207,7 @@
 "not_connecting_exact_address" = "주소를 정확히 입력하세요. 주소는 :1935/drone으로 끝나야 합니다.";
 "not_connecting_guest_vpn" = "게스트 네트워크나 휴대폰의 VPN 때문에 기기끼리 서로 찾지 못할 수 있습니다.";
 "not_connecting_same_network" = "조종기와 휴대폰이 같은 Wi-Fi에 있거나, 조종기가 이 휴대폰의 핫스팟에 연결되어 있어야 합니다.";
-"notification_connected" = "조종기 연결됨";
+"notification_connected" = "DJI Fly 연결됨";
 "notification_connecting" = "플랫폼에 연결하는 중";
 "notification_drone" = "드론 영상 수신 중";
 "notification_holding" = "드론 연결 끊김 · 방송 유지 중";
@@ -257,7 +261,7 @@
 "platforms" = "플랫폼";
 "platforms_active" = "%1$ld/%2$ld 활성";
 "preview_badge" = "미리보기";
-"preview_connected" = "조종기가 연결되었습니다. 곧 영상이 들어옵니다.";
+"preview_connected" = "DJI Fly가 연결되었습니다. 곧 영상이 들어옵니다.";
 "preview_unsupported" = "이 영상 형식은 미리보기에서 표시할 수 없습니다";
 "preview_waiting" = "영상을 기다리는 중…";
 "privacy_policy" = "개인정보처리방침";
@@ -413,10 +417,10 @@
 "youtube_error_title" = "< 또는 > 없이 100자 이내의 제목을 입력하세요.";
 "youtube_kids" = "아동용";
 "youtube_latency" = "스트림 지연 시간";
-"youtube_latency_normal" = "일반";
-"youtube_latency_normal_hint" = "가장 매끄러운 재생. 시청자가 실시간보다 가장 많이 늦습니다.";
 "youtube_latency_low" = "짧음";
 "youtube_latency_low_hint" = "시청자가 실시간에 더 가깝게 봅니다.";
+"youtube_latency_normal" = "일반";
+"youtube_latency_normal_hint" = "가장 매끄러운 재생. 시청자가 실시간보다 가장 많이 늦습니다.";
 "youtube_latency_ultra_low" = "매우 짧음";
 "youtube_latency_ultra_low_hint" = "실시간에 가장 가깝습니다. 최대 1080p이며 연결이 느린 시청자는 버퍼링이 생길 수 있습니다.";
 "youtube_manual" = "스트림 키 직접 입력";

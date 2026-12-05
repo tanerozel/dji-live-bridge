@@ -99,7 +99,7 @@
     <string name="notification_live_waiting" tools:ignore="UnusedResources">直播已开启 · 等待无人机</string>
     <string name="notification_test_video">正在接收测试视频</string>
     <string name="notification_drone">正在接收无人机画面</string>
-    <string name="notification_connected">遥控器已连接</string>
+    <string name="notification_connected">DJI Fly 已连接</string>
     <string name="notification_waiting">等待无人机</string>
     <string name="end_broadcast">结束直播</string>
     <string name="close">关闭</string>
@@ -139,7 +139,7 @@
     <string name="guide_start">开始使用</string>
     <string name="guide_page">第 %1$d 页，共 %2$d 页</string>
     <string name="guide_flow_title">从无人机到直播</string>
-    <string name="guide_flow_body">遥控器上的 DJI Fly 会把画面发送到这部手机，手机再把它转发到你选择的平台。</string>
+    <string name="guide_flow_body">遥控器或与其连接的手机上的 DJI Fly 会把画面发送到这部手机，这部手机再把它转发到你选择的平台。</string>
     <string name="guide_connect_title">首先，连接无人机</string>
     <string name="guide_connect_body">把屏幕上的地址输入 DJI Fly 的 RTMP 地址栏。无人机画面会立即显示在手机上；此时你还没有在任何地方直播。</string>
     <string name="guide_live_title">然后开始直播</string>
@@ -150,14 +150,14 @@
     <string name="pick_platforms_hint">点击一个或多个平台，直播会同时推送到所有选中的平台。服务器地址已预先填好，你只需输入推流密钥。</string>
     <string name="connect_drone">连接无人机</string>
     <string name="preview_badge">预览</string>
-    <string name="preview_connected">遥控器已连接，画面马上就到。</string>
+    <string name="preview_connected">DJI Fly 已连接，画面马上就到。</string>
     <string name="stop_test_video">停止测试视频</string>
     <string name="receiver_starting">正在准备接收器…</string>
     <string name="receiver_off">接收器已关闭，DJI Fly 无法连接到这部手机。</string>
     <string name="retry">重试</string>
     <string name="open_receiver">打开接收器</string>
     <string name="test_video_opening">正在打开测试视频…</string>
-    <string name="dji_fly_instructions">在 DJI Fly 中把它填作 RTMP 地址，然后开始推流。画面会显示在这里；只有在你开始直播后，画面才会发送到平台。</string>
+    <string name="dji_fly_instructions">在遥控器或与其连接的手机上打开 DJI Fly，把它填作 RTMP 地址，然后开始推流。画面会显示在这里；只有在你开始直播后，画面才会发送到平台。</string>
     <string name="dji_fly_path">DJI Fly → GO FLY → ••• → 图传 → 直播平台 → RTMP</string>
     <string name="try_test_video">没有无人机？试试测试视频</string>
     <string name="edit">编辑</string>
@@ -182,7 +182,7 @@
         <item quantity="other">%d 个平台</item>
     </plurals>
     <string name="hero_drone_lost">无人机已断开</string>
-    <string name="hero_drone_lost_subtitle">直播保持开启；遥控器重新连接后会从中断处继续。</string>
+    <string name="hero_drone_lost_subtitle">直播保持开启；DJI Fly 重新连接后会从中断处继续。</string>
     <string name="hero_receiver_stopped">接收器已停止</string>
     <string name="stream_time">直播时长 %1$s</string>
     <string name="not_connecting">连接不上？</string>
@@ -227,7 +227,7 @@
     <string name="detail_packets">视频 / 音频数据包</string>
     <string name="detail_stalls">画面卡顿</string>
     <string name="detail_stalls_value">%1$d（最长 %2$s 秒）</string>
-    <string name="detail_source_reconnects">遥控器重连次数</string>
+    <string name="detail_source_reconnects">DJI Fly 重连次数</string>
     <string name="detail_phone_wifi">手机 Wi-Fi</string>
     <string name="detail_phone_wifi_hotspot">这部手机的热点</string>
     <string name="detail_rejected">被拒绝的推流</string>
@@ -345,6 +345,10 @@
     <string name="instagram_connect">连接 Instagram</string>
     <string name="instagram_manual">手动输入</string>
     <string name="instagram_clear_session">清除会话</string>
+    <string name="instagram_sign_out">退出 Instagram 账号</string>
+    <string name="instagram_signed_out">已退出 Instagram 账号。重新连接 Instagram 即可使用其他账号。</string>
+    <string name="instagram_account_ready">已连接。开始直播时，应用会自动在此账号上准备 Instagram 直播。</string>
+    <string name="instagram_change_account">使用其他 Instagram 账号</string>
     <string name="instagram_open_producer">打开 Instagram 窗口</string>
     <string name="instagram_connected">Instagram 连接已保存。</string>
     <string name="instagram_error_edit_live">更改连接前请先结束 Instagram 直播。</string>

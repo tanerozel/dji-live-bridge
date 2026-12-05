@@ -1,58 +1,80 @@
-# Instagram: Android uygulama içi Live Producer
+# Instagram: Android uygulama içi bağlantı
+
+> **5 Aralık 2026'dan beri** Android, Instagram'ı sayfadaki düğmelere tıklayarak değil,
+> Instagram'ın kendi web Live API'sini oturum açık `www.instagram.com` sayfasının içinden
+> çağırarak hazırlar. Aşağıdaki iki bölüm bugünkü akışı anlatır. "Elle aktarım yedeği" dışındaki
+> tarihli bölümler eski DOM otomasyonu dönemine aittir ve tarihçe olarak duruyor. iOS henüz eski
+> DOM otomasyonunu kullanıyor.
 
 ## Uygulanan ana akış
 
-Instagram profilinde **Instagram’ı bağla** düğmesi uygulama içinde, ekranı kaplayan güvenli bir
-modal açar. Instagram'ın kendi web sayfası Android WebView'da masaüstü kullanıcı aracısıyla
-çalışır; tarayıcıya geçmek veya bir bilgisayardan anahtar kopyalamak ana akışın parçası değildir.
+1. Stream My Drone → Instagram → **Instagram'ı bağla**. Uygulama arkada gizli bir WebView'da
+   `https://www.instagram.com/` sayfasını WebView'ın kendi telefon tarayıcı kimliğiyle açar
+   (masaüstü kimliği ve 1100 px görünüm artık yok).
+2. Oturum yoksa Instagram'ın giriş sayfası telefon görünümünde öne gelir; şifre ve 2FA
+   Instagram'ın kendi sayfasında girilir. Giriş sayfalarından `www.instagram.com`'a dönülünce
+   hazırlık kendiliğinden sürer.
+3. Uygulama sayfanın içinde `instagram-api.js` ile `create` çağırır: başlık ve kitle
+   (Alıştırma → `REHEARSAL` (3), Herkese açık → `DEFAULT` (0)) gönderilir; yanıttaki
+   `broadcast_id` ve `upload_url` alınır. `upload_url` `/rtmp/` noktasından sunucu ve anahtar
+   olarak bölünür, ikisi de yeniden doğrulanır ve profil Keystore şifrelemesiyle kaydedilir.
+   Aynı yanıt, sayfanın elindeki oturum bilgisinden bağlı hesabı (kullanıcı adı, ad, profil
+   fotoğrafı adresi) da döndürür.
+4. Taslak hazırken uygulama her 3 saniyede Live Producer'ın kalp atışını gönderir
+   (`heartbeat_and_get_viewer_count`); yanıttaki `broadcast_status` yayının durumunu verir.
+5. **Yayına geç**: relay çıkışı bayt göndermeye başlayıp görüntü 3 saniye oturunca `start`
+   çağrılır; olmazsa 3 saniyede bir, en fazla 90 saniye yeniden denenir. Yanıtta `media_id` ya da
+   `product_type: live` varsa yayın başlamış sayılır. Üstteki "Yayında" göstergesi
+   `broadcast_status: active` ve relay çıkışı birlikte varken yanar.
+6. **Bitir**: `end_broadcast` en fazla 8 saniye beklenir, sonra Instagram girişi kesilir.
+   Kullanılmayan taslak, yeni bir hazırlık başlarken ve çıkış yapılırken kapatılır.
+7. Bağlıyken Instagram ekranı hesap kartını gösterir (fotoğraf, @kullanıcıadı, ad, "Bağlı").
+   ⇄ düğmesi çıkış yapıp diğer hesabın girişini açar. **Instagram'dan çıkış yap** yalnız bu
+   telefonda Instagram oturumu varken görünür.
 
-1. Stream My Drone → Instagram'a dokun. Kayıtlıysa basılı tutup düzenle.
-2. **Instagram’ı bağla** düğmesine bas. Şifre ve 2FA'yı doğrudan Instagram'ın sayfasında tamamla.
-   Başlıkta mevcut alan adı gösterilir; Instagram/Facebook giriş sayfaları dışında gezinti engellenir.
-3. Uygulama görünen **Oluştur → Canlı video** menüsünü otomatik açmayı dener. Boş yayın başlığı
-   **Stream My Drone** ile doldurulur; mevcut başlığın ve sonraki düzenlemelerin korunur.
-   Kitle seçimi Instagram sayfasında kullanıcıda kalır; ilk testte varsa **Alıştırma/Practice** seç.
-   Menü yoksa/belirsizse işlem durur ve yeniden deneme/elle ilerleme bilgisi gösterilir.
-4. Live Producer adres ve anahtar alanlarını gösterdiğinde uygulama bunları otomatik okuyup
-   doğrular ve profili mevcut Keystore şifrelemesiyle kaydeder. Pencere kapanır; ayrı kopyalama,
-   yapıştırma veya Kaydet adımı gerekmez. **Bilgileri al** düğmesi aynı yakalamayı elle tetikler.
-5. Drone'dan ya da test videosundan aktarımı başlat. **Instagram penceresini aç** düğmesi aynı
-   bellekteki WebView sayfasını yeniden gösterir. Anahtar alındığında bu sayfa yok edilmez.
-6. Önizlemeyi kontrol edip **Instagram'ın kendi Canlı yayına geç düğmesine** bas. Yayını
-   Instagram'da da bitir, ardından uygulamada aktarımı durdur.
+Kullanılan uç noktalar (2026-12-05, Galaxy S23, Live Producer'ın kendi istekleri):
+`/api/v1/live/create/` (`broadcast_message`, `visibility`, `internal_only=false`,
+`preview_width=337`, `preview_height=600`, `source_type=203`), `/api/v1/live/{id}/start/`,
+`/api/v1/live/{id}/heartbeat_and_get_viewer_count/`, `/api/v1/live/{id}/end_broadcast/`.
+İstekler sayfanın kendi `PolarisInstajax` yardımcısıyla gider; o yoksa aynı istek sayfanın CSRF
+belirteci, `fb_dtsg` ve `jazoest` alanlarıyla `fetch` ile gönderilir.
 
-Bu entegrasyon Instagram'ın web arayüzüne bağlıdır; resmî Instagram yayın API'si veya OAuth
-entegrasyonu değildir. Hesapta Live Producer erişimi yoksa bunu sağlayamaz. Web arayüzü/etiketler
-ve gömülü giriş politikası değişirse otomatik yakalama veya giriş için uyarlama gerekebilir.
-Herkese açık yayın uygulama tarafından kendiliğinden başlatılmaz.
+Bu, Instagram'ın resmî olmayan, iç web API'sidir: önceden haber verilmeden değişebilir, hesapta
+Live Producer erişimi gerektirir ve Instagram kullanım koşulları/hesap doğrulaması açısından
+risklidir. Riskler 2026-12-05'te uygulama sahibine anlatıldı ve kabul edildi. Herkese açık yayın
+yalnız kullanıcının uygulamadaki açık **Yayına geç** isteğiyle başlar.
 
-Kayıtlı anahtar bulunması, bellekteki Producer sayfasının hâlâ var olduğu anlamına gelmez.
-Aktarım isteğinde o profil için korunmuş Producer bağlantısı yoksa önce hazırlık açılır; güncel
-bağlantı kaydedilince yalnız bu açık aktarım isteği sürdürülür. Hazırlık editörünü kapatmak isteği
-iptal eder. Elle kaydetme yedeği aynı uygulama oturumunda harici tarayıcı akışına izin verir.
+## Güvenlik ve gizlilik
 
-## Otomatik yakalama ve güvenlik
-
-- Yalnız `https://www.instagram.com` üst çerçevesinde çalışır. Login, challenge, checkpoint,
-  parola ve tek kullanımlık kod sayfaları kapsam dışıdır; başka origin ve alt çerçeve reddedilir.
-- Script görünen RTMPS adresi ve yayın anahtarı alanlarını arar. Sunucu Instagram/fbcdn alan
-  adında, `/rtmp` yolunda ve anahtarsız olmalıdır. Anahtar için alan etiketi/okunur alan kontrolleri
-  uygulanır. Maske, adres, belirsiz birden fazla anahtar veya hatalı giriş aktarılmaz.
-- Native callback tekrar origin, sayfa URL'si ve editör isteğinin güncelliğini kontrol eder;
-  her iki alanı tekrar doğrular. Eski sayfa yanıtı başka bir profilin anahtarını değiştiremez.
-- `addJavascriptInterface`, cookie okuma, özel Instagram API'si, native parola/token toplama,
-  ağ yanıtı yakalama ve ham bağlantı bilgisi loglama yoktur. Gösterilen sayfa üçüncü taraf
-  Instagram sayfasıdır; script yalnız bağlantı bilgilerini döndürür.
-- WebView Javascript/DOM depolaması Instagram için açıktır; dosya/content erişimi, karma içerik,
-  üçüncü taraf cookie'leri, kamera/mikrofon izni ve web hata ayıklaması kapalıdır. TLS hatası
-  atlanmaz. HTTP önbelleği kullanılmaz. Modal ve anahtar editörü artık FLAG_SECURE kullanmaz (mağaza inceleme videoları için ekran kaydı gerekir); anahtar maskeli kalır.
-- Instagram'ın web oturumu WebView'ın uygulama içi verilerinde kalabilir; native profil dosyasına
-  kopyalanmaz. **Oturumu temizle** yerel web cookie/depolamasını temizler. Aktif Instagram aktarımı
-  sırasında bu işlem ve bağlantıyı değiştirme kapalıdır. Temizleme bir Instagram API yetkisi iptali
-  değildir; uygulama bu tür bir yetki almamaktadır.
-- Pencere gizlenirken WebView tutulur. Activity/process kapanması, renderer ölümü ve arka plan
-  kısıtlamaları için uzun gerçek yayın testi ayrıca gereklidir; mevcut yerel relay servisi tek başına
-  Instagram web oturumunun sonsuza kadar korunacağı garantisi değildir.
+- Betik yalnız `https://www.instagram.com` üst çerçevesinde çalışır; giriş, `challenge`,
+  `checkpoint` ve `auth_platform` adreslerinde hiçbir istek göndermez (`blocked`). Oturum yoksa
+  (`getViewerId` boş) istek göndermeden `auth` döner.
+- İstekler hep sayfanın içinden, sayfanın kendi oturumuyla gider; çerez, oturum ya da belirteç
+  native tarafa ya da başka bir HTTP istemcisine taşınmaz. `addJavascriptInterface` yoktur.
+- Android `evaluateJavascript` bir promise'i bekleyemez: her çağrı tek kullanımlık bir belirteçle
+  başlar, sonucu sayfada `Symbol.for('streammydrone.instagram.api')` altında saklanır ve native
+  taraf `poll` ile okur. Aynı belirteç ikinci kez istek göndermez; depo en fazla 64 sonuç tutar.
+- Girdi doğrulanır (başlık 1–100, kitle, yalnız rakamlardan oluşan yayın kimliği). Yanıtta yalnız
+  5–30 haneli yayın kimliği ve `rtmps://` ile başlayan yükleme adresi kabul edilir.
+- Hatalar sabit kodlara çevrilir (`auth`, `network`, `blocked-by-instagram`, `rate-limited`,
+  `server`, `http-N`); Instagram'ın mesaj metni sayfadan çıkmaz. Günlüğe yalnız eylem, durum ve
+  kod yazılır (`Instagram API: create ok`); anahtar, adres, çerez ya da hesap bilgisi yazılmaz.
+- Hesap kartı: kullanıcı adı (`^[A-Za-z0-9._]{1,30}$`), ad (en fazla 64 karakter) ve profil
+  fotoğrafı adresi sayfanın zaten elindeki veriden okunur; Instagram'a ek istek gitmez. Fotoğraf
+  yalnız `*.fbcdn.net` / `*.cdninstagram.com` HTTPS adresinden, yönlendirmesiz, en fazla 1 MB ve
+  2048 px olarak native indirilir (sayfa dışındaki tek istek). Kullanıcı adı ve ad uygulamanın
+  `instagram_account` tercih dosyasında, fotoğraf uygulamanın dosyalarında durur; yedekleme
+  kuralları uygulama verisini dışarıda tutar. Çıkış yapınca ikisi de silinir.
+- Oturum var mı sorusu `instagram.com` çerezlerinde `sessionid` adının olup olmadığına bakar;
+  çerez değerleri okunmaz.
+- **Instagram'dan çıkış yap**: kullanılmayan taslağı kapatır, WebView'ın çerezlerini, web
+  depolamasını ve önbelleğini siler, saklanan hesabı siler. Instagram'a yayın yapılırken kapalıdır.
+  Bu bir Instagram yetki iptali değildir; uygulama böyle bir yetki almaz.
+- WebView: Javascript ve DOM depolaması açık; dosya/content erişimi, karma içerik, üçüncü taraf
+  çerezleri, kamera/mikrofon izni ve web hata ayıklaması kapalı. TLS hatası atlanmaz.
+- Uygulama arka plandayken Android WebView'ın Javascript'ini duraklatabilir: kalp atışı ve
+  `start`/`end` çağrıları o sırada bekler. Ekran kilitliyken ya da uygulama arka plandayken uzun
+  yayın henüz denenmedi.
 
 ## Elle aktarım yedeği
 
@@ -395,3 +417,65 @@ Meta kaynakları bu araştırmada erişim sınırı verdi; yeni bir resmî yayı
   iOS çeviri kontrolü geçti. Bu küçük UI düzeltmesi için uygulamayı aynalayan yeni test eklenmedi.
 - `env DJI_ANDROID_DEVICE_SERIAL=RFCX413L56N ./start.sh` ile S23'e yüklendi: debug build
   başarılı, install `Success`, MainActivity `Status: ok`, PID `30709`. Yayın başlatılmadı.
+
+## Telefon görünümünde giriş, hata kartı (2026-12-05)
+
+> Aynı gün API'ye geçilince masaüstü kimliğine dönüş ve 1100 px görünüm kaldırıldı; sayfa artık
+> hep telefon görünümünde. Hata kartı ve telefon görünümünde giriş aynen duruyor.
+
+- Sorun: giriş yapılmamış Instagram ana sayfası (`/`) Producer adresi sayıldığı için masaüstü
+  tarayıcı kimliği ve 1100 px görünümle açılıyordu; telefonda küçültülmüş "tablet uygulamasını aç"
+  sayfası çıkıyordu. Hazırlık takılınca da masaüstü Producer sayfası kendiliğinden öne geliyordu.
+- Giriş artık telefon görünümünde: Instagram giriş isteyince (`auth` ya da giriş/doğrulama adresi)
+  sayfa WebView'ın kendi telefon tarayıcı kimliğiyle (iOS'ta ayrıca `.mobile` içerik kipiyle)
+  `/accounts/login/` adresine gider; doğrulama sayfası zaten açıksa aynı adres yeniden yüklenir.
+  Bu sırada 1100 px görünüm uygulanmaz ve süre sınırı işlemez. Giriş sayfalarından çıkınca
+  (Producer adresine gelince) masaüstü kimliğe dönülür, sayfa yeniden arkaya alınır ve hazırlık
+  ana sayfadan sürer. Hep giriş isteyen bir sayfa (ör. oturum açıkken captcha) iki denemeden sonra
+  olduğu gibi gösterilir.
+- Hata durumunda (`instagram_setup_unavailable`, `instagram_error_page`, başlık çok uzun)
+  Instagram sayfası kendiliğinden açılmaz; "Instagram hazırlanıyor" kartı hata mesajını,
+  **Tekrar dene**, **Instagram penceresini aç** (son çare) ve **İptal** düğmelerini gösterir.
+  Yeni metin yok; mevcut çeviriler kullanıldı.
+- Doğrulama: iOS 96 test geçti, uyarısız derleme. Android 158 JVM testi geçti, lint yalnız önceki
+  8 uyarı. `curl` ile `/accounts/login/` adresinin iPhone ve Android WebView kimlikleriyle
+  yönlendirmeden 200 döndüğü görüldü. Salt okunur emülatörde (giriş yapılmamış): Bağlan →
+  kayıt `preparation: auth`, `sign-in: phone layout`; telefon görünümünde giriş formu görüldü
+  (eski sürümde aynı adım küçültülmüş masaüstü sayfası). İnternet kapalıyken Bağlan → hata kartı;
+  internet açılıp Tekrar dene → telefon görünümünde giriş. Gerçek hesapla girişten sonra masaüstüne
+  dönüş, 2FA ve anahtar yakalama henüz cihazda doğrulanmadı.
+
+## Instagram web API'sine geçiş, hesap kartı ve çıkış (2026-12-05)
+
+- Sebep: DOM otomasyonu Türkçe arayüzde takıldı ("İptal" düğmesindeki noktalı büyük İ, JS'nin
+  büyük/küçük harf duyarsız eşleşmesinde "iptal" ile eşleşmiyor). Yalnız İngilizce ve Türkçe
+  etiketler cihazda görülmüştü; diğer 13 dilde aynı tür hatanın çıkma riski vardı. API'nin dili yok.
+- Uç noktalar, Live Producer'ın kendi istekleri cihazda (geçici, hata ayıklaması açık bir tanılama
+  sürümüyle) izlenerek bulundu. Kayıtlarda yalnız alanların yapısı ve türleri tutuldu; çerez,
+  belirteç, anahtar ya da şifre değeri kaydedilmedi. API'nin mobil web görünümünde de çalıştığı
+  doğrulandı; masaüstü kimliği bu yüzden kaldırıldı.
+- Kaldırılanlar: `instagram-producer-{capture,controls,diagnose,end,open,publish,setup,title}.js`
+  ve bunların node testleri. Yerine `instagram-api.js` ve `scripts/test-instagram-api.mjs` geldi.
+  `InstagramPublishRequest` ve `InstagramEndRequest` artık yayın kimliğini taşıyor.
+- Yeni: hesap kartı (`InstagramAccount.kt`, YouTube'un `AccountCard`'ı fotoğraf gösterecek şekilde
+  genişletildi), ⇄ ile hesap değiştirme, **Instagram'dan çıkış yap** (yalnız oturum varken).
+  Yeni metinler 15 dilde: `instagram_sign_out`, `instagram_signed_out`,
+  `instagram_account_ready`, `instagram_change_account`.
+- Düzeltilen hatalar: çıkış mesajı ana ekrana gidip düzenleme ekranının arkasında kalıyordu (artık
+  düğmede dönen gösterge ve yerinde "çıkış yapıldı" yazısı var). ⇄ çıkış yapıp aynı anda yeniden
+  bağlanınca Compose yeni WebView kurmuyor, hazırlık kartı sonsuza kadar bekliyordu; artık
+  `pageGeneration` her sayfa atıldığında artıyor ve sayfa barındırıcıları `key(...)` ile yeniden
+  kuruluyor. Sayfa hiç oluşmazsa hazırlık 60 saniye sonra **Tekrar dene** gösteriyor.
+- Cihazda doğrulama (Galaxy S23, gerçek hesap): `create ok` → `publication: video-waiting` →
+  `start ok` → yayında; kullanıcı yayını başka bir profilden canlı olarak gördü. Kullanılmayan
+  taslak `discard ok` ile kapandı. Çıkış sonrası Bağlan → `create auth` → giriş sayfası; ikinci
+  hesapla giriş → `create ok`.
+- Testler: Android birim testleri geçti, lint temiz; `node --test scripts/test-instagram-api.mjs`
+  13 test geçti (kitle değerleri, tek kullanımlık belirteç, oturumsuz sayfada istek yok, engelli
+  adresler, hata kodları, girdi reddi, yanlış yükleme adresi, start/status/end yolları, yardımcı
+  yokken `fetch` başlıkları, hesap alanları ve CDN dışı fotoğraf reddi).
+- Henüz cihazda doğrulanmadı: ⇄ ile hesap değiştirme (düzeltmeden sonra), hesap kartında
+  fotoğrafın görünmesi, uygulama arka plandayken/ekran kilitliyken kalp atışı ve bitirme.
+- Açık işler: iOS'u aynı API yaklaşımına taşımak; ardından iki platformda da kullanılmayan
+  `instagram_show_live_control` ve `instagram_control_missing` metinlerini kaldırmak. Önizleme
+  (yanıttaki DASH `.mpd` adresi) şimdilik gösterilmiyor.

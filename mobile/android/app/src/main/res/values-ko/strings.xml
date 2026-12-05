@@ -99,7 +99,7 @@
     <string name="notification_live_waiting" tools:ignore="UnusedResources">방송 켜짐 · 드론을 기다리는 중</string>
     <string name="notification_test_video">테스트 영상 수신 중</string>
     <string name="notification_drone">드론 영상 수신 중</string>
-    <string name="notification_connected">조종기 연결됨</string>
+    <string name="notification_connected">DJI Fly 연결됨</string>
     <string name="notification_waiting">드론을 기다리는 중</string>
     <string name="end_broadcast">방송 종료</string>
     <string name="close">닫기</string>
@@ -139,7 +139,7 @@
     <string name="guide_start">시작하기</string>
     <string name="guide_page">%2$d페이지 중 %1$d페이지</string>
     <string name="guide_flow_title">드론에서 라이브 방송까지</string>
-    <string name="guide_flow_body">조종기의 DJI Fly가 이 휴대폰으로 영상을 보내면, 휴대폰이 선택한 플랫폼으로 영상을 전달합니다.</string>
+    <string name="guide_flow_body">조종기 또는 조종기에 연결된 휴대폰의 DJI Fly가 이 휴대폰으로 영상을 보내면, 이 휴대폰이 선택한 플랫폼으로 영상을 전달합니다.</string>
     <string name="guide_connect_title">먼저 드론을 연결하세요</string>
     <string name="guide_connect_body">화면에 표시된 주소를 DJI Fly의 RTMP 주소 칸에 입력하세요. 드론 영상이 바로 휴대폰에 나타나며, 아직 어디에도 방송되지 않습니다.</string>
     <string name="guide_live_title">그다음 방송을 시작하세요</string>
@@ -150,14 +150,14 @@
     <string name="pick_platforms_hint">플랫폼을 하나 이상 누르세요. 선택한 모든 플랫폼에 동시에 방송됩니다. 서버 주소는 준비되어 있으니 스트림 키만 입력하면 됩니다.</string>
     <string name="connect_drone">드론 연결</string>
     <string name="preview_badge">미리보기</string>
-    <string name="preview_connected">조종기가 연결되었습니다. 곧 영상이 들어옵니다.</string>
+    <string name="preview_connected">DJI Fly가 연결되었습니다. 곧 영상이 들어옵니다.</string>
     <string name="stop_test_video">테스트 영상 중지</string>
     <string name="receiver_starting">수신기를 준비하는 중…</string>
     <string name="receiver_off">수신기가 꺼져 있어 DJI Fly가 이 휴대폰에 연결할 수 없습니다.</string>
     <string name="retry">다시 시도</string>
     <string name="open_receiver">수신기 켜기</string>
     <string name="test_video_opening">테스트 영상을 여는 중…</string>
-    <string name="dji_fly_instructions">DJI Fly에 이 주소를 RTMP 주소로 입력하고 송출을 시작하세요. 영상은 여기에 표시되며, 방송을 시작해야 플랫폼으로 전송됩니다.</string>
+    <string name="dji_fly_instructions">조종기 또는 조종기에 연결된 휴대폰에서 DJI Fly를 열고 이 주소를 RTMP 주소로 입력한 뒤 송출을 시작하세요. 영상은 여기에 표시되며, 방송을 시작해야 플랫폼으로 전송됩니다.</string>
     <string name="dji_fly_path">DJI Fly → GO FLY → ••• → 전송 → 라이브 방송 플랫폼 → RTMP</string>
     <string name="try_test_video">드론이 없나요? 테스트 영상으로 해 보세요</string>
     <string name="edit">편집</string>
@@ -182,7 +182,7 @@
         <item quantity="other">플랫폼 %d개</item>
     </plurals>
     <string name="hero_drone_lost">드론 연결 끊김</string>
-    <string name="hero_drone_lost_subtitle">방송은 유지됩니다. 조종기가 다시 연결되면 이어서 방송됩니다.</string>
+    <string name="hero_drone_lost_subtitle">방송은 유지됩니다. DJI Fly가 다시 연결되면 이어서 방송됩니다.</string>
     <string name="hero_receiver_stopped">수신기 중지됨</string>
     <string name="stream_time">방송 시간 %1$s</string>
     <string name="not_connecting">연결되지 않나요?</string>
@@ -227,7 +227,7 @@
     <string name="detail_packets">비디오 / 오디오 패킷</string>
     <string name="detail_stalls">영상 멈춤</string>
     <string name="detail_stalls_value">%1$d회 (최장 %2$s초)</string>
-    <string name="detail_source_reconnects">조종기 재연결</string>
+    <string name="detail_source_reconnects">DJI Fly 재연결</string>
     <string name="detail_phone_wifi">휴대폰 Wi-Fi</string>
     <string name="detail_phone_wifi_hotspot">이 휴대폰의 핫스팟</string>
     <string name="detail_rejected">거부된 송출 시도</string>
@@ -345,6 +345,10 @@
     <string name="instagram_connect">Instagram 연결</string>
     <string name="instagram_manual">직접 입력</string>
     <string name="instagram_clear_session">세션 지우기</string>
+    <string name="instagram_sign_out">Instagram에서 로그아웃</string>
+    <string name="instagram_signed_out">Instagram에서 로그아웃했습니다. 다른 계정을 사용하려면 Instagram을 다시 연결하세요.</string>
+    <string name="instagram_account_ready">연결되었습니다. 방송을 시작하면 앱이 이 계정에서 Instagram 방송을 자동으로 준비합니다.</string>
+    <string name="instagram_change_account">다른 Instagram 계정 사용</string>
     <string name="instagram_open_producer">Instagram 창 열기</string>
     <string name="instagram_connected">Instagram 연결을 저장했습니다.</string>
     <string name="instagram_error_edit_live">연결을 변경하기 전에 Instagram 방송을 종료하세요.</string>

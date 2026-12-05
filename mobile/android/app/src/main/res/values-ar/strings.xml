@@ -104,7 +104,7 @@
     <string name="notification_live_waiting" tools:ignore="UnusedResources">البث يعمل · في انتظار الدرون</string>
     <string name="notification_test_video">جارٍ استقبال فيديو الاختبار</string>
     <string name="notification_drone">جارٍ استقبال صورة الدرون</string>
-    <string name="notification_connected">وحدة التحكم متصلة</string>
+    <string name="notification_connected">تم اتصال DJI Fly</string>
     <string name="notification_waiting">في انتظار الدرون</string>
     <string name="end_broadcast">إنهاء البث</string>
     <string name="close">إغلاق</string>
@@ -144,7 +144,7 @@
     <string name="guide_start">ابدأ</string>
     <string name="guide_page">الصفحة %1$d من %2$d</string>
     <string name="guide_flow_title">من الدرون إلى البث المباشر</string>
-    <string name="guide_flow_body">يرسل تطبيق DJI Fly على وحدة التحكم الصورة إلى هذا الهاتف، ثم يمررها الهاتف إلى المنصات التي تختارها.</string>
+    <string name="guide_flow_body">يرسل تطبيق DJI Fly على وحدة التحكم أو على الهاتف المتصل بها الصورة إلى هذا الهاتف، ثم يمررها هذا الهاتف إلى المنصات التي تختارها.</string>
     <string name="guide_connect_title">أولًا، وصّل الدرون</string>
     <string name="guide_connect_body">اكتب العنوان الظاهر على الشاشة في حقل RTMP داخل DJI Fly. ستظهر صورة الدرون على الهاتف فورًا، لكنك لم تبدأ البث المباشر في أي مكان بعد.</string>
     <string name="guide_live_title">ثم ابدأ البث المباشر</string>
@@ -155,14 +155,14 @@
     <string name="pick_platforms_hint">انقر على منصة أو أكثر؛ وسيصل البث إليها جميعًا في الوقت نفسه. عنوان الخادم جاهز، وكل ما عليك هو إدخال مفتاح البث.</string>
     <string name="connect_drone">وصّل الدرون</string>
     <string name="preview_badge">معاينة</string>
-    <string name="preview_connected">وحدة التحكم متصلة؛ ستصل الصورة بعد لحظات.</string>
+    <string name="preview_connected">تم اتصال DJI Fly؛ ستصل الصورة بعد لحظات.</string>
     <string name="stop_test_video">إيقاف فيديو الاختبار</string>
     <string name="receiver_starting">جارٍ تجهيز المستقبِل…</string>
     <string name="receiver_off">المستقبِل متوقف؛ لا يستطيع DJI Fly الاتصال بهذا الهاتف.</string>
     <string name="retry">إعادة المحاولة</string>
     <string name="open_receiver">تشغيل المستقبِل</string>
     <string name="test_video_opening">جارٍ فتح فيديو الاختبار…</string>
-    <string name="dji_fly_instructions">أدخل هذا العنوان في DJI Fly كعنوان RTMP وابدأ البث. ستظهر الصورة هنا، ولن تصل إلى المنصات إلا عندما تبدأ البث المباشر.</string>
+    <string name="dji_fly_instructions">افتح DJI Fly على وحدة التحكم أو على الهاتف المتصل بها، وأدخل هذا العنوان كعنوان RTMP وابدأ البث. ستظهر الصورة هنا، ولن تصل إلى المنصات إلا عندما تبدأ البث المباشر.</string>
     <string name="dji_fly_path">‏DJI Fly‏ ← GO FLY ← ••• ← الإرسال ← منصات البث المباشر ← RTMP</string>
     <string name="try_test_video">ليس لديك درون؟ جرّب فيديو اختبار</string>
     <string name="edit">تعديل</string>
@@ -202,7 +202,7 @@
         <item quantity="other">%d منصة</item>
     </plurals>
     <string name="hero_drone_lost">انقطع اتصال الدرون</string>
-    <string name="hero_drone_lost_subtitle">البث ما زال مفتوحًا، وسيُستأنف من حيث توقف عند إعادة اتصال وحدة التحكم.</string>
+    <string name="hero_drone_lost_subtitle">البث ما زال مفتوحًا، وسيُستأنف من حيث توقف عند إعادة اتصال DJI Fly.</string>
     <string name="hero_receiver_stopped">توقّف المستقبِل</string>
     <string name="stream_time">مدة البث %1$s</string>
     <string name="not_connecting">هل يتعذّر الاتصال؟</string>
@@ -252,7 +252,7 @@
     <string name="detail_packets">حزم الفيديو / الصوت</string>
     <string name="detail_stalls">تجمّد الصورة</string>
     <string name="detail_stalls_value">%1$d (أطولها %2$s ث)</string>
-    <string name="detail_source_reconnects">إعادة اتصال وحدة التحكم</string>
+    <string name="detail_source_reconnects">إعادة اتصال DJI Fly</string>
     <string name="detail_phone_wifi">شبكة الهاتف اللاسلكية</string>
     <string name="detail_phone_wifi_hotspot">نقطة الاتصال في هذا الهاتف</string>
     <string name="detail_rejected">محاولات البث المرفوضة</string>
@@ -370,6 +370,10 @@
     <string name="instagram_connect">ربط Instagram</string>
     <string name="instagram_manual">إدخال يدوي</string>
     <string name="instagram_clear_session">مسح الجلسة</string>
+    <string name="instagram_sign_out">تسجيل الخروج من Instagram</string>
+    <string name="instagram_signed_out">تم تسجيل الخروج من Instagram. اربط Instagram مرة أخرى لاستخدام حساب آخر.</string>
+    <string name="instagram_account_ready">متصل. عند بدء البث، يجهّز التطبيق بث Instagram على هذا الحساب تلقائيًا.</string>
+    <string name="instagram_change_account">استخدام حساب Instagram آخر</string>
     <string name="instagram_open_producer">فتح نافذة Instagram</string>
     <string name="instagram_connected">تم حفظ اتصال Instagram.</string>
     <string name="instagram_error_edit_live">أنه بث Instagram قبل تغيير الاتصال.</string>

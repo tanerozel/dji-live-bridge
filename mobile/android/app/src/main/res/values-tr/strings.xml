@@ -100,7 +100,7 @@
     <string name="notification_live_waiting" tools:ignore="UnusedResources">Canlı yayın açık · drone bekleniyor</string>
     <string name="notification_test_video">Test videosu alınıyor</string>
     <string name="notification_drone">Drone görüntüsü alınıyor</string>
-    <string name="notification_connected">Kumanda bağlandı</string>
+    <string name="notification_connected">DJI Fly bağlandı</string>
     <string name="notification_waiting">Drone bağlantısı bekleniyor</string>
     <string name="end_broadcast">Yayını bitir</string>
     <string name="close">Kapat</string>
@@ -140,7 +140,7 @@
     <string name="guide_start">Başla</string>
     <string name="guide_page">Sayfa %1$d / %2$d</string>
     <string name="guide_flow_title">Drone\'dan canlı yayına</string>
-    <string name="guide_flow_body">Kumandadaki DJI Fly görüntüyü bu telefona gönderir; telefon da seçtiğin platformlara iletir.</string>
+    <string name="guide_flow_body">Kumandadaki ya da kumandaya bağlı telefondaki DJI Fly görüntüyü bu telefona gönderir; bu telefon da seçtiğin platformlara iletir.</string>
     <string name="guide_connect_title">Önce drone\'u bağla</string>
     <string name="guide_connect_body">Ekrandaki adresi DJI Fly\'da RTMP alanına yaz. Drone\'un görüntüsü hemen telefonda görünür; henüz hiçbir yerde yayında değilsin.</string>
     <string name="guide_live_title">Sonra yayına geç</string>
@@ -151,14 +151,14 @@
     <string name="pick_platforms_hint">Bir ya da birkaç platforma dokun; hepsine aynı anda yayın yapılır. Sunucu adresi hazır, yalnızca yayın anahtarını gireceksin.</string>
     <string name="connect_drone">Drone\'u bağla</string>
     <string name="preview_badge">Önizleme</string>
-    <string name="preview_connected">Kumanda bağlandı; görüntü birazdan gelir.</string>
+    <string name="preview_connected">DJI Fly bağlandı; görüntü birazdan gelir.</string>
     <string name="stop_test_video">Test videosunu durdur</string>
     <string name="receiver_starting">Alıcı hazırlanıyor…</string>
     <string name="receiver_off">Alıcı kapalı; DJI Fly bu telefona bağlanamaz.</string>
     <string name="retry">Yeniden dene</string>
     <string name="open_receiver">Alıcıyı aç</string>
     <string name="test_video_opening">Test videosu açılıyor…</string>
-    <string name="dji_fly_instructions">DJI Fly\'da RTMP adresi olarak bunu yaz ve yayını başlat. Görüntü burada görünür; platforma sen başlatınca gider.</string>
+    <string name="dji_fly_instructions">Kumandada ya da kumandaya bağlı telefonda DJI Fly\'ı aç, RTMP adresi olarak bunu yaz ve yayını başlat. Görüntü burada görünür; platforma sen başlatınca gider.</string>
     <string name="dji_fly_path">DJI Fly → GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP</string>
     <string name="try_test_video">Drone yok mu? Test videosuyla dene</string>
     <string name="edit">Düzenle</string>
@@ -186,7 +186,7 @@
         <item quantity="other">%d platform</item>
     </plurals>
     <string name="hero_drone_lost">Drone bağlantısı koptu</string>
-    <string name="hero_drone_lost_subtitle">Yayın açık tutuluyor; kumanda yeniden bağlanınca kaldığı yerden sürer.</string>
+    <string name="hero_drone_lost_subtitle">Yayın açık tutuluyor; DJI Fly yeniden bağlanınca kaldığı yerden sürer.</string>
     <string name="hero_receiver_stopped">Alıcı durdu</string>
     <string name="stream_time">Yayın süresi %1$s</string>
     <string name="not_connecting">Bağlanmıyor mu?</string>
@@ -232,7 +232,7 @@
     <string name="detail_packets">Video / ses paketleri</string>
     <string name="detail_stalls">Görüntü takılması</string>
     <string name="detail_stalls_value">%1$d (en uzun %2$s sn)</string>
-    <string name="detail_source_reconnects">Kumandanın yeniden bağlanması</string>
+    <string name="detail_source_reconnects">DJI Fly\'ın yeniden bağlanması</string>
     <string name="detail_phone_wifi">Telefonun Wi-Fi\'ı</string>
     <string name="detail_phone_wifi_hotspot">Bu telefonun hotspot\'u</string>
     <string name="detail_rejected">Reddedilen yayın</string>
@@ -350,6 +350,10 @@
     <string name="instagram_connect">Instagram’ı bağla</string>
     <string name="instagram_manual">Elle yapıştır</string>
     <string name="instagram_clear_session">Oturumu temizle</string>
+    <string name="instagram_sign_out">Instagram’dan çıkış yap</string>
+    <string name="instagram_signed_out">Instagram’dan çıkış yapıldı. Başka bir hesap için Instagram’ı yeniden bağla.</string>
+    <string name="instagram_account_ready">Bağlı. Yayına geçtiğinde uygulama Instagram yayınını bu hesapta kendisi hazırlar.</string>
+    <string name="instagram_change_account">Başka bir Instagram hesabı kullan</string>
     <string name="instagram_open_producer">Instagram penceresini aç</string>
     <string name="instagram_connected">Instagram bağlantısı kaydedildi.</string>
     <string name="instagram_error_edit_live">Bağlantıyı değiştirmeden önce Instagram yayınını bitir.</string>

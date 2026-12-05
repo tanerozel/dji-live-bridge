@@ -32,7 +32,7 @@
 "detail_reconnects" = "重新連線次數";
 "detail_rejected" = "遭拒絕的推流";
 "detail_source" = "來源";
-"detail_source_reconnects" = "遙控器重新連線次數";
+"detail_source_reconnects" = "DJI Fly 重新連線次數";
 "detail_source_waiting" = "等待連線";
 "detail_stalls" = "畫面停格次數";
 "detail_stalls_value" = "%1$ld（最長 %2$@ 秒）";
@@ -43,7 +43,7 @@
 "device_waiting" = "等待中";
 "discard_message" = "要刪除你輸入的內容嗎？";
 "discard_title" = "尚未儲存";
-"dji_fly_instructions" = "在 DJI Fly 中輸入這個 RTMP 位址並開始直播。畫面會顯示在這裡，要等你按下「開始直播」才會傳送到各平台。";
+"dji_fly_instructions" = "在遙控器或與其連接的手機上開啟 DJI Fly，輸入這個 RTMP 位址並開始直播。畫面會顯示在這裡，要等你按下「開始直播」才會傳送到各平台。";
 "dji_fly_path" = "DJI Fly → GO FLY → ••• → 圖傳 → 直播平台 → RTMP";
 "drone_picture" = "無人機畫面";
 "edit" = "編輯";
@@ -107,7 +107,7 @@
 "go_live_needs_picture" = "收到無人機畫面後即可開始直播";
 "guide_connect_body" = "把螢幕上顯示的位址輸入 DJI Fly 的 RTMP 欄位。無人機畫面會立刻出現在手機上；此時你還沒有在任何地方直播。";
 "guide_connect_title" = "首先，連接無人機";
-"guide_flow_body" = "遙控器上的 DJI Fly 會把畫面傳送到這支手機，再由手機轉送到你選擇的平台。";
+"guide_flow_body" = "遙控器或與其連接的手機上的 DJI Fly 會把畫面傳送到這支手機，再由這支手機轉送到你選擇的平台。";
 "guide_flow_title" = "從無人機到直播";
 "guide_live_body" = "選擇一個或多個平台，貼上串流金鑰，再按「開始直播」。伺服器位址都已設定好。";
 "guide_live_title" = "接著，開始直播";
@@ -116,16 +116,18 @@
 "guide_skip" = "略過";
 "guide_start" = "開始使用";
 "hero_drone_lost" = "無人機已中斷連線";
-"hero_drone_lost_subtitle" = "直播仍保持開啟；遙控器重新連線後，會從中斷處接續。";
+"hero_drone_lost_subtitle" = "直播仍保持開啟；DJI Fly 重新連線後，會從中斷處接續。";
 "hero_receiver_stopped" = "接收器已停止";
 "how_it_works" = "運作方式";
 "how_to_use" = "使用說明";
+"instagram_account_ready" = "已連結。開始直播時，App 會自動在此帳號上準備 Instagram 直播。";
 "instagram_audience" = "Instagram 觀眾";
 "instagram_audience_practice" = "練習";
 "instagram_audience_practice_hint" = "只有你看得到。適合測試直播。";
 "instagram_audience_public" = "公開";
 "instagram_audience_public_hint" = "你的粉絲可以觀看。";
 "instagram_automatic_setup" = "連線將自動準備。";
+"instagram_change_account" = "使用其他 Instagram 帳號";
 "instagram_clear_session" = "清除工作階段";
 "instagram_connect" = "連接 Instagram";
 "instagram_connected" = "Instagram 連線已儲存。";
@@ -149,6 +151,8 @@
 "instagram_publish_starting" = "正在開始 Instagram 直播…";
 "instagram_setup_unavailable" = "無法完成 Instagram 準備。請重試或開啟 Instagram 視窗完成準備。";
 "instagram_show_live_control" = "顯示 Instagram 開播按鈕";
+"instagram_sign_out" = "登出 Instagram 帳號";
+"instagram_signed_out" = "已登出 Instagram 帳號。重新連結 Instagram 即可使用其他帳號。";
 "instagram_step_prepare" = "每次直播，App 都會自行準備串流金鑰，不需要複製任何內容。";
 "instagram_step_signin" = "在 App 內的視窗中登入 Instagram，只需一次。";
 "instagram_waiting_video" = "Instagram 正在等待影片…";
@@ -203,7 +207,7 @@
 "not_connecting_exact_address" = "請一字不差地輸入位址；結尾必須是 :1935/drone。";
 "not_connecting_guest_vpn" = "訪客網路或手機上的 VPN 可能會讓裝置找不到彼此。";
 "not_connecting_same_network" = "遙控器與手機必須連到同一個 Wi‑Fi，或是遙控器必須連上這支手機的熱點。";
-"notification_connected" = "遙控器已連線";
+"notification_connected" = "DJI Fly 已連線";
 "notification_connecting" = "正在連線到平台";
 "notification_drone" = "正在接收無人機畫面";
 "notification_holding" = "無人機已中斷連線 · 直播仍保持開啟";
@@ -257,7 +261,7 @@
 "platforms" = "平台";
 "platforms_active" = "%1$ld/%2$ld 已啟用";
 "preview_badge" = "預覽";
-"preview_connected" = "遙控器已連線，畫面即將出現。";
+"preview_connected" = "DJI Fly 已連線，畫面即將出現。";
 "preview_unsupported" = "預覽無法顯示這種影片格式";
 "preview_waiting" = "正在等待畫面…";
 "privacy_policy" = "隱私政策";
@@ -413,10 +417,10 @@
 "youtube_error_title" = "請輸入不超過 100 個字元且不含 < 或 > 的標題。";
 "youtube_kids" = "兒童專屬內容";
 "youtube_latency" = "直播延遲";
-"youtube_latency_normal" = "正常";
-"youtube_latency_normal_hint" = "播放最流暢；觀眾落後直播最多。";
 "youtube_latency_low" = "低延遲";
 "youtube_latency_low_hint" = "觀眾看到的畫面更接近直播。";
+"youtube_latency_normal" = "正常";
+"youtube_latency_normal_hint" = "播放最流暢；觀眾落後直播最多。";
 "youtube_latency_ultra_low" = "超低延遲";
 "youtube_latency_ultra_low_hint" = "最接近直播。最高 1080p；網路較慢的觀眾可能會出現緩衝。";
 "youtube_manual" = "手動輸入串流金鑰";

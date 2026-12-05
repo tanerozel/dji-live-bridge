@@ -40,6 +40,8 @@ final class InstagramProducerSession {
     private(set) var titleTooLong = false
     private(set) var publicationConfirmation: InstagramPublicationConfirmation?
     private(set) var captureTarget: InstagramCaptureTarget?
+    /// Instagram's sign-in shows in its phone layout; the Producer needs the desktop one.
+    private(set) var signingIn = false
 
     /// The relay's state, for publishing only while video reaches Instagram.
     @ObservationIgnored var relayState: () -> RelayUiState = { RelayUiState() }
@@ -70,6 +72,8 @@ final class InstagramProducerSession {
     @ObservationIgnored private var createOpened = false
     @ObservationIgnored private var lastOpenState: String?
     @ObservationIgnored private var connectedProfileId: String?
+    /// Sign-in pages opened for this preparation; a page that keeps asking is shown as it is.
+    @ObservationIgnored private var signInLoads = 0
     @ObservationIgnored private var automation: Task<Void, Never>?
 
     @ObservationIgnored private var pendingPublish: InstagramPublishRequest?
@@ -88,6 +92,7 @@ final class InstagramProducerSession {
     @ObservationIgnored private var endTask: Task<Void, Never>?
 
     private static let home = URL(string: "https://www.instagram.com/")!
+    private static let login = URL(string: "https://www.instagram.com/accounts/login/")!
     private static let log = Logger(subsystem: "com.streammydrone.app", category: "instagram")
     /// WebKit's own engine, named as the desktop Safari Instagram's Live Producer supports.
     private static let userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
@@ -104,6 +109,14 @@ final class InstagramProducerSession {
             forceTitle = force
             titleTooLong = false
         }
+    }
+
+    /// Why the hidden preparation stopped, as a string key, or nil while it is on its way.
+    var setupProblem: String? {
+        guard preparing, automaticSetup else { return nil }
+        if titleTooLong { return "broadcast_title_instagram_error" }
+        if pageError { return "instagram_error_page" }
+        return producerUnavailable ? "instagram_setup_unavailable" : nil
     }
 
     func rejectsTitle(_ title: String) -> Bool { titleTooLong && desiredTitle == title }
@@ -145,6 +158,8 @@ final class InstagramProducerSession {
         connectedProfileId = nil
         preparedTitle = nil
         preparedAudience = nil
+        signInLoads = 0
+        setPhoneLayout(false)
         // A new page opens on the start page by itself; a retained one starts over there.
         if web != nil { web?.load(URLRequest(url: Self.home)) } else { _ = webView() }
         startAutomation()
@@ -183,6 +198,7 @@ final class InstagramProducerSession {
     }
 
     func hide() {
+        setPhoneLayout(false)
         visible = false
         preparing = false
         automaticSetup = false
@@ -225,7 +241,7 @@ final class InstagramProducerSession {
         configuration.mediaTypesRequiringUserActionForPlayback = .all
         configuration.dataDetectorTypes = []
         let view = WKWebView(frame: UIScreen.main.bounds, configuration: configuration)
-        view.customUserAgent = Self.userAgent
+        view.customUserAgent = signingIn ? nil : Self.userAgent
         view.isInspectable = false
         view.allowsLinkPreview = false
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -275,7 +291,7 @@ final class InstagramProducerSession {
         loading = false
         host = view.url?.host ?? host
         // The desktop layout without touching sign-in or 2FA documents.
-        guard instagramCaptureOrigin(view.url) else { return }
+        guard !signingIn, instagramCaptureOrigin(view.url) else { return }
         let scale = min(max(view.bounds.width / 1100, 0.2), 1)
         let viewport = javaScriptLiteral("width=1100, initial-scale=\(scale), minimum-scale=0.2, maximum-scale=5, user-scalable=yes")
         view.evaluateJavaScript("(() => { let v = document.querySelector('meta[name=viewport]'); if (!v) { v = document.createElement('meta'); v.name = 'viewport'; document.head.appendChild(v); } v.content = \(viewport); })()")
@@ -564,7 +580,6 @@ final class InstagramProducerSession {
                   instagramCaptureOrigin(view.url), let credentials = decodeInstagramCapture(raw) else { return }
             if self.automaticSetup && (!credentials.titleMatches || !credentials.audienceMatches) {
                 self.producerUnavailable = true
-                self.visible = true
                 return
             }
             self.preparedTitle = credentials.titleMatches ? self.desiredTitle : nil
@@ -620,8 +635,9 @@ final class InstagramProducerSession {
                 Self.log.info("Instagram setup: \(state, privacy: .public)")
                 self.lastOpenState = state
             }
-            // Signing in does not use up the retries; preparation resumes after it.
-            if state == "blocked" { if self.automaticSetup { self.visible = true }; return }
+            // Signing in does not use up the retries; preparation resumes after it. The setup
+            // step below sees the same sign-in page and opens it.
+            if state == "blocked" { return }
             if state == "waiting" || state == "covered" { return }
             self.openAttempts += 1
             if state == "ambiguous" { self.openAttempts = 12 }
@@ -631,21 +647,27 @@ final class InstagramProducerSession {
         }
     }
 
-    /// Runs whether the page shows or not. Signing in is always done by the user.
+    /// Runs whether the page shows or not. Signing in is always done by the user. A problem
+    /// is shown on the app's own card; Instagram's desktop page opens only when the user asks.
     private func advanceSetup() {
         guard preparing, automaticSetup else { return }
+        if signingIn {
+            // No time limit while the user signs in. Leaving the sign-in pages means it is done:
+            // the Producer continues in the desktop layout, behind the app again.
+            guard !loading, let view = web, instagramCaptureOrigin(view.url) else { return }
+            setPhoneLayout(false)
+            visible = false
+            setupDeadline = now + 60
+            view.load(URLRequest(url: Self.home))
+            return
+        }
         if now >= setupDeadline || pageError || producerUnavailable || titleTooLong {
             if !pageError && !titleTooLong { producerUnavailable = true }
-            visible = true
             diagnoseSetup()
             return
         }
         guard !loading, !setupEvaluating, let view = web, let url = view.url, let script = scripts["setup"] else { return }
-        guard instagramCaptureOrigin(url) else {
-            visible = true
-            setupDeadline = now + 60
-            return
-        }
+        guard instagramCaptureOrigin(url) else { return beginSignIn() }
         let ticket = generation
         setupEvaluating = true
         let source = script.replacingOccurrences(of: "/*REVISION*/''", with: javaScriptLiteral(titleRevision))
@@ -661,15 +683,38 @@ final class InstagramProducerSession {
                 self.lastSetupState = state
             }
             if state == "auth" {
-                self.visible = true
-                self.setupDeadline = self.now + 60
+                self.beginSignIn()
             } else if state == "blocked" || state == "ambiguous" || self.now >= self.setupDeadline {
                 self.producerUnavailable = true
-                self.visible = true
             } else {
                 self.visible = false
             }
         }
+    }
+
+    /// Instagram wants the user: its sign-in, verification or captcha. The page shows in the
+    /// phone layout, as in any app's Instagram sign-in; the desktop one is unreadable at phone size.
+    private func beginSignIn() {
+        visible = true
+        setupDeadline = now + 60
+        guard !signingIn, let view = web else { return }
+        // Something that keeps asking after two sign-in pages, such as a captcha on a signed-in
+        // page, is shown as it is.
+        guard signInLoads < 2 else { return }
+        signInLoads += 1
+        // The signed-out start page is a Producer address: go to the sign-in page itself. A
+        // verification page already under way is reloaded in place.
+        let target = instagramCaptureOrigin(view.url) ? Self.login : (view.url ?? Self.login)
+        setPhoneLayout(true)
+        Self.log.info("Instagram sign-in: phone layout")
+        view.load(URLRequest(url: target))
+    }
+
+    /// The phone layout uses WebKit's own user agent; the Producer needs the desktop Safari one.
+    private func setPhoneLayout(_ phone: Bool) {
+        guard signingIn != phone else { return }
+        signingIn = phone
+        web?.customUserAgent = phone ? nil : Self.userAgent
     }
 
     private func diagnoseSetup() {
@@ -734,6 +779,7 @@ final class InstagramProducerSession {
         automaticSetup = false
         setupEvaluating = false
         captureTarget = nil
+        signingIn = false
         automation?.cancel()
         web?.stopLoading()
         web?.removeFromSuperview()
@@ -748,10 +794,12 @@ final class InstagramProducerSession {
 
         init(session: InstagramProducerSession) { self.session = session }
 
-        func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
+        func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                     preferences: WKWebpagePreferences) async -> (WKNavigationActionPolicy, WKWebpagePreferences) {
             // Instagram's own frames load what they need; the page itself stays on Instagram.
-            guard navigationAction.targetFrame?.isMainFrame ?? true else { return .allow }
-            return instagramNavigationAllowed(navigationAction.request.url) ? .allow : .cancel
+            guard navigationAction.targetFrame?.isMainFrame ?? true else { return (.allow, preferences) }
+            preferences.preferredContentMode = session?.signingIn == true ? .mobile : .desktop
+            return (instagramNavigationAllowed(navigationAction.request.url) ? .allow : .cancel, preferences)
         }
 
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {

@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -77,6 +78,10 @@ internal fun DestinationProfileEditor(
     onConnectAccount: (() -> Unit)? = null,
     onOpenInstagram: (() -> Unit)? = null,
     onOpenInstagramBrowser: (() -> Unit)? = null,
+    onSignOutInstagram: (() -> Unit)? = null,
+    /** The Instagram account this saved platform goes live on, while the phone is signed in to it. */
+    instagramAccount: InstagramAccount? = null,
+    onChangeInstagramAccount: (() -> Unit)? = null,
 ) {
     val colors = BridgeTheme.colors
     val focusManager = LocalFocusManager.current
@@ -110,6 +115,8 @@ internal fun DestinationProfileEditor(
     val hasChanges = streamKey.isNotEmpty() || !sameServerUrl(serverUrl, state.initialServerUrl)
     // Instagram connected by the app itself: no key to type, one button to connect.
     val automaticInstagram = onOpenInstagram != null && !state.instagramManual
+    // Already connected: the account is shown instead of a Connect button.
+    val connectedInstagram = if (automaticInstagram) instagramAccount else null
 
     fun requestDismiss() {
         focusManager.clearFocus()
@@ -169,9 +176,29 @@ internal fun DestinationProfileEditor(
                 if (automaticInstagram) {
                     // Both ways in sit together: connect the account, or paste a key by hand.
                     Column(Modifier.widthIn(max = 560.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        ConnectButton(DestinationKind.INSTAGRAM, stringResource(R.string.instagram_connect), { onOpenInstagram?.invoke() })
+                        if (connectedInstagram == null) {
+                            ConnectButton(DestinationKind.INSTAGRAM, stringResource(R.string.instagram_connect), { onOpenInstagram?.invoke() })
+                        }
                         TextButton(onClick = { state.instagramManual = true }) {
                             Text(stringResource(R.string.instagram_manual))
+                        }
+                        onSignOutInstagram?.let { signOut ->
+                            when {
+                                state.instagramSignedOut -> Text(
+                                    stringResource(R.string.instagram_signed_out),
+                                    color = colors.muted,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                                )
+                                else -> TextButton(onClick = signOut, enabled = !state.instagramSigningOut) {
+                                    if (state.instagramSigningOut) {
+                                        CircularProgressIndicator(modifier = Modifier.size(14.dp), color = colors.muted, strokeWidth = 2.dp)
+                                        Spacer(Modifier.width(8.dp))
+                                    }
+                                    Text(stringResource(R.string.instagram_sign_out), color = colors.muted)
+                                }
+                            }
                         }
                     }
                 } else if (kind != DestinationKind.INSTAGRAM || state.instagramManual) {
@@ -211,14 +238,29 @@ internal fun DestinationProfileEditor(
                         style = MaterialTheme.typography.headlineSmall,
                     )
                     Text(
-                        text = stringResource(if (automaticInstagram) R.string.instagram_automatic_setup else kind.keyHelp),
+                        text = stringResource(
+                            when {
+                                connectedInstagram != null -> R.string.instagram_account_ready
+                                automaticInstagram -> R.string.instagram_automatic_setup
+                                else -> kind.keyHelp
+                            },
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.muted,
                         textAlign = TextAlign.Center,
                     )
                 }
 
-                if (automaticInstagram) InstagramAutomaticSteps()
+                if (connectedInstagram != null) {
+                    AccountCard(
+                        email = "@" + connectedInstagram.username,
+                        channel = connectedInstagram.fullName.ifEmpty { null },
+                        enabled = !state.instagramSigningOut,
+                        onChange = { onChangeInstagramAccount?.invoke() },
+                        picture = connectedInstagram.picture,
+                        changeLabel = stringResource(R.string.instagram_change_account),
+                    )
+                } else if (automaticInstagram) InstagramAutomaticSteps()
                 if (state.instagramManual && onOpenInstagramBrowser != null) InstagramSetupGuide(onOpenBrowser = onOpenInstagramBrowser)
 
                 if (kind != DestinationKind.INSTAGRAM || state.instagramManual) {

@@ -16,31 +16,31 @@ class InstagramCaptureTest {
         assertNull(model.state)
     }
 
-    private fun result(server: String = "rtmps://live-upload.instagram.com:443/rtmp", key: String = "IG_fixture-key-1234", origin: String = "https://www.instagram.com"): String =
-        JSONObject.quote(JSONObject().put("status", "ready").put("origin", origin).put("serverUrl", server).put("streamKey", key).toString())
+    private fun answer(json: JSONObject): String = JSONObject.quote(json.toString())
 
-    @Test fun `decode Javascript result without permitting another origin or full secret URL`() {
-        assertEquals("IG_fixture-key-1234", decodeInstagramCapture(result())?.streamKey)
-        assertNull(decodeInstagramCapture(result(origin = "https://evil.example")))
-        assertNull(decodeInstagramCapture(result(server = "rtmps://live-upload.instagram.com/rtmp/secret-key")))
-        assertNull(decodeInstagramCapture(result(key = "****abcd")))
-    }
-    @Test fun `title verification metadata survives the native capture boundary`() {
-        val json = JSONObject().put("status", "ready").put("origin", "https://www.instagram.com")
-            .put("serverUrl", "rtmps://live-upload.instagram.com:443/rtmp").put("streamKey", "IG_fixture-key-1234")
-            .put("titleMatches", true).put("audienceMatches", true)
-        assertTrue(decodeInstagramCapture(JSONObject.quote(json.toString()))!!.titleMatches)
-        assertTrue(decodeInstagramCapture(JSONObject.quote(json.toString()))!!.audienceMatches)
-        json.put("titleMatches", false).put("audienceMatches", false)
-        assertFalse(decodeInstagramCapture(JSONObject.quote(json.toString()))!!.titleMatches)
-        assertFalse(decodeInstagramCapture(JSONObject.quote(json.toString()))!!.audienceMatches)
-    }
-
-    @Test fun `malformed oversized or waiting results carry no credentials`() {
-        listOf(null, "null", "{}", JSONObject.quote("{}"), JSONObject.quote("{\"status\":\"waiting\"}"), "x".repeat(8193)).forEach {
-            assertNull(decodeInstagramCapture(it))
+    @Test fun `upload URL splits into Instagram's RTMPS server and its stream key`() {
+        val credentials = instagramUploadCredentials("rtmps://edgetee-upload-ist2-1.xx.fbcdn.net:443/rtmp/1234567890?s_bl=1&s_ow=10&a=AbC_d-E")!!
+        assertEquals("rtmps://edgetee-upload-ist2-1.xx.fbcdn.net:443/rtmp", credentials.serverUrl)
+        assertEquals("1234567890?s_bl=1&s_ow=10&a=AbC_d-E", credentials.streamKey)
+        listOf("rtmp://edgetee-upload-ist2-1.xx.fbcdn.net:443/rtmp/key", "rtmps://evil.example/rtmp/key1234",
+            "rtmps://edgetee-upload.xx.fbcdn.net:443/live/key1234", "rtmps://edgetee-upload.xx.fbcdn.net:443/rtmp/",
+            "rtmps://edgetee-upload.xx.fbcdn.net:443/rtmp/a/b/c", "").forEach {
+            assertNull(it, instagramUploadCredentials(it))
         }
     }
+
+    @Test fun `API answers decode only as one bounded JSON object`() {
+        assertEquals("ok", decodeInstagramApi(answer(JSONObject().put("state", "ok")))?.optString("state"))
+        listOf(null, "null", "{}", JSONObject.quote("not json"), "x".repeat(16_385)).forEach {
+            assertNull(decodeInstagramApi(it))
+        }
+    }
+
+    @Test fun `broadcast ids are digits only`() {
+        assertEquals("1485217853002609", instagramBroadcastId("1485217853002609"))
+        listOf(null, "", "123", "12345/../start", "abc12345", "1".repeat(31)).forEach { assertNull(instagramBroadcastId(it)) }
+    }
+
     @Test fun `only exact HTTPS Instagram capture origin outside login and challenge is accepted`() {
         assertTrue(instagramCaptureOrigin("https://www.instagram.com/"))
         assertTrue(instagramCaptureOrigin("https://www.instagram.com/live/producer/"))
@@ -55,5 +55,15 @@ class InstagramCaptureTest {
         listOf("intent://instagram", "file:///data/data/app", "javascript:alert(1)", "http://www.instagram.com/", "https://evil.example/", "https://www.instagram.com.evil.example/").forEach {
             assertFalse(instagramNavigationAllowed(it))
         }
+    }
+
+    @Test
+    fun signInIsRecognisedByTheCookieNameOnly() {
+        assertTrue(instagramSignedInCookies("csrftoken=a; sessionid=b; ds_user_id=c"))
+        assertTrue(instagramSignedInCookies("sessionid=b"))
+        assertFalse(instagramSignedInCookies("csrftoken=a; mid=x"))
+        assertFalse(instagramSignedInCookies("csrftoken=sessionid=x; oldsessionid=y"))
+        assertFalse(instagramSignedInCookies(""))
+        assertFalse(instagramSignedInCookies(null))
     }
 }

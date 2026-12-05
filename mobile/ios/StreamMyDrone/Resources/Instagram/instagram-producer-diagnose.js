@@ -15,7 +15,7 @@
   const nodes = Array.from(document.querySelectorAll('button, [role], span, label, select, option')).filter(visible);
   const codes = new Set();
   for (const node of nodes) {
-    const text = String(node.getAttribute('aria-label') || node.innerText || node.textContent || '').trim().split(/\r?\n/)[0].trim().replace(/\s+/g, ' ');
+    const text = String(node.getAttribute('aria-label') || node.innerText || node.textContent || '').trim().split(/\r?\n/)[0].trim().replace(/\s+/g, ' ').toLowerCase().replace(/\u0307/g, '');
     const kind = Object.keys(words).find(key => words[key].test(text));
     if (!kind) continue;
     const tag = tags.has(node.tagName) ? node.tagName.toLowerCase() : 'other';

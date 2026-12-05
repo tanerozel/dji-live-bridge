@@ -99,7 +99,7 @@
     <string name="notification_live_waiting" tools:ignore="UnusedResources">配信中 · ドローンを待っています</string>
     <string name="notification_test_video">テスト動画を受信中</string>
     <string name="notification_drone">ドローンの映像を受信中</string>
-    <string name="notification_connected">送信機が接続されました</string>
+    <string name="notification_connected">DJI Fly が接続されました</string>
     <string name="notification_waiting">ドローンを待っています</string>
     <string name="end_broadcast">配信を終了</string>
     <string name="close">閉じる</string>
@@ -139,7 +139,7 @@
     <string name="guide_start">はじめる</string>
     <string name="guide_page">%2$d ページ中 %1$d ページ目</string>
     <string name="guide_flow_title">ドローンからライブ配信へ</string>
-    <string name="guide_flow_body">送信機の DJI Fly が映像をこのスマートフォンに送り、スマートフォンから選んだ配信先へ中継します。</string>
+    <string name="guide_flow_body">送信機、または送信機に接続したスマートフォンの DJI Fly が映像をこのスマートフォンに送り、このスマートフォンから選んだ配信先へ中継します。</string>
     <string name="guide_connect_title">まずはドローンを接続</string>
     <string name="guide_connect_body">画面に表示されたアドレスを DJI Fly の RTMP 欄に入力します。ドローンの映像はすぐにスマートフォンに表示されますが、まだどこにも配信されていません。</string>
     <string name="guide_live_title">次に配信を開始</string>
@@ -150,14 +150,14 @@
     <string name="pick_platforms_hint">配信先をタップして選んでください（複数選択可）。選んだすべての配信先に同時に配信されます。サーバーアドレスは入力済みなので、入力するのはストリームキーだけです。</string>
     <string name="connect_drone">ドローンを接続</string>
     <string name="preview_badge">プレビュー</string>
-    <string name="preview_connected">送信機が接続されました。まもなく映像が届きます。</string>
+    <string name="preview_connected">DJI Fly が接続されました。まもなく映像が届きます。</string>
     <string name="stop_test_video">テスト動画を停止</string>
     <string name="receiver_starting">受信サーバーを準備中…</string>
     <string name="receiver_off">受信サーバーがオフのため、DJI Fly からこのスマートフォンに接続できません。</string>
     <string name="retry">再試行</string>
     <string name="open_receiver">受信サーバーを起動</string>
     <string name="test_video_opening">テスト動画を開いています…</string>
-    <string name="dji_fly_instructions">下のアドレスを DJI Fly の RTMP アドレスとして入力し、配信を開始してください。映像はここに表示されます。配信先に送られるのは、このアプリで配信を開始したときだけです。</string>
+    <string name="dji_fly_instructions">送信機、または送信機に接続したスマートフォンで DJI Fly を開き、下のアドレスを RTMP アドレスとして入力して配信を開始してください。映像はここに表示されます。配信先に送られるのは、このアプリで配信を開始したときだけです。</string>
     <string name="dji_fly_path">DJI Fly → GO FLY → ••• → 伝送 → ライブ配信プラットフォーム → RTMP</string>
     <string name="try_test_video">ドローンがなければテスト動画で試す</string>
     <string name="edit">編集</string>
@@ -182,7 +182,7 @@
         <item quantity="other">配信先 %d 件</item>
     </plurals>
     <string name="hero_drone_lost">ドローンとの接続が切れました</string>
-    <string name="hero_drone_lost_subtitle">配信は維持されています。送信機が再接続すると、中断したところから再開します。</string>
+    <string name="hero_drone_lost_subtitle">配信は維持されています。DJI Fly が再接続すると、中断したところから再開します。</string>
     <string name="hero_receiver_stopped">受信サーバーが停止しました</string>
     <string name="stream_time">配信時間 %1$s</string>
     <string name="not_connecting">接続できない場合</string>
@@ -227,7 +227,7 @@
     <string name="detail_packets">映像 / 音声パケット</string>
     <string name="detail_stalls">映像のフリーズ回数</string>
     <string name="detail_stalls_value">%1$d（最長 %2$s 秒）</string>
-    <string name="detail_source_reconnects">送信機の再接続回数</string>
+    <string name="detail_source_reconnects">DJI Fly の再接続回数</string>
     <string name="detail_phone_wifi">スマートフォンの Wi-Fi</string>
     <string name="detail_phone_wifi_hotspot">テザリング中</string>
     <string name="detail_rejected">拒否された配信要求</string>
@@ -345,6 +345,10 @@
     <string name="instagram_connect">Instagramを接続</string>
     <string name="instagram_manual">手動で入力</string>
     <string name="instagram_clear_session">セッションを消去</string>
+    <string name="instagram_sign_out">Instagramからログアウト</string>
+    <string name="instagram_signed_out">Instagramからログアウトしました。別のアカウントを使うには、Instagramをもう一度接続してください。</string>
+    <string name="instagram_account_ready">接続済みです。ライブを開始すると、アプリがこのアカウントでInstagramの配信を自動で準備します。</string>
+    <string name="instagram_change_account">別のInstagramアカウントを使う</string>
     <string name="instagram_open_producer">Instagramウィンドウを開く</string>
     <string name="instagram_connected">Instagramの接続を保存しました。</string>
     <string name="instagram_error_edit_live">接続を変更する前にInstagramの配信を終了してください。</string>

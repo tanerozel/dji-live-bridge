@@ -400,6 +400,32 @@ internal fun RelayScreen(
                                 }
                             }
                         }
+                        val instagram = profileEditorViewModel.instagramProducer
+                        val instagramLive = serviceState.liveProfileIds.any { id ->
+                            destinations.profiles.any { it.id == id && it.kind == DestinationKind.INSTAGRAM }
+                        }
+                        // Cookie names only: whether this phone is still signed in to Instagram.
+                        val instagramSignedIn = remember(editing, instagram.account, editing.instagramSigningOut) {
+                            editing.kind == DestinationKind.INSTAGRAM && InstagramProducerSession.hasSignedInSession()
+                        }
+                        fun prepareInstagram() {
+                            editing.instagramSignedOut = false
+                            instagram.prepare(editing,
+                                initialBroadcastTitle(uiPreferences.lastBroadcastTitle, destinations.selectedProfiles), uiPreferences.instagramAudience)
+                        }
+                        // Another account: sign out of this one, then Instagram's sign-in opens by itself.
+                        fun signOutInstagram(reconnect: Boolean) {
+                            if (instagramLive) {
+                                editing.editorError = uiText(R.string.instagram_error_edit_live)
+                                return
+                            }
+                            editing.editorError = null
+                            editing.instagramSigningOut = true
+                            instagram.signOut {
+                                editing.instagramSigningOut = false
+                                if (reconnect) prepareInstagram() else editing.instagramSignedOut = true
+                            }
+                        }
                         if (editing.youtubeSetup) {
                             YouTubeProfileEditor(
                                 state = editing,
@@ -444,13 +470,15 @@ internal fun RelayScreen(
                                 else -> null
                             },
                             onOpenInstagram = if (editing.kind == DestinationKind.INSTAGRAM) ({
-                                if (serviceState.liveProfileIds.any { id -> destinations.profiles.any { it.id == id && it.kind == DestinationKind.INSTAGRAM } }) {
-                                    editing.editorError = uiText(R.string.instagram_error_edit_live)
-                                } else {
-                                    profileEditorViewModel.instagramProducer.prepare(editing,
-                                        initialBroadcastTitle(uiPreferences.lastBroadcastTitle, destinations.selectedProfiles), uiPreferences.instagramAudience)
-                                }
+                                if (instagramLive) editing.editorError = uiText(R.string.instagram_error_edit_live) else prepareInstagram()
                             }) else null,
+                            // Only offered while this phone is signed in to Instagram (or just signing out).
+                            onSignOutInstagram = if (editing.kind == DestinationKind.INSTAGRAM &&
+                                (editing.instagramSigningOut || editing.instagramSignedOut || instagramSignedIn)) ({
+                                signOutInstagram(reconnect = false)
+                            }) else null,
+                            instagramAccount = instagram.account?.takeIf { editing.profile != null && instagramSignedIn },
+                            onChangeInstagramAccount = { signOutInstagram(reconnect = true) },
                             onOpenInstagramBrowser = if (editing.kind == DestinationKind.INSTAGRAM) ({
                                 profileEditorViewModel.instagramBrowser.open(context)?.let { editing.editorError = it }
                             }) else null,
@@ -586,12 +614,16 @@ internal fun RelayScreen(
         }
     }
 
-    InstagramPreparingDialog(profileEditorViewModel.instagramProducer) {
+    InstagramPreparingDialog(
+        session = profileEditorViewModel.instagramProducer,
+        onShowPage = { profileEditorViewModel.instagramProducer.show(profileEditorViewModel.instagramProducer.captureTarget) },
+    ) {
         val target = profileEditorViewModel.state
         val resume = target?.instagramStartRequest
         profileEditorViewModel.instagramProducer.cancelSetup()
         if (resume != null) profileEditorViewModel.close()
     }
+    LaunchedEffect(Unit) { profileEditorViewModel.instagramProducer.restoreAccount(context) }
     InstagramProducerAutomation(
         session = profileEditorViewModel.instagramProducer,
         onCaptured = { target, credentials ->

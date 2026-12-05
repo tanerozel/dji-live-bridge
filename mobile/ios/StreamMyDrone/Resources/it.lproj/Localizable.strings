@@ -32,7 +32,7 @@
 "detail_reconnects" = "Riconnessioni";
 "detail_rejected" = "Trasmissioni rifiutate";
 "detail_source" = "Sorgente";
-"detail_source_reconnects" = "Riconnessioni radiocomando";
+"detail_source_reconnects" = "Riconnessioni di DJI Fly";
 "detail_source_waiting" = "In attesa di connessione";
 "detail_stalls" = "Blocchi immagine";
 "detail_stalls_value" = "%1$ld (max %2$@ s)";
@@ -43,7 +43,7 @@
 "device_waiting" = "In attesa";
 "discard_message" = "Eliminare i dati inseriti?";
 "discard_title" = "Modifiche non salvate";
-"dji_fly_instructions" = "In DJI Fly inserisci questo indirizzo RTMP e avvia la trasmissione. L'immagine compare qui e arriva alle piattaforme solo quando avvii la diretta.";
+"dji_fly_instructions" = "Apri DJI Fly sul radiocomando o sul telefono collegato, inserisci questo indirizzo RTMP e avvia la trasmissione. L'immagine compare qui e arriva alle piattaforme solo quando avvii la diretta.";
 "dji_fly_path" = "DJI Fly → GO FLY → ••• → Trasmissione → Piattaforme di streaming → RTMP";
 "drone_picture" = "Immagine del drone";
 "edit" = "Modifica";
@@ -107,7 +107,7 @@
 "go_live_needs_picture" = "Potrai andare in diretta appena arriva l'immagine del drone";
 "guide_connect_body" = "Scrivi l'indirizzo che vedi sullo schermo nel campo RTMP di DJI Fly. L'immagine del drone compare subito sul telefono; non sei ancora in diretta da nessuna parte.";
 "guide_connect_title" = "Prima di tutto, collega il drone";
-"guide_flow_body" = "DJI Fly sul radiocomando invia l'immagine a questo telefono, che la inoltra alle piattaforme che scegli.";
+"guide_flow_body" = "DJI Fly, sul radiocomando o sul telefono collegato, invia l'immagine a questo telefono, che la inoltra alle piattaforme che scegli.";
 "guide_flow_title" = "Dal drone alla diretta";
 "guide_live_body" = "Scegli una o più piattaforme, incolla la chiave di streaming e premi “Vai in diretta”. Gli indirizzi dei server sono già pronti.";
 "guide_live_title" = "Poi vai in diretta";
@@ -116,16 +116,18 @@
 "guide_skip" = "Salta";
 "guide_start" = "Inizia";
 "hero_drone_lost" = "Drone scollegato";
-"hero_drone_lost_subtitle" = "La diretta resta aperta e riprende da dove si era interrotta quando il radiocomando si ricollega.";
+"hero_drone_lost_subtitle" = "La diretta resta aperta e riprende da dove si era interrotta quando DJI Fly si ricollega.";
 "hero_receiver_stopped" = "Ricevitore fermo";
 "how_it_works" = "Come funziona";
 "how_to_use" = "Come si usa";
+"instagram_account_ready" = "Collegato. Quando vai in diretta, l'app prepara da sola la diretta Instagram su questo account.";
 "instagram_audience" = "Pubblico Instagram";
 "instagram_audience_practice" = "Prova";
 "instagram_audience_practice_hint" = "Solo tu puoi vederla. Ideale per una prova.";
 "instagram_audience_public" = "Pubblico";
 "instagram_audience_public_hint" = "I tuoi follower possono guardarla.";
 "instagram_automatic_setup" = "La connessione viene preparata automaticamente.";
+"instagram_change_account" = "Usa un altro account Instagram";
 "instagram_clear_session" = "Cancella sessione";
 "instagram_connect" = "Collega Instagram";
 "instagram_connected" = "Connessione Instagram salvata.";
@@ -149,6 +151,8 @@
 "instagram_publish_starting" = "Avvio della diretta Instagram…";
 "instagram_setup_unavailable" = "La preparazione di Instagram non è stata completata. Riprova o apri Instagram per completarla.";
 "instagram_show_live_control" = "Mostra il pulsante diretta di Instagram";
+"instagram_sign_out" = "Esci da Instagram";
+"instagram_signed_out" = "Sei uscito da Instagram. Collega di nuovo Instagram per usare un altro account.";
 "instagram_step_prepare" = "Per ogni diretta l’app prepara da sola la chiave di streaming; non c’è niente da copiare.";
 "instagram_step_signin" = "Accedi a Instagram una sola volta, in una finestra dentro l’app.";
 "instagram_waiting_video" = "Instagram attende il video…";
@@ -203,7 +207,7 @@
 "not_connecting_exact_address" = "Scrivi l'indirizzo esattamente com'è: deve terminare con :1935/drone.";
 "not_connecting_guest_vpn" = "Le reti ospiti e una VPN sul telefono possono impedire ai dispositivi di vedersi.";
 "not_connecting_same_network" = "Il radiocomando e il telefono devono essere sulla stessa rete Wi-Fi, oppure il radiocomando deve essere collegato all'hotspot di questo telefono.";
-"notification_connected" = "Radiocomando collegato";
+"notification_connected" = "DJI Fly collegato";
 "notification_connecting" = "Connessione alla piattaforma…";
 "notification_drone" = "Ricezione dell'immagine del drone";
 "notification_holding" = "Drone scollegato · la diretta resta aperta";
@@ -257,7 +261,7 @@
 "platforms" = "Piattaforme";
 "platforms_active" = "%1$ld/%2$ld attive";
 "preview_badge" = "Anteprima";
-"preview_connected" = "Radiocomando collegato: l'immagine arriva tra un attimo.";
+"preview_connected" = "DJI Fly collegato: l'immagine arriva tra un attimo.";
 "preview_unsupported" = "L'anteprima non può mostrare questo formato video";
 "preview_waiting" = "In attesa dell'immagine…";
 "privacy_policy" = "Informativa sulla privacy";
@@ -413,10 +417,10 @@
 "youtube_error_title" = "Inserisci un titolo di massimo 100 caratteri, senza < o >.";
 "youtube_kids" = "Destinato ai bambini";
 "youtube_latency" = "Latenza dello stream";
-"youtube_latency_normal" = "Normale";
-"youtube_latency_normal_hint" = "Riproduzione più fluida; gli spettatori sono più indietro rispetto alla diretta.";
 "youtube_latency_low" = "Bassa";
 "youtube_latency_low_hint" = "Gli spettatori guardano più vicino alla diretta.";
+"youtube_latency_normal" = "Normale";
+"youtube_latency_normal_hint" = "Riproduzione più fluida; gli spettatori sono più indietro rispetto alla diretta.";
 "youtube_latency_ultra_low" = "Molto bassa";
 "youtube_latency_ultra_low_hint" = "Il più vicino alla diretta. Fino a 1080p; con connessioni lente può esserci buffering.";
 "youtube_manual" = "Inserisci una chiave manualmente";

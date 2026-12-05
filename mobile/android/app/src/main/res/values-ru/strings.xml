@@ -102,7 +102,7 @@
     <string name="notification_live_waiting" tools:ignore="UnusedResources">Эфир идёт · ожидание дрона</string>
     <string name="notification_test_video">Приём тестового видео</string>
     <string name="notification_drone">Приём изображения с дрона</string>
-    <string name="notification_connected">Пульт подключён</string>
+    <string name="notification_connected">DJI Fly подключён</string>
     <string name="notification_waiting">Ожидание дрона</string>
     <string name="end_broadcast">Завершить трансляцию</string>
     <string name="close">Закрыть</string>
@@ -142,7 +142,7 @@
     <string name="guide_start">Начать</string>
     <string name="guide_page">Страница %1$d из %2$d</string>
     <string name="guide_flow_title">С дрона — в прямой эфир</string>
-    <string name="guide_flow_body">DJI Fly на пульте передаёт изображение на этот телефон, а телефон отправляет его на выбранные вами платформы.</string>
+    <string name="guide_flow_body">DJI Fly на пульте или на подключённом к нему телефоне передаёт изображение на этот телефон, а он отправляет его на выбранные вами платформы.</string>
     <string name="guide_connect_title">Сначала подключите дрон</string>
     <string name="guide_connect_body">Введите адрес с экрана в поле RTMP в DJI Fly. Изображение с дрона сразу появится на телефоне, но в эфир вы пока не выходите.</string>
     <string name="guide_live_title">Затем выйдите в эфир</string>
@@ -153,14 +153,14 @@
     <string name="pick_platforms_hint">Нажмите на одну или несколько платформ — трансляция пойдёт на все сразу. Адрес сервера уже указан, остаётся только ввести ключ трансляции.</string>
     <string name="connect_drone">Подключите дрон</string>
     <string name="preview_badge">Предпросмотр</string>
-    <string name="preview_connected">Пульт подключён, изображение сейчас появится.</string>
+    <string name="preview_connected">DJI Fly подключён, изображение сейчас появится.</string>
     <string name="stop_test_video">Остановить тестовое видео</string>
     <string name="receiver_starting">Подготовка приёмника…</string>
     <string name="receiver_off">Приёмник выключен: DJI Fly не может подключиться к этому телефону.</string>
     <string name="retry">Повторить</string>
     <string name="open_receiver">Включить приёмник</string>
     <string name="test_video_opening">Открытие тестового видео…</string>
-    <string name="dji_fly_instructions">Введите в DJI Fly этот адрес RTMP и начните трансляцию. Изображение появится здесь, а на платформы попадёт, только когда вы выйдете в эфир.</string>
+    <string name="dji_fly_instructions">Откройте DJI Fly на пульте или на подключённом к нему телефоне, введите этот адрес RTMP и начните трансляцию. Изображение появится здесь, а на платформы попадёт, только когда вы выйдете в эфир.</string>
     <string name="dji_fly_path">DJI Fly → GO FLY → ••• → Передача → Платформы трансляций → RTMP</string>
     <string name="try_test_video">Нет дрона? Попробуйте тестовое видео</string>
     <string name="edit">Изменить</string>
@@ -194,7 +194,7 @@
         <item quantity="other">%d платформы</item>
     </plurals>
     <string name="hero_drone_lost">Дрон отключился</string>
-    <string name="hero_drone_lost_subtitle">Трансляция не прерывается: когда пульт снова подключится, она продолжится с того же места.</string>
+    <string name="hero_drone_lost_subtitle">Трансляция не прерывается: когда DJI Fly снова подключится, она продолжится с того же места.</string>
     <string name="hero_receiver_stopped">Приёмник остановлен</string>
     <string name="stream_time">Время трансляции %1$s</string>
     <string name="not_connecting">Не подключается?</string>
@@ -242,7 +242,7 @@
     <string name="detail_packets">Пакеты видео / аудио</string>
     <string name="detail_stalls">Зависания изображения</string>
     <string name="detail_stalls_value">%1$d (макс. %2$s с)</string>
-    <string name="detail_source_reconnects">Переподключения пульта</string>
+    <string name="detail_source_reconnects">Переподключения DJI Fly</string>
     <string name="detail_phone_wifi">Wi-Fi телефона</string>
     <string name="detail_phone_wifi_hotspot">Точка доступа этого телефона</string>
     <string name="detail_rejected">Отклонённые публикации</string>
@@ -360,6 +360,10 @@
     <string name="instagram_connect">Подключить Instagram</string>
     <string name="instagram_manual">Ввести вручную</string>
     <string name="instagram_clear_session">Очистить сеанс</string>
+    <string name="instagram_sign_out">Выйти из Instagram</string>
+    <string name="instagram_signed_out">Вы вышли из Instagram. Подключите Instagram снова, чтобы использовать другой аккаунт.</string>
+    <string name="instagram_account_ready">Подключено. Когда вы начнёте эфир, приложение само подготовит трансляцию Instagram в этом аккаунте.</string>
+    <string name="instagram_change_account">Использовать другой аккаунт Instagram</string>
     <string name="instagram_open_producer">Открыть окно Instagram</string>
     <string name="instagram_connected">Подключение Instagram сохранено.</string>
     <string name="instagram_error_edit_live">Завершите эфир Instagram перед изменением подключения.</string>

@@ -100,7 +100,7 @@
     <string name="notification_live_waiting" tools:ignore="UnusedResources">Stream aktiv · warte auf die Drohne</string>
     <string name="notification_test_video">Testvideo wird empfangen</string>
     <string name="notification_drone">Drohnenbild wird empfangen</string>
-    <string name="notification_connected">Fernsteuerung verbunden</string>
+    <string name="notification_connected">DJI Fly verbunden</string>
     <string name="notification_waiting">Warte auf die Drohne</string>
     <string name="end_broadcast">Stream beenden</string>
     <string name="close">Schließen</string>
@@ -140,7 +140,7 @@
     <string name="guide_start">Los geht’s</string>
     <string name="guide_page">Seite %1$d von %2$d</string>
     <string name="guide_flow_title">Von der Drohne zum Livestream</string>
-    <string name="guide_flow_body">DJI Fly auf der Fernsteuerung sendet das Bild an dieses Handy, und das Handy leitet es an die Plattformen weiter, die du auswählst.</string>
+    <string name="guide_flow_body">DJI Fly auf der Fernsteuerung oder dem daran angeschlossenen Handy sendet das Bild an dieses Handy, und dieses leitet es an die Plattformen weiter, die du auswählst.</string>
     <string name="guide_connect_title">Zuerst die Drohne verbinden</string>
     <string name="guide_connect_body">Gib die angezeigte Adresse in DJI Fly ins RTMP-Feld ein. Das Drohnenbild erscheint sofort auf dem Handy; du bist noch nirgends live.</string>
     <string name="guide_live_title">Dann live gehen</string>
@@ -151,14 +151,14 @@
     <string name="pick_platforms_hint">Tippe auf eine oder mehrere Plattformen; der Stream geht an alle gleichzeitig. Die Server-Adresse ist schon eingetragen, du gibst nur den Stream-Schlüssel ein.</string>
     <string name="connect_drone">Drohne verbinden</string>
     <string name="preview_badge">Vorschau</string>
-    <string name="preview_connected">Fernsteuerung verbunden; das Bild kommt gleich.</string>
+    <string name="preview_connected">DJI Fly verbunden; das Bild kommt gleich.</string>
     <string name="stop_test_video">Testvideo stoppen</string>
     <string name="receiver_starting">Empfänger wird vorbereitet…</string>
     <string name="receiver_off">Der Empfänger ist aus; DJI Fly kann sich nicht mit diesem Handy verbinden.</string>
     <string name="retry">Erneut versuchen</string>
     <string name="open_receiver">Empfänger starten</string>
     <string name="test_video_opening">Testvideo wird geöffnet…</string>
-    <string name="dji_fly_instructions">Trage dies in DJI Fly als RTMP-Adresse ein und starte den Stream. Das Bild erscheint hier; an die Plattformen geht es erst, wenn du live gehst.</string>
+    <string name="dji_fly_instructions">Öffne DJI Fly auf der Fernsteuerung oder dem daran angeschlossenen Handy, trage dies als RTMP-Adresse ein und starte den Stream. Das Bild erscheint hier; an die Plattformen geht es erst, wenn du live gehst.</string>
     <string name="dji_fly_path">DJI Fly → GO FLY → ••• → Übertragung → Livestream-Plattformen → RTMP</string>
     <string name="try_test_video">Keine Drohne? Probier ein Testvideo</string>
     <string name="edit">Bearbeiten</string>
@@ -186,7 +186,7 @@
         <item quantity="other">%d Plattformen</item>
     </plurals>
     <string name="hero_drone_lost">Drohne getrennt</string>
-    <string name="hero_drone_lost_subtitle">Der Stream bleibt offen; sobald sich die Fernsteuerung wieder verbindet, geht es dort weiter, wo es aufgehört hat.</string>
+    <string name="hero_drone_lost_subtitle">Der Stream bleibt offen; sobald sich DJI Fly wieder verbindet, geht es dort weiter, wo es aufgehört hat.</string>
     <string name="hero_receiver_stopped">Empfänger gestoppt</string>
     <string name="stream_time">Stream-Dauer %1$s</string>
     <string name="not_connecting">Keine Verbindung?</string>
@@ -232,7 +232,7 @@
     <string name="detail_packets">Video-/Audiopakete</string>
     <string name="detail_stalls">Bildaussetzer</string>
     <string name="detail_stalls_value">%1$d (max. %2$s s)</string>
-    <string name="detail_source_reconnects">Neuverbindungen der Fernsteuerung</string>
+    <string name="detail_source_reconnects">Neuverbindungen von DJI Fly</string>
     <string name="detail_phone_wifi">Handy-WLAN</string>
     <string name="detail_phone_wifi_hotspot">Hotspot dieses Handys</string>
     <string name="detail_rejected">Abgelehnte Sendeversuche</string>
@@ -350,6 +350,10 @@
     <string name="instagram_connect">Instagram verbinden</string>
     <string name="instagram_manual">Manuell eingeben</string>
     <string name="instagram_clear_session">Sitzung löschen</string>
+    <string name="instagram_sign_out">Von Instagram abmelden</string>
+    <string name="instagram_signed_out">Von Instagram abgemeldet. Verbinde Instagram erneut, um ein anderes Konto zu verwenden.</string>
+    <string name="instagram_account_ready">Verbunden. Wenn du live gehst, bereitet die App die Instagram-Übertragung auf diesem Konto selbst vor.</string>
+    <string name="instagram_change_account">Anderes Instagram-Konto verwenden</string>
     <string name="instagram_open_producer">Instagram-Fenster öffnen</string>
     <string name="instagram_connected">Instagram-Verbindung gespeichert.</string>
     <string name="instagram_error_edit_live">Beende den Instagram-Livestream, bevor du die Verbindung änderst.</string>

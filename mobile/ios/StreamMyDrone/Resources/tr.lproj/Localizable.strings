@@ -32,7 +32,7 @@
 "detail_reconnects" = "Yeniden bağlanma";
 "detail_rejected" = "Reddedilen yayın";
 "detail_source" = "Kaynak";
-"detail_source_reconnects" = "Kumandanın yeniden bağlanması";
+"detail_source_reconnects" = "DJI Fly'ın yeniden bağlanması";
 "detail_source_waiting" = "Bağlantı bekleniyor";
 "detail_stalls" = "Görüntü takılması";
 "detail_stalls_value" = "%1$ld (en uzun %2$@ sn)";
@@ -43,7 +43,7 @@
 "device_waiting" = "Bekleniyor";
 "discard_message" = "Girdiğin bilgiler silinsin mi?";
 "discard_title" = "Kaydedilmedi";
-"dji_fly_instructions" = "DJI Fly'da RTMP adresi olarak bunu yaz ve yayını başlat. Görüntü burada görünür; platforma sen başlatınca gider.";
+"dji_fly_instructions" = "Kumandada ya da kumandaya bağlı telefonda DJI Fly'ı aç, RTMP adresi olarak bunu yaz ve yayını başlat. Görüntü burada görünür; platforma sen başlatınca gider.";
 "dji_fly_path" = "DJI Fly → GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP";
 "drone_picture" = "Drone görüntüsü";
 "edit" = "Düzenle";
@@ -107,7 +107,7 @@
 "go_live_needs_picture" = "Drone görüntüsü gelince yayını başlatabilirsin";
 "guide_connect_body" = "Ekrandaki adresi DJI Fly'da RTMP alanına yaz. Drone'un görüntüsü hemen telefonda görünür; henüz hiçbir yerde yayında değilsin.";
 "guide_connect_title" = "Önce drone'u bağla";
-"guide_flow_body" = "Kumandadaki DJI Fly görüntüyü bu telefona gönderir; telefon da seçtiğin platformlara iletir.";
+"guide_flow_body" = "Kumandadaki ya da kumandaya bağlı telefondaki DJI Fly görüntüyü bu telefona gönderir; bu telefon da seçtiğin platformlara iletir.";
 "guide_flow_title" = "Drone'dan canlı yayına";
 "guide_live_body" = "Bir ya da birkaç platform seç, yayın anahtarını yapıştır ve Canlı yayını başlat'a bas. Sunucu adresleri hazır.";
 "guide_live_title" = "Sonra yayına geç";
@@ -116,16 +116,18 @@
 "guide_skip" = "Geç";
 "guide_start" = "Başla";
 "hero_drone_lost" = "Drone bağlantısı koptu";
-"hero_drone_lost_subtitle" = "Yayın açık tutuluyor; kumanda yeniden bağlanınca kaldığı yerden sürer.";
+"hero_drone_lost_subtitle" = "Yayın açık tutuluyor; DJI Fly yeniden bağlanınca kaldığı yerden sürer.";
 "hero_receiver_stopped" = "Alıcı durdu";
 "how_it_works" = "Nasıl çalışır";
 "how_to_use" = "Nasıl kullanılır?";
+"instagram_account_ready" = "Bağlı. Yayına geçtiğinde uygulama Instagram yayınını bu hesapta kendisi hazırlar.";
 "instagram_audience" = "Instagram yayın kitlesi";
 "instagram_audience_practice" = "Alıştırma";
 "instagram_audience_practice_hint" = "Yalnızca sen görürsün. Deneme yayını için ideal.";
 "instagram_audience_public" = "Herkese açık";
 "instagram_audience_public_hint" = "Takipçilerin izleyebilir.";
 "instagram_automatic_setup" = "Bağlantı otomatik hazırlanır.";
+"instagram_change_account" = "Başka bir Instagram hesabı kullan";
 "instagram_clear_session" = "Oturumu temizle";
 "instagram_connect" = "Instagram’ı bağla";
 "instagram_connected" = "Instagram bağlantısı kaydedildi.";
@@ -149,6 +151,8 @@
 "instagram_publish_starting" = "Instagram yayını başlatılıyor…";
 "instagram_setup_unavailable" = "Instagram hazırlığı tamamlanamadı. Yeniden dene veya hazırlığı tamamlamak için Instagram penceresini aç.";
 "instagram_show_live_control" = "Instagram’ın yayın düğmesini göster";
+"instagram_sign_out" = "Instagram’dan çıkış yap";
+"instagram_signed_out" = "Instagram’dan çıkış yapıldı. Başka bir hesap için Instagram’ı yeniden bağla.";
 "instagram_step_prepare" = "Uygulama her yayının yayın anahtarını kendisi hazırlar; kopyalaman gereken bir şey yok.";
 "instagram_step_signin" = "Instagram’a bir kez, uygulamanın içindeki pencerede giriş yap.";
 "instagram_waiting_video" = "Instagram görüntüyü bekliyor…";
@@ -203,7 +207,7 @@
 "not_connecting_exact_address" = "Adresi harfi harfine yaz; sonu :1935/drone ile bitmeli.";
 "not_connecting_guest_vpn" = "Misafir ağları ve telefondaki VPN, cihazların birbirini görmesini engelleyebilir.";
 "not_connecting_same_network" = "Kumanda ile telefon aynı Wi-Fi'da olmalı ya da kumanda bu telefonun hotspot'una bağlı olmalı.";
-"notification_connected" = "Kumanda bağlandı";
+"notification_connected" = "DJI Fly bağlandı";
 "notification_connecting" = "Platforma bağlanıyor";
 "notification_drone" = "Drone görüntüsü alınıyor";
 "notification_holding" = "Drone bağlantısı koptu · yayın açık tutuluyor";
@@ -257,7 +261,7 @@
 "platforms" = "Platformlar";
 "platforms_active" = "%1$ld/%2$ld aktif";
 "preview_badge" = "Önizleme";
-"preview_connected" = "Kumanda bağlandı; görüntü birazdan gelir.";
+"preview_connected" = "DJI Fly bağlandı; görüntü birazdan gelir.";
 "preview_unsupported" = "Önizleme bu görüntü biçimini gösteremiyor";
 "preview_waiting" = "Görüntü bekleniyor…";
 "privacy_policy" = "Gizlilik politikası";
@@ -413,10 +417,10 @@
 "youtube_error_title" = "< veya > içermeyen, en fazla 100 karakterlik bir başlık gir.";
 "youtube_kids" = "Çocuklara özel";
 "youtube_latency" = "Yayın gecikmesi";
-"youtube_latency_normal" = "Normal";
-"youtube_latency_normal_hint" = "En akıcı oynatma; izleyiciler canlıdan en geride kalır.";
 "youtube_latency_low" = "Düşük";
 "youtube_latency_low_hint" = "İzleyiciler canlıya daha yakından izler.";
+"youtube_latency_normal" = "Normal";
+"youtube_latency_normal_hint" = "En akıcı oynatma; izleyiciler canlıdan en geride kalır.";
 "youtube_latency_ultra_low" = "Çok düşük";
 "youtube_latency_ultra_low_hint" = "Canlıya en yakın. En fazla 1080p; yavaş bağlantıdaki izleyicilerde takılma olabilir.";
 "youtube_manual" = "Yayın anahtarını elle gir";

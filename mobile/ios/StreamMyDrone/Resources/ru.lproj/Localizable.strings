@@ -32,7 +32,7 @@
 "detail_reconnects" = "Переподключения";
 "detail_rejected" = "Отклонённые публикации";
 "detail_source" = "Источник";
-"detail_source_reconnects" = "Переподключения пульта";
+"detail_source_reconnects" = "Переподключения DJI Fly";
 "detail_source_waiting" = "Ожидание подключения";
 "detail_stalls" = "Зависания изображения";
 "detail_stalls_value" = "%1$ld (макс. %2$@ с)";
@@ -43,7 +43,7 @@
 "device_waiting" = "Ожидание";
 "discard_message" = "Удалить введённые данные?";
 "discard_title" = "Изменения не сохранены";
-"dji_fly_instructions" = "Введите в DJI Fly этот адрес RTMP и начните трансляцию. Изображение появится здесь, а на платформы попадёт, только когда вы выйдете в эфир.";
+"dji_fly_instructions" = "Откройте DJI Fly на пульте или на подключённом к нему телефоне, введите этот адрес RTMP и начните трансляцию. Изображение появится здесь, а на платформы попадёт, только когда вы выйдете в эфир.";
 "dji_fly_path" = "DJI Fly → GO FLY → ••• → Передача → Платформы трансляций → RTMP";
 "drone_picture" = "Изображение с дрона";
 "edit" = "Изменить";
@@ -107,7 +107,7 @@
 "go_live_needs_picture" = "Выйти в эфир можно, когда появится изображение с дрона";
 "guide_connect_body" = "Введите адрес с экрана в поле RTMP в DJI Fly. Изображение с дрона сразу появится на телефоне, но в эфир вы пока не выходите.";
 "guide_connect_title" = "Сначала подключите дрон";
-"guide_flow_body" = "DJI Fly на пульте передаёт изображение на этот телефон, а телефон отправляет его на выбранные вами платформы.";
+"guide_flow_body" = "DJI Fly на пульте или на подключённом к нему телефоне передаёт изображение на этот телефон, а он отправляет его на выбранные вами платформы.";
 "guide_flow_title" = "С дрона — в прямой эфир";
 "guide_live_body" = "Выберите одну или несколько платформ, вставьте ключ трансляции и нажмите «Выйти в эфир». Адреса серверов уже заполнены.";
 "guide_live_title" = "Затем выйдите в эфир";
@@ -116,16 +116,18 @@
 "guide_skip" = "Пропустить";
 "guide_start" = "Начать";
 "hero_drone_lost" = "Дрон отключился";
-"hero_drone_lost_subtitle" = "Трансляция не прерывается: когда пульт снова подключится, она продолжится с того же места.";
+"hero_drone_lost_subtitle" = "Трансляция не прерывается: когда DJI Fly снова подключится, она продолжится с того же места.";
 "hero_receiver_stopped" = "Приёмник остановлен";
 "how_it_works" = "Как это работает";
 "how_to_use" = "Как пользоваться";
+"instagram_account_ready" = "Подключено. Когда вы начнёте эфир, приложение само подготовит трансляцию Instagram в этом аккаунте.";
 "instagram_audience" = "Аудитория Instagram";
 "instagram_audience_practice" = "Практика";
 "instagram_audience_practice_hint" = "Видите только вы. Подходит для пробного эфира.";
 "instagram_audience_public" = "Для всех";
 "instagram_audience_public_hint" = "Ваши подписчики могут смотреть.";
 "instagram_automatic_setup" = "Подключение подготавливается автоматически.";
+"instagram_change_account" = "Использовать другой аккаунт Instagram";
 "instagram_clear_session" = "Очистить сеанс";
 "instagram_connect" = "Подключить Instagram";
 "instagram_connected" = "Подключение Instagram сохранено.";
@@ -149,6 +151,8 @@
 "instagram_publish_starting" = "Запуск трансляции Instagram…";
 "instagram_setup_unavailable" = "Не удалось завершить подготовку Instagram. Повторите попытку или завершите её в окне Instagram.";
 "instagram_show_live_control" = "Показать кнопку эфира Instagram";
+"instagram_sign_out" = "Выйти из Instagram";
+"instagram_signed_out" = "Вы вышли из Instagram. Подключите Instagram снова, чтобы использовать другой аккаунт.";
 "instagram_step_prepare" = "Для каждого эфира приложение само готовит ключ трансляции; ничего копировать не нужно.";
 "instagram_step_signin" = "Войдите в Instagram один раз, в окне внутри приложения.";
 "instagram_waiting_video" = "Instagram ожидает видео…";
@@ -203,7 +207,7 @@
 "not_connecting_exact_address" = "Введите адрес без ошибок: он должен заканчиваться на :1935/drone.";
 "not_connecting_guest_vpn" = "Гостевые сети и VPN на телефоне могут мешать устройствам видеть друг друга.";
 "not_connecting_same_network" = "Пульт и телефон должны быть в одной сети Wi-Fi, либо пульт должен быть подключён к точке доступа этого телефона.";
-"notification_connected" = "Пульт подключён";
+"notification_connected" = "DJI Fly подключён";
 "notification_connecting" = "Подключение к платформе";
 "notification_drone" = "Приём изображения с дрона";
 "notification_holding" = "Дрон отключился · трансляция не прервана";
@@ -257,7 +261,7 @@
 "platforms" = "Платформы";
 "platforms_active" = "Активно: %1$ld/%2$ld";
 "preview_badge" = "Предпросмотр";
-"preview_connected" = "Пульт подключён, изображение сейчас появится.";
+"preview_connected" = "DJI Fly подключён, изображение сейчас появится.";
 "preview_unsupported" = "Предпросмотр не поддерживает этот формат видео";
 "preview_waiting" = "Ожидание изображения…";
 "privacy_policy" = "Политика конфиденциальности";
@@ -413,10 +417,10 @@
 "youtube_error_title" = "Введите название до 100 символов без < и >.";
 "youtube_kids" = "Для детей";
 "youtube_latency" = "Задержка трансляции";
-"youtube_latency_normal" = "Обычная";
-"youtube_latency_normal_hint" = "Самое плавное воспроизведение; зрители дальше всего отстают от эфира.";
 "youtube_latency_low" = "Низкая";
 "youtube_latency_low_hint" = "Зрители смотрят ближе к прямому эфиру.";
+"youtube_latency_normal" = "Обычная";
+"youtube_latency_normal_hint" = "Самое плавное воспроизведение; зрители дальше всего отстают от эфира.";
 "youtube_latency_ultra_low" = "Ультранизкая";
 "youtube_latency_ultra_low_hint" = "Ближе всего к прямому эфиру. До 1080p; при медленном соединении возможна буферизация.";
 "youtube_manual" = "Ввести ключ вручную";

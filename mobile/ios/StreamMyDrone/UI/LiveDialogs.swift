@@ -104,8 +104,15 @@ struct BroadcastTitleDialog: View {
     }
 }
 
-/// While the app gets Instagram ready by itself; its window opens only if it needs the user.
+/**
+ * While the app gets Instagram ready by itself. Instagram's window opens by itself only when it
+ * needs the user to sign in; a setup problem shows here, with Instagram's page as a last resort.
+ */
 struct InstagramPreparingCard: View {
+    /// A string key saying why preparation stopped, or nil while it is on its way.
+    let problem: String?
+    let onRetry: (() -> Void)?
+    let onShowPage: () -> Void
     let onCancel: () -> Void
 
     var body: some View {
@@ -113,16 +120,44 @@ struct InstagramPreparingCard: View {
             VStack(spacing: 12) {
                 ZStack {
                     Circle().stroke(.white.opacity(0.08), lineWidth: 3).frame(width: 84, height: 84)
-                    SpinningArc().frame(width: 84, height: 84)
+                    if problem == nil { SpinningArc().frame(width: 84, height: 84) }
                     PlatformTile(kind: .instagram, size: 56)
+                    if problem != nil {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(DroneColors.warning)
+                            .padding(6)
+                            .background(DroneColors.sheet, in: Circle())
+                            .offset(x: 30, y: 30)
+                            .accessibilityHidden(true)
+                    }
                 }
                 .padding(.bottom, 4)
-                Text(tr("instagram_preparing")).font(.title3.weight(.semibold)).multilineTextAlignment(.center)
-                Text(tr("instagram_preparing_hint")).font(.subheadline).foregroundStyle(.white.opacity(0.7)).multilineTextAlignment(.center)
-                Button(tr("cancel"), action: onCancel)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.8))
-                    .frame(maxWidth: .infinity, minHeight: 48)
+                if let problem {
+                    Text(tr(problem)).font(.body).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                    VStack(spacing: 4) {
+                        if let onRetry {
+                            LiveButton(title: tr("retry"), systemImage: "arrow.clockwise", enabled: true, action: onRetry)
+                        }
+                        Button(tr("instagram_open_producer"), action: onShowPage)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                        Button(tr("cancel"), action: onCancel)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.8))
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                    }
+                    .padding(.top, 4)
+                } else {
+                    Text(tr("instagram_preparing")).font(.title3.weight(.semibold)).multilineTextAlignment(.center)
+                    Text(tr("instagram_preparing_hint")).font(.subheadline).foregroundStyle(.white.opacity(0.7)).multilineTextAlignment(.center)
+                    Button(tr("cancel"), action: onCancel)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.8))
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                }
             }
             .padding(.horizontal, 24)
             .padding(.top, 28)

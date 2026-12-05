@@ -8,7 +8,8 @@
       'a[href^="/accounts/login"], a[href^="https://www.instagram.com/accounts/login"], a[href^="/accounts/emailsignup"]')) return 'blocked';
   const visible = node => node.getClientRects().length > 0 &&
     getComputedStyle(node).display !== 'none' && getComputedStyle(node).visibility !== 'hidden';
-  const label = node => String(node.getAttribute('aria-label') || node.textContent || '').trim().replace(/\s+/g, ' ');
+  // Lower case without the dot İ leaves behind: /i/i never matches a Turkish dotted capital.
+  const label = node => String(node.getAttribute('aria-label') || node.textContent || '').trim().replace(/\s+/g, ' ').toLowerCase().replace(/\u0307/g, '');
   const controls = Array.from(document.querySelectorAll('button, [role="button"], [role="menuitem"], a')).filter(node =>
     visible(node) && !node.disabled && node.getAttribute('aria-disabled') !== 'true');
   const live = /^(live video|canlı video|video en vivo|vídeo en directo|vidéo en direct|live-video|video in diretta|vídeo ao vivo|прямой эфир|فيديو مباشر|लाइव वीडियो|video siaran langsung|ライブ動画|라이브 방송|直播视频|直播影片)$/i;

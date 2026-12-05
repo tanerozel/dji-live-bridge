@@ -101,7 +101,7 @@
     <string name="notification_live_waiting" tools:ignore="UnusedResources">Broadcast on · waiting for the drone</string>
     <string name="notification_test_video">Receiving the test video</string>
     <string name="notification_drone">Receiving the drone\'s picture</string>
-    <string name="notification_connected">Remote controller connected</string>
+    <string name="notification_connected">DJI Fly connected</string>
     <string name="notification_waiting">Waiting for the drone</string>
     <string name="end_broadcast">End broadcast</string>
     <string name="close">Close</string>
@@ -141,7 +141,7 @@
     <string name="guide_start">Start</string>
     <string name="guide_page">Page %1$d of %2$d</string>
     <string name="guide_flow_title">From your drone to a live stream</string>
-    <string name="guide_flow_body">DJI Fly on the remote controller sends the picture to this phone, and the phone passes it on to the platforms you pick.</string>
+    <string name="guide_flow_body">DJI Fly, on the remote controller or the phone attached to it, sends the picture to this phone, and this phone passes it on to the platforms you pick.</string>
     <string name="guide_connect_title">First, connect the drone</string>
     <string name="guide_connect_body">Type the address on the screen into DJI Fly\'s RTMP field. The drone\'s picture shows on the phone right away; you are not live anywhere yet.</string>
     <string name="guide_live_title">Then go live</string>
@@ -152,14 +152,14 @@
     <string name="pick_platforms_hint">Tap one or more platforms; the stream goes to all of them at once. The server address is ready, you only enter the stream key.</string>
     <string name="connect_drone">Connect the drone</string>
     <string name="preview_badge">Preview</string>
-    <string name="preview_connected">Controller connected; the picture arrives in a moment.</string>
+    <string name="preview_connected">DJI Fly connected; the picture arrives in a moment.</string>
     <string name="stop_test_video">Stop the test video</string>
     <string name="receiver_starting">Preparing the receiver…</string>
     <string name="receiver_off">The receiver is off; DJI Fly cannot connect to this phone.</string>
     <string name="retry">Try again</string>
     <string name="open_receiver">Open the receiver</string>
     <string name="test_video_opening">Opening the test video…</string>
-    <string name="dji_fly_instructions">Enter this as the RTMP address in DJI Fly and start the stream. The picture shows here; it goes to the platforms only when you start.</string>
+    <string name="dji_fly_instructions">Open DJI Fly on the remote controller or on the phone attached to it, enter this as the RTMP address and start the stream. The picture shows here; it goes to the platforms only when you start.</string>
     <string name="dji_fly_path">DJI Fly → GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP</string>
     <string name="try_test_video">No drone? Try a test video</string>
     <string name="edit">Edit</string>
@@ -187,7 +187,7 @@
         <item quantity="other">%d platforms</item>
     </plurals>
     <string name="hero_drone_lost">Drone disconnected</string>
-    <string name="hero_drone_lost_subtitle">The broadcast is kept open; it picks up where it left off when the controller reconnects.</string>
+    <string name="hero_drone_lost_subtitle">The broadcast is kept open; it picks up where it left off when DJI Fly reconnects.</string>
     <string name="hero_receiver_stopped">Receiver stopped</string>
     <string name="stream_time">Stream time %1$s</string>
     <string name="not_connecting">Not connecting?</string>
@@ -233,7 +233,7 @@
     <string name="detail_packets">Video / audio packets</string>
     <string name="detail_stalls">Picture freezes</string>
     <string name="detail_stalls_value">%1$d (longest %2$s s)</string>
-    <string name="detail_source_reconnects">Controller reconnects</string>
+    <string name="detail_source_reconnects">DJI Fly reconnects</string>
     <string name="detail_phone_wifi">Phone Wi-Fi</string>
     <string name="detail_phone_wifi_hotspot">This phone\'s hotspot</string>
     <string name="detail_rejected">Rejected publishes</string>
@@ -351,6 +351,10 @@
     <string name="instagram_connect">Connect Instagram</string>
     <string name="instagram_manual">Enter manually</string>
     <string name="instagram_clear_session">Clear session</string>
+    <string name="instagram_sign_out">Sign out of Instagram</string>
+    <string name="instagram_signed_out">Signed out of Instagram. Connect again to use another account.</string>
+    <string name="instagram_account_ready">Connected. When you go live, the app prepares the Instagram broadcast on this account by itself.</string>
+    <string name="instagram_change_account">Use another Instagram account</string>
     <string name="instagram_open_producer">Open Instagram window</string>
     <string name="instagram_connected">Instagram connection saved.</string>
     <string name="instagram_error_edit_live">End the Instagram broadcast before changing its connection.</string>

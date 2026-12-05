@@ -67,8 +67,13 @@ private struct InstagramOverlay: View {
                 InstagramWindowView(onDismiss: model.closeInstagramWindow).themed(model.theme)
                     .transition(.move(edge: .bottom))
             } else if session.preparing {
-                InstagramPreparingCard(onCancel: model.cancelInstagramSetup)
-                    .transition(.opacity)
+                InstagramPreparingCard(
+                    problem: session.setupProblem,
+                    onRetry: session.titleTooLong ? nil : { session.pageError ? session.reload() : session.retryOpenProducer() },
+                    onShowPage: model.openInstagram,
+                    onCancel: model.cancelInstagramSetup
+                )
+                .transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.25), value: session.visible)

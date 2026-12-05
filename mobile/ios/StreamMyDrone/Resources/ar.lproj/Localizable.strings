@@ -32,7 +32,7 @@
 "detail_reconnects" = "مرات إعادة الاتصال";
 "detail_rejected" = "محاولات البث المرفوضة";
 "detail_source" = "المصدر";
-"detail_source_reconnects" = "إعادة اتصال وحدة التحكم";
+"detail_source_reconnects" = "إعادة اتصال DJI Fly";
 "detail_source_waiting" = "في انتظار الاتصال";
 "detail_stalls" = "تجمّد الصورة";
 "detail_stalls_value" = "%1$ld (أطولها %2$@ ث)";
@@ -43,7 +43,7 @@
 "device_waiting" = "في الانتظار";
 "discard_message" = "هل تريد تجاهل ما أدخلته؟";
 "discard_title" = "لم يتم الحفظ";
-"dji_fly_instructions" = "أدخل هذا العنوان في DJI Fly كعنوان RTMP وابدأ البث. ستظهر الصورة هنا، ولن تصل إلى المنصات إلا عندما تبدأ البث المباشر.";
+"dji_fly_instructions" = "افتح DJI Fly على وحدة التحكم أو على الهاتف المتصل بها، وأدخل هذا العنوان كعنوان RTMP وابدأ البث. ستظهر الصورة هنا، ولن تصل إلى المنصات إلا عندما تبدأ البث المباشر.";
 "dji_fly_path" = "‏DJI Fly‏ ← GO FLY ← ••• ← الإرسال ← منصات البث المباشر ← RTMP";
 "drone_picture" = "صورة الدرون";
 "edit" = "تعديل";
@@ -107,7 +107,7 @@
 "go_live_needs_picture" = "يمكنك بدء البث المباشر بعد وصول صورة الدرون";
 "guide_connect_body" = "اكتب العنوان الظاهر على الشاشة في حقل RTMP داخل DJI Fly. ستظهر صورة الدرون على الهاتف فورًا، لكنك لم تبدأ البث المباشر في أي مكان بعد.";
 "guide_connect_title" = "أولًا، وصّل الدرون";
-"guide_flow_body" = "يرسل تطبيق DJI Fly على وحدة التحكم الصورة إلى هذا الهاتف، ثم يمررها الهاتف إلى المنصات التي تختارها.";
+"guide_flow_body" = "يرسل تطبيق DJI Fly على وحدة التحكم أو على الهاتف المتصل بها الصورة إلى هذا الهاتف، ثم يمررها هذا الهاتف إلى المنصات التي تختارها.";
 "guide_flow_title" = "من الدرون إلى البث المباشر";
 "guide_live_body" = "اختر منصة أو أكثر، والصق مفتاح البث، ثم اضغط «ابدأ البث المباشر». عناوين الخوادم جاهزة.";
 "guide_live_title" = "ثم ابدأ البث المباشر";
@@ -116,16 +116,18 @@
 "guide_skip" = "تخطٍّ";
 "guide_start" = "ابدأ";
 "hero_drone_lost" = "انقطع اتصال الدرون";
-"hero_drone_lost_subtitle" = "البث ما زال مفتوحًا، وسيُستأنف من حيث توقف عند إعادة اتصال وحدة التحكم.";
+"hero_drone_lost_subtitle" = "البث ما زال مفتوحًا، وسيُستأنف من حيث توقف عند إعادة اتصال DJI Fly.";
 "hero_receiver_stopped" = "توقّف المستقبِل";
 "how_it_works" = "كيف يعمل";
 "how_to_use" = "طريقة الاستخدام";
+"instagram_account_ready" = "متصل. عند بدء البث، يجهّز التطبيق بث Instagram على هذا الحساب تلقائيًا.";
 "instagram_audience" = "جمهور Instagram";
 "instagram_audience_practice" = "تدريب";
 "instagram_audience_practice_hint" = "لا يراه أحد غيرك. مناسب لبث تجريبي.";
 "instagram_audience_public" = "عام";
 "instagram_audience_public_hint" = "يمكن لمتابعيك المشاهدة.";
 "instagram_automatic_setup" = "يتم تجهيز الاتصال تلقائيًا.";
+"instagram_change_account" = "استخدام حساب Instagram آخر";
 "instagram_clear_session" = "مسح الجلسة";
 "instagram_connect" = "ربط Instagram";
 "instagram_connected" = "تم حفظ اتصال Instagram.";
@@ -149,6 +151,8 @@
 "instagram_publish_starting" = "جارٍ بدء بث Instagram…";
 "instagram_setup_unavailable" = "تعذّر إكمال تجهيز Instagram. أعد المحاولة أو افتح نافذة Instagram لإكمال التجهيز.";
 "instagram_show_live_control" = "إظهار زر البث المباشر في Instagram";
+"instagram_sign_out" = "تسجيل الخروج من Instagram";
+"instagram_signed_out" = "تم تسجيل الخروج من Instagram. اربط Instagram مرة أخرى لاستخدام حساب آخر.";
 "instagram_step_prepare" = "يجهّز التطبيق مفتاح البث بنفسه لكل بث؛ لا حاجة إلى نسخ أي شيء.";
 "instagram_step_signin" = "سجّل الدخول إلى Instagram مرة واحدة، في نافذة داخل التطبيق.";
 "instagram_waiting_video" = "ينتظر Instagram الفيديو…";
@@ -203,7 +207,7 @@
 "not_connecting_exact_address" = "اكتب العنوان كما هو تمامًا؛ يجب أن ينتهي بـ ‎:1935/drone.";
 "not_connecting_guest_vpn" = "قد تمنع شبكات الضيوف أو شبكة VPN على الهاتف الأجهزة من رؤية بعضها بعضًا.";
 "not_connecting_same_network" = "يجب أن تكون وحدة التحكم والهاتف على الشبكة اللاسلكية نفسها، أو أن تكون وحدة التحكم متصلة بنقطة الاتصال في هذا الهاتف.";
-"notification_connected" = "وحدة التحكم متصلة";
+"notification_connected" = "تم اتصال DJI Fly";
 "notification_connecting" = "جارٍ الاتصال بالمنصة";
 "notification_drone" = "جارٍ استقبال صورة الدرون";
 "notification_holding" = "انقطع اتصال الدرون · البث ما زال مفتوحًا";
@@ -257,7 +261,7 @@
 "platforms" = "المنصات";
 "platforms_active" = "%1$ld/%2$ld مفعّلة";
 "preview_badge" = "معاينة";
-"preview_connected" = "وحدة التحكم متصلة؛ ستصل الصورة بعد لحظات.";
+"preview_connected" = "تم اتصال DJI Fly؛ ستصل الصورة بعد لحظات.";
 "preview_unsupported" = "لا يمكن عرض تنسيق الفيديو هذا في المعاينة";
 "preview_waiting" = "في انتظار الصورة…";
 "privacy_policy" = "سياسة الخصوصية";
@@ -413,10 +417,10 @@
 "youtube_error_title" = "أدخل عنوانًا لا يتجاوز 100 حرف ولا يحتوي على < أو >.";
 "youtube_kids" = "مخصّص للأطفال";
 "youtube_latency" = "زمن تأخر البث";
-"youtube_latency_normal" = "عادي";
-"youtube_latency_normal_hint" = "أسلس تشغيل؛ يتأخر المشاهدون أكثر عن البث المباشر.";
 "youtube_latency_low" = "منخفض";
 "youtube_latency_low_hint" = "يشاهد المشاهدون أقرب إلى البث المباشر.";
+"youtube_latency_normal" = "عادي";
+"youtube_latency_normal_hint" = "أسلس تشغيل؛ يتأخر المشاهدون أكثر عن البث المباشر.";
 "youtube_latency_ultra_low" = "منخفض جدًا";
 "youtube_latency_ultra_low_hint" = "الأقرب إلى البث المباشر. حتى 1080p؛ قد يتوقف التشغيل للتحميل لدى أصحاب الاتصال البطيء.";
 "youtube_manual" = "إدخال مفتاح البث يدويًا";

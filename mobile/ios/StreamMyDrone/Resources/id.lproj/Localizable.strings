@@ -32,7 +32,7 @@
 "detail_reconnects" = "Koneksi ulang";
 "detail_rejected" = "Siaran masuk ditolak";
 "detail_source" = "Sumber";
-"detail_source_reconnects" = "Koneksi ulang remote";
+"detail_source_reconnects" = "Koneksi ulang DJI Fly";
 "detail_source_waiting" = "Menunggu koneksi";
 "detail_stalls" = "Gambar macet";
 "detail_stalls_value" = "%1$ld (terlama %2$@ dtk)";
@@ -43,7 +43,7 @@
 "device_waiting" = "Menunggu";
 "discard_message" = "Hapus yang sudah Anda isi?";
 "discard_title" = "Belum disimpan";
-"dji_fly_instructions" = "Masukkan ini sebagai alamat RTMP di DJI Fly lalu mulai siaran. Gambar tampil di sini dan baru dikirim ke platform saat Anda memulai.";
+"dji_fly_instructions" = "Buka DJI Fly di remote atau di ponsel yang terpasang padanya, masukkan ini sebagai alamat RTMP, lalu mulai siaran. Gambar tampil di sini dan baru dikirim ke platform saat Anda memulai.";
 "dji_fly_path" = "DJI Fly → GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP";
 "drone_picture" = "Gambar drone";
 "edit" = "Ubah";
@@ -107,7 +107,7 @@
 "go_live_needs_picture" = "Anda bisa mulai siaran setelah gambar drone masuk";
 "guide_connect_body" = "Ketik alamat di layar ke kolom RTMP di DJI Fly. Gambar drone langsung tampil di ponsel; Anda belum siaran di mana pun.";
 "guide_connect_title" = "Pertama, hubungkan drone";
-"guide_flow_body" = "DJI Fly di remote mengirim gambar ke ponsel ini, lalu ponsel meneruskannya ke platform yang Anda pilih.";
+"guide_flow_body" = "DJI Fly di remote atau di ponsel yang terpasang padanya mengirim gambar ke ponsel ini, lalu ponsel ini meneruskannya ke platform yang Anda pilih.";
 "guide_flow_title" = "Dari drone Anda ke siaran langsung";
 "guide_live_body" = "Pilih satu atau beberapa platform, tempel stream key, lalu tekan Mulai siaran. Alamat server sudah siap.";
 "guide_live_title" = "Lalu mulai siaran";
@@ -116,16 +116,18 @@
 "guide_skip" = "Lewati";
 "guide_start" = "Mulai";
 "hero_drone_lost" = "Drone terputus";
-"hero_drone_lost_subtitle" = "Siaran tetap aktif dan berlanjut dari titik terakhir saat remote terhubung kembali.";
+"hero_drone_lost_subtitle" = "Siaran tetap aktif dan berlanjut dari titik terakhir saat DJI Fly terhubung kembali.";
 "hero_receiver_stopped" = "Penerima berhenti";
 "how_it_works" = "Cara kerjanya";
 "how_to_use" = "Cara pakai";
+"instagram_account_ready" = "Terhubung. Saat siaran langsung dimulai, aplikasi menyiapkan siaran Instagram di akun ini secara otomatis.";
 "instagram_audience" = "Penonton Instagram";
 "instagram_audience_practice" = "Latihan";
 "instagram_audience_practice_hint" = "Hanya kamu yang bisa melihatnya. Cocok untuk uji coba.";
 "instagram_audience_public" = "Publik";
 "instagram_audience_public_hint" = "Pengikutmu bisa menonton.";
 "instagram_automatic_setup" = "Koneksi disiapkan secara otomatis.";
+"instagram_change_account" = "Pakai akun Instagram lain";
 "instagram_clear_session" = "Hapus sesi";
 "instagram_connect" = "Hubungkan Instagram";
 "instagram_connected" = "Koneksi Instagram disimpan.";
@@ -149,6 +151,8 @@
 "instagram_publish_starting" = "Memulai siaran Instagram…";
 "instagram_setup_unavailable" = "Penyiapan Instagram belum selesai. Coba lagi atau buka Instagram untuk menyelesaikannya.";
 "instagram_show_live_control" = "Tampilkan tombol live Instagram";
+"instagram_sign_out" = "Keluar dari Instagram";
+"instagram_signed_out" = "Sudah keluar dari Instagram. Hubungkan Instagram lagi untuk memakai akun lain.";
 "instagram_step_prepare" = "Untuk setiap siaran, aplikasi menyiapkan kunci streaming sendiri; tidak ada yang perlu disalin.";
 "instagram_step_signin" = "Masuk ke Instagram sekali saja, di jendela di dalam aplikasi.";
 "instagram_waiting_video" = "Instagram menunggu video…";
@@ -203,7 +207,7 @@
 "not_connecting_exact_address" = "Ketik alamatnya dengan tepat; harus diakhiri :1935/drone.";
 "not_connecting_guest_vpn" = "Jaringan tamu dan VPN di ponsel dapat membuat perangkat tidak bisa saling menemukan.";
 "not_connecting_same_network" = "Remote dan ponsel harus berada di Wi-Fi yang sama, atau remote harus terhubung ke hotspot ponsel ini.";
-"notification_connected" = "Remote terhubung";
+"notification_connected" = "DJI Fly terhubung";
 "notification_connecting" = "Menghubungkan ke platform";
 "notification_drone" = "Menerima gambar drone";
 "notification_holding" = "Drone terputus · siaran tetap aktif";
@@ -257,7 +261,7 @@
 "platforms" = "Platform";
 "platforms_active" = "%1$ld/%2$ld aktif";
 "preview_badge" = "Pratinjau";
-"preview_connected" = "Remote terhubung; gambar segera masuk.";
+"preview_connected" = "DJI Fly terhubung; gambar segera masuk.";
 "preview_unsupported" = "Pratinjau tidak dapat menampilkan format video ini";
 "preview_waiting" = "Menunggu gambar…";
 "privacy_policy" = "Kebijakan privasi";
@@ -413,10 +417,10 @@
 "youtube_error_title" = "Masukkan judul hingga 100 karakter, tanpa < atau >.";
 "youtube_kids" = "Dibuat untuk anak-anak";
 "youtube_latency" = "Latensi streaming";
-"youtube_latency_normal" = "Normal";
-"youtube_latency_normal_hint" = "Pemutaran paling lancar; penonton paling jauh tertinggal dari siaran langsung.";
 "youtube_latency_low" = "Rendah";
 "youtube_latency_low_hint" = "Penonton menonton lebih dekat dengan siaran langsung.";
+"youtube_latency_normal" = "Normal";
+"youtube_latency_normal_hint" = "Pemutaran paling lancar; penonton paling jauh tertinggal dari siaran langsung.";
 "youtube_latency_ultra_low" = "Sangat rendah";
 "youtube_latency_ultra_low_hint" = "Paling dekat dengan siaran langsung. Maksimal 1080p; penonton dengan koneksi lambat mungkin mengalami buffering.";
 "youtube_manual" = "Masukkan kunci secara manual";

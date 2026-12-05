@@ -100,7 +100,7 @@
     <string name="notification_live_waiting" tools:ignore="UnusedResources">प्रसारण चालू · ड्रोन की प्रतीक्षा</string>
     <string name="notification_test_video">टेस्ट वीडियो आ रहा है</string>
     <string name="notification_drone">ड्रोन की तस्वीर आ रही है</string>
-    <string name="notification_connected">रिमोट जुड़ गया</string>
+    <string name="notification_connected">DJI Fly जुड़ गया</string>
     <string name="notification_waiting">ड्रोन की प्रतीक्षा</string>
     <string name="end_broadcast">लाइव बंद करें</string>
     <string name="close">बंद करें</string>
@@ -140,7 +140,7 @@
     <string name="guide_start">शुरू करें</string>
     <string name="guide_page">%2$d में से पेज %1$d</string>
     <string name="guide_flow_title">आपके ड्रोन से लाइव स्ट्रीम तक</string>
-    <string name="guide_flow_body">रिमोट पर चल रहा DJI Fly तस्वीर इस फ़ोन पर भेजता है, और फ़ोन उसे आपके चुने हुए प्लेटफ़ॉर्मों तक पहुँचाता है।</string>
+    <string name="guide_flow_body">रिमोट पर या उससे जुड़े फ़ोन पर चल रहा DJI Fly तस्वीर इस फ़ोन पर भेजता है, और यह फ़ोन उसे आपके चुने हुए प्लेटफ़ॉर्मों तक पहुँचाता है।</string>
     <string name="guide_connect_title">पहले ड्रोन जोड़ें</string>
     <string name="guide_connect_body">स्क्रीन पर दिखा पता DJI Fly के RTMP खाने में लिखें। ड्रोन की तस्वीर तुरंत फ़ोन पर दिखने लगेगी; आप अभी कहीं भी लाइव नहीं हैं।</string>
     <string name="guide_live_title">फिर लाइव जाएँ</string>
@@ -151,14 +151,14 @@
     <string name="pick_platforms_hint">एक या ज़्यादा प्लेटफ़ॉर्म पर टैप करें; स्ट्रीम सभी पर एक साथ जाएगी। सर्वर पता पहले से तैयार है, आपको बस स्ट्रीम की डालनी है।</string>
     <string name="connect_drone">ड्रोन जोड़ें</string>
     <string name="preview_badge">प्रीव्यू</string>
-    <string name="preview_connected">रिमोट जुड़ गया; तस्वीर बस आने वाली है।</string>
+    <string name="preview_connected">DJI Fly जुड़ गया; तस्वीर बस आने वाली है।</string>
     <string name="stop_test_video">टेस्ट वीडियो रोकें</string>
     <string name="receiver_starting">रिसीवर तैयार हो रहा है…</string>
     <string name="receiver_off">रिसीवर बंद है; DJI Fly इस फ़ोन से नहीं जुड़ सकता।</string>
     <string name="retry">दोबारा कोशिश करें</string>
     <string name="open_receiver">रिसीवर चालू करें</string>
     <string name="test_video_opening">टेस्ट वीडियो खुल रहा है…</string>
-    <string name="dji_fly_instructions">इसे DJI Fly में RTMP पते के तौर पर डालें और स्ट्रीम शुरू करें। तस्वीर यहाँ दिखेगी; प्लेटफ़ॉर्मों पर यह तभी जाएगी जब आप लाइव जाएँगे।</string>
+    <string name="dji_fly_instructions">रिमोट पर या उससे जुड़े फ़ोन पर DJI Fly खोलें, इसे RTMP पते के तौर पर डालें और स्ट्रीम शुरू करें। तस्वीर यहाँ दिखेगी; प्लेटफ़ॉर्मों पर यह तभी जाएगी जब आप लाइव जाएँगे।</string>
     <string name="dji_fly_path">DJI Fly → GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP</string>
     <string name="try_test_video">ड्रोन नहीं है? टेस्ट वीडियो आज़माएँ</string>
     <string name="edit">बदलें</string>
@@ -186,7 +186,7 @@
         <item quantity="other">%d प्लेटफ़ॉर्म</item>
     </plurals>
     <string name="hero_drone_lost">ड्रोन का कनेक्शन टूट गया</string>
-    <string name="hero_drone_lost_subtitle">प्रसारण चालू रखा गया है; रिमोट के दोबारा जुड़ते ही यह वहीं से आगे चलेगा।</string>
+    <string name="hero_drone_lost_subtitle">प्रसारण चालू रखा गया है; DJI Fly के दोबारा जुड़ते ही यह वहीं से आगे चलेगा।</string>
     <string name="hero_receiver_stopped">रिसीवर रुक गया</string>
     <string name="stream_time">स्ट्रीम का समय %1$s</string>
     <string name="not_connecting">जुड़ नहीं रहा?</string>
@@ -232,7 +232,7 @@
     <string name="detail_packets">वीडियो / ऑडियो पैकेट</string>
     <string name="detail_stalls">तस्वीर का अटकना</string>
     <string name="detail_stalls_value">%1$d (अधिकतम %2$s से॰)</string>
-    <string name="detail_source_reconnects">रिमोट का दोबारा जुड़ना</string>
+    <string name="detail_source_reconnects">DJI Fly का दोबारा जुड़ना</string>
     <string name="detail_phone_wifi">फ़ोन का Wi-Fi</string>
     <string name="detail_phone_wifi_hotspot">इस फ़ोन का हॉटस्पॉट</string>
     <string name="detail_rejected">अस्वीकृत पब्लिश प्रयास</string>
@@ -350,6 +350,10 @@
     <string name="instagram_connect">Instagram कनेक्ट करें</string>
     <string name="instagram_manual">मैन्युअल रूप से दर्ज करें</string>
     <string name="instagram_clear_session">सत्र साफ़ करें</string>
+    <string name="instagram_sign_out">Instagram से लॉग आउट करें</string>
+    <string name="instagram_signed_out">Instagram से लॉग आउट हो गया। दूसरा खाता इस्तेमाल करने के लिए Instagram फिर से कनेक्ट करें।</string>
+    <string name="instagram_account_ready">कनेक्ट है। लाइव होने पर ऐप इस खाते पर Instagram प्रसारण खुद तैयार करता है।</string>
+    <string name="instagram_change_account">दूसरा Instagram खाता इस्तेमाल करें</string>
     <string name="instagram_open_producer">Instagram विंडो खोलें</string>
     <string name="instagram_connected">Instagram कनेक्शन सहेजा गया।</string>
     <string name="instagram_error_edit_live">कनेक्शन बदलने से पहले Instagram प्रसारण समाप्त करें।</string>

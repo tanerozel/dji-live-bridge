@@ -44,6 +44,9 @@ internal class ProfileEditorState(
     var facebookSetup by mutableStateOf(kind == DestinationKind.FACEBOOK &&
         (profile?.facebook != null || profile == null && BuildConfig.FACEBOOK_ACCOUNT_CONNECTION))
     var instagramManual by mutableStateOf(false)
+    /** Sign out of the Instagram page: shown on the editor itself, the main screen is behind it. */
+    var instagramSigningOut by mutableStateOf(false)
+    var instagramSignedOut by mutableStateOf(false)
     /** Only a Go live request, never an ordinary connection edit, resumes after capture. */
     var instagramStartRequest: BroadcastStartRequest? = null
     val youtube = YouTubeEditorState(profile?.youtube)

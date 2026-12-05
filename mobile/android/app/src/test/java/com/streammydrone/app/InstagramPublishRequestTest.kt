@@ -4,34 +4,27 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class InstagramPublishRequestTest {
-    private fun request() = InstagramPublishRequest("instagram", 3, "https://www.instagram.com/", 90_000)
+    private fun request() = InstagramPublishRequest("instagram", "1234567890123456", 90_000)
 
-    @Test fun `stopped expired or replaced document cancels publication`() {
+    @Test fun `stopped or expired relay cancels publication`() {
         val request = request()
-        assertTrue(request.valid(1, true, 3, request.url))
-        assertFalse(request.valid(1, false, 3, request.url))
-        assertFalse(request.valid(90_000, true, 3, request.url))
-        assertFalse(request.valid(1, true, 4, request.url))
-        assertFalse(request.valid(1, true, 3, "https://www.instagram.com/accounts/login/"))
+        assertTrue(request.valid(1, true))
+        assertFalse(request.valid(1, false))
+        assertFalse(request.valid(90_000, true))
     }
 
-    @Test fun `claim before javascript prevents duplicate clicks even without callback`() {
+    @Test fun `start waits until video has reached Instagram for a moment`() {
         val request = request()
-        assertTrue(request.claimClick())
-        repeat(10) { assertFalse(request.claimClick()) }
-        // Confirmation polling must remain possible after dispatch.
-        assertTrue(request.valid(2, true, 3, request.url))
+        assertFalse(request.videoArrived(10_000))
+        assertFalse(request.videoArrived(12_999))
+        assertTrue(request.videoArrived(13_000))
     }
 
-    @Test fun `same document success navigation can confirm but cannot dispatch again`() {
+    @Test fun `a start Instagram did not accept waits before the next one`() {
         val request = request()
-        val liveUrl = "https://www.instagram.com/live/producer/"
-        assertFalse(request.valid(1, true, 3, liveUrl))
-        request.claimClick()
-        assertTrue(request.valid(2, true, 3, liveUrl))
-        assertFalse(request.claimClick())
-        assertFalse(request.valid(2, true, 4, liveUrl))
-        assertFalse(request.valid(2, true, 3, "https://www.instagram.com/accounts/login/"))
-        assertFalse(request.valid(2, true, 3, "https://evil.example/"))
+        assertTrue(request.mayTry(1))
+        request.tried(1_000)
+        assertFalse(request.mayTry(3_999))
+        assertTrue(request.mayTry(4_000))
     }
 }

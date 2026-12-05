@@ -1,5 +1,9 @@
 package com.streammydrone.app
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.foundation.Image
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
@@ -387,16 +391,30 @@ internal fun YouTubeProfileEditor(
 
 /** The account in use (a Google e-mail or a Facebook name), with a way to pick another. */
 @Composable
-internal fun AccountCard(email: String, channel: String?, enabled: Boolean, onChange: () -> Unit) {
+internal fun AccountCard(
+    email: String,
+    channel: String?,
+    enabled: Boolean,
+    onChange: () -> Unit,
+    picture: ImageBitmap? = null,
+    changeLabel: String = stringResource(R.string.change),
+) {
     val colors = BridgeTheme.colors
     BridgeCard(contentPadding = PaddingValues(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(
+            if (picture != null) {
+                Image(
+                    bitmap = picture,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(40.dp).clip(CircleShape),
+                )
+            } else Box(
                 modifier = Modifier.size(40.dp).background(colors.accentSoft, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = email.firstOrNull()?.uppercase().orEmpty(),
+                    text = email.trimStart('@').firstOrNull()?.uppercase().orEmpty(),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.onAccentSoft,
                 )
@@ -407,7 +425,7 @@ internal fun AccountCard(email: String, channel: String?, enabled: Boolean, onCh
             }
             // Another account: a round swap button, as on the platform's own pickers.
             OutlinedIconButton(onClick = onChange, enabled = enabled, border = BorderStroke(1.dp, colors.border)) {
-                Icon(Icons.Rounded.SwapHoriz, contentDescription = stringResource(R.string.change), tint = colors.text)
+                Icon(Icons.Rounded.SwapHoriz, contentDescription = changeLabel, tint = colors.text)
             }
         }
     }

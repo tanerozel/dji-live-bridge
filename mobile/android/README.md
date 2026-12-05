@@ -124,91 +124,56 @@ setup in the ViewModel. Adding a destination to an ongoing broadcast reuses its 
 
 The service independently validates the intent title before preparing any destination. Connected
 YouTube receives a per-broadcast title override with account, visibility and made-for-kids settings
-preserved. Instagram applies the chosen title during setup and returns only title-match metadata
-with the connection. A mismatched/unverified retained draft is prepared again before forwarding;
-authentication remains on Instagram; the native dialog confirms the audience and setup advances Next automatically. Its field maxlength is checked without truncation.
+preserved. Instagram creates its draft with the chosen title and audience; a draft with another title or
+audience is ended and prepared again before forwarding. Authentication remains on Instagram.
 Manual stream-key destinations still receive the video, but their titles must be set on-platform;
 the title dialog explains this when one is selected. No generic RTMP title-update API is implied.
 
 ## Instagram setup on the phone
 
-Connect Instagram prepares a draft with the last title/audience without asking for them again.
-It never publishes. Go live asks for the title and Instagram audience in one native dialog:
-Practice is selected on first use; the last confirmed audience is always shown before Start.
-A measured WebView prepares Create → Live video, title, selected audience and Next behind the app
-while a cancellable native progress dialog is shown. It opens the secure full-screen page for
-login/verification or a setup error. Login completion resumes preparation automatically.
-The native WebView explicitly uses MATCH_PARENT layout parameters. Leaving its default
-WRAP_CONTENT parameters made viewport-height CSS resolve to zero on the Galaxy S23, collapsing
-the Live video dialog to 40 pixels despite a full-screen Compose allocation. The fixed native
-parameters restored the dialog content in the same device session; the user confirmed it visible.
-After sign-in, a bounded helper opens the uniquely identified visible Create → Live video
-controls. Setup never submits login details, publishes or ends a broadcast.
-The separately scoped setup helper supports the real desktop picker’s unlabelled DIV/nested-span
-controls as well as semantic/native controls. Plain selection is confirmed only after the dropdown
-collapses and exactly one visible audience label matches; a click alone is not proof. Disabled
-ancestors and overlapping elements block delegated span actions.
-The helper uses the title-revision proof, applies only the audience
-confirmed in the native dialog and advances a unique uncovered Next once. It verifies selected
-radio/option/native-select or collapsed audience control state before advancing. Missing controls
-wait up to 60 seconds; ambiguous or covered controls are not guessed. Errors open the page with
-retry/manual fallback. The title uses native input/change events; no publication control is pressed. A scoped DOM reader then detects the server
-address and stream key, validates both again natively, and saves the encrypted profile automatically.
-A caption can be up to three parent levels above its field, but only inside a single-field
-container; shared server/key containers never label another field.
-Login/2FA pages, other origins, masked keys and ambiguous results are excluded. There is no native
-Javascript bridge, password/cookie export, private API, or network response interception.
+Since 2026-12-05 the app prepares Instagram through Instagram's own web Live API, called from
+inside the signed-in `www.instagram.com` page in a hidden WebView, instead of clicking through
+Live Producer. This is Instagram's internal, unofficial API: it can change without notice, needs
+an account with Live Producer access, and carries account-review/terms risk (accepted by the
+owner). iOS still uses the earlier DOM automation.
 
-The connection screen has one primary Connect action; manual fields stay behind the manual fallback.
-The setup loop is independent of the visible dialog and survives login host changes. Title and
-audience must both match the current setup revision before automatic capture can resume a pending
-Start; ordinary Connect only saves the connection. Cancel clears the queued Start and cannot resume
-forwarding. The page closes after capture and keeps browser/session tools in an overflow menu. The WebView remains measured and non-interactive behind the opaque app UI when
-hidden, preserving the Producer page without showing it over the drone picture.
+- **Connect Instagram** loads the home page in the WebView's own phone layout. A signed-out page
+  answers `auth` without sending a request, and Instagram's login page opens in a secure
+  full-screen dialog; returning to `www.instagram.com` resumes preparation.
+- `assets/instagram-api.js` runs one action per evaluation (`create`, `start`, `end`, `status`)
+  under a one-time token, and the app reads the outcome with `poll`, because `evaluateJavascript`
+  cannot await a promise. A token never sends twice. Requests go through the page's
+  `PolarisInstajax` helper, or `fetch` with the page's CSRF token and `fb_dtsg` if it is missing.
+- `create` sends the title and audience (Practice → `REHEARSAL`, Public → `DEFAULT`) to
+  `/api/v1/live/create/`. The returned `upload_url` is split at `/rtmp/` into server and key,
+  validated again natively and saved encrypted. It also returns the signed-in account (username,
+  name, picture URL) from the page's own viewer data; no extra request.
+- While a draft exists the app sends Live Producer's heartbeat every 3 s
+  (`/heartbeat_and_get_viewer_count/`); its `broadcast_status` drives the Live confirmation.
+- Go live calls `/start/` once forwarding has output bytes and 3 s of video, retrying every 3 s
+  within a 90 s deadline. End calls `/end_broadcast/` with an 8 s deadline, then cuts the ingest.
+  An unused draft is ended when a new one is prepared and on sign-out.
+- Failures become fixed codes (`auth`, `network`, `blocked-by-instagram`, `rate-limited`,
+  `server`, `http-N`); Instagram's text never leaves the page. Logs hold only action, state and
+  code. Login, challenge, checkpoint and other origins are never scripted.
+- The editor shows the connected account (picture, @username, name) with a switch button, and a
+  **Sign out of Instagram** action only while an Instagram `sessionid` cookie exists (cookie
+  names only). Sign-out clears the WebView's cookies, web storage and cache and the stored
+  account. The profile picture is the only request made outside the page: HTTPS, Instagram CDN
+  hosts only, no redirects, at most 1 MB and 2048 px; it is stored in app files, which backups
+  exclude.
 
-An explicit app Go live action arms one bounded Instagram start request. It waits for positive
-outbound bytes on that profile and a uniquely identified, enabled, uncovered Go live control (ignoring disabled or covered copies
-in older dialog layers),
-then clicks once. Native dispatch is claimed before evaluating JavaScript; missing callbacks
-never cause another click. A page-scoped request token also prevents duplicate dispatch. A
-visible enabled End live control (with no Go live control) confirms the start. The main screen
-shows waiting, starting, confirmed, or unconfirmed status and an action to inspect Instagram.
-After setup, publication preserves the confirmed audience: Practice remains Practice. No request is armed by reopening a window,
-recomposition, reconnect, or process restoration. Stop, navigation, renderer loss or a 90-second
-monotonic deadline cancels a pending start. The main-thread handler is independent of dialog
-composition; Android can still suspend or destroy the app/renderer in the background. Device
-background/lock behavior requires separate testing.
-
-App/notification End attempts Instagram End and its confirmation before cutting that ingest.
-A weak reference connects the retained Producer session to the service without retaining a dead
-Activity/ViewModel. Other platforms end immediately; Instagram has an eight-second deadline,
-then its input stops even if the web action fails. Each End/confirm action is claimed once, and
-renderer-side commits also expire. Only an explicit ended heading or an unambiguous draft Go
-live control confirms completion; disappearance alone never does. Failure stays visible with
-Retry/Open actions. Confirmation invalidates the old key and reloads the signed-in home page
-for fresh setup next time. No share/delete controls are clicked. An unavailable or OS-suspended
-page may require manual ending. Runtime end-to-end evidence is recorded in the spike log.
-
-Web session data can be cleared locally; connection changes and clearing are disabled while
-forwarding to Instagram. Explicit manual profiles retain manual publishing as a fallback.
-
-When the retained Producer connection is missing, Go live prepares a fresh Instagram connection
-before forwarding, then resumes the explicit request after capture/save. Closing the setup editor
-cancels that request. An explicitly saved manual fallback remains usable for this app session.
-
-Manual Paste fields and the external desktop-browser guide remain a fallback. Clipboard access
-is explicit and foreground-only. The external browser picker has vendor-visibility fallbacks.
-
-This integration depends on Instagram's current web UI, account eligibility and embedded-login
-behavior. Device build/install evidence and DOM fixture tests do not prove a real live broadcast.
-See [the Turkish setup and test record](INSTAGRAM_MOBILE_SPIKE.md) for the current test status.
+Android may pause the WebView's JavaScript while the app is in the background; heartbeat and
+start/end then wait. Long broadcasts in the background or with the screen locked are untested.
+Manual Paste fields and the external desktop-browser guide remain a fallback.
+See [the Turkish setup and test record](INSTAGRAM_MOBILE_SPIKE.md) for endpoints and test status.
 
 ## User interface
 
 The app is one dark screen, laid out like a camera app, from the first launch to the end of a
 broadcast. Until the drone's picture arrives, a small card sits where the picture will be: "Connect
-the drone" with the RTMP address to type into DJI Fly on the RC 2 (on one line, with a copy
-button), the DJI Fly menu path, the usual reasons it does not connect folded under "Not
+the drone" with the RTMP address to type into DJI Fly, on the remote controller or the phone attached to it
+(on one line, with a copy button), the DJI Fly menu path, the usual reasons it does not connect folded under "Not
 connecting?", and "No drone? Try a test video". When the receiver is off, the phone is not on
 Wi-Fi or the test video is starting, the card says so instead. Once the picture comes, it takes the
 card's place; everything around it stays where it was. A three-page guide opens on first launch and
@@ -505,16 +470,9 @@ release-owner step.
 
 ## Instagram publication versus forwarding
 
-RTMP outbound bytes confirm delivery, not publication. The retained Producer is checked read-only
-while its profile is active, even after the explicit 90-second automatic Start expires or a user
-presses Go live manually. Only a unique enabled/uncovered End-live control with no active Go-live
-control confirms publication. Missing, blocked, replaced, failed or timed-out observations clear
-confirmation. Observation never arms a new Start or retries an already claimed click.
-
-Readonly, explicitly labelled Producer stream-key password fields are excluded from the login
-password guard; their values are never read by the start/end helpers. Unknown/editable password
-fields and login/2FA/current-password inputs remain blocked. A renderer commit also verifies the
-expected page URL and its deadline before clicking once.
+RTMP outbound bytes confirm delivery, not publication. Instagram counts as live only after its
+`/start/` answer names a live media, and stays live while the heartbeat reports
+`broadcast_status: active` with forwarding output; `stopped` or `hard_stop` clears it.
 
 For a single Instagram destination, the top badge and Android notification switch from Forwarding to Live only when that
 same profile has both current platform confirmation and a nonempty forwarding output. Its timer

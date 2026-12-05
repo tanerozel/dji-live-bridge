@@ -99,7 +99,7 @@
     <string name="notification_live_waiting" tools:ignore="UnusedResources">Siaran aktif · menunggu drone</string>
     <string name="notification_test_video">Menerima video uji</string>
     <string name="notification_drone">Menerima gambar drone</string>
-    <string name="notification_connected">Remote terhubung</string>
+    <string name="notification_connected">DJI Fly terhubung</string>
     <string name="notification_waiting">Menunggu drone</string>
     <string name="end_broadcast">Akhiri siaran</string>
     <string name="close">Tutup</string>
@@ -139,7 +139,7 @@
     <string name="guide_start">Mulai</string>
     <string name="guide_page">Halaman %1$d dari %2$d</string>
     <string name="guide_flow_title">Dari drone Anda ke siaran langsung</string>
-    <string name="guide_flow_body">DJI Fly di remote mengirim gambar ke ponsel ini, lalu ponsel meneruskannya ke platform yang Anda pilih.</string>
+    <string name="guide_flow_body">DJI Fly di remote atau di ponsel yang terpasang padanya mengirim gambar ke ponsel ini, lalu ponsel ini meneruskannya ke platform yang Anda pilih.</string>
     <string name="guide_connect_title">Pertama, hubungkan drone</string>
     <string name="guide_connect_body">Ketik alamat di layar ke kolom RTMP di DJI Fly. Gambar drone langsung tampil di ponsel; Anda belum siaran di mana pun.</string>
     <string name="guide_live_title">Lalu mulai siaran</string>
@@ -150,14 +150,14 @@
     <string name="pick_platforms_hint">Ketuk satu atau beberapa platform; siaran dikirim ke semuanya sekaligus. Alamat server sudah siap, Anda cukup memasukkan stream key.</string>
     <string name="connect_drone">Hubungkan drone</string>
     <string name="preview_badge">Pratinjau</string>
-    <string name="preview_connected">Remote terhubung; gambar segera masuk.</string>
+    <string name="preview_connected">DJI Fly terhubung; gambar segera masuk.</string>
     <string name="stop_test_video">Hentikan video uji</string>
     <string name="receiver_starting">Menyiapkan penerima…</string>
     <string name="receiver_off">Penerima nonaktif; DJI Fly tidak dapat terhubung ke ponsel ini.</string>
     <string name="retry">Coba lagi</string>
     <string name="open_receiver">Aktifkan penerima</string>
     <string name="test_video_opening">Membuka video uji…</string>
-    <string name="dji_fly_instructions">Masukkan ini sebagai alamat RTMP di DJI Fly lalu mulai siaran. Gambar tampil di sini dan baru dikirim ke platform saat Anda memulai.</string>
+    <string name="dji_fly_instructions">Buka DJI Fly di remote atau di ponsel yang terpasang padanya, masukkan ini sebagai alamat RTMP, lalu mulai siaran. Gambar tampil di sini dan baru dikirim ke platform saat Anda memulai.</string>
     <string name="dji_fly_path">DJI Fly → GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP</string>
     <string name="try_test_video">Tidak ada drone? Coba video uji</string>
     <string name="edit">Ubah</string>
@@ -182,7 +182,7 @@
         <item quantity="other">%d platform</item>
     </plurals>
     <string name="hero_drone_lost">Drone terputus</string>
-    <string name="hero_drone_lost_subtitle">Siaran tetap aktif dan berlanjut dari titik terakhir saat remote terhubung kembali.</string>
+    <string name="hero_drone_lost_subtitle">Siaran tetap aktif dan berlanjut dari titik terakhir saat DJI Fly terhubung kembali.</string>
     <string name="hero_receiver_stopped">Penerima berhenti</string>
     <string name="stream_time">Durasi siaran %1$s</string>
     <string name="not_connecting">Tidak bisa terhubung?</string>
@@ -227,7 +227,7 @@
     <string name="detail_packets">Paket video / audio</string>
     <string name="detail_stalls">Gambar macet</string>
     <string name="detail_stalls_value">%1$d (terlama %2$s dtk)</string>
-    <string name="detail_source_reconnects">Koneksi ulang remote</string>
+    <string name="detail_source_reconnects">Koneksi ulang DJI Fly</string>
     <string name="detail_phone_wifi">Wi-Fi ponsel</string>
     <string name="detail_phone_wifi_hotspot">Hotspot ponsel ini</string>
     <string name="detail_rejected">Siaran masuk ditolak</string>
@@ -345,6 +345,10 @@
     <string name="instagram_connect">Hubungkan Instagram</string>
     <string name="instagram_manual">Masukkan manual</string>
     <string name="instagram_clear_session">Hapus sesi</string>
+    <string name="instagram_sign_out">Keluar dari Instagram</string>
+    <string name="instagram_signed_out">Sudah keluar dari Instagram. Hubungkan Instagram lagi untuk memakai akun lain.</string>
+    <string name="instagram_account_ready">Terhubung. Saat siaran langsung dimulai, aplikasi menyiapkan siaran Instagram di akun ini secara otomatis.</string>
+    <string name="instagram_change_account">Pakai akun Instagram lain</string>
     <string name="instagram_open_producer">Buka jendela Instagram</string>
     <string name="instagram_connected">Koneksi Instagram disimpan.</string>
     <string name="instagram_error_edit_live">Akhiri siaran Instagram sebelum mengubah koneksi.</string>

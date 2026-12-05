@@ -32,7 +32,7 @@
 "detail_reconnects" = "दोबारा जुड़ने के प्रयास";
 "detail_rejected" = "अस्वीकृत पब्लिश प्रयास";
 "detail_source" = "स्रोत";
-"detail_source_reconnects" = "रिमोट का दोबारा जुड़ना";
+"detail_source_reconnects" = "DJI Fly का दोबारा जुड़ना";
 "detail_source_waiting" = "कनेक्शन की प्रतीक्षा";
 "detail_stalls" = "तस्वीर का अटकना";
 "detail_stalls_value" = "%1$ld (अधिकतम %2$@ से॰)";
@@ -43,7 +43,7 @@
 "device_waiting" = "प्रतीक्षा में";
 "discard_message" = "डाली गई जानकारी हटा दें?";
 "discard_title" = "सहेजा नहीं गया";
-"dji_fly_instructions" = "इसे DJI Fly में RTMP पते के तौर पर डालें और स्ट्रीम शुरू करें। तस्वीर यहाँ दिखेगी; प्लेटफ़ॉर्मों पर यह तभी जाएगी जब आप लाइव जाएँगे।";
+"dji_fly_instructions" = "रिमोट पर या उससे जुड़े फ़ोन पर DJI Fly खोलें, इसे RTMP पते के तौर पर डालें और स्ट्रीम शुरू करें। तस्वीर यहाँ दिखेगी; प्लेटफ़ॉर्मों पर यह तभी जाएगी जब आप लाइव जाएँगे।";
 "dji_fly_path" = "DJI Fly → GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP";
 "drone_picture" = "ड्रोन की तस्वीर";
 "edit" = "बदलें";
@@ -107,7 +107,7 @@
 "go_live_needs_picture" = "ड्रोन की तस्वीर आने पर आप लाइव जा सकते हैं";
 "guide_connect_body" = "स्क्रीन पर दिखा पता DJI Fly के RTMP खाने में लिखें। ड्रोन की तस्वीर तुरंत फ़ोन पर दिखने लगेगी; आप अभी कहीं भी लाइव नहीं हैं।";
 "guide_connect_title" = "पहले ड्रोन जोड़ें";
-"guide_flow_body" = "रिमोट पर चल रहा DJI Fly तस्वीर इस फ़ोन पर भेजता है, और फ़ोन उसे आपके चुने हुए प्लेटफ़ॉर्मों तक पहुँचाता है।";
+"guide_flow_body" = "रिमोट पर या उससे जुड़े फ़ोन पर चल रहा DJI Fly तस्वीर इस फ़ोन पर भेजता है, और यह फ़ोन उसे आपके चुने हुए प्लेटफ़ॉर्मों तक पहुँचाता है।";
 "guide_flow_title" = "आपके ड्रोन से लाइव स्ट्रीम तक";
 "guide_live_body" = "एक या ज़्यादा प्लेटफ़ॉर्म चुनें, स्ट्रीम की चिपकाएँ और “लाइव जाएँ” दबाएँ। सर्वर पते पहले से तैयार हैं।";
 "guide_live_title" = "फिर लाइव जाएँ";
@@ -116,16 +116,18 @@
 "guide_skip" = "छोड़ें";
 "guide_start" = "शुरू करें";
 "hero_drone_lost" = "ड्रोन का कनेक्शन टूट गया";
-"hero_drone_lost_subtitle" = "प्रसारण चालू रखा गया है; रिमोट के दोबारा जुड़ते ही यह वहीं से आगे चलेगा।";
+"hero_drone_lost_subtitle" = "प्रसारण चालू रखा गया है; DJI Fly के दोबारा जुड़ते ही यह वहीं से आगे चलेगा।";
 "hero_receiver_stopped" = "रिसीवर रुक गया";
 "how_it_works" = "यह कैसे काम करता है";
 "how_to_use" = "इस्तेमाल कैसे करें";
+"instagram_account_ready" = "कनेक्ट है। लाइव होने पर ऐप इस खाते पर Instagram प्रसारण खुद तैयार करता है।";
 "instagram_audience" = "Instagram दर्शक";
 "instagram_audience_practice" = "अभ्यास";
 "instagram_audience_practice_hint" = "सिर्फ़ आप देख सकते हैं। टेस्ट लाइव के लिए अच्छा है।";
 "instagram_audience_public" = "सार्वजनिक";
 "instagram_audience_public_hint" = "आपके फ़ॉलोअर देख सकते हैं।";
 "instagram_automatic_setup" = "कनेक्शन अपने आप तैयार होता है।";
+"instagram_change_account" = "दूसरा Instagram खाता इस्तेमाल करें";
 "instagram_clear_session" = "सत्र साफ़ करें";
 "instagram_connect" = "Instagram कनेक्ट करें";
 "instagram_connected" = "Instagram कनेक्शन सहेजा गया।";
@@ -149,6 +151,8 @@
 "instagram_publish_starting" = "Instagram प्रसारण शुरू हो रहा है…";
 "instagram_setup_unavailable" = "Instagram की तैयारी पूरी नहीं हुई। फिर प्रयास करें या तैयारी पूरी करने के लिए Instagram खोलें।";
 "instagram_show_live_control" = "Instagram का लाइव बटन दिखाएँ";
+"instagram_sign_out" = "Instagram से लॉग आउट करें";
+"instagram_signed_out" = "Instagram से लॉग आउट हो गया। दूसरा खाता इस्तेमाल करने के लिए Instagram फिर से कनेक्ट करें।";
 "instagram_step_prepare" = "हर ब्रॉडकास्ट के लिए ऐप स्ट्रीम की खुद तैयार करता है; कुछ भी कॉपी नहीं करना है।";
 "instagram_step_signin" = "ऐप के अंदर की विंडो में Instagram में एक बार लॉग इन करें।";
 "instagram_waiting_video" = "Instagram वीडियो की प्रतीक्षा कर रहा है…";
@@ -203,7 +207,7 @@
 "not_connecting_exact_address" = "पता हूबहू लिखें; इसके अंत में :1935/drone होना चाहिए।";
 "not_connecting_guest_vpn" = "गेस्ट नेटवर्क और फ़ोन पर चल रहा VPN डिवाइसों को एक-दूसरे को देखने से रोक सकते हैं।";
 "not_connecting_same_network" = "रिमोट और फ़ोन एक ही Wi-Fi पर होने चाहिए, या रिमोट इस फ़ोन के हॉटस्पॉट से जुड़ा होना चाहिए।";
-"notification_connected" = "रिमोट जुड़ गया";
+"notification_connected" = "DJI Fly जुड़ गया";
 "notification_connecting" = "प्लेटफ़ॉर्म से जुड़ रहा है";
 "notification_drone" = "ड्रोन की तस्वीर आ रही है";
 "notification_holding" = "ड्रोन का कनेक्शन टूटा · प्रसारण चालू है";
@@ -257,7 +261,7 @@
 "platforms" = "प्लेटफ़ॉर्म";
 "platforms_active" = "%1$ld/%2$ld चालू";
 "preview_badge" = "प्रीव्यू";
-"preview_connected" = "रिमोट जुड़ गया; तस्वीर बस आने वाली है।";
+"preview_connected" = "DJI Fly जुड़ गया; तस्वीर बस आने वाली है।";
 "preview_unsupported" = "प्रीव्यू यह वीडियो फ़ॉर्मैट नहीं दिखा सकता";
 "preview_waiting" = "तस्वीर की प्रतीक्षा…";
 "privacy_policy" = "गोपनीयता नीति";
@@ -413,10 +417,10 @@
 "youtube_error_title" = "< या > के बिना अधिकतम 100 अक्षरों का शीर्षक दर्ज करें।";
 "youtube_kids" = "बच्चों के लिए है";
 "youtube_latency" = "स्ट्रीम लेटेंसी";
-"youtube_latency_normal" = "सामान्य";
-"youtube_latency_normal_hint" = "सबसे सहज प्लेबैक; दर्शक लाइव से सबसे ज़्यादा पीछे रहते हैं।";
 "youtube_latency_low" = "कम";
 "youtube_latency_low_hint" = "दर्शक लाइव के ज़्यादा क़रीब देखते हैं।";
+"youtube_latency_normal" = "सामान्य";
+"youtube_latency_normal_hint" = "सबसे सहज प्लेबैक; दर्शक लाइव से सबसे ज़्यादा पीछे रहते हैं।";
 "youtube_latency_ultra_low" = "बहुत कम";
 "youtube_latency_ultra_low_hint" = "लाइव के सबसे क़रीब। 1080p तक; धीमे कनेक्शन वाले दर्शकों को बफ़रिंग दिख सकती है।";
 "youtube_manual" = "स्ट्रीम कुंजी खुद दर्ज करें";

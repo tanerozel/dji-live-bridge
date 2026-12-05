@@ -10,7 +10,8 @@
         'iframe[src*="captcha" i], iframe[title*="captcha" i], ' +
         'a[href^="/accounts/login"], a[href^="https://www.instagram.com/accounts/login"], a[href^="/accounts/emailsignup"]')) return 'auth';
   const visible = node => node.getClientRects().length > 0 && getComputedStyle(node).display !== 'none' && getComputedStyle(node).visibility !== 'hidden';
-  const label = node => String(node.getAttribute('aria-label') || node.textContent || '').trim().replace(/\s+/g, ' ');
+  // Lower case without the dot İ leaves behind: /i/i never matches a Turkish dotted capital.
+  const label = node => String(node.getAttribute('aria-label') || node.textContent || '').trim().replace(/\s+/g, ' ').toLowerCase().replace(/\u0307/g, '');
   const liveHeading = /^(live video|canlı video|video en vivo|vídeo en directo|vidéo en direct|live-video|video in diretta|vídeo ao vivo|прямой эфир|فيديو مباشر|लाइव वीडियो|video siaran langsung|ライブ動画|라이브 방송|直播视频|直播影片)$/i;
   const dialogs = Array.from(document.querySelectorAll('[role="dialog"]')).filter(node => visible(node) &&
     Array.from(node.querySelectorAll('[role="heading"], h1, h2, h3')).some(heading => liveHeading.test(label(heading))));

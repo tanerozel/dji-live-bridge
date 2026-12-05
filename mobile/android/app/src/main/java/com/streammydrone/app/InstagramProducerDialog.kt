@@ -1,7 +1,9 @@
 package com.streammydrone.app
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -19,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -30,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.key
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,7 +64,6 @@ internal fun InstagramProducerDialog(
     onDismiss: () -> Unit,
 ) {
     if (!session.visible) return
-    var controlMissing by remember { mutableStateOf(false) }
     var options by remember { mutableStateOf(false) }
     Dialog(
         onDismissRequest = onDismiss,
@@ -93,10 +96,6 @@ internal fun InstagramProducerDialog(
                     Box {
                         IconButton(onClick = { options = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.more)) }
                         DropdownMenu(expanded = options, onDismissRequest = { options = false }) {
-                            if (live) DropdownMenuItem(
-                                text = { Text(stringResource(R.string.instagram_show_live_control)) },
-                                onClick = { options = false; session.showLiveControl { controlMissing = !it } },
-                            )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.instagram_open_browser)) },
                                 onClick = { options = false; session.hide(); onExternalBrowser() },
@@ -126,14 +125,6 @@ internal fun InstagramProducerDialog(
                             onRetry = session::retryOpenProducer,
                         )
                     }
-                    if (live && controlMissing) {
-                        ProducerNotice(
-                            text = stringResource(R.string.instagram_control_missing),
-                            color = BridgeTheme.colors.warningText,
-                            background = BridgeTheme.colors.warningSoft,
-                            onRetry = null,
-                        )
-                    }
                     if (session.pageError) {
                         ProducerNotice(
                             text = stringResource(R.string.instagram_error_page),
@@ -144,18 +135,15 @@ internal fun InstagramProducerDialog(
                     }
                 }
                 if (session.loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = BridgeTheme.colors.accent)
-                AndroidView(
-                    factory = { session.view(it) },
-                    onRelease = { session.detach() },
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                )
+                // After a sign-out the old page is gone: a new generation builds a new one.
+                key(session.pageGeneration) {
+                    AndroidView(
+                        factory = { session.view(it) },
+                        onRelease = { session.detach() },
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                    )
+                }
 
-            }
-        }
-        LaunchedEffect(session, live, session.loading) {
-            if (live && !session.loading) {
-                delay(2_000)
-                session.showLiveControl { controlMissing = !it }
             }
         }
     }
@@ -186,11 +174,13 @@ private fun ProducerNotice(text: String, color: Color, background: Color, onRetr
 @Composable
 internal fun InstagramProducerBackground(session: InstagramProducerSession) {
     if (session.visible || (!session.hasPage && !session.preparing)) return
-    AndroidView(
-        factory = { session.view(it, interactive = false) },
-        onRelease = { session.detach() },
-        modifier = Modifier.fillMaxSize(),
-    )
+    key(session.pageGeneration) {
+        AndroidView(
+            factory = { session.view(it, interactive = false) },
+            onRelease = { session.detach() },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }
 
 /** One setup loop survives moving the retained page between the hidden host and login dialog. */
@@ -202,19 +192,20 @@ internal fun InstagramProducerAutomation(
     val capture by androidx.compose.runtime.rememberUpdatedState(onCaptured)
     LaunchedEffect(session, session.preparing) {
         while (session.preparing) {
-            session.fillTitle()
-            session.advanceSetup()
-            session.capture(capture)
-            session.openProducer()
+            session.advanceSetup(capture)
             delay(1_000)
         }
     }
 }
 
-/** While the app gets Instagram ready by itself; Instagram's own window opens only if it needs the user. */
+/**
+ * While the app gets Instagram ready by itself. Instagram's window opens by itself only when it
+ * needs the user to sign in; a setup problem shows here, with Instagram's page as a last resort.
+ */
 @Composable
-internal fun InstagramPreparingDialog(session: InstagramProducerSession, onCancel: () -> Unit) {
+internal fun InstagramPreparingDialog(session: InstagramProducerSession, onShowPage: () -> Unit, onCancel: () -> Unit) {
     if (!session.preparing || session.visible) return
+    val problem = session.setupProblem
     LiveDialog(onDismiss = onCancel) {
         Column(
             modifier = Modifier
@@ -224,30 +215,60 @@ internal fun InstagramPreparingDialog(session: InstagramProducerSession, onCance
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(84.dp),
-                    color = GoLiveStart,
-                    trackColor = Color.White.copy(alpha = 0.08f),
-                    strokeWidth = 3.dp,
-                )
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(84.dp)) {
+                if (problem == null) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(84.dp),
+                        color = GoLiveStart,
+                        trackColor = Color.White.copy(alpha = 0.08f),
+                        strokeWidth = 3.dp,
+                    )
+                }
                 PlatformTile(kind = DestinationKind.INSTAGRAM, size = 56.dp)
+                if (problem != null) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.align(Alignment.BottomEnd).size(32.dp).background(SheetColor, CircleShape),
+                    ) {
+                        Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = WarningColor, modifier = Modifier.size(20.dp))
+                    }
+                }
             }
             Spacer(Modifier.height(4.dp))
-            Text(
-                text = stringResource(R.string.instagram_preparing),
-                style = MaterialTheme.typography.titleLarge,
-                color = Color.White,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = stringResource(R.string.instagram_preparing_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.7f),
-                textAlign = TextAlign.Center,
-            )
+            if (problem != null) {
+                Text(
+                    text = stringResource(problem),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color.White,
+                    textAlign = TextAlign.Center,
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.instagram_preparing),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Color.White,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = stringResource(R.string.instagram_preparing_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.7f),
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
-        Box(modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
+        Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
+            if (problem != null) {
+                if (!session.titleTooLong) {
+                    LiveButton(
+                        text = stringResource(R.string.retry),
+                        icon = Icons.Rounded.Refresh,
+                        onClick = { if (session.pageError) session.reload() else session.retryOpenProducer() },
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    )
+                }
+                LiveTextButton(text = stringResource(R.string.instagram_open_producer), onClick = onShowPage, color = Color.White)
+            }
             LiveTextButton(text = stringResource(R.string.cancel), onClick = onCancel)
         }
     }
