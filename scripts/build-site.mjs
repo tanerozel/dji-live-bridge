@@ -152,6 +152,7 @@ const APP_SHARE_SIZE = [1024, 500];
 // at the top, the next four the gallery further down.
 const DEFAULT_SHOTS = ["live", "connect", "preview", "multistream", "mic"];
 const POST_SHOTS = {
+  "phone-live-stream": ["live", "youtube", "instagram", "multistream", "mic"],
   youtube: ["youtube", "live", "multistream", "connect", "reconnect"],
   instagram: ["instagram", "live", "multistream", "connect", "preview"],
   "instagram-rtmps": ["instagram", "live", "connect", "multistream", "reconnect"],

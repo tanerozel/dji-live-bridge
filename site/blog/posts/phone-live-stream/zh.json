@@ -1,0 +1,200 @@
+{
+  "slug": "how-to-live-stream-a-drone-from-your-phone",
+  "platform": "用手机直播",
+  "title": "只用手机给无人机直播的方法（2027 年版，无需电脑）",
+  "description": "2027 年不用电脑、只用手机直播大疆无人机：热点设置、DJI Fly RTMP、登录 YouTube、Instagram 和 Facebook、多平台同时推流。",
+  "h1": "怎样用手机直播无人机？（2027 年指南，无需电脑）",
+  "lead": "可以，一部手机就够。把遥控器连上手机热点，在 DJI Fly 的 <strong>RTMP</strong> 页面输入 <strong>Stream My Drone</strong> 显示的地址，无人机画面就会出现在手机上。只需登录一次 <strong>YouTube、Instagram 和 Facebook</strong>，不用复制推流密钥，就能在一个平台或多个平台同时开播。",
+  "published": "2027-01-01",
+  "updated": "2027-01-01",
+  "summary": [
+    "无需电脑、NGINX 或 OBS：手机接收 DJI Fly 的 RTMP 推流，再通过 4G、5G 或 Wi-Fi 发送到各平台。",
+    "使用 DJI RC 2 这类带屏遥控器时，一部手机就够；使用 RC-N1、RC-N2 或 RC-N3 时，DJI Fly 运行在你的手机上，所以由第二部手机接收。",
+    "YouTube、Instagram 和 Facebook 通过登录连接：App 每次都会用你的标题和观众范围自动创建直播，无需复制密钥。",
+    "TikTok、Twitch、Kick 和自定义 RTMP 服务器使用推流地址和密钥，所有平台都可以同时直播。",
+    "手机麦克风、开播前预览、自动重连和 Wi-Fi 提示，都是为户外直播准备的。"
+  ],
+  "sections": [
+    {
+      "id": "steps",
+      "h2": "6 步用手机直播无人机",
+      "howto": true,
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "在手机上安装 Stream My Drone",
+              "d": "从 Google Play（Android 9 及以上）或 App Store（iPhone）下载。它是接收端：DJI Fly 把无人机画面发给它，它再把画面转发到各平台。"
+            },
+            {
+              "t": "让遥控器连接手机热点",
+              "d": "打开手机热点（如可选，用 5 GHz），在遥控器的 Wi-Fi 设置中连接。手机随后通过 4G 或 5G 上传。在家时两者连同一个 Wi-Fi 也可以，访客 Wi-Fi 通常不行。"
+            },
+            {
+              "t": "在 DJI Fly 中输入地址",
+              "d": "在 DJI Fly 中打开 GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP，输入 App 显示的地址，例如 <code>rtmp://172.20.10.1:1935/drone</code>。点 Start Livestream：画面出现在手机上，但此时还没有在任何地方直播。"
+            },
+            {
+              "t": "一次性连接各平台",
+              "d": "用 Google 登录 YouTube，在 App 内登录 Instagram，用 Facebook 登录 Facebook。TikTok、Twitch、Kick 或自定义服务器只需粘贴一次推流地址和密钥，它们会加密保存在手机上。"
+            },
+            {
+              "t": "选择平台、标题和观众",
+              "d": "打开想要的每个平台，输入标题并选择谁能观看：Instagram 选练习或公开，Facebook 选仅自己、好友或公开，YouTube 用你设置的公开范围。"
+            },
+            {
+              "t": "点“开始直播”",
+              "d": "每个平台在连接时显示各自的状态。想边飞边解说，就打开手机麦克风。可以结束一个平台或全部平台，无人机保持连接。"
+            }
+          ]
+        },
+        {
+          "video": "1 分钟设置演示：DJI RC 2、DJI Fly 的 RTMP 页面和手机上的 Stream My Drone。"
+        },
+        {
+          "note": "不同版本 DJI Fly 的菜单名称略有差别。带截图的完整步骤见 <a href=\"../dji-fly-rtmp-live-streaming-setup/\">DJI Fly RTMP 设置教程</a>。"
+        }
+      ]
+    },
+    {
+      "id": "phones",
+      "h2": "一部手机还是两部？取决于遥控器",
+      "blocks": [
+        {
+          "p": "负责接收的手机不能是运行 DJI Fly 的那部。带屏遥控器上 DJI Fly 运行在遥控器本身，所以你唯一的手机可以专门接收和上传。手机遥控器上 DJI Fly 占用你的手机，所以由第二部手机接收。"
+        },
+        {
+          "table": {
+            "head": ["遥控器", "DJI Fly 运行在", "需要几部手机"],
+            "rows": [
+              ["DJI RC 2、RC Pro、RC Pro 2", "遥控器自带屏幕", "一部：遥控器连接它的热点"],
+              ["RC-N1、RC-N2、RC-N3", "你的手机", "两部：一部运行 DJI Fly，另一部运行 Stream My Drone"],
+              ["DJI Goggles 3（Avata 2、Neo）", "与眼镜连接的手机", "两部：一部运行 DJI Fly，另一部运行 Stream My Drone"]
+            ]
+          }
+        },
+        {
+          "note": "第一代 DJI RC（不带 2）的 DJI Fly 中没有 RTMP 选项。完整机型列表见 <a href=\"../which-dji-drones-can-live-stream/\">哪些大疆无人机可以直播</a>。"
+        }
+      ]
+    },
+    {
+      "id": "accounts",
+      "h2": "YouTube、Instagram 和 Facebook 登录即可，无需推流密钥",
+      "blocks": [
+        {
+          "p": "每次直播前复制新的推流密钥，是用手机开播最费时的一步。三个最大的平台只需登录一次，之后每次点“开始直播”，其余的都由 App 完成。"
+        },
+        {
+          "table": {
+            "head": ["平台", "连接方式", "App 帮你做什么"],
+            "rows": [
+              ["YouTube", "Google 登录", "用你的标题、公开范围、延迟（正常、低延迟或超低延迟）和“面向儿童”设置创建直播"],
+              ["Instagram", "在 App 内登录 Instagram", "在你的账号上准备 Instagram 直播，可选练习（仅自己）或公开，开播并在你结束时关闭"],
+              ["Facebook", "用 Facebook 登录", "在你的个人主页或你管理的公共主页创建直播视频，可选仅自己、好友或公开"],
+              ["TikTok", "LIVE Center 中的服务器地址和推流密钥", "TikTok 只给它批准的账号发放密钥；<a href=\"../how-to-go-live-on-tiktok-with-a-dji-drone/\">TikTok 教程</a>"],
+              ["Twitch、Kick、自定义 RTMP", "服务器地址和推流密钥，只需一次", "把密钥加密保存在手机上并重复使用"]
+            ]
+          }
+        },
+        {
+          "note": "Facebook 自己的规定：个人主页需注册满 60 天，公共主页或专业模式主页需至少 100 位粉丝才能直播。Facebook 登录在 App 1.3 版中推出，如果看不到，请先更新 App。"
+        }
+      ]
+    },
+    {
+      "id": "multistream",
+      "h2": "一部手机同时推流多个平台",
+      "blocks": [
+        {
+          "p": "想开多少个平台卡片都可以，同一次飞行会一起开播。每个平台独立连接、重连和结束，一个平台出问题不会影响其他平台。每个平台都要占用一份上传带宽，按每个平台约 6 Mbps 计算。步骤见 <a href=\"../stream-a-dji-drone-to-multiple-platforms-at-once/\">多平台推流教程</a>。"
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "h2": "为户外直播而设计",
+      "blocks": [
+        {
+          "list": [
+            "<strong>先预览：</strong>DJI Fly 一连接，无人机画面就出现在手机上；点“开始直播”之前不会公开任何内容。",
+            "<strong>手机麦克风：</strong>点一下，你的声音就会替换无人机的静音音轨，边飞边和观众说话。",
+            "<strong>DJI RC 2 麦克风提示：</strong>DJI Fly 1.16 及以上版本在直播前要求有麦克风；Android 版 App 可以充当蓝牙麦克风，让提示消失。<a href=\"../dji-rc-2-livestream-no-microphone-fix/\">RC 2 麦克风解决方法</a>",
+            "<strong>断线不慌：</strong>无人机信号中断时直播保持开启，DJI Fly 重新连接后接着播；短暂的 Wi-Fi 停顿会被平滑处理，各平台会自动重连。",
+            "<strong>Wi-Fi 提示：</strong>手机 Wi-Fi 信号弱，或在 2.4 GHz 和 5 GHz 之间来回切换时，App 会提醒你，这是画面卡住最常见的原因。",
+            "<strong>熄屏直播：</strong>Android 上可以锁屏，直播继续；iPhone 上请保持 App 打开，否则画面会转为画中画并继续直播。",
+            "<strong>加密且私密：</strong>发给 Instagram 和 Facebook 的是经过证书验证的 RTMPS，画面直接从你的手机发往各平台，不经过我们的服务器。",
+            "<strong>没有无人机？用测试视频：</strong>正式飞行前，在家用手机里的视频把整个流程试一遍。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "h2": "流量、画质和电量",
+      "blocks": [
+        {
+          "table": {
+            "head": ["项目", "预期"],
+            "rows": [
+              ["上传", "每个平台稳定约 6 Mbps；信号好的 4G 或 5G 热点足够推一两个平台"],
+              ["流量", "取决于 DJI Fly 的码率，每个平台每小时约 1–2.5 GB"],
+              ["画质", "DJI RC 2 为 720p；RC-N2 或 RC-N3 配 Android 手机最高 1080p。手机原样转发，不重新编码"],
+              ["方向", "按 DJI Fly 发送的方向，通常是横屏；需要 1080×1920 竖屏画面时用电脑版 App"],
+              ["电量", "App 不重新编码，本身很省电，但同时开热点的手机耗电更快；直播超过半小时请带充电宝"]
+            ]
+          }
+        },
+        {
+          "p": "无人机存储卡里录下的视频保持原画质，飞完后可以上传更清晰的回放。关于画质限制详见 <a href=\"../dji-drone-live-stream-720p-quality/\">为什么无人机直播常常是 720p</a>。"
+        }
+      ]
+    },
+    {
+      "id": "computer",
+      "h2": "什么时候电脑仍是更好的选择",
+      "blocks": [
+        {
+          "list": [
+            "你想给 TikTok 或 Instagram 推<strong>竖屏 9:16</strong> 画面，而不是 DJI Fly 的横屏画面。",
+            "你没有 TikTok 推流密钥，要把无人机作为虚拟摄像头，通过 <strong>TikTok LIVE Studio</strong> 直播。",
+            "你需要<strong>录制</strong>、大屏预览、OBS 场景，或在本机用 AI 数动物。"
+          ]
+        },
+        {
+          "p": "其他情况下，手机方案更轻便。完整对比见 <a href=\"../drone-live-streaming-phone-or-computer/\">手机还是电脑</a>。"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "只用手机能直播无人机吗？",
+      "a": "能。使用 DJI RC 2 或其他带屏遥控器时，在手机上打开 Stream My Drone，让遥控器连接手机热点；手机通过 4G 或 5G 上传，不需要电脑。"
+    },
+    {
+      "q": "需要两部手机吗？",
+      "a": "只有用手机遥控器（RC-N1、RC-N2、RC-N3）或 DJI Goggles 3 时才需要，因为 DJI Fly 已经运行在你的手机上。这时由第二部手机（旧手机也行）接收并直播。"
+    },
+    {
+      "q": "在 YouTube、Instagram 或 Facebook 直播需要推流密钥吗？",
+      "a": "不需要。用登录方式连接各账号后，每次开播 App 都会自动创建直播。TikTok、Twitch、Kick 和自定义服务器仍使用推流地址和密钥。"
+    },
+    {
+      "q": "能用手机同时把无人机直播到 Instagram 和 YouTube 吗？",
+      "a": "能。打开两个平台，点“开始直播”，每个平台都有自己的连接。每个平台准备约 6 Mbps 上传带宽。"
+    },
+    {
+      "q": "无人机直播要用多少手机流量？",
+      "a": "取决于 DJI Fly 的码率，每个平台每小时约 1–2.5 GB。两个平台用量翻倍，长时间直播前请确认你的流量套餐。"
+    },
+    {
+      "q": "用手机直播时可以说话吗？",
+      "a": "可以。打开“开始直播”旁边的手机麦克风，所有平台上的无人机声音都会换成你的声音。"
+    },
+    {
+      "q": "手机 App 是订阅制吗？",
+      "a": "不是。Android 和 iPhone 版 Stream My Drone 在 Google Play 或 App Store 一次性购买，没有订阅，也不需要在我们这里注册账号。"
+    }
+  ]
+}

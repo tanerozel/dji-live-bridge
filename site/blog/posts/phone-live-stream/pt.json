@@ -1,0 +1,200 @@
+{
+  "slug": "como-fazer-live-com-drone-pelo-celular",
+  "platform": "Live pelo celular",
+  "title": "Como fazer live com drone pelo celular (2027, sem computador)",
+  "description": "Faça live com um drone DJI só com o celular em 2027: roteador do celular, RTMP no DJI Fly, login no YouTube, Instagram e Facebook, várias plataformas ao mesmo tempo.",
+  "h1": "Como fazer live com drone pelo celular? (guia 2027, sem computador)",
+  "lead": "Sim, um celular basta. Conecte o controle ao roteador do celular, digite o endereço que o <strong>Stream My Drone</strong> mostra na tela <strong>RTMP</strong> do DJI Fly e a imagem do drone aparece no celular. Entre uma vez no <strong>YouTube, Instagram e Facebook</strong>, sem copiar chaves de transmissão, e faça live em uma plataforma ou em várias ao mesmo tempo.",
+  "published": "2027-01-01",
+  "updated": "2027-01-01",
+  "summary": [
+    "Sem computador, NGINX ou OBS: o celular recebe a transmissão RTMP do DJI Fly e envia para as plataformas por 4G, 5G ou Wi-Fi.",
+    "Com um controle com tela, como o DJI RC 2, um celular basta; com RC-N1, RC-N2 ou RC-N3, o DJI Fly roda no seu celular, então um segundo celular recebe.",
+    "YouTube, Instagram e Facebook se conectam com login: o app cria cada live com o seu título e público, e você nunca copia uma chave.",
+    "TikTok, Twitch, Kick e servidores RTMP próprios funcionam com URL e chave de transmissão, e todas as plataformas podem estar ao vivo juntas.",
+    "Microfone do celular, prévia antes de entrar ao vivo, reconexão automática e avisos de Wi-Fi feitos para transmitir em campo."
+  ],
+  "sections": [
+    {
+      "id": "steps",
+      "h2": "Live com drone pelo celular em 6 passos",
+      "howto": true,
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "Instale o Stream My Drone no celular",
+              "d": "Baixe no Google Play (Android 9 ou mais recente) ou na App Store (iPhone). Ele é o receptor: o DJI Fly envia a imagem do drone para ele, e ele repassa a imagem para as plataformas."
+            },
+            {
+              "t": "Conecte o controle ao roteador do celular",
+              "d": "Ative o roteador Wi-Fi (hotspot) do celular, em 5 GHz se houver, e entre nele pelas configurações de Wi-Fi do controle. O celular então envia por 4G ou 5G. Em casa, os dois na mesma rede Wi-Fi também funciona; Wi-Fi de convidados normalmente não."
+            },
+            {
+              "t": "Digite o endereço no DJI Fly",
+              "d": "No DJI Fly, abra GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP e digite o endereço que o app mostra, por exemplo <code>rtmp://172.20.10.1:1935/drone</code>. Toque em Start Livestream: a imagem aparece no celular, mas você ainda não está ao vivo em lugar nenhum."
+            },
+            {
+              "t": "Conecte suas plataformas uma vez",
+              "d": "Entre no YouTube com o Google, no Instagram dentro do app e no Facebook com o Facebook. Para TikTok, Twitch, Kick ou um servidor próprio, cole a URL e a chave uma vez; elas ficam guardadas com criptografia no celular."
+            },
+            {
+              "t": "Escolha plataformas, título e público",
+              "d": "Ative cada plataforma desejada, digite um título e escolha quem pode assistir: Prática ou Público no Instagram, Somente eu, Amigos ou Público no Facebook e a visibilidade definida para o YouTube."
+            },
+            {
+              "t": "Toque em Transmitir ao vivo",
+              "d": "Cada plataforma mostra seu próprio status enquanto conecta. Ative o microfone do celular se quiser falar sobre a imagem. Encerre uma plataforma ou todas; o drone continua conectado."
+            }
+          ]
+        },
+        {
+          "video": "A configuração em 1 minuto: um DJI RC 2, a tela RTMP do DJI Fly e o Stream My Drone em um celular."
+        },
+        {
+          "note": "Os nomes dos menus mudam um pouco entre versões do DJI Fly. O passo a passo completo com imagens está na <a href=\"../dji-fly-rtmp-configuracao-transmissao-ao-vivo/\">configuração RTMP do DJI Fly</a>."
+        }
+      ]
+    },
+    {
+      "id": "phones",
+      "h2": "Um celular ou dois? Depende do controle",
+      "blocks": [
+        {
+          "p": "O celular que recebe não pode ser o que roda o DJI Fly. Com um controle com tela, o DJI Fly roda no próprio controle, então seu único celular fica livre para receber e enviar. Com um controle para celular, o DJI Fly usa o seu celular, então um segundo celular recebe."
+        },
+        {
+          "table": {
+            "head": ["Controle", "O DJI Fly roda em", "Celulares necessários"],
+            "rows": [
+              ["DJI RC 2, RC Pro, RC Pro 2", "Na tela do próprio controle", "Um: o controle entra no roteador dele"],
+              ["RC-N1, RC-N2, RC-N3", "No seu celular", "Dois: DJI Fly em um, Stream My Drone no outro"],
+              ["DJI Goggles 3 (Avata 2, Neo)", "Em um celular ligado aos óculos", "Dois: DJI Fly em um, Stream My Drone no outro"]
+            ]
+          }
+        },
+        {
+          "note": "O primeiro DJI RC (sem o 2) não tem a opção RTMP no DJI Fly. A lista completa de modelos está em <a href=\"../quais-drones-dji-fazem-transmissao-ao-vivo/\">quais drones DJI fazem transmissão ao vivo</a>."
+        }
+      ]
+    },
+    {
+      "id": "accounts",
+      "h2": "YouTube, Instagram e Facebook com login, sem chave de transmissão",
+      "blocks": [
+        {
+          "p": "Copiar uma chave nova antes de cada live é a parte mais lenta de transmitir pelo celular. Nas três maiores plataformas você entra uma vez e o app faz o resto sempre que você toca em Transmitir ao vivo."
+        },
+        {
+          "table": {
+            "head": ["Plataforma", "Como conecta", "O que o app faz por você"],
+            "rows": [
+              ["YouTube", "Login com o Google", "Cria a transmissão com seu título, visibilidade, latência (Normal, Baixa ou Ultrabaixa) e a opção “feito para crianças”"],
+              ["Instagram", "Login no Instagram dentro do app", "Prepara a live do Instagram na sua conta, como Prática (só você) ou Público, inicia e encerra quando você terminar"],
+              ["Facebook", "Entrar com o Facebook", "Cria o vídeo ao vivo no seu perfil ou em uma Página que você gerencia, para Somente eu, Amigos ou Público"],
+              ["TikTok", "URL do servidor e chave do LIVE Center", "O TikTok só dá chaves para contas que aprova; <a href=\"../como-fazer-live-no-tiktok-com-drone-dji/\">guia do TikTok</a>"],
+              ["Twitch, Kick, RTMP próprio", "URL do servidor e chave, uma vez", "Guarda a chave com criptografia no celular e reutiliza"]
+            ]
+          }
+        },
+        {
+          "note": "Regra do próprio Facebook: o perfil precisa ter pelo menos 60 dias, e uma Página ou perfil no modo profissional precisa de pelo menos 100 seguidores para fazer live. O login com Facebook chegou na versão 1.3 do app; atualize se não aparecer."
+        }
+      ]
+    },
+    {
+      "id": "multistream",
+      "h2": "Várias plataformas ao mesmo tempo com um celular",
+      "blocks": [
+        {
+          "p": "Ative quantos blocos de plataforma quiser e todos entram ao vivo juntos no mesmo voo. Cada um conecta, reconecta e encerra sozinho, então um problema em uma plataforma não para as outras. Cada plataforma precisa da sua parte do upload: conte cerca de 6 Mbps por plataforma. Os passos estão no <a href=\"../transmitir-drone-dji-em-varias-plataformas-ao-mesmo-tempo/\">guia de multistream</a>."
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "h2": "Feito para transmitir em campo",
+      "blocks": [
+        {
+          "list": [
+            "<strong>Prévia primeiro:</strong> a imagem do drone aparece no celular assim que o DJI Fly conecta; nada fica público até você tocar em Transmitir ao vivo.",
+            "<strong>Microfone do celular:</strong> com um toque sua voz substitui o áudio mudo do drone, e você fala com o público enquanto voa.",
+            "<strong>Aviso de microfone do DJI RC 2:</strong> o DJI Fly 1.16+ pede um microfone antes de transmitir; o app Android pode aparecer como microfone Bluetooth e o aviso some. <a href=\"../dji-rc-2-transmissao-ao-vivo-sem-microfone/\">Solução do microfone do RC 2</a>",
+            "<strong>Quedas tratadas:</strong> se o sinal do drone cair, a live continua aberta e volta quando o DJI Fly reconecta; pausas curtas do Wi-Fi são suavizadas e as plataformas reconectam sozinhas.",
+            "<strong>Avisos de Wi-Fi:</strong> o app avisa quando o Wi-Fi do celular está fraco ou fica trocando entre 2,4 e 5 GHz, a causa mais comum de imagem travada.",
+            "<strong>Tela desligada:</strong> no Android você pode bloquear o celular e a live continua; no iPhone, deixe o app aberto, ou a imagem vai para Picture in Picture e continua transmitindo.",
+            "<strong>Criptografado e privado:</strong> Instagram e Facebook recebem RTMPS com certificado verificado, e a imagem vai direto do celular para as plataformas, sem passar pelos nossos servidores.",
+            "<strong>Sem drone? Vídeo de teste:</strong> teste todo o fluxo em casa com um vídeo do celular antes do voo de verdade."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "h2": "Dados móveis, qualidade e bateria",
+      "blocks": [
+        {
+          "table": {
+            "head": ["Assunto", "O que esperar"],
+            "rows": [
+              ["Upload", "Cerca de 6 Mbps estáveis por plataforma; um roteador 4G ou 5G com bom sinal basta para uma ou duas"],
+              ["Consumo de dados", "Cerca de 1–2,5 GB por hora por plataforma, conforme a taxa de bits que o DJI Fly envia"],
+              ["Imagem", "720p no DJI RC 2; até 1080p no RC-N2 ou RC-N3 com um celular Android. O celular repassa sem alterar, sem recodificar"],
+              ["Orientação", "Como o DJI Fly envia, normalmente na horizontal; para uma imagem vertical 1080×1920, use o app para computador"],
+              ["Bateria", "O app é leve porque não recodifica, mas um celular que também é roteador descarrega mais rápido; leve um power bank para lives de mais de meia hora"]
+            ]
+          }
+        },
+        {
+          "p": "O vídeo gravado no cartão do drone mantém a qualidade total, então você pode publicar um replay mais nítido depois do voo. Mais sobre os limites: <a href=\"../transmissao-ao-vivo-drone-dji-720p-qualidade/\">por que a live de drone costuma ser 720p</a>."
+        }
+      ]
+    },
+    {
+      "id": "computer",
+      "h2": "Quando um computador ainda é melhor",
+      "blocks": [
+        {
+          "list": [
+            "Você quer uma imagem <strong>vertical 9:16</strong> para TikTok ou Instagram em vez da horizontal do DJI Fly.",
+            "Você transmite no TikTok sem chave de transmissão, pelo <strong>TikTok LIVE Studio</strong>, com o drone como câmera virtual.",
+            "Você precisa de <strong>gravação</strong>, prévia grande, cenas do OBS ou contagem de animais com IA no próprio aparelho."
+          ]
+        },
+        {
+          "p": "Para todo o resto, o celular é a opção mais leve. A comparação completa está em <a href=\"../live-com-drone-celular-ou-computador/\">celular ou computador</a>."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Dá para fazer live com drone só com o celular?",
+      "a": "Sim. Com um DJI RC 2 ou outro controle com tela, abra o Stream My Drone no celular e conecte o controle ao roteador dele; o celular envia por 4G ou 5G. Não precisa de computador."
+    },
+    {
+      "q": "Preciso de dois celulares?",
+      "a": "Só com um controle para celular (RC-N1, RC-N2, RC-N3) ou com os DJI Goggles 3, porque o DJI Fly já roda no seu celular. Aí um segundo celular, mesmo antigo, recebe e transmite."
+    },
+    {
+      "q": "Preciso de chave de transmissão para o YouTube, Instagram ou Facebook?",
+      "a": "Não. Conecte cada conta com login e o app cria a live toda vez. TikTok, Twitch, Kick e servidores próprios ainda usam URL e chave."
+    },
+    {
+      "q": "Posso transmitir o drone no Instagram e no YouTube ao mesmo tempo pelo celular?",
+      "a": "Sim. Ative as duas plataformas e toque em Transmitir ao vivo; cada uma tem sua própria conexão. Planeje cerca de 6 Mbps de upload por plataforma."
+    },
+    {
+      "q": "Quanto de dados móveis uma live com drone gasta?",
+      "a": "Cerca de 1–2,5 GB por hora por plataforma, conforme a taxa de bits do DJI Fly. Duas plataformas gastam o dobro; confira seu plano antes de uma live longa."
+    },
+    {
+      "q": "Posso falar na live pelo celular?",
+      "a": "Sim. Ative o microfone do celular ao lado de Transmitir ao vivo e sua voz substitui o áudio do drone em todas as plataformas."
+    },
+    {
+      "q": "O app de celular é assinatura?",
+      "a": "Não. O Stream My Drone para Android e iPhone é uma compra única no Google Play ou na App Store, sem assinatura e sem conta conosco."
+    }
+  ]
+}

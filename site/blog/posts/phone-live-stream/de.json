@@ -1,0 +1,200 @@
+{
+  "slug": "drohne-vom-handy-live-streamen",
+  "platform": "Livestream vom Handy",
+  "title": "Drohne vom Handy live streamen: Anleitung 2027 ohne Computer",
+  "description": "Eine DJI-Drohne 2027 nur mit dem Handy live streamen: Hotspot einrichten, DJI Fly RTMP, Anmeldung bei YouTube, Instagram und Facebook, mehrere Plattformen gleichzeitig.",
+  "h1": "Wie streamt man eine Drohne vom Handy live? (Anleitung 2027, ohne Computer)",
+  "lead": "Ja, ein Handy reicht. Verbinden Sie die Fernsteuerung mit dem Hotspot des Handys, tippen Sie die Adresse, die <strong>Stream My Drone</strong> anzeigt, in den <strong>RTMP</strong>-Bildschirm von DJI Fly, und das Drohnenbild erscheint auf dem Handy. Melden Sie sich einmal bei <strong>YouTube, Instagram und Facebook</strong> an, ohne Streamschlüssel zu kopieren, und gehen Sie auf einer oder mehreren Plattformen gleichzeitig live.",
+  "published": "2027-01-01",
+  "updated": "2027-01-01",
+  "summary": [
+    "Kein Computer, kein NGINX, kein OBS: Das Handy empfängt den RTMP-Stream von DJI Fly und schickt ihn über 4G, 5G oder WLAN an die Plattformen.",
+    "Mit einer Fernsteuerung mit Bildschirm wie der DJI RC 2 genügt ein Handy; mit RC-N1, RC-N2 oder RC-N3 läuft DJI Fly auf Ihrem Handy, also empfängt ein zweites Handy.",
+    "YouTube, Instagram und Facebook verbinden Sie per Anmeldung: Die App legt jede Übertragung mit Ihrem Titel und Publikum an, Sie kopieren nie einen Streamschlüssel.",
+    "TikTok, Twitch, Kick und eigene RTMP-Server funktionieren mit Stream-URL und Schlüssel, und alle Plattformen können gleichzeitig live sein.",
+    "Handymikrofon, Vorschau vor dem Livegang, automatisches Wiederverbinden und WLAN-Hinweise sind fürs Streamen unterwegs gemacht."
+  ],
+  "sections": [
+    {
+      "id": "steps",
+      "h2": "Drohne vom Handy live streamen in 6 Schritten",
+      "howto": true,
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "Stream My Drone auf dem Handy installieren",
+              "d": "Laden Sie die App bei Google Play (Android 9 oder neuer) oder im App Store (iPhone). Sie ist der Empfänger: DJI Fly schickt ihr das Drohnenbild, und sie schickt es an die Plattformen weiter."
+            },
+            {
+              "t": "Fernsteuerung mit dem Hotspot des Handys verbinden",
+              "d": "Schalten Sie den Hotspot des Handys ein (5 GHz, wenn angeboten) und verbinden Sie die Fernsteuerung in ihren WLAN-Einstellungen damit. Das Handy lädt dann über 4G oder 5G hoch. Zu Hause geht auch dasselbe WLAN für beide; ein Gast-WLAN meist nicht."
+            },
+            {
+              "t": "Adresse in DJI Fly eintippen",
+              "d": "Öffnen Sie in DJI Fly GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP und tippen Sie die Adresse aus der App ein, etwa <code>rtmp://172.20.10.1:1935/drone</code>. Tippen Sie auf Start Livestream: Das Bild erscheint auf dem Handy, aber Sie sind noch nirgends live."
+            },
+            {
+              "t": "Plattformen einmal verbinden",
+              "d": "Melden Sie sich bei YouTube mit Google, bei Instagram direkt in der App und bei Facebook mit Facebook an. Für TikTok, Twitch, Kick oder einen eigenen Server fügen Sie Stream-URL und Schlüssel einmal ein; sie werden verschlüsselt auf dem Handy gespeichert."
+            },
+            {
+              "t": "Plattformen, Titel und Publikum wählen",
+              "d": "Schalten Sie jede gewünschte Plattform ein, geben Sie einen Titel ein und wählen Sie, wer zusehen darf: Übung oder Öffentlich bei Instagram, Nur ich, Freunde oder Öffentlich bei Facebook und die Sichtbarkeit, die Sie für YouTube festgelegt haben."
+            },
+            {
+              "t": "Auf Live gehen tippen",
+              "d": "Jede Plattform zeigt beim Verbinden ihren eigenen Status. Schalten Sie das Handymikrofon ein, wenn Sie zum Bild sprechen möchten. Beenden Sie eine Plattform oder alle; die Drohne bleibt verbunden."
+            }
+          ]
+        },
+        {
+          "video": "Die Einrichtung in 1 Minute: eine DJI RC 2, der RTMP-Bildschirm von DJI Fly und Stream My Drone auf einem Handy."
+        },
+        {
+          "note": "Die Menünamen unterscheiden sich je nach DJI-Fly-Version etwas. Die vollständige Anleitung mit Bildern steht in der <a href=\"../dji-fly-rtmp-livestream-einrichten/\">DJI-Fly-RTMP-Anleitung</a>."
+        }
+      ]
+    },
+    {
+      "id": "phones",
+      "h2": "Ein Handy oder zwei? Das hängt von der Fernsteuerung ab",
+      "blocks": [
+        {
+          "p": "Das empfangende Handy darf nicht das sein, auf dem DJI Fly läuft. Bei einer Fernsteuerung mit Bildschirm läuft DJI Fly auf der Fernsteuerung, Ihr einziges Handy ist also frei zum Empfangen und Hochladen. Bei einer Fernsteuerung für das Handy braucht DJI Fly Ihr Handy, also empfängt ein zweites."
+        },
+        {
+          "table": {
+            "head": ["Fernsteuerung", "DJI Fly läuft auf", "Benötigte Handys"],
+            "rows": [
+              ["DJI RC 2, RC Pro, RC Pro 2", "Dem Bildschirm der Fernsteuerung", "Eins: Die Fernsteuerung verbindet sich mit seinem Hotspot"],
+              ["RC-N1, RC-N2, RC-N3", "Ihrem Handy", "Zwei: DJI Fly auf dem einen, Stream My Drone auf dem anderen"],
+              ["DJI Goggles 3 (Avata 2, Neo)", "Einem mit der Brille verbundenen Handy", "Zwei: DJI Fly auf dem einen, Stream My Drone auf dem anderen"]
+            ]
+          }
+        },
+        {
+          "note": "Die erste DJI RC (ohne 2) hat in DJI Fly keine RTMP-Option. Die vollständige Modellliste: <a href=\"../welche-dji-drohnen-koennen-live-streamen/\">welche DJI-Drohnen live streamen können</a>."
+        }
+      ]
+    },
+    {
+      "id": "accounts",
+      "h2": "YouTube, Instagram und Facebook per Anmeldung, ohne Streamschlüssel",
+      "blocks": [
+        {
+          "p": "Vor jeder Übertragung einen neuen Streamschlüssel zu kopieren, ist der langsamste Teil beim Livegang vom Handy. Bei den drei größten Plattformen melden Sie sich einmal an, und die App erledigt den Rest bei jedem Tippen auf Live gehen."
+        },
+        {
+          "table": {
+            "head": ["Plattform", "So verbinden Sie", "Was die App für Sie erledigt"],
+            "rows": [
+              ["YouTube", "Anmeldung mit Google", "Legt die Übertragung mit Ihrem Titel, Ihrer Sichtbarkeit, Latenz (Normal, Gering oder Ultraniedrig) und der Einstellung „für Kinder“ an"],
+              ["Instagram", "Anmeldung bei Instagram in der App", "Bereitet das Instagram-Live auf Ihrem Konto vor, als Übung (nur Sie) oder Öffentlich, startet es und beendet es, wenn Sie fertig sind"],
+              ["Facebook", "Mit Facebook anmelden", "Legt das Live-Video auf Ihrem Profil oder einer von Ihnen verwalteten Seite an, für Nur ich, Freunde oder Öffentlich"],
+              ["TikTok", "Server-URL und Streamschlüssel aus dem LIVE Center", "TikTok gibt Schlüssel nur an Konten, die es freischaltet; <a href=\"../mit-dji-drohne-auf-tiktok-live-gehen/\">TikTok-Anleitung</a>"],
+              ["Twitch, Kick, eigenes RTMP", "Server-URL und Streamschlüssel, einmal", "Speichert den Schlüssel verschlüsselt auf dem Handy und nutzt ihn wieder"]
+            ]
+          }
+        },
+        {
+          "note": "Facebooks eigene Regel: Ein Profil muss mindestens 60 Tage alt sein, und eine Seite oder ein Profil im professionellen Modus braucht mindestens 100 Follower, um live zu gehen. Die Facebook-Anmeldung kam mit Version 1.3 der App; aktualisieren Sie sie, wenn Sie sie nicht sehen."
+        }
+      ]
+    },
+    {
+      "id": "multistream",
+      "h2": "Mehrere Plattformen gleichzeitig von einem Handy",
+      "blocks": [
+        {
+          "p": "Schalten Sie so viele Plattform-Kacheln ein, wie Sie möchten; alle gehen vom selben Flug gemeinsam live. Jede verbindet sich, verbindet sich neu und endet für sich, ein Problem auf einer Plattform stoppt die anderen also nicht. Jede Plattform braucht ihren eigenen Teil des Uploads, rechnen Sie mit etwa 6 Mbit/s pro Plattform. Die Schritte stehen in der <a href=\"../dji-drohne-auf-mehreren-plattformen-gleichzeitig-streamen/\">Multistream-Anleitung</a>."
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "h2": "Fürs Streamen unterwegs gemacht",
+      "blocks": [
+        {
+          "list": [
+            "<strong>Erst die Vorschau:</strong> Das Drohnenbild erscheint auf dem Handy, sobald DJI Fly verbunden ist; nichts ist öffentlich, bevor Sie auf Live gehen tippen.",
+            "<strong>Handymikrofon:</strong> Ein Tippen, und Ihre Stimme ersetzt den stummen Ton der Drohne, so können Sie beim Fliegen mit den Zuschauern sprechen.",
+            "<strong>Mikrofonwarnung der DJI RC 2:</strong> DJI Fly 1.16+ verlangt vor dem Streamen ein Mikrofon; die Android-App kann sich als Bluetooth-Mikrofon ausgeben, dann verschwindet die Warnung. <a href=\"../dji-rc-2-livestream-ohne-mikrofon/\">RC-2-Mikrofonlösung</a>",
+            "<strong>Abbrüche abgefangen:</strong> Fällt das Drohnensignal aus, bleibt die Übertragung offen und läuft weiter, sobald DJI Fly sich neu verbindet; kurze WLAN-Pausen werden geglättet und Plattformen verbinden sich selbst neu.",
+            "<strong>WLAN-Hinweise:</strong> Die App meldet, wenn das WLAN des Handys schwach ist oder ständig zwischen 2,4 und 5 GHz wechselt, die häufigste Ursache für ein einfrierendes Bild.",
+            "<strong>Bildschirm aus:</strong> Unter Android können Sie das Handy sperren und der Stream läuft weiter; auf dem iPhone lassen Sie die App offen, sonst wechselt das Bild in Bild-in-Bild und streamt weiter.",
+            "<strong>Verschlüsselt und privat:</strong> Instagram und Facebook erhalten RTMPS mit geprüftem Zertifikat, und das Bild geht direkt vom Handy zu den Plattformen, nicht über unsere Server.",
+            "<strong>Keine Drohne? Testvideo:</strong> Probieren Sie den ganzen Ablauf vor dem echten Flug zu Hause mit einem Video vom Handy aus."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "h2": "Mobile Daten, Qualität und Akku",
+      "blocks": [
+        {
+          "table": {
+            "head": ["Thema", "Was Sie erwarten können"],
+            "rows": [
+              ["Upload", "Etwa 6 Mbit/s stabil pro Plattform; ein 4G- oder 5G-Hotspot mit gutem Empfang reicht für eine oder zwei"],
+              ["Datenverbrauch", "Etwa 1–2,5 GB pro Stunde und Plattform, je nach Bitrate, die DJI Fly sendet"],
+              ["Bild", "720p mit der DJI RC 2; bis 1080p mit RC-N2 oder RC-N3 und einem Android-Handy. Das Handy leitet es unverändert weiter, ohne Neukodierung"],
+              ["Ausrichtung", "So, wie DJI Fly sendet, meist im Querformat; für ein Hochformatbild 1080×1920 nutzen Sie die Computer-App"],
+              ["Akku", "Die App ist sparsam, weil sie nicht neu kodiert, aber ein Handy, das zugleich Hotspot ist, entlädt sich schneller; nehmen Sie für Streams über eine halbe Stunde eine Powerbank mit"]
+            ]
+          }
+        },
+        {
+          "p": "Das auf der Karte der Drohne aufgenommene Video behält die volle Qualität, Sie können nach dem Flug also eine schärfere Aufzeichnung hochladen. Mehr zu den Grenzen: <a href=\"../dji-drohne-livestream-720p-qualitaet/\">warum ein Drohnen-Livestream oft 720p hat</a>."
+        }
+      ]
+    },
+    {
+      "id": "computer",
+      "h2": "Wann ein Computer trotzdem besser ist",
+      "blocks": [
+        {
+          "list": [
+            "Sie möchten für TikTok oder Instagram ein <strong>Hochformatbild 9:16</strong> statt des Querformats von DJI Fly.",
+            "Sie streamen ohne Streamschlüssel zu TikTok, über <strong>TikTok LIVE Studio</strong> mit der Drohne als virtueller Kamera.",
+            "Sie brauchen <strong>Aufnahme</strong>, eine große Vorschau, OBS-Szenen oder KI-Tierzählung direkt auf dem Gerät."
+          ]
+        },
+        {
+          "p": "Für alles andere ist das Handy die leichtere Lösung. Der vollständige Vergleich steht unter <a href=\"../drohnen-livestream-handy-oder-computer/\">Handy oder Computer</a>."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Kann ich eine Drohne nur mit dem Handy live streamen?",
+      "a": "Ja. Mit einer DJI RC 2 oder einer anderen Fernsteuerung mit Bildschirm öffnen Sie Stream My Drone auf dem Handy und verbinden die Fernsteuerung mit seinem Hotspot; das Handy lädt über 4G oder 5G hoch. Ein Computer ist nicht nötig."
+    },
+    {
+      "q": "Brauche ich zwei Handys?",
+      "a": "Nur mit einer Handy-Fernsteuerung (RC-N1, RC-N2, RC-N3) oder DJI Goggles 3, weil DJI Fly dann schon auf Ihrem Handy läuft. Dann empfängt und streamt ein zweites Handy, auch ein älteres."
+    },
+    {
+      "q": "Brauche ich einen Streamschlüssel für YouTube, Instagram oder Facebook?",
+      "a": "Nein. Verbinden Sie jedes Konto per Anmeldung, und die App legt die Übertragung bei jedem Livegang selbst an. TikTok, Twitch, Kick und eigene Server nutzen weiterhin Stream-URL und Schlüssel."
+    },
+    {
+      "q": "Kann ich die Drohne vom Handy gleichzeitig auf Instagram und YouTube streamen?",
+      "a": "Ja. Schalten Sie beide Plattformen ein und tippen Sie auf Live gehen; jede erhält ihre eigene Verbindung. Planen Sie etwa 6 Mbit/s Upload pro Plattform ein."
+    },
+    {
+      "q": "Wie viel mobiles Datenvolumen braucht ein Drohnen-Livestream?",
+      "a": "Etwa 1–2,5 GB pro Stunde und Plattform, je nach Bitrate von DJI Fly. Zwei Plattformen brauchen doppelt so viel; prüfen Sie Ihren Tarif vor einem langen Stream."
+    },
+    {
+      "q": "Kann ich vom Handy aus im Stream sprechen?",
+      "a": "Ja. Schalten Sie das Handymikrofon neben Live gehen ein, und Ihre Stimme ersetzt den Ton der Drohne auf allen Plattformen."
+    },
+    {
+      "q": "Ist die Handy-App ein Abo?",
+      "a": "Nein. Stream My Drone für Android und iPhone ist ein einmaliger Kauf bei Google Play oder im App Store, ohne Abo und ohne Konto bei uns."
+    }
+  ]
+}

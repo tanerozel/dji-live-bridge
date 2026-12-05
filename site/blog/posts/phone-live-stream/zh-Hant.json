@@ -1,0 +1,200 @@
+{
+  "slug": "how-to-live-stream-a-drone-from-your-phone",
+  "platform": "用手機直播",
+  "title": "只用手機直播空拍機的方法（2027 年版，不用電腦）",
+  "description": "2027 年不用電腦、只用手機直播 DJI 空拍機：熱點設定、DJI Fly RTMP、登入 YouTube、Instagram 和 Facebook、多平台同時直播。",
+  "h1": "怎麼用手機直播空拍機？（2027 年指南，不用電腦）",
+  "lead": "可以，一支手機就夠。把遙控器連上手機熱點，在 DJI Fly 的 <strong>RTMP</strong> 頁面輸入 <strong>Stream My Drone</strong> 顯示的位址，空拍機畫面就會出現在手機上。只要登入一次 <strong>YouTube、Instagram 和 Facebook</strong>，不必複製串流金鑰，就能在一個平台或多個平台同時開播。",
+  "published": "2027-01-01",
+  "updated": "2027-01-01",
+  "summary": [
+    "不需要電腦、NGINX 或 OBS：手機接收 DJI Fly 的 RTMP 串流，再透過 4G、5G 或 Wi-Fi 送到各平台。",
+    "使用 DJI RC 2 這類帶螢幕遙控器時，一支手機就夠；使用 RC-N1、RC-N2 或 RC-N3 時，DJI Fly 在你的手機上執行，所以由第二支手機接收。",
+    "YouTube、Instagram 和 Facebook 用登入方式連結：App 每次都會用你的標題和觀眾範圍自動建立直播，不必複製金鑰。",
+    "TikTok、Twitch、Kick 和自訂 RTMP 伺服器使用串流網址和金鑰，所有平台都能同時直播。",
+    "手機麥克風、開播前預覽、自動重新連線和 Wi-Fi 提示，都是為戶外直播設計的。"
+  ],
+  "sections": [
+    {
+      "id": "steps",
+      "h2": "6 步驟用手機直播空拍機",
+      "howto": true,
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "在手機上安裝 Stream My Drone",
+              "d": "從 Google Play（Android 9 以上）或 App Store（iPhone）下載。它是接收端：DJI Fly 把空拍機畫面傳給它，它再把畫面轉送到各平台。"
+            },
+            {
+              "t": "讓遙控器連上手機熱點",
+              "d": "開啟手機的個人熱點（可選的話用 5 GHz），在遙控器的 Wi-Fi 設定中連線。手機接著透過 4G 或 5G 上傳。在家時兩者連同一個 Wi-Fi 也可以，訪客 Wi-Fi 通常不行。"
+            },
+            {
+              "t": "在 DJI Fly 輸入位址",
+              "d": "在 DJI Fly 開啟 GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP，輸入 App 顯示的位址，例如 <code>rtmp://172.20.10.1:1935/drone</code>。點 Start Livestream：畫面出現在手機上，但此時還沒有在任何地方直播。"
+            },
+            {
+              "t": "一次連結各平台",
+              "d": "用 Google 登入 YouTube，在 App 內登入 Instagram，用 Facebook 登入 Facebook。TikTok、Twitch、Kick 或自訂伺服器只要貼上一次串流網址和金鑰，會加密儲存在手機上。"
+            },
+            {
+              "t": "選擇平台、標題和觀眾",
+              "d": "開啟想要的每個平台，輸入標題並選擇誰可以觀看：Instagram 選練習或公開，Facebook 選只限本人、朋友或公開，YouTube 則用你設定的瀏覽權限。"
+            },
+            {
+              "t": "點「開始直播」",
+              "d": "每個平台連線時都會顯示各自的狀態。想邊飛邊講解，就開啟手機麥克風。可以結束一個平台或全部平台，空拍機仍保持連線。"
+            }
+          ]
+        },
+        {
+          "video": "1 分鐘設定示範：DJI RC 2、DJI Fly 的 RTMP 頁面，以及手機上的 Stream My Drone。"
+        },
+        {
+          "note": "不同版本 DJI Fly 的選單名稱略有不同。附截圖的完整步驟請看 <a href=\"../dji-fly-rtmp-live-streaming-setup/\">DJI Fly RTMP 設定教學</a>。"
+        }
+      ]
+    },
+    {
+      "id": "phones",
+      "h2": "一支手機還是兩支？看遙控器而定",
+      "blocks": [
+        {
+          "p": "負責接收的手機不能是執行 DJI Fly 的那支。帶螢幕遙控器上 DJI Fly 在遙控器本身執行，所以你唯一的手機可以專心接收和上傳。手機遙控器上 DJI Fly 要用你的手機，所以由第二支手機接收。"
+        },
+        {
+          "table": {
+            "head": ["遙控器", "DJI Fly 執行於", "需要幾支手機"],
+            "rows": [
+              ["DJI RC 2、RC Pro、RC Pro 2", "遙控器內建螢幕", "一支：遙控器連上它的熱點"],
+              ["RC-N1、RC-N2、RC-N3", "你的手機", "兩支：一支執行 DJI Fly，另一支執行 Stream My Drone"],
+              ["DJI Goggles 3（Avata 2、Neo）", "與眼鏡連接的手機", "兩支：一支執行 DJI Fly，另一支執行 Stream My Drone"]
+            ]
+          }
+        },
+        {
+          "note": "第一代 DJI RC（不是 2）的 DJI Fly 沒有 RTMP 選項。完整機型清單請看 <a href=\"../which-dji-drones-can-live-stream/\">哪些 DJI 空拍機可以直播</a>。"
+        }
+      ]
+    },
+    {
+      "id": "accounts",
+      "h2": "YouTube、Instagram 和 Facebook 登入即可，不用串流金鑰",
+      "blocks": [
+        {
+          "p": "每次直播前複製新的串流金鑰，是用手機開播最花時間的一步。三大平台只要登入一次，之後每次點「開始直播」，其餘都由 App 處理。"
+        },
+        {
+          "table": {
+            "head": ["平台", "連結方式", "App 幫你做的事"],
+            "rows": [
+              ["YouTube", "Google 登入", "用你的標題、瀏覽權限、延遲（正常、低延遲或超低延遲）和「為兒童打造」設定建立直播"],
+              ["Instagram", "在 App 內登入 Instagram", "在你的帳號上準備 Instagram 直播，可選練習（只有你）或公開，開播並在你結束時關閉"],
+              ["Facebook", "用 Facebook 登入", "在你的個人檔案或你管理的粉絲專頁建立直播視訊，可選只限本人、朋友或公開"],
+              ["TikTok", "LIVE Center 的伺服器網址和串流金鑰", "TikTok 只發金鑰給它核准的帳號；<a href=\"../how-to-go-live-on-tiktok-with-a-dji-drone/\">TikTok 教學</a>"],
+              ["Twitch、Kick、自訂 RTMP", "伺服器網址和串流金鑰，只要一次", "把金鑰加密存在手機上並重複使用"]
+            ]
+          }
+        },
+        {
+          "note": "Facebook 本身的規定：個人檔案須建立滿 60 天，粉絲專頁或專業模式個人檔案須有至少 100 位追蹤者才能直播。Facebook 登入在 App 1.3 版推出，如果看不到，請先更新 App。"
+        }
+      ]
+    },
+    {
+      "id": "multistream",
+      "h2": "一支手機同時直播多個平台",
+      "blocks": [
+        {
+          "p": "想開幾個平台方塊都可以，同一趟飛行會一起開播。每個平台各自連線、重新連線和結束，一個平台出問題不會影響其他平台。每個平台都需要一份上傳頻寬，每個平台約抓 6 Mbps。步驟請看 <a href=\"../stream-a-dji-drone-to-multiple-platforms-at-once/\">多平台直播教學</a>。"
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "h2": "為戶外直播而設計",
+      "blocks": [
+        {
+          "list": [
+            "<strong>先預覽：</strong>DJI Fly 一連線，空拍機畫面就出現在手機上；點「開始直播」之前不會公開任何內容。",
+            "<strong>手機麥克風：</strong>點一下，你的聲音就會取代空拍機的靜音音軌，可以邊飛邊和觀眾說話。",
+            "<strong>DJI RC 2 麥克風提示：</strong>DJI Fly 1.16 以上版本在直播前要求麥克風；Android 版 App 可以當作藍牙麥克風，讓提示消失。<a href=\"../dji-rc-2-livestream-no-microphone-fix/\">RC 2 麥克風解決方法</a>",
+            "<strong>斷線不慌：</strong>空拍機訊號中斷時直播保持開啟，DJI Fly 重新連線後接著播；短暫的 Wi-Fi 停頓會被平順處理，各平台會自動重新連線。",
+            "<strong>Wi-Fi 提示：</strong>手機 Wi-Fi 訊號弱，或在 2.4 GHz 和 5 GHz 之間來回切換時，App 會提醒你，這是畫面卡住最常見的原因。",
+            "<strong>關螢幕也能播：</strong>Android 可以鎖定手機，直播繼續；iPhone 請保持 App 開啟，否則畫面會切換為子母畫面並繼續直播。",
+            "<strong>加密又私密：</strong>送到 Instagram 和 Facebook 的是經過憑證驗證的 RTMPS，畫面直接從你的手機送到各平台，不經過我們的伺服器。",
+            "<strong>沒有空拍機？用測試影片：</strong>正式飛行前，在家用手機裡的影片把整個流程試一遍。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "h2": "行動數據、畫質和電量",
+      "blocks": [
+        {
+          "table": {
+            "head": ["項目", "預期"],
+            "rows": [
+              ["上傳", "每個平台穩定約 6 Mbps；訊號好的 4G 或 5G 熱點足夠播一兩個平台"],
+              ["數據用量", "依 DJI Fly 的位元率而定，每個平台每小時約 1–2.5 GB"],
+              ["畫質", "DJI RC 2 為 720p；RC-N2 或 RC-N3 搭配 Android 手機最高 1080p。手機原樣轉送，不重新編碼"],
+              ["方向", "依 DJI Fly 送出的方向，通常是橫向；需要 1080×1920 直式畫面時請用電腦版 App"],
+              ["電量", "App 不重新編碼，本身很省電，但同時開熱點的手機耗電較快；直播超過半小時請帶行動電源"]
+            ]
+          }
+        },
+        {
+          "p": "空拍機記憶卡錄下的影片保有完整畫質，飛完後可以上傳更清晰的重播。畫質限制詳見 <a href=\"../dji-drone-live-stream-720p-quality/\">為什麼空拍機直播常常是 720p</a>。"
+        }
+      ]
+    },
+    {
+      "id": "computer",
+      "h2": "什麼時候電腦仍是更好的選擇",
+      "blocks": [
+        {
+          "list": [
+            "你想給 TikTok 或 Instagram <strong>直式 9:16</strong> 畫面，而不是 DJI Fly 的橫向畫面。",
+            "你沒有 TikTok 串流金鑰，要把空拍機當虛擬攝影機，透過 <strong>TikTok LIVE Studio</strong> 直播。",
+            "你需要<strong>錄影</strong>、大畫面預覽、OBS 場景，或在本機用 AI 計算動物數量。"
+          ]
+        },
+        {
+          "p": "其他情況下，手機方案更輕便。完整比較請看 <a href=\"../drone-live-streaming-phone-or-computer/\">手機還是電腦</a>。"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "只用手機可以直播空拍機嗎？",
+      "a": "可以。使用 DJI RC 2 或其他帶螢幕遙控器時，在手機上開啟 Stream My Drone，讓遙控器連上手機熱點；手機透過 4G 或 5G 上傳，不需要電腦。"
+    },
+    {
+      "q": "需要兩支手機嗎？",
+      "a": "只有用手機遙控器（RC-N1、RC-N2、RC-N3）或 DJI Goggles 3 時才需要，因為 DJI Fly 已經在你的手機上執行。這時由第二支手機（舊手機也可以）接收並直播。"
+    },
+    {
+      "q": "在 YouTube、Instagram 或 Facebook 直播需要串流金鑰嗎？",
+      "a": "不需要。用登入方式連結各帳號後，每次開播 App 都會自動建立直播。TikTok、Twitch、Kick 和自訂伺服器仍使用串流網址和金鑰。"
+    },
+    {
+      "q": "可以用手機同時把空拍機直播到 Instagram 和 YouTube 嗎？",
+      "a": "可以。開啟兩個平台，點「開始直播」，每個平台都有自己的連線。每個平台約準備 6 Mbps 上傳頻寬。"
+    },
+    {
+      "q": "空拍機直播要用多少行動數據？",
+      "a": "依 DJI Fly 的位元率而定，每個平台每小時約 1–2.5 GB。兩個平台用量加倍，長時間直播前請確認你的資費方案。"
+    },
+    {
+      "q": "用手機直播時可以說話嗎？",
+      "a": "可以。開啟「開始直播」旁邊的手機麥克風，所有平台上的空拍機聲音都會換成你的聲音。"
+    },
+    {
+      "q": "手機 App 是訂閱制嗎？",
+      "a": "不是。Android 和 iPhone 版 Stream My Drone 在 Google Play 或 App Store 一次購買，沒有訂閱，也不必在我們這裡註冊帳號。"
+    }
+  ]
+}

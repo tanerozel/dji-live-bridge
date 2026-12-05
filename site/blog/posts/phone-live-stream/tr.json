@@ -1,0 +1,200 @@
+{
+  "slug": "telefondan-drone-canli-yayini-nasil-yapilir",
+  "platform": "Telefondan canlı yayın",
+  "title": "Telefondan drone ile canlı yayın nasıl yapılır? (2027, bilgisayarsız)",
+  "description": "2027'de bilgisayar olmadan, sadece telefonla DJI drone canlı yayını: hotspot kurulumu, DJI Fly RTMP, YouTube, Instagram ve Facebook ile bağlan, aynı anda birden fazla platform.",
+  "h1": "Telefondan drone ile canlı yayın nasıl yapılır? (2027 rehberi, bilgisayarsız)",
+  "lead": "Evet, bir telefon yeterli. Kumandayı telefonun hotspot'una bağlayın, <strong>Stream My Drone</strong>'un gösterdiği adresi DJI Fly'ın <strong>RTMP</strong> ekranına yazın; drone görüntüsü telefonda belirir. <strong>YouTube, Instagram ve Facebook</strong> hesabınızı bir kez bağlayın, yayın anahtarı kopyalamadan tek platformda ya da aynı anda birkaçında yayına geçin.",
+  "published": "2027-01-01",
+  "updated": "2027-01-01",
+  "summary": [
+    "Bilgisayar, NGINX veya OBS gerekmez: telefon DJI Fly'ın RTMP yayınını alır ve 4G, 5G ya da Wi-Fi üzerinden platformlara gönderir.",
+    "DJI RC 2 gibi ekranlı bir kumandada tek telefon yeter; RC-N1, RC-N2 veya RC-N3'te DJI Fly telefonunuzda çalıştığı için görüntüyü ikinci bir telefon alır.",
+    "YouTube, Instagram ve Facebook giriş yaparak bağlanır: uygulama her yayını sizin başlığınız ve izleyici seçiminizle kendisi oluşturur, yayın anahtarı kopyalamazsınız.",
+    "TikTok, Twitch, Kick ve özel RTMP sunucuları yayın adresi ve anahtarıyla çalışır; tüm platformlar aynı anda canlı olabilir.",
+    "Telefon mikrofonu, yayına geçmeden önizleme, otomatik yeniden bağlanma ve Wi-Fi uyarıları sahada yayın için hazırlandı."
+  ],
+  "sections": [
+    {
+      "id": "steps",
+      "h2": "6 adımda telefondan drone canlı yayını",
+      "howto": true,
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "Stream My Drone'u telefona kurun",
+              "d": "Google Play'den (Android 9 ve üstü) veya App Store'dan (iPhone) indirin. Uygulama alıcıdır: DJI Fly drone görüntüsünü ona gönderir, o da görüntüyü platformlara iletir."
+            },
+            {
+              "t": "Kumandayı telefonun hotspot'una bağlayın",
+              "d": "Telefonda kişisel erişim noktasını (hotspot) açın (seçenek varsa 5 GHz) ve kumandanın Wi-Fi ayarlarından ona bağlanın. Telefon böylece 4G veya 5G ile yükleme yapar. Evde ikisini aynı Wi-Fi'a bağlamak da olur; misafir Wi-Fi genellikle olmaz."
+            },
+            {
+              "t": "Adresi DJI Fly'a yazın",
+              "d": "DJI Fly'da GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP'yi açın ve uygulamanın gösterdiği adresi yazın, örneğin <code>rtmp://172.20.10.1:1935/drone</code>. Canlı yayını başlat'a dokunun: görüntü telefonda belirir ama henüz hiçbir yerde canlı değilsiniz."
+            },
+            {
+              "t": "Platformlarınızı bir kez bağlayın",
+              "d": "YouTube'a Google ile, Instagram'a uygulamanın içinden, Facebook'a Facebook ile giriş yapın. TikTok, Twitch, Kick veya özel bir sunucu için yayın adresini ve anahtarını bir kez yapıştırın; telefonda şifreli saklanır."
+            },
+            {
+              "t": "Platformları, başlığı ve izleyicileri seçin",
+              "d": "İstediğiniz her platformu açın, bir başlık yazın ve kimin izleyeceğini seçin: Instagram'da Alıştırma veya Herkese açık, Facebook'ta Sadece ben, Arkadaşlar veya Herkese açık, YouTube'da ayarladığınız görünürlük."
+            },
+            {
+              "t": "Canlı yayını başlat'a dokunun",
+              "d": "Her platform bağlanırken kendi durumunu gösterir. Görüntünün üstüne konuşmak isterseniz telefon mikrofonunu açın. Bir platformu ya da hepsini bitirin; drone bağlı kalır."
+            }
+          ]
+        },
+        {
+          "video": "1 dakikalık kurulum: DJI RC 2, DJI Fly'ın RTMP ekranı ve telefonda Stream My Drone."
+        },
+        {
+          "note": "Menü adları DJI Fly sürümleri arasında biraz değişebilir. Ekran görüntülü ayrıntılı anlatım <a href=\"../dji-fly-rtmp-canli-yayin-ayarlari/\">DJI Fly RTMP ayarları rehberinde</a>."
+        }
+      ]
+    },
+    {
+      "id": "phones",
+      "h2": "Tek telefon mu, iki telefon mu? Kumandaya bağlı",
+      "blocks": [
+        {
+          "p": "Görüntüyü alan telefon, DJI Fly'ın çalıştığı telefon olamaz. Ekranlı kumandada DJI Fly kumandanın kendisinde çalışır, böylece tek telefonunuz alıp yüklemeye serbesttir. Telefonlu kumandada DJI Fly telefonunuzu kullanır, bu yüzden görüntüyü ikinci bir telefon alır."
+        },
+        {
+          "table": {
+            "head": ["Kumanda", "DJI Fly nerede çalışır", "Gereken telefon"],
+            "rows": [
+              ["DJI RC 2, RC Pro, RC Pro 2", "Kumandanın kendi ekranında", "Bir: kumanda onun hotspot'una bağlanır"],
+              ["RC-N1, RC-N2, RC-N3", "Telefonunuzda", "İki: birinde DJI Fly, diğerinde Stream My Drone"],
+              ["DJI Goggles 3 (Avata 2, Neo)", "Gözlüğe bağlı bir telefonda", "İki: birinde DJI Fly, diğerinde Stream My Drone"]
+            ]
+          }
+        },
+        {
+          "note": "İlk DJI RC'de (2 olmayan) DJI Fly'da RTMP seçeneği yoktur. Tam model listesi: <a href=\"../hangi-dji-dronelar-canli-yayin-yapabilir/\">hangi DJI drone'lar canlı yayın yapabilir</a>."
+        }
+      ]
+    },
+    {
+      "id": "accounts",
+      "h2": "YouTube, Instagram ve Facebook giriş yaparak bağlanır, yayın anahtarı yok",
+      "blocks": [
+        {
+          "p": "Telefondan yayına geçerken en çok vakit alan iş, her yayından önce yeni bir yayın anahtarı kopyalamaktır. En büyük üç platformda bir kez giriş yaparsınız, Canlı yayını başlat'a her dokunduğunuzda gerisini uygulama halleder."
+        },
+        {
+          "table": {
+            "head": ["Platform", "Nasıl bağlanır", "Uygulama sizin yerinize ne yapar"],
+            "rows": [
+              ["YouTube", "Google ile giriş", "Yayını başlığınız, görünürlüğünüz, gecikme ayarınız (Normal, Düşük veya Çok düşük) ve çocuklara yönelik ayarıyla oluşturur"],
+              ["Instagram", "Uygulamanın içinden Instagram'a giriş", "Instagram canlı yayınını hesabınızda Alıştırma (yalnızca siz) veya Herkese açık olarak hazırlar, başlatır ve siz bitirince sonlandırır"],
+              ["Facebook", "Facebook ile giriş", "Canlı videoyu profilinizde veya yönettiğiniz bir Sayfada Sadece ben, Arkadaşlar veya Herkese açık olarak oluşturur"],
+              ["TikTok", "LIVE Center'dan sunucu adresi ve yayın anahtarı", "TikTok anahtarı yalnızca onayladığı hesaplara verir; <a href=\"../drone-ile-tiktok-canli-yayin-nasil-yapilir/\">TikTok rehberi</a>"],
+              ["Twitch, Kick, özel RTMP", "Sunucu adresi ve yayın anahtarı, bir kez", "Anahtarı telefonda şifreli saklar ve tekrar kullanır"]
+            ]
+          }
+        },
+        {
+          "note": "Facebook'un kendi kuralı: canlı yayın için profil en az 60 günlük olmalı, Sayfa veya profesyonel mod profilinin en az 100 takipçisi olmalı. Facebook ile bağlan, uygulamanın 1.3 sürümüyle geldi; göremiyorsanız uygulamayı güncelleyin."
+        }
+      ]
+    },
+    {
+      "id": "multistream",
+      "h2": "Tek telefondan aynı anda birden fazla platform",
+      "blocks": [
+        {
+          "p": "İstediğiniz kadar platform kutucuğunu açın; aynı uçuştan hepsi birlikte yayına geçer. Her biri kendi başına bağlanır, yeniden bağlanır ve biter; bir platformdaki sorun diğerlerini durdurmaz. Her platform yükleme hızından kendi payını ister, platform başına yaklaşık 6 Mbps hesaplayın. Adımlar <a href=\"../drone-ile-ayni-anda-birden-fazla-platformda-canli-yayin/\">çoklu yayın rehberinde</a>."
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "h2": "Sahada yayın için yapıldı",
+      "blocks": [
+        {
+          "list": [
+            "<strong>Önce önizleme:</strong> DJI Fly bağlanır bağlanmaz drone görüntüsü telefonda görünür; Canlı yayını başlat'a dokunana kadar hiçbir şey herkese açık olmaz.",
+            "<strong>Telefon mikrofonu:</strong> tek dokunuşla sesiniz drone'un sessiz sesinin yerine geçer; uçarken izleyicilerle konuşabilirsiniz.",
+            "<strong>DJI RC 2 mikrofon uyarısı:</strong> DJI Fly 1.16 ve üstü yayından önce mikrofon ister; Android uygulaması Bluetooth mikrofon gibi görünerek uyarıyı kaldırabilir. <a href=\"../dji-rc-2-canli-yayin-mikrofon-hatasi-cozumu/\">RC 2 mikrofon çözümü</a>",
+            "<strong>Kopmalara hazır:</strong> drone sinyali giderse yayın açık kalır ve DJI Fly yeniden bağlanınca kaldığı yerden devam eder; kısa Wi-Fi duraklamaları yumuşatılır, platformlar kendiliğinden yeniden bağlanır.",
+            "<strong>Wi-Fi uyarıları:</strong> telefonun Wi-Fi'ı zayıfsa ya da 2,4 ile 5 GHz arasında sürekli geçiş yapıyorsa uygulama söyler; donan görüntünün en sık nedeni budur.",
+            "<strong>Ekran kapalıyken:</strong> Android'de telefonu kilitleyebilirsiniz, yayın sürer; iPhone'da uygulamayı açık tutun ya da görüntü Resim içinde Resim'e geçip yayına devam eder.",
+            "<strong>Şifreli ve gizli:</strong> Instagram ve Facebook'a doğrulanmış sertifikalı RTMPS ile gönderilir; görüntü bizim sunucularımızdan geçmez, telefonunuzdan doğrudan platformlara gider.",
+            "<strong>Drone yok mu? Test videosu:</strong> gerçek uçuştan önce telefondaki bir videoyla tüm akışı evde deneyin."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "h2": "Mobil veri, kalite ve pil",
+      "blocks": [
+        {
+          "table": {
+            "head": ["Konu", "Ne beklemeli"],
+            "rows": [
+              ["Yükleme", "Platform başına sabit yaklaşık 6 Mbps; çekimi iyi bir 4G veya 5G hotspot bir iki platforma yeter"],
+              ["Veri kullanımı", "DJI Fly'ın gönderdiği bit hızına göre platform başına saatte yaklaşık 1–2,5 GB"],
+              ["Görüntü", "DJI RC 2'de 720p; Android telefonla RC-N2 veya RC-N3'te 1080p'ye kadar. Telefon görüntüyü yeniden kodlamadan, olduğu gibi iletir"],
+              ["Yön", "DJI Fly nasıl gönderirse öyle, genellikle yatay; dikey 1080×1920 görüntü için bilgisayar uygulamasını kullanın"],
+              ["Pil", "Uygulama yeniden kodlamadığı için hafiftir ama aynı zamanda hotspot olan telefon daha hızlı biter; yarım saatten uzun yayınlar için powerbank alın"]
+            ]
+          }
+        },
+        {
+          "p": "Drone'un kartına kaydedilen video tam kalitesini korur; uçuştan sonra daha net bir tekrarını yükleyebilirsiniz. Sınırlar hakkında daha fazlası: <a href=\"../dji-drone-canli-yayin-720p-kalite/\">drone canlı yayını neden çoğu zaman 720p</a>."
+        }
+      ]
+    },
+    {
+      "id": "computer",
+      "h2": "Bilgisayar ne zaman hâlâ daha iyi seçim",
+      "blocks": [
+        {
+          "list": [
+            "TikTok veya Instagram için DJI Fly'ın yatay görüntüsü yerine <strong>dikey 9:16</strong> görüntü istiyorsanız.",
+            "TikTok'ta yayın anahtarınız yoksa ve drone'u sanal kamera olarak <strong>TikTok LIVE Studio</strong>'ya vermek istiyorsanız.",
+            "<strong>Kayıt</strong>, büyük önizleme, OBS sahneleri veya cihaz üzerinde yapay zekâ ile hayvan sayımı gerekiyorsa."
+          ]
+        },
+        {
+          "p": "Geri kalan her şey için telefon daha hafif bir kurulumdur. Ayrıntılı karşılaştırma: <a href=\"../drone-canli-yayini-telefon-mu-bilgisayar-mi/\">telefon mu bilgisayar mı</a>."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Sadece telefonla drone canlı yayını yapılabilir mi?",
+      "a": "Evet. DJI RC 2 veya başka bir ekranlı kumandayla Stream My Drone'u telefonunuzda açın ve kumandayı telefonun hotspot'una bağlayın; telefon 4G veya 5G ile yükler. Bilgisayar gerekmez."
+    },
+    {
+      "q": "İki telefona ihtiyacım var mı?",
+      "a": "Yalnızca telefonlu kumandada (RC-N1, RC-N2, RC-N3) veya DJI Goggles 3'te, çünkü DJI Fly zaten telefonunuzda çalışır. O zaman ikinci bir telefon, eski bir telefon bile olsa, görüntüyü alıp yayınlar."
+    },
+    {
+      "q": "YouTube, Instagram veya Facebook'ta yayın için yayın anahtarı gerekir mi?",
+      "a": "Hayır. Her hesabı giriş yaparak bağlayın; uygulama her yayına geçişte yayını kendisi oluşturur. TikTok, Twitch, Kick ve özel sunucular hâlâ yayın adresi ve anahtarı kullanır."
+    },
+    {
+      "q": "Telefondan drone'u aynı anda Instagram ve YouTube'da yayınlayabilir miyim?",
+      "a": "Evet. İki platformu da açın ve Canlı yayını başlat'a dokunun; her birinin kendi bağlantısı olur. Platform başına yaklaşık 6 Mbps yükleme hesaplayın."
+    },
+    {
+      "q": "Drone canlı yayını ne kadar mobil veri harcar?",
+      "a": "DJI Fly'ın gönderdiği bit hızına göre platform başına saatte yaklaşık 1–2,5 GB. İki platform iki katı harcar; uzun bir yayından önce tarifenizi kontrol edin."
+    },
+    {
+      "q": "Telefondan yayında konuşabilir miyim?",
+      "a": "Evet. Canlı yayını başlat'ın yanındaki telefon mikrofonunu açın; sesiniz tüm platformlarda drone'un sesinin yerine geçer."
+    },
+    {
+      "q": "Telefon uygulaması abonelik mi?",
+      "a": "Hayır. Android ve iPhone için Stream My Drone, Google Play veya App Store'da tek seferlik bir satın almadır; abonelik yoktur, bizde hesap açmanız da gerekmez."
+    }
+  ]
+}

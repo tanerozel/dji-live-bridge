@@ -1,0 +1,200 @@
+{
+  "slug": "cara-live-streaming-drone-dari-hp",
+  "platform": "Live dari HP",
+  "title": "Cara live streaming drone dari HP (2027, tanpa komputer)",
+  "description": "Live streaming drone DJI hanya dengan HP di 2027: hotspot, RTMP di DJI Fly, masuk ke YouTube, Instagram dan Facebook, beberapa platform sekaligus.",
+  "h1": "Bagaimana cara live streaming drone dari HP? (panduan 2027, tanpa komputer)",
+  "lead": "Ya, cukup satu HP. Sambungkan remote ke hotspot HP, ketik alamat yang ditampilkan <strong>Stream My Drone</strong> di layar <strong>RTMP</strong> DJI Fly, dan gambar drone muncul di HP. Masuk sekali ke <strong>YouTube, Instagram dan Facebook</strong> tanpa menyalin stream key, lalu siaran langsung di satu platform atau beberapa sekaligus.",
+  "published": "2027-01-01",
+  "updated": "2027-01-01",
+  "summary": [
+    "Tanpa komputer, NGINX atau OBS: HP menerima stream RTMP dari DJI Fly dan mengirimnya ke platform lewat 4G, 5G atau Wi-Fi.",
+    "Dengan remote berlayar seperti DJI RC 2 cukup satu HP; dengan RC-N1, RC-N2 atau RC-N3, DJI Fly berjalan di HP Anda, jadi HP kedua yang menerima.",
+    "YouTube, Instagram dan Facebook tersambung dengan masuk akun: aplikasi membuat setiap siaran dengan judul dan penonton pilihan Anda, tanpa menyalin key.",
+    "TikTok, Twitch, Kick dan server RTMP kustom bekerja dengan URL dan stream key, dan semua platform bisa live bersamaan.",
+    "Mikrofon HP, pratinjau sebelum live, sambung ulang otomatis dan peringatan Wi-Fi dibuat untuk siaran di lapangan."
+  ],
+  "sections": [
+    {
+      "id": "steps",
+      "h2": "Live streaming drone dari HP dalam 6 langkah",
+      "howto": true,
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "Pasang Stream My Drone di HP",
+              "d": "Unduh dari Google Play (Android 9 atau lebih baru) atau App Store (iPhone). Aplikasi ini penerimanya: DJI Fly mengirim gambar drone ke sana, lalu aplikasi meneruskannya ke platform."
+            },
+            {
+              "t": "Sambungkan remote ke hotspot HP",
+              "d": "Nyalakan hotspot HP (5 GHz jika ada) dan sambungkan dari pengaturan Wi-Fi remote. HP lalu mengunggah lewat 4G atau 5G. Di rumah, keduanya di Wi-Fi yang sama juga bisa; Wi-Fi tamu biasanya tidak."
+            },
+            {
+              "t": "Ketik alamat di DJI Fly",
+              "d": "Di DJI Fly buka GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP dan ketik alamat dari aplikasi, misalnya <code>rtmp://172.20.10.1:1935/drone</code>. Ketuk Start Livestream: gambar muncul di HP, tetapi Anda belum live di mana pun."
+            },
+            {
+              "t": "Sambungkan platform sekali saja",
+              "d": "Masuk ke YouTube dengan Google, ke Instagram di dalam aplikasi, dan ke Facebook dengan Facebook. Untuk TikTok, Twitch, Kick atau server kustom, tempel URL dan key sekali; keduanya disimpan terenkripsi di HP."
+            },
+            {
+              "t": "Pilih platform, judul dan penonton",
+              "d": "Aktifkan setiap platform yang diinginkan, ketik judul dan pilih siapa yang boleh menonton: Latihan atau Publik di Instagram, Hanya saya, Teman atau Publik di Facebook, dan visibilitas yang Anda atur untuk YouTube."
+            },
+            {
+              "t": "Ketuk Mulai siaran",
+              "d": "Setiap platform menampilkan statusnya sendiri saat tersambung. Nyalakan mikrofon HP jika ingin bicara di atas gambar. Akhiri satu platform atau semuanya; drone tetap tersambung."
+            }
+          ]
+        },
+        {
+          "video": "Penyiapan 1 menit: DJI RC 2, layar RTMP DJI Fly, dan Stream My Drone di ponsel."
+        },
+        {
+          "note": "Nama menu sedikit berbeda antar versi DJI Fly. Panduan lengkap dengan gambar ada di <a href=\"../pengaturan-live-streaming-rtmp-dji-fly/\">pengaturan RTMP DJI Fly</a>."
+        }
+      ]
+    },
+    {
+      "id": "phones",
+      "h2": "Satu HP atau dua? Tergantung remote",
+      "blocks": [
+        {
+          "p": "HP penerima tidak boleh HP yang menjalankan DJI Fly. Dengan remote berlayar, DJI Fly berjalan di remote itu sendiri, jadi satu-satunya HP Anda bebas menerima dan mengunggah. Dengan remote untuk HP, DJI Fly memakai HP Anda, jadi HP kedua yang menerima."
+        },
+        {
+          "table": {
+            "head": ["Remote", "DJI Fly berjalan di", "HP yang dibutuhkan"],
+            "rows": [
+              ["DJI RC 2, RC Pro, RC Pro 2", "Layar remote itu sendiri", "Satu: remote tersambung ke hotspot-nya"],
+              ["RC-N1, RC-N2, RC-N3", "HP Anda", "Dua: DJI Fly di satu HP, Stream My Drone di HP lain"],
+              ["DJI Goggles 3 (Avata 2, Neo)", "HP yang terhubung ke goggles", "Dua: DJI Fly di satu HP, Stream My Drone di HP lain"]
+            ]
+          }
+        },
+        {
+          "note": "DJI RC pertama (tanpa angka 2) tidak punya opsi RTMP di DJI Fly. Daftar lengkap model ada di <a href=\"../drone-dji-apa-saja-yang-bisa-live-streaming/\">drone DJI apa saja yang bisa live streaming</a>."
+        }
+      ]
+    },
+    {
+      "id": "accounts",
+      "h2": "YouTube, Instagram dan Facebook cukup masuk akun, tanpa stream key",
+      "blocks": [
+        {
+          "p": "Menyalin stream key baru sebelum setiap siaran adalah bagian paling lambat saat live dari HP. Di tiga platform terbesar, Anda masuk sekali dan aplikasi mengurus sisanya setiap kali Anda mengetuk Mulai siaran."
+        },
+        {
+          "table": {
+            "head": ["Platform", "Cara menyambungkan", "Yang dikerjakan aplikasi untuk Anda"],
+            "rows": [
+              ["YouTube", "Masuk dengan Google", "Membuat siaran dengan judul, visibilitas, latensi (Normal, Rendah atau Sangat rendah) dan pengaturan “dibuat untuk anak-anak”"],
+              ["Instagram", "Masuk ke Instagram di dalam aplikasi", "Menyiapkan Instagram Live di akun Anda, sebagai Latihan (hanya Anda) atau Publik, memulainya dan mengakhirinya saat Anda selesai"],
+              ["Facebook", "Masuk dengan Facebook", "Membuat video live di profil Anda atau Halaman yang Anda kelola, untuk Hanya saya, Teman atau Publik"],
+              ["TikTok", "URL server dan stream key dari LIVE Center", "TikTok hanya memberi key ke akun yang disetujuinya; <a href=\"../cara-live-tiktok-dengan-drone-dji/\">panduan TikTok</a>"],
+              ["Twitch, Kick, RTMP kustom", "URL server dan stream key, sekali", "Menyimpan key terenkripsi di HP dan memakainya lagi"]
+            ]
+          }
+        },
+        {
+          "note": "Aturan Facebook sendiri: profil harus berusia minimal 60 hari, dan Halaman atau profil mode profesional butuh minimal 100 pengikut untuk live. Masuk dengan Facebook hadir di versi 1.3 aplikasi; perbarui aplikasi jika belum terlihat."
+        }
+      ]
+    },
+    {
+      "id": "multistream",
+      "h2": "Beberapa platform sekaligus dari satu HP",
+      "blocks": [
+        {
+          "p": "Aktifkan kotak platform sebanyak yang Anda mau, dan semuanya live bersama dari penerbangan yang sama. Masing-masing tersambung, tersambung ulang dan berakhir sendiri, jadi masalah di satu platform tidak menghentikan yang lain. Setiap platform butuh jatah unggahan sendiri, hitung sekitar 6 Mbps per platform. Langkahnya ada di <a href=\"../live-drone-dji-ke-beberapa-platform-sekaligus/\">panduan multistream</a>."
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "h2": "Dibuat untuk siaran di lapangan",
+      "blocks": [
+        {
+          "list": [
+            "<strong>Pratinjau dulu:</strong> gambar drone muncul di HP begitu DJI Fly tersambung; tidak ada yang publik sampai Anda mengetuk Mulai siaran.",
+            "<strong>Mikrofon HP:</strong> sekali ketuk, suara Anda menggantikan audio drone yang sunyi, jadi Anda bisa bicara dengan penonton sambil terbang.",
+            "<strong>Peringatan mikrofon DJI RC 2:</strong> DJI Fly 1.16+ meminta mikrofon sebelum siaran; aplikasi Android bisa tampil sebagai mikrofon Bluetooth sehingga peringatannya hilang. <a href=\"../dji-rc-2-live-streaming-tanpa-mikrofon/\">Solusi mikrofon RC 2</a>",
+            "<strong>Putus koneksi ditangani:</strong> jika sinyal drone hilang, siaran tetap terbuka dan lanjut saat DJI Fly tersambung lagi; jeda Wi-Fi singkat dihaluskan dan platform tersambung ulang sendiri.",
+            "<strong>Peringatan Wi-Fi:</strong> aplikasi memberi tahu jika Wi-Fi HP lemah atau terus berpindah antara 2,4 dan 5 GHz, penyebab paling umum gambar macet.",
+            "<strong>Layar mati:</strong> di Android Anda bisa mengunci HP dan siaran tetap berjalan; di iPhone biarkan aplikasi terbuka, atau gambar pindah ke Picture in Picture dan tetap siaran.",
+            "<strong>Terenkripsi dan privat:</strong> Instagram dan Facebook menerima RTMPS dengan sertifikat terverifikasi, dan gambar langsung dari HP ke platform, tidak lewat server kami.",
+            "<strong>Tidak ada drone? Video uji:</strong> coba seluruh alur di rumah dengan video dari HP sebelum terbang sungguhan."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "h2": "Kuota data, kualitas dan baterai",
+      "blocks": [
+        {
+          "table": {
+            "head": ["Topik", "Yang bisa diharapkan"],
+            "rows": [
+              ["Unggahan", "Sekitar 6 Mbps stabil per platform; hotspot 4G atau 5G dengan sinyal bagus cukup untuk satu atau dua"],
+              ["Pemakaian data", "Sekitar 1–2,5 GB per jam per platform, tergantung bitrate yang dikirim DJI Fly"],
+              ["Gambar", "720p dengan DJI RC 2; hingga 1080p dengan RC-N2 atau RC-N3 dan HP Android. HP meneruskannya apa adanya, tanpa encode ulang"],
+              ["Orientasi", "Sesuai kiriman DJI Fly, biasanya horizontal; untuk gambar vertikal 1080×1920 pakai aplikasi komputer"],
+              ["Baterai", "Aplikasinya ringan karena tidak encode ulang, tetapi HP yang juga jadi hotspot lebih cepat habis; bawa power bank untuk siaran lebih dari setengah jam"]
+            ]
+          }
+        },
+        {
+          "p": "Video yang direkam di kartu drone tetap berkualitas penuh, jadi Anda bisa mengunggah tayangan ulang yang lebih tajam setelah terbang. Lebih lanjut soal batasnya: <a href=\"../kualitas-live-streaming-drone-dji-720p/\">kenapa live drone sering 720p</a>."
+        }
+      ]
+    },
+    {
+      "id": "computer",
+      "h2": "Kapan komputer tetap pilihan lebih baik",
+      "blocks": [
+        {
+          "list": [
+            "Anda ingin gambar <strong>vertikal 9:16</strong> untuk TikTok atau Instagram, bukan gambar horizontal dari DJI Fly.",
+            "Anda live di TikTok tanpa stream key, lewat <strong>TikTok LIVE Studio</strong> dengan drone sebagai kamera virtual.",
+            "Anda butuh <strong>rekaman</strong>, pratinjau besar, scene OBS atau penghitungan hewan dengan AI di perangkat."
+          ]
+        },
+        {
+          "p": "Untuk hal lainnya, HP adalah penyiapan yang lebih ringan. Perbandingan lengkapnya ada di <a href=\"../live-drone-ponsel-atau-komputer/\">ponsel atau komputer</a>."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "Bisakah live streaming drone hanya dengan HP?",
+      "a": "Bisa. Dengan DJI RC 2 atau remote berlayar lain, buka Stream My Drone di HP dan sambungkan remote ke hotspot-nya; HP mengunggah lewat 4G atau 5G. Tidak perlu komputer."
+    },
+    {
+      "q": "Apakah saya butuh dua HP?",
+      "a": "Hanya dengan remote untuk HP (RC-N1, RC-N2, RC-N3) atau DJI Goggles 3, karena DJI Fly sudah berjalan di HP Anda. Maka HP kedua, bahkan HP lama, yang menerima dan menyiarkan."
+    },
+    {
+      "q": "Perlukah stream key untuk live di YouTube, Instagram atau Facebook?",
+      "a": "Tidak. Sambungkan setiap akun dengan masuk, dan aplikasi membuat siarannya setiap kali Anda live. TikTok, Twitch, Kick dan server kustom tetap memakai URL dan key."
+    },
+    {
+      "q": "Bisakah menyiarkan drone ke Instagram dan YouTube bersamaan dari HP?",
+      "a": "Bisa. Aktifkan kedua platform dan ketuk Mulai siaran; masing-masing punya koneksi sendiri. Siapkan sekitar 6 Mbps unggahan per platform."
+    },
+    {
+      "q": "Berapa kuota data yang dipakai live streaming drone?",
+      "a": "Sekitar 1–2,5 GB per jam per platform, tergantung bitrate DJI Fly. Dua platform memakai dua kali lipat; cek paket data Anda sebelum siaran panjang."
+    },
+    {
+      "q": "Bisakah saya bicara saat live dari HP?",
+      "a": "Bisa. Nyalakan mikrofon HP di samping Mulai siaran, dan suara Anda menggantikan audio drone di semua platform."
+    },
+    {
+      "q": "Apakah aplikasi HP-nya berlangganan?",
+      "a": "Tidak. Stream My Drone untuk Android dan iPhone dibeli sekali di Google Play atau App Store, tanpa langganan dan tanpa akun di layanan kami."
+    }
+  ]
+}
