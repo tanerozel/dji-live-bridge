@@ -1,7 +1,7 @@
 import XCTest
 @testable import StreamMyDrone
 
-/// The Instagram Producer rules, kept the same as the Android app's InstagramSetupTest and friends.
+/// The Instagram rules, kept the same as the Android app's InstagramCaptureTest and friends.
 final class InstagramTests: XCTestCase {
     func testOnlyInstagramsOwnPagesAreCaptured() {
         XCTAssertTrue(instagramCaptureOrigin(URL(string: "https://www.instagram.com/")))
@@ -38,45 +38,75 @@ final class InstagramTests: XCTestCase {
         XCTAssertThrowsError(try validateInstagramKey("a b c d"))
     }
 
-    func testACaptureIsReadOnlyWhenTheProducerIsReady() {
-        let ready = #"{"status":"ready","origin":"https://www.instagram.com","serverUrl":"rtmps://edgetee-upload.xx.fbcdn.net:443/rtmp","streamKey":"FB-1-abc","titleMatches":true,"audienceMatches":false}"#
-        let credentials = decodeInstagramCapture(ready)
-        XCTAssertEqual(credentials?.serverUrl, "rtmps://edgetee-upload.xx.fbcdn.net:443/rtmp")
-        XCTAssertEqual(credentials?.streamKey, "FB-1-abc")
-        XCTAssertEqual(credentials?.titleMatches, true)
-        XCTAssertEqual(credentials?.audienceMatches, false)
-        XCTAssertNil(decodeInstagramCapture(#"{"status":"waiting"}"#))
-        XCTAssertNil(decodeInstagramCapture(ready.replacingOccurrences(of: "https://www.instagram.com", with: "https://evil.example")))
-        XCTAssertNil(decodeInstagramCapture(ready.replacingOccurrences(of: "FB-1-abc", with: "********")))
-        XCTAssertNil(decodeInstagramCapture(String(repeating: "x", count: 9_000)))
-        XCTAssertNil(decodeInstagramCapture(42))
+    func testTheUploadUrlIsSplitIntoServerAndKey() {
+        let credentials = instagramUploadCredentials("rtmps://edgetee-upload-ist2-1.xx.fbcdn.net:443/rtmp/1234567890?s_bl=1&a=AbC")
+        XCTAssertEqual(credentials?.serverUrl, "rtmps://edgetee-upload-ist2-1.xx.fbcdn.net:443/rtmp")
+        XCTAssertEqual(credentials?.streamKey, "1234567890?s_bl=1&a=AbC")
+        XCTAssertNil(instagramUploadCredentials("https://edgetee-upload.xx.fbcdn.net/rtmp/123"))
+        XCTAssertNil(instagramUploadCredentials("rtmps://example.com:443/rtmp/123"))
+        XCTAssertNil(instagramUploadCredentials("rtmps://edgetee-upload.xx.fbcdn.net:443/live/123"))
+        XCTAssertNil(instagramUploadCredentials("rtmps://edgetee-upload.xx.fbcdn.net:443/rtmp/********"))
     }
 
-    func testStartIsClickedOnceAndOnlyOnTheSamePage() throws {
-        let url = try XCTUnwrap(URL(string: "https://www.instagram.com/live/producer/"))
-        let request = InstagramPublishRequest(profileId: "p", document: 3, url: url, deadline: 100)
-        XCTAssertTrue(request.valid(now: 10, active: true, document: 3, url: url))
-        XCTAssertFalse(request.valid(now: 10, active: false, document: 3, url: url))
-        XCTAssertFalse(request.valid(now: 100, active: true, document: 3, url: url))
-        XCTAssertFalse(request.valid(now: 10, active: true, document: 4, url: url))
-        XCTAssertFalse(request.valid(now: 10, active: true, document: 3, url: URL(string: "https://www.instagram.com/")))
-        XCTAssertTrue(request.claimClick())
-        XCTAssertFalse(request.claimClick())
-        // After the click Instagram may change its address within its own site.
-        XCTAssertTrue(request.valid(now: 10, active: true, document: 3, url: URL(string: "https://www.instagram.com/")))
+    func testOnlyTheScriptsJsonAnswerAndNumericBroadcastIdsAreAccepted() {
+        XCTAssertEqual(decodeInstagramApi(#"{"state":"ok","broadcastId":"1485217853002609"}"#)?["state"] as? String, "ok")
+        XCTAssertNil(decodeInstagramApi(String(repeating: "x", count: 17_000)))
+        XCTAssertNil(decodeInstagramApi("not json"))
+        XCTAssertNil(decodeInstagramApi(42))
+        XCTAssertEqual(instagramBroadcastId("1485217853002609"), "1485217853002609")
+        for bad: Any? in ["1234", "12/../1", "abc12345", 1485217853002609, nil] { XCTAssertNil(instagramBroadcastId(bad)) }
     }
 
-    func testEndAndItsConfirmationAreEachClickedOnce() {
-        let request = InstagramEndRequest(profileId: "p", document: 1, deadline: 8)
-        XCTAssertFalse(request.claim("ended"))
-        XCTAssertTrue(request.claim("end"))
-        XCTAssertFalse(request.claim("end"))
-        XCTAssertTrue(request.claim("confirm"))
-        XCTAssertFalse(request.claim("confirm"))
-        let confirmedFirst = InstagramEndRequest(profileId: "p", document: 1, deadline: 8)
-        XCTAssertTrue(confirmedFirst.claim("confirm"))
-        XCTAssertFalse(confirmedFirst.claim("end"))
-        XCTAssertFalse(request.valid(now: 8, document: 1, url: URL(string: "https://www.instagram.com/")))
+    func testStartWaitsForVideoAndRetriesOnlyAfterAPause() {
+        let request = InstagramPublishRequest(profileId: "p", broadcastId: "12345", deadline: 100)
+        XCTAssertTrue(request.valid(now: 10, active: true))
+        XCTAssertFalse(request.valid(now: 10, active: false))
+        XCTAssertFalse(request.valid(now: 100, active: true))
+        XCTAssertFalse(request.videoArrived(now: 10))
+        XCTAssertFalse(request.videoArrived(now: 12.9))
+        XCTAssertTrue(request.videoArrived(now: 13))
+        XCTAssertTrue(request.mayTry(now: 13))
+        request.tried(now: 13)
+        XCTAssertFalse(request.mayTry(now: 15))
+        XCTAssertTrue(request.mayTry(now: 16))
+    }
+
+    func testSignInIsRecognisedByTheCookieNameOnly() {
+        XCTAssertTrue(instagramSignedInCookies(["csrftoken", "sessionid", "ds_user_id"]))
+        XCTAssertFalse(instagramSignedInCookies(["csrftoken", "mid", "oldsessionid"]))
+        XCTAssertFalse(instagramSignedInCookies([]))
+    }
+
+    func testTheAccountIsReadFromThePageReport() throws {
+        let reported = try XCTUnwrap(parseInstagramAccount(["username": "drone.pilot_1", "fullName": "  Drone Pilot ",
+                                                             "picture": "https://instagram.fist1-1.fna.fbcdn.net/v/p.jpg?oe=1"]))
+        XCTAssertEqual(reported.account.username, "drone.pilot_1")
+        XCTAssertEqual(reported.account.fullName, "Drone Pilot")
+        XCTAssertEqual(reported.pictureUrl?.absoluteString, "https://instagram.fist1-1.fna.fbcdn.net/v/p.jpg?oe=1")
+        XCTAssertNil(parseInstagramAccount(["username": "bad name"]))
+        XCTAssertNil(parseInstagramAccount(["username": String(repeating: "x", count: 31)]))
+        XCTAssertNil(parseInstagramAccount(nil))
+        XCTAssertNil(parseInstagramAccount(["username": "pilot", "picture": "https://evil.example/p.jpg"])?.pictureUrl)
+        XCTAssertTrue(instagramPictureAllowed("https://scontent.cdninstagram.com/p.jpg"))
+        for bad in ["http://x.fbcdn.net/p.jpg", "https://fbcdn.net.evil.example/p.jpg", "https://u@x.fbcdn.net/p.jpg",
+                    "https://x.fbcdn.net:8443/p.jpg", "file:///x.fbcdn.net"] {
+            XCTAssertFalse(instagramPictureAllowed(bad), bad)
+        }
+    }
+
+    @MainActor
+    func testTheStoredAccountSurvivesUntilSignOut() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = InstagramAccountStore(directory: directory)
+        XCTAssertNil(store.load())
+        let reported = try XCTUnwrap(parseInstagramAccount(["username": "pilot", "fullName": "Pilot"]))
+        XCTAssertEqual(store.save(reported) { _ in }.username, "pilot")
+        XCTAssertEqual(InstagramAccountStore(directory: directory).load(), InstagramAccount(username: "pilot", fullName: "Pilot"))
+        let folder = directory.appendingPathComponent("instagram")
+        XCTAssertEqual(try folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
+        store.clear()
+        XCTAssertNil(InstagramAccountStore(directory: directory).load())
     }
 
     func testInstagramCountsAsLiveOnlyWithItsOwnConfirmationAndVideo() {
@@ -111,18 +141,14 @@ final class InstagramTests: XCTestCase {
         XCTAssertEqual(liveTips(phase: .live, snapshot: snapshot, destinations: [instagram]).count, 1)
     }
 
-    /// The scripts are the Android app's; both apps must run the same ones.
-    func testTheBundledScriptsMatchTheAndroidApp() throws {
+    /// The script is the Android app's; both apps must run the same one.
+    func testTheBundledScriptMatchesTheAndroidApp() throws {
         let android = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("android/app/src/main/assets")
-        let names = ["capture", "controls", "diagnose", "end", "open", "publish", "setup", "title"]
-        let bundle = Bundle(for: InstagramProducerSession.self)
-        for name in names {
-            let bundled = try XCTUnwrap(Bundle.main.url(forResource: "instagram-producer-\(name)", withExtension: "js")
-                ?? bundle.url(forResource: "instagram-producer-\(name)", withExtension: "js"), name)
-            XCTAssertEqual(try String(contentsOf: bundled, encoding: .utf8),
-                           try String(contentsOf: android.appendingPathComponent("instagram-producer-\(name).js"), encoding: .utf8), name)
-        }
+            .appendingPathComponent("android/app/src/main/assets/instagram-api.js")
+        let bundled = try XCTUnwrap(Bundle.main.url(forResource: "instagram-api", withExtension: "js")
+            ?? Bundle(for: InstagramProducerSession.self).url(forResource: "instagram-api", withExtension: "js"))
+        XCTAssertEqual(try String(contentsOf: bundled, encoding: .utf8), try String(contentsOf: android, encoding: .utf8))
+        XCTAssertNil(Bundle.main.url(forResource: "instagram-producer-setup", withExtension: "js"))
     }
 }

@@ -1,18 +1,16 @@
 import Foundation
 
 /*
- * The Instagram Live Producer rules shared with the Android app (InstagramSetup.kt,
- * InstagramProducerSession.kt, InstagramPublishRequest.kt, InstagramEndRequest.kt): which pages
- * the retained Producer may show, which captured ingest is accepted, and the one-shot claims that
- * keep a Start or End from being clicked twice.
+ * The Instagram rules shared with the Android app (InstagramSetup.kt, InstagramProducerSession.kt,
+ * InstagramPublishRequest.kt, InstagramEndRequest.kt): which pages the retained Instagram page may
+ * show, which answers of Instagram's web Live API are accepted, and the requests that start and
+ * end one created broadcast.
  */
 
-/// A stream address and key read from Instagram's own Producer page; never logged.
+/// The stream address and key of a broadcast Instagram created; never logged.
 struct InstagramCredentials {
     let serverUrl: String
     let streamKey: String
-    var titleMatches = false
-    var audienceMatches = false
 }
 
 /// The audience the app chooses in Instagram's Producer. First use defaults to Practice.
@@ -49,7 +47,7 @@ func initialBroadcastTitle(saved: String?, profiles: [DestinationProfile]) -> St
     return candidates.lazy.compactMap { try? validateBroadcastTitle($0) }.first ?? "Stream My Drone"
 }
 
-/// The Producer page itself: Instagram's site, never its login, checkpoint or 2FA pages.
+/// Instagram's own pages, never its sign-in, checkpoint or 2FA pages.
 func instagramCaptureOrigin(_ url: URL?) -> Bool {
     guard let url, let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return false }
     guard components.scheme == "https", components.host == "www.instagram.com", components.user == nil,
@@ -87,67 +85,72 @@ func validateInstagramKey(_ value: String) throws -> String {
     return key
 }
 
-/// What the capture script returns once the Producer shows both values; anything else is nil.
-func decodeInstagramCapture(_ raw: Any?) -> InstagramCredentials? {
-    guard let text = raw as? String, text.utf8.count <= 8_192, let data = text.data(using: .utf8),
-          let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
-          json["status"] as? String == "ready", json["origin"] as? String == "https://www.instagram.com",
-          let server = json["serverUrl"] as? String, let key = json["streamKey"] as? String,
-          let serverUrl = try? validateInstagramServer(server), let streamKey = try? validateInstagramKey(key) else { return nil }
-    return InstagramCredentials(serverUrl: serverUrl, streamKey: streamKey,
-                                titleMatches: json["titleMatches"] as? Bool ?? false,
-                                audienceMatches: json["audienceMatches"] as? Bool ?? false)
+/// What one run of instagram-api.js answered, or nil for anything else.
+func decodeInstagramApi(_ raw: Any?) -> [String: Any]? {
+    guard let text = raw as? String, text.utf8.count <= 16_384, let data = text.data(using: .utf8) else { return nil }
+    return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
 }
 
-/// One explicit app Start action; never persisted or retried after a document change.
+/// Instagram's upload URL is the RTMPS server and the stream key in one: `…/rtmp/<key>`.
+func instagramUploadCredentials(_ uploadUrl: String) -> InstagramCredentials? {
+    guard uploadUrl.hasPrefix("rtmps://"), let split = uploadUrl.range(of: "/rtmp/"),
+          let server = try? validateInstagramServer(String(uploadUrl[..<split.lowerBound]) + "/rtmp"),
+          let key = try? validateInstagramKey(String(uploadUrl[split.upperBound...])) else { return nil }
+    return InstagramCredentials(serverUrl: server, streamKey: key)
+}
+
+func instagramBroadcastId(_ value: Any?) -> String? {
+    guard let text = value as? String, text.range(of: "^[0-9]{5,30}$", options: .regularExpression) != nil else { return nil }
+    return text
+}
+
+/// True when the cookie names include Instagram's sign-in cookie; values are never read.
+func instagramSignedInCookies(_ names: [String]) -> Bool { names.contains("sessionid") }
+
+/// One explicit app Start: Instagram's start for one created broadcast, tried while video
+/// reaches Instagram until the deadline. Never persisted.
 final class InstagramPublishRequest {
+    static let videoSettle: TimeInterval = 3
+    static let retryAfter: TimeInterval = 3
+
     let profileId: String
-    let document: Int
-    let url: URL
+    let broadcastId: String
     /// System uptime, in seconds.
     let deadline: TimeInterval
-    private(set) var clickDispatched = false
+    private var videoSince: TimeInterval?
+    private var nextTry: TimeInterval = 0
 
-    init(profileId: String, document: Int, url: URL, deadline: TimeInterval) {
+    init(profileId: String, broadcastId: String, deadline: TimeInterval) {
         self.profileId = profileId
-        self.document = document
-        self.url = url
+        self.broadcastId = broadcastId
         self.deadline = deadline
     }
 
-    func valid(now: TimeInterval, active: Bool, document: Int, url: URL?) -> Bool {
-        active && now < deadline && self.document == document &&
-            (self.url == url || (clickDispatched && instagramCaptureOrigin(url)))
+    func valid(now: TimeInterval, active: Bool) -> Bool { active && now < deadline }
+
+    /// Video has reached Instagram for long enough that its ingest has a picture to show.
+    func videoArrived(now: TimeInterval) -> Bool {
+        let since = videoSince ?? now
+        videoSince = since
+        return now - since >= Self.videoSettle
     }
 
-    /// Claimed before the script runs: a lost callback must never cause a second click.
-    func claimClick() -> Bool {
-        if clickDispatched { return false }
-        clickDispatched = true
-        return true
-    }
+    func mayTry(now: TimeInterval) -> Bool { now >= nextTry }
+
+    /// A start Instagram did not accept waits before the next one.
+    func tried(now: TimeInterval) { nextTry = now + Self.retryAfter }
 }
 
-/// Two independent one-shot claims: opening Instagram's end dialog and confirming it.
+/// One End of a broadcast created through Instagram's API, within its deadline.
 final class InstagramEndRequest {
     let profileId: String
-    let document: Int
+    let broadcastId: String
     let deadline: TimeInterval
-    private var dispatched = Set<String>()
 
-    init(profileId: String, document: Int, deadline: TimeInterval) {
+    init(profileId: String, broadcastId: String, deadline: TimeInterval) {
         self.profileId = profileId
-        self.document = document
+        self.broadcastId = broadcastId
         self.deadline = deadline
-    }
-
-    func valid(now: TimeInterval, document: Int, url: URL?) -> Bool {
-        now < deadline && self.document == document && instagramCaptureOrigin(url)
-    }
-
-    func claim(_ step: String) -> Bool {
-        guard ["end", "confirm"].contains(step), !(step == "end" && dispatched.contains("confirm")) else { return false }
-        return dispatched.insert(step).inserted
     }
 }
 
@@ -163,7 +166,7 @@ func instagramConfirmedOutput(profileId: String, output: OutputSnapshot?, confir
     return liveOutputStatuses.contains(output.status) && output.outboundBytes > 0
 }
 
-/// A Swift string as a JavaScript string literal, for the scripts' placeholders.
+/// A Swift string as a JavaScript string literal, for the script's placeholders.
 func javaScriptLiteral(_ value: String) -> String {
     let data = (try? JSONSerialization.data(withJSONObject: value, options: .fragmentsAllowed)) ?? Data("\"\"".utf8)
     return String(decoding: data, as: UTF8.self)

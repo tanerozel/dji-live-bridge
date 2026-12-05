@@ -17,11 +17,12 @@ final class InstagramCaptureTarget {
 }
 
 /**
- * Instagram's own Live Producer page, kept in a web view for the app's lifetime so capturing a key
- * does not close its tab. The iOS counterpart of the Android app's InstagramProducerSession: the
- * same scripts prepare a draft with the chosen title and audience, read its ingest, press
- * Instagram's Go live only after the app's explicit Start, and End before the ingest is cut.
- * Signing in, verification and every consent stay with the user in Instagram's page.
+ * Instagram Live through Instagram's own web API, called from inside a retained, signed-in
+ * www.instagram.com page (Resources/Instagram/instagram-api.js, the Android app's script) with the
+ * page's own session, exactly as Live Producer calls it. The iOS counterpart of the Android app's
+ * InstagramProducerSession: Connect creates a broadcast and saves its ingest; the app's Start goes
+ * live once video reaches Instagram; End ends it before the ingest is cut. The page shows only
+ * when Instagram needs the user to sign in, in its ordinary phone layout.
  */
 @MainActor
 @Observable
@@ -40,8 +41,13 @@ final class InstagramProducerSession {
     private(set) var titleTooLong = false
     private(set) var publicationConfirmation: InstagramPublicationConfirmation?
     private(set) var captureTarget: InstagramCaptureTarget?
-    /// Instagram's sign-in shows in its phone layout; the Producer needs the desktop one.
+    /// Instagram asked the user to sign in or verify; the page shows until that is done.
     private(set) var signingIn = false
+    /// The account this phone is signed in to, once a connection has named it.
+    private(set) var account: InstagramAccount?
+    /// Whether the app's web storage holds an Instagram sign-in; only cookie names are looked at.
+    private(set) var signedIn = false
+    private(set) var signingOut = false
 
     /// The relay's state, for publishing only while video reaches Instagram.
     @ObservationIgnored var relayState: () -> RelayUiState = { RelayUiState() }
@@ -50,63 +56,57 @@ final class InstagramProducerSession {
 
     @ObservationIgnored private var web: WKWebView?
     @ObservationIgnored private var delegate: WebDelegate?
-    @ObservationIgnored private var scripts: [String: String] = [:]
+    @ObservationIgnored private var apiScript = ""
     @ObservationIgnored private var document = 0
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var automaticSetup = false
     @ObservationIgnored private var setupDeadline: TimeInterval = 0
-    @ObservationIgnored private var setupEvaluating = false
-    @ObservationIgnored private var diagnosed = false
-    @ObservationIgnored private var lastSetupState: String?
+    /// Sign-in pages opened for this preparation; a page that keeps asking is shown as it is.
+    @ObservationIgnored private var signInLoads = 0
     @ObservationIgnored private var desiredAudience: InstagramAudience = .practice
     @ObservationIgnored private var preparedAudience: InstagramAudience?
     @ObservationIgnored private var desiredTitle = "Stream My Drone"
-    @ObservationIgnored private var titleRevision = UUID().uuidString
-    @ObservationIgnored private var forceTitle = false
     @ObservationIgnored private var preparedTitle: String?
-    @ObservationIgnored private var fillingTitle = false
-    @ObservationIgnored private var evaluating = false
-    @ObservationIgnored private var opening = false
-    @ObservationIgnored private var openAttempts = 0
-    @ObservationIgnored private var producerOpened = false
-    @ObservationIgnored private var createOpened = false
-    @ObservationIgnored private var lastOpenState: String?
     @ObservationIgnored private var connectedProfileId: String?
-    /// Sign-in pages opened for this preparation; a page that keeps asking is shown as it is.
-    @ObservationIgnored private var signInLoads = 0
+    /// The broadcast Instagram created for the saved ingest; nil when there is none.
+    @ObservationIgnored private var broadcastId: String?
+    /// Instagram's start answered; the broadcast is public or practice-live, not a draft.
+    @ObservationIgnored private var liveStarted = false
+    @ObservationIgnored private var creating = false
+    @ObservationIgnored private var starting = false
+    @ObservationIgnored private var checking = false
     @ObservationIgnored private var automation: Task<Void, Never>?
+    @ObservationIgnored private var heartbeatTask: Task<Void, Never>?
 
     @ObservationIgnored private var pendingPublish: InstagramPublishRequest?
     @ObservationIgnored private var lastPublishState: String?
-    @ObservationIgnored private var publishEvaluationSerial = 0
-    @ObservationIgnored private var publishEvaluationDeadline: TimeInterval = 0
-    @ObservationIgnored private var publishEvaluating = false
     @ObservationIgnored private var publishTask: Task<Void, Never>?
 
     @ObservationIgnored private var pendingEnd: InstagramEndRequest?
-    @ObservationIgnored private var endEvaluating = false
     @ObservationIgnored private var endFinished: ((Bool) -> Void)?
     @ObservationIgnored private var lastEndProfileId: String?
-    @ObservationIgnored private let endToken = UUID().uuidString
-    @ObservationIgnored private var endAttempt = 0
-    @ObservationIgnored private var endTask: Task<Void, Never>?
+
+    @ObservationIgnored private let accounts = InstagramAccountStore()
 
     private static let home = URL(string: "https://www.instagram.com/")!
     private static let login = URL(string: "https://www.instagram.com/accounts/login/")!
     private static let log = Logger(subsystem: "com.streammydrone.app", category: "instagram")
-    /// WebKit's own engine, named as the desktop Safari Instagram's Live Producer supports.
-    private static let userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
+    /// Live Producer sends its heartbeat every few seconds (the create answer asks for 3).
+    private static let heartbeatSeconds: Double = 3
 
     private var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
+
+    init() {
+        account = accounts.load()
+        refreshSignedIn()
+    }
 
     // MARK: Title and audience
 
     func setupTitle(_ title: String, force: Bool = false) {
         guard let normalized = try? validateBroadcastTitle(title) else { return }
-        if normalized != desiredTitle || force != forceTitle {
+        if normalized != desiredTitle || force {
             desiredTitle = normalized
-            titleRevision = UUID().uuidString
-            forceTitle = force
             titleTooLong = false
         }
     }
@@ -121,7 +121,7 @@ final class InstagramProducerSession {
 
     func rejectsTitle(_ title: String) -> Bool { titleTooLong && desiredTitle == title }
 
-    /// True when the retained draft already has this title and audience.
+    /// True when the created broadcast already has this title and audience.
     func prepareForTitle(profileId: String, title: String, audience: InstagramAudience) -> Bool {
         guard let normalized = try? validateBroadcastTitle(title) else { return false }
         if hasConnection(profileId) && preparedTitle == normalized && preparedAudience == audience { return true }
@@ -130,7 +130,9 @@ final class InstagramProducerSession {
         return false
     }
 
-    func hasConnection(_ profileId: String) -> Bool { connectedProfileId == profileId && web != nil && !pageError }
+    func hasConnection(_ profileId: String) -> Bool {
+        connectedProfileId == profileId && broadcastId != nil && !liveStarted && web != nil && !pageError
+    }
 
     func connected(_ profileId: String) {
         connectedProfileId = profileId
@@ -143,45 +145,38 @@ final class InstagramProducerSession {
 
     // MARK: Setup
 
-    /// Hidden preparation starts only after the app's own Connect or Start confirmation.
+    /// Creating starts only after the app's own Connect or Start confirmation.
     func prepare(_ target: InstagramCaptureTarget, title: String, audience: InstagramAudience) {
         setupTitle(title, force: true)
         desiredAudience = audience
-        // Every confirmation owns fresh title/audience proof and one-shot setup actions.
-        titleRevision = UUID().uuidString
         resetSetup(target)
         automaticSetup = true
         preparing = true
         visible = false
         setupDeadline = now + 60
-        // A canceled or old draft may still show its key; sign-in cookies survive a fresh draft.
+        signInLoads = 0
+        signingIn = false
+        // An unused earlier broadcast is ended: every Start gets a broadcast of its own.
+        discardDraft()
         connectedProfileId = nil
         preparedTitle = nil
         preparedAudience = nil
-        signInLoads = 0
-        setPhoneLayout(false)
-        // A new page opens on the start page by itself; a retained one starts over there.
-        if web != nil { web?.load(URLRequest(url: Self.home)) } else { _ = webView() }
+        if let web {
+            if !instagramCaptureOrigin(web.url) { load(Self.home) }
+        } else {
+            _ = webView()
+        }
         startAutomation()
     }
 
     private func resetSetup(_ target: InstagramCaptureTarget?) {
         captureTarget = target
-        diagnosed = false
-        lastSetupState = nil
-        setupEvaluating = false
-        evaluating = false
-        opening = false
-        fillingTitle = false
-        openAttempts = 0
-        producerOpened = false
-        createOpened = false
+        creating = false
         producerUnavailable = false
-        lastOpenState = nil
         generation += 1
     }
 
-    /// Shows Instagram's page: to resolve a problem, sign in, or look at the running broadcast.
+    /// Shows Instagram's page: to resolve a problem, sign in, or look at it.
     func show(_ target: InstagramCaptureTarget? = nil) {
         _ = webView()
         if preparing && (target == nil || target === captureTarget) { visible = true; return }
@@ -189,7 +184,6 @@ final class InstagramProducerSession {
         automaticSetup = false
         preparing = target != nil
         visible = true
-        if preparing { startAutomation() }
     }
 
     func cancelSetup() {
@@ -198,10 +192,10 @@ final class InstagramProducerSession {
     }
 
     func hide() {
-        setPhoneLayout(false)
         visible = false
         preparing = false
         automaticSetup = false
+        signingIn = false
         captureTarget = nil
         generation += 1
         automation?.cancel()
@@ -212,10 +206,7 @@ final class InstagramProducerSession {
         automation?.cancel()
         automation = Task { [weak self] in
             while let self, self.preparing, !Task.isCancelled {
-                self.fillTitle()
                 self.advanceSetup()
-                self.capture()
-                self.openProducer()
                 try? await Task.sleep(for: .seconds(1))
             }
         }
@@ -223,25 +214,22 @@ final class InstagramProducerSession {
 
     // MARK: Web view
 
-    /// The retained page, created on first use. Instagram's page needs JavaScript; no native
-    /// script bridge, message handler or content blocker is installed.
+    /// The retained page, created on first use, in Instagram's ordinary phone layout. Instagram's
+    /// page needs JavaScript; no native script bridge, message handler or content blocker is installed.
     func webView() -> WKWebView {
         if let web { return web }
-        for name in ["capture", "open", "end", "publish", "diagnose", "setup", "title", "controls"] {
-            if let url = Bundle.main.url(forResource: "instagram-producer-\(name)", withExtension: "js"),
-               let source = try? String(contentsOf: url, encoding: .utf8) {
-                scripts[name] = source
-            }
+        if let url = Bundle.main.url(forResource: "instagram-api", withExtension: "js"),
+           let source = try? String(contentsOf: url, encoding: .utf8) {
+            apiScript = source
         }
         let configuration = WKWebViewConfiguration()
-        // Sign-in cookies persist like a browser's; "Clear session" removes them.
+        // Sign-in cookies persist like a browser's; "Sign out of Instagram" removes them.
         configuration.websiteDataStore = .default()
-        configuration.defaultWebpagePreferences.preferredContentMode = .desktop
+        configuration.defaultWebpagePreferences.preferredContentMode = .mobile
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
         configuration.mediaTypesRequiringUserActionForPlayback = .all
         configuration.dataDetectorTypes = []
         let view = WKWebView(frame: UIScreen.main.bounds, configuration: configuration)
-        view.customUserAgent = signingIn ? nil : Self.userAgent
         view.isInspectable = false
         view.allowsLinkPreview = false
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -251,8 +239,15 @@ final class InstagramProducerSession {
         self.delegate = delegate
         web = view
         hasPage = true
-        view.load(URLRequest(url: Self.home))
+        load(Self.home)
         return view
+    }
+
+    /// A page asked for counts as loading at once, so no step reads the page it replaces.
+    private func load(_ url: URL) {
+        guard let web else { return }
+        loading = true
+        web.load(URLRequest(url: url))
     }
 
     /// Moves the page into `container`; the hidden host never takes touches or VoiceOver focus.
@@ -269,19 +264,13 @@ final class InstagramProducerSession {
     }
 
     fileprivate func pageStarted(_ url: URL?) {
-        if pendingPublish != nil || publicationConfirmation != nil { cancelPublish(failed: true) }
         document += 1
-        connectedProfileId = nil
-        producerOpened = false
-        createOpened = false
-        openAttempts = 0
         loading = true
         pageError = false
         // A new page, such as Instagram's own after signing in, gets fresh time and another try:
         // signing in is all the user has to do.
         if preparing && automaticSetup {
             producerUnavailable = false
-            diagnosed = false
             setupDeadline = now + 60
         }
         host = url?.host ?? "instagram.com"
@@ -290,22 +279,16 @@ final class InstagramProducerSession {
     fileprivate func pageFinished(_ view: WKWebView) {
         loading = false
         host = view.url?.host ?? host
-        // The desktop layout without touching sign-in or 2FA documents.
-        guard !signingIn, instagramCaptureOrigin(view.url) else { return }
-        let scale = min(max(view.bounds.width / 1100, 0.2), 1)
-        let viewport = javaScriptLiteral("width=1100, initial-scale=\(scale), minimum-scale=0.2, maximum-scale=5, user-scalable=yes")
-        view.evaluateJavaScript("(() => { let v = document.querySelector('meta[name=viewport]'); if (!v) { v = document.createElement('meta'); v.name = 'viewport'; document.head.appendChild(v); } v.content = \(viewport); })()")
     }
 
     fileprivate func pageFailed() {
         pageError = true
         loading = false
-        cancelPublish(failed: true)
     }
 
     /// A crashed page must not take the relay down; it starts over on the next use.
     fileprivate func pageTerminated() {
-        cancelPublish(failed: true)
+        cancelPublish(failed: pendingPublish != nil)
         if pendingEnd != nil { finishEnd(false) }
         web?.removeFromSuperview()
         web = nil
@@ -316,67 +299,182 @@ final class InstagramProducerSession {
         loading = false
     }
 
-    private func evaluate(_ source: String, _ completion: @escaping @MainActor (Any?) -> Void) {
-        guard let web else { return completion(nil) }
-        web.evaluateJavaScript(source) { result, error in completion(error == nil ? result : nil) }
+    // MARK: Instagram's API
+
+    /**
+     * Runs one action of instagram-api.js, then reads its outcome until it is in. A page that
+     * changes in between loses the outcome; that is answered as an error, never sent again.
+     */
+    private func api(_ action: String, _ input: [String: Any], timeout: TimeInterval,
+                     _ completion: @escaping @MainActor ([String: Any]) -> Void) {
+        guard let view = web, !loading, instagramCaptureOrigin(view.url) else {
+            let signedOut = web != nil && !loading && !instagramCaptureOrigin(web?.url)
+            return completion(["state": signedOut ? "auth" : "error", "code": "page"])
+        }
+        let token = "\(action)-\(UUID().uuidString)"
+        let started = document
+        let deadline = now + timeout
+        let payload = (try? JSONSerialization.data(withJSONObject: input)).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
+        func source(_ name: String, _ input: String) -> String {
+            apiScript.replacingOccurrences(of: "/*ACTION*/''", with: javaScriptLiteral(name))
+                .replacingOccurrences(of: "/*TOKEN*/''", with: javaScriptLiteral(token))
+                .replacingOccurrences(of: "/*INPUT*/{}", with: input)
+        }
+        Task { [weak self] in
+            var script = source(action, payload)
+            while let self {
+                guard let current = self.web, self.document == started else { return completion(["state": "error", "code": "page"]) }
+                let raw = await Self.evaluate(current, script)
+                let result = decodeInstagramApi(raw) ?? ["state": "error", "code": "script"]
+                if result["state"] as? String != "pending" { return completion(result) }
+                if self.now > deadline { return completion(["state": "error", "code": "timeout"]) }
+                script = source("poll", "{}")
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+        }
     }
 
-    // MARK: Publishing
+    private static func evaluate(_ view: WKWebView, _ source: String) async -> String? {
+        await withCheckedContinuation { continuation in
+            view.evaluateJavaScript(source) { result, error in continuation.resume(returning: error == nil ? result as? String : nil) }
+        }
+    }
+
+    private func apiLog(_ action: String, _ result: [String: Any]) {
+        // Only the script's fixed state and code; never addresses, keys or Instagram's text.
+        let state = (result["state"] as? String).flatMap { $0.range(of: "^[a-z]{1,12}$", options: .regularExpression) != nil ? $0 : nil } ?? "?"
+        let code = (result["code"] as? String).flatMap { $0.range(of: "^[a-z0-9-]{1,32}$", options: .regularExpression) != nil ? $0 : nil }
+        Self.log.info("Instagram API: \(action, privacy: .public) \(state, privacy: .public)\(code.map { " \($0)" } ?? "", privacy: .public)")
+    }
+
+    /// One step of preparation, every second: create, or wait for the user.
+    private func advanceSetup() {
+        guard preparing, automaticSetup else { return }
+        // No page yet: never wait for one forever, the card offers Retry instead.
+        guard let view = web else {
+            if now >= setupDeadline { producerUnavailable = true }
+            return
+        }
+        if signingIn {
+            // No time limit while the user signs in. Leaving the sign-in pages means it is done.
+            guard !loading, instagramCaptureOrigin(view.url) else { return }
+            signingIn = false
+            visible = false
+            setupDeadline = now + 60
+        }
+        if now >= setupDeadline || pageError || producerUnavailable || titleTooLong {
+            if !pageError && !titleTooLong { producerUnavailable = true }
+            return
+        }
+        guard !loading, !creating else { return }
+        guard instagramCaptureOrigin(view.url) else { return beginSignIn() }
+        guard let target = captureTarget else { return }
+        let ticket = generation
+        creating = true
+        api("create", ["title": desiredTitle, "audience": desiredAudience.rawValue], timeout: 20) { [weak self] result in
+            guard let self else { return }
+            self.creating = false
+            self.apiLog("create", result)
+            let id = instagramBroadcastId(result["broadcastId"])
+            let credentials = (result["uploadUrl"] as? String).flatMap(instagramUploadCredentials)
+            guard ticket == self.generation, self.preparing, self.captureTarget === target else {
+                // Canceled meanwhile: the broadcast it made must not be left behind.
+                if let id { self.api("end", ["broadcastId": id], timeout: 8) { [weak self] in self?.apiLog("end", $0) } }
+                return
+            }
+            switch result["state"] as? String {
+            case "ok":
+                guard let id, let credentials else { self.producerUnavailable = true; return }
+                self.broadcastId = id
+                self.liveStarted = false
+                self.preparedTitle = self.desiredTitle
+                self.preparedAudience = self.desiredAudience
+                self.startHeartbeat()
+                self.signedIn = true
+                if let reported = parseInstagramAccount(result["account"]) {
+                    self.account = self.accounts.save(reported) { [weak self] in self?.account = $0 }
+                }
+                self.hide()
+                self.onCaptured?(target, credentials)
+            case "auth", "blocked":
+                self.beginSignIn()
+            default:
+                if result["code"] as? String == "input" { self.titleTooLong = true } else { self.producerUnavailable = true }
+            }
+        }
+    }
+
+    /// Instagram wants the user: its sign-in, verification or captcha, in Instagram's ordinary
+    /// phone layout, as in any app's Instagram sign-in.
+    private func beginSignIn() {
+        visible = true
+        signingIn = true
+        setupDeadline = now + 60
+        guard let view = web else { return }
+        // A verification page under way stays; a page that keeps asking is shown as it is.
+        guard instagramCaptureOrigin(view.url), signInLoads < 2 else { return }
+        signInLoads += 1
+        Self.log.info("Instagram sign-in")
+        load(Self.login)
+    }
+
+    /// Ends a created broadcast nobody went live with, so it does not linger on Instagram.
+    private func discardDraft() {
+        guard let id = broadcastId, !liveStarted else { return }
+        broadcastId = nil
+        stopHeartbeat()
+        api("end", ["broadcastId": id], timeout: 8) { [weak self] in self?.apiLog("discard", $0) }
+    }
+
+    func reload() {
+        if automaticSetup, let target = captureTarget {
+            load(Self.home)
+            prepare(target, title: desiredTitle, audience: desiredAudience)
+        } else {
+            web?.reload()
+        }
+    }
+
+    func retryOpenProducer() {
+        guard let target = captureTarget else { return }
+        prepare(target, title: desiredTitle, audience: desiredAudience)
+    }
+
+    // MARK: Going live
 
     /// Called only by the app's explicit Start, never by opening or restoring a page.
     func requestPublish(_ profileId: String) {
         if ending || pendingPublish?.profileId == profileId { return }
-        guard hasConnection(profileId), let url = web?.url, instagramCaptureOrigin(url) else {
+        guard hasConnection(profileId), let id = broadcastId else {
             publishStatus = "instagram_publish_failed"
             return
         }
         cancelPublish()
         hide()
-        pendingPublish = InstagramPublishRequest(profileId: profileId, document: document, url: url, deadline: now + 90)
+        pendingPublish = InstagramPublishRequest(profileId: profileId, broadcastId: id, deadline: now + 90)
         publishing = true
         lastPublishState = nil
         publicationConfirmation = nil
         publishState("request")
         publishStatus = "instagram_waiting_video"
-        schedulePublish(after: 0)
+        publishTask = Task { [weak self] in
+            while let self, self.pendingPublish != nil, !Task.isCancelled {
+                self.pollPublish()
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
     }
 
     func cancelPublish(_ profileId: String? = nil, failed: Bool = false) {
         if let profileId, pendingPublish?.profileId != profileId { return }
         pendingPublish = nil
-        publicationConfirmation = nil
         publishing = false
-        publishEvaluationSerial += 1
-        publishEvaluating = false
         publishStatus = failed ? "instagram_publish_failed" : nil
         publishTask?.cancel()
         publishTask = nil
     }
 
-    private func schedulePublish(after seconds: Double) {
-        publishTask?.cancel()
-        publishTask = Task { [weak self] in
-            if seconds > 0 { try? await Task.sleep(for: .seconds(seconds)) }
-            while let self, !Task.isCancelled {
-                self.pollPublish()
-                guard self.pendingPublish != nil || self.observableProfileId() != nil else { return }
-                try? await Task.sleep(for: .seconds(self.pendingPublish != nil ? 1 : 3))
-            }
-        }
-    }
-
     private func isLive(_ profileId: String) -> Bool { relayState().liveProfileIds.contains(profileId) }
-
-    private func validPublish(_ request: InstagramPublishRequest) -> Bool {
-        pendingPublish === request && !pageError &&
-            request.valid(now: now, active: isLive(request.profileId), document: document, url: web?.url)
-    }
-
-    /// Read-only confirmation continues after the one-shot Start, including a manual Go live.
-    private func observableProfileId() -> String? {
-        guard let id = connectedProfileId, !ending, !pageError, web != nil, instagramCaptureOrigin(web?.url), isLive(id) else { return nil }
-        return id
-    }
 
     private func publishState(_ state: String) {
         guard state != lastPublishState else { return }
@@ -385,120 +483,112 @@ final class InstagramProducerSession {
     }
 
     private func pollPublish() {
-        var request = pendingPublish
-        if let armed = request, !validPublish(armed) {
+        guard let request = pendingPublish else { return }
+        let active = isLive(request.profileId)
+        guard request.valid(now: now, active: active), broadcastId == request.broadcastId else {
             publishState("expired")
-            cancelPublish(failed: isLive(armed.profileId))
-            request = nil
+            return cancelPublish(failed: active)
         }
-        guard let profileId = request?.profileId ?? observableProfileId() else {
-            if publicationConfirmation != nil {
-                publicationConfirmation = nil
-                publishStatus = "instagram_publish_failed"
-            }
-            return
+        if starting { return }
+        guard let output = relayState().snapshot.output(request.profileId),
+              liveOutputStatuses.contains(output.status), output.outboundBytes > 0 else {
+            return publishState("video-waiting")
         }
-        if loading { return }
-        if publishEvaluating {
-            if now < publishEvaluationDeadline { return }
-            publishEvaluationSerial += 1
-            publishEvaluating = false
-            publicationConfirmation = nil
-            publishStatus = "instagram_publish_failed"
-            publishState("evaluation-timeout")
-        }
-        let armed = request
-        let output = relayState().snapshot.output(profileId)
-        if armed != nil && !(output.map { liveOutputStatuses.contains($0.status) && $0.outboundBytes > 0 } ?? false) {
-            publishState("video-waiting")
-            return
-        }
-        guard let view = web, let script = scripts["publish"] else { return }
-        let currentDocument = document
-        let url = view.url
-        publishEvaluationSerial += 1
-        let ticket = publishEvaluationSerial
-        publishEvaluating = true
-        publishEvaluationDeadline = now + 5
-        if armed != nil { publishStatus = "instagram_publish_starting" }
-        evaluate(script) { [weak self] raw in
-            guard let self, ticket == self.publishEvaluationSerial else { return }
-            self.publishEvaluating = false
-            guard self.document == currentDocument, view.url == url, self.observableProfileId() == profileId else { return }
-            let state = raw as? String
-            if let state, ["live", "ready", "waiting", "blocked"].contains(state) { self.publishState(state) }
-            if state == "blocked" || (armed == nil && state != "live") { self.diagnoseSetup() }
-            if state == "live" {
-                let since = self.publicationConfirmation.flatMap { $0.profileId == profileId ? $0.since : nil } ?? self.now
-                if self.pendingPublish != nil { self.cancelPublish() }
-                self.publicationConfirmation = InstagramPublicationConfirmation(profileId: profileId, since: since)
+        // Instagram goes live with what its ingest has received: give the video a moment first.
+        guard request.videoArrived(now: now), request.mayTry(now: now) else { return }
+        starting = true
+        publishStatus = "instagram_publish_starting"
+        api("start", ["broadcastId": request.broadcastId], timeout: 15) { [weak self] result in
+            guard let self else { return }
+            self.starting = false
+            self.apiLog("start", result)
+            guard self.pendingPublish === request else { return }
+            switch result["state"] as? String {
+            case "ok":
+                self.liveStarted = true
+                self.pendingPublish = nil
+                self.publishing = false
+                self.publishTask?.cancel()
+                self.publishTask = nil
+                self.publicationConfirmation = InstagramPublicationConfirmation(profileId: request.profileId, since: self.now)
                 self.publishStatus = "instagram_publish_live"
-                self.continuePublicationObservation()
-                return
-            }
-            // An absent or failed answer invalidates the last confirmation; it never means live.
-            self.publicationConfirmation = nil
-            guard let armed else {
-                self.publishStatus = "instagram_publish_failed"
-                return
-            }
-            guard self.validPublish(armed) else { return }
-            switch state {
-            case "ready":
-                // Only the still-valid explicit Start can click. The observer never does.
-                guard armed.claimClick(), let url else { return }
-                self.publishEvaluationSerial += 1
-                let clickTicket = self.publishEvaluationSerial
-                self.publishEvaluating = true
-                self.publishEvaluationDeadline = self.now + 5
-                let expiresAt = Int64((Date().timeIntervalSince1970 + max(armed.deadline - self.now, 0)) * 1_000)
-                let click = script.replacingOccurrences(of: "/*CLICK*/false", with: "true")
-                    .replacingOccurrences(of: "/*TOKEN*/''", with: javaScriptLiteral(UUID().uuidString))
-                    .replacingOccurrences(of: "/*DEADLINE*/0", with: String(expiresAt))
-                    .replacingOccurrences(of: "/*EXPECTED_HREF*/''", with: javaScriptLiteral(url.absoluteString))
-                self.evaluate(click) { [weak self] result in
-                    guard let self, clickTicket == self.publishEvaluationSerial, self.pendingPublish === armed else { return }
-                    self.publishEvaluating = false
-                    if let result = result as? String, ["clicked", "live", "dispatched"].contains(result) {
-                        self.publishState("dispatched")
-                    } else if self.validPublish(armed) {
-                        self.cancelPublish(failed: true)
-                        self.continuePublicationObservation()
-                    }
-                }
-            case "blocked":
+                self.publishState("live")
+            case "auth":
+                self.publishState("auth")
                 self.cancelPublish(failed: true)
-                self.continuePublicationObservation()
             default:
-                break
+                // Instagram may not have the video yet: try again until the request expires.
+                self.publishState("retry")
+                request.tried(now: self.now)
             }
         }
     }
 
-    private func continuePublicationObservation() {
-        publishTask?.cancel()
-        publishTask = nil
-        if observableProfileId() != nil { schedulePublish(after: 3) }
+    private func startHeartbeat() {
+        heartbeatTask?.cancel()
+        heartbeatTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(Self.heartbeatSeconds))
+                guard let self, self.broadcastId != nil, !Task.isCancelled else { return }
+                self.checkBroadcast()
+            }
+        }
+    }
+
+    private func stopHeartbeat() {
+        heartbeatTask?.cancel()
+        heartbeatTask = nil
+    }
+
+    /// Live Producer's heartbeat: keeps the broadcast alive and says whether it is still live.
+    private func checkBroadcast() {
+        guard let id = broadcastId, !checking, !ending else { return }
+        checking = true
+        api("status", ["broadcastId": id], timeout: 8) { [weak self] result in
+            guard let self else { return }
+            self.checking = false
+            guard self.broadcastId == id, result["state"] as? String == "ok" else { return }
+            let status = result["broadcastStatus"] as? String ?? "unknown"
+            if status == "stopped" || status == "hard_stop" {
+                Self.log.info("Instagram broadcast: \(status, privacy: .public)")
+                self.broadcastId = nil
+                self.stopHeartbeat()
+                if self.liveStarted {
+                    self.publicationConfirmation = nil
+                    self.publishStatus = "instagram_publish_failed"
+                }
+                self.liveStarted = false
+                return
+            }
+            guard self.liveStarted, let profileId = self.connectedProfileId, self.pendingPublish == nil else { return }
+            let live = status == "active" && self.isLive(profileId)
+            let since = self.publicationConfirmation.flatMap { $0.profileId == profileId ? $0.since : nil }
+            self.publicationConfirmation = live ? InstagramPublicationConfirmation(profileId: profileId, since: since ?? self.now) : nil
+            self.publishStatus = live ? "instagram_publish_live" : "instagram_publish_failed"
+        }
     }
 
     // MARK: Ending
 
-    /// Instagram's End and its confirmation run before the ingest is cut, within 8 seconds.
+    /// Instagram's end runs before the ingest is cut, within 8 seconds.
     func requestEnd(_ profileId: String, onFinished: @escaping (Bool) -> Void) {
         guard pendingEnd == nil else { return }
+        guard let id = broadcastId else { return onFinished(false) }
         cancelPublish()
         lastEndProfileId = profileId
         endFinished = onFinished
-        pendingEnd = InstagramEndRequest(profileId: profileId, document: document, deadline: now + 8)
+        let request = InstagramEndRequest(profileId: profileId, broadcastId: id, deadline: now + 8)
+        pendingEnd = request
         ending = true
-        endAttempt += 1
         publishStatus = "instagram_end_starting"
-        endTask?.cancel()
-        endTask = Task { [weak self] in
-            while let self, self.pendingEnd != nil, !Task.isCancelled {
-                self.pollEnd()
-                try? await Task.sleep(for: .milliseconds(250))
-            }
+        api("end", ["broadcastId": id], timeout: 8) { [weak self] result in
+            guard let self else { return }
+            self.apiLog("end", result)
+            if self.pendingEnd === request { self.finishEnd(result["state"] as? String == "ok") }
+        }
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(8.5))
+            if let self, self.pendingEnd === request { self.finishEnd(false) }
         }
     }
 
@@ -512,274 +602,95 @@ final class InstagramProducerSession {
         connectedProfileId.flatMap { profileIds.contains($0) ? $0 : nil }
     }
 
-    private func validEnd(_ request: InstagramEndRequest) -> Bool {
-        pendingEnd === request && !pageError && request.valid(now: now, document: document, url: web?.url)
-    }
-
-    private func pollEnd() {
-        guard let request = pendingEnd else { return }
-        guard validEnd(request) else { return finishEnd(false) }
-        guard !loading, !endEvaluating, let script = scripts["end"] else { return }
-        endEvaluating = true
-        evaluate(script) { [weak self] raw in
-            guard let self, self.pendingEnd === request else { return }
-            self.endEvaluating = false
-            guard self.validEnd(request) else { return }
-            switch raw as? String {
-            case "ended", "idle": self.finishEnd(true)
-            case "blocked": self.finishEnd(false)
-            case let step? where (step == "end" || step == "confirm") && request.claim(step):
-                self.endEvaluating = true
-                let expiresAt = Int64((Date().timeIntervalSince1970 + max(request.deadline - self.now, 0)) * 1_000)
-                let click = script.replacingOccurrences(of: "/*ACTION*/''", with: javaScriptLiteral(step))
-                    .replacingOccurrences(of: "/*TOKEN*/''", with: javaScriptLiteral("\(self.endToken):\(self.endAttempt)"))
-                    .replacingOccurrences(of: "/*DEADLINE*/0", with: String(expiresAt))
-                self.evaluate(click) { [weak self] result in
-                    guard let self, self.pendingEnd === request else { return }
-                    self.endEvaluating = false
-                    let accepted = (result as? String).map { ["clicked", "dispatched"].contains($0) } ?? false
-                    if self.validEnd(request) && !accepted { self.finishEnd(false) }
-                }
-            default:
-                break
-            }
-        }
-    }
-
     private func finishEnd(_ success: Bool) {
         guard pendingEnd != nil else { return }
         pendingEnd = nil
         ending = false
-        endEvaluating = false
-        endTask?.cancel()
-        endTask = nil
         publishStatus = success ? "instagram_end_done" : "instagram_end_failed"
         let callback = endFinished
         endFinished = nil
         if success {
             connectedProfileId = nil
-            // A finished Producer key cannot be reused. Sign-in cookies stay.
-            web?.load(URLRequest(url: Self.home))
+            broadcastId = nil
+            liveStarted = false
+            publicationConfirmation = nil
+            stopHeartbeat()
         }
         callback?(success)
     }
 
-    // MARK: Setup steps
+    // MARK: Signing out
 
-    private func capture() {
-        guard let view = web, let target = captureTarget, let url = view.url, let script = scripts["capture"],
-              preparing, !loading, !pageError, !evaluating, instagramCaptureOrigin(url) else { return }
-        let ticket = generation
-        evaluating = true
-        let source = script.replacingOccurrences(of: "/*TITLE_REVISION*/''", with: javaScriptLiteral(titleRevision))
-            .replacingOccurrences(of: "/*AUDIENCE*/'PRACTICE'", with: javaScriptLiteral(desiredAudience.rawValue))
-        evaluate(source) { [weak self] raw in
-            guard let self else { return }
-            self.evaluating = false
-            guard ticket == self.generation, self.preparing, self.captureTarget === target, view.url == url,
-                  instagramCaptureOrigin(view.url), let credentials = decodeInstagramCapture(raw) else { return }
-            if self.automaticSetup && (!credentials.titleMatches || !credentials.audienceMatches) {
-                self.producerUnavailable = true
-                return
-            }
-            self.preparedTitle = credentials.titleMatches ? self.desiredTitle : nil
-            self.preparedAudience = credentials.audienceMatches ? self.desiredAudience : nil
-            Self.log.info("Instagram title: \(credentials.titleMatches ? "verified" : "unverified", privacy: .public)")
-            self.hide()
-            self.onCaptured?(target, credentials)
+    /// Looks at the names of this app's Instagram cookies only, never at their values.
+    func refreshSignedIn() {
+        WKWebsiteDataStore.default().httpCookieStore.getAllCookies { [weak self] cookies in
+            let names = cookies.filter { $0.domain == "instagram.com" || $0.domain.hasSuffix(".instagram.com") }.map(\.name)
+            Task { @MainActor [weak self] in self?.signedIn = instagramSignedInCookies(names) }
         }
     }
 
-    func reload() {
-        if automaticSetup, let target = captureTarget { prepare(target, title: desiredTitle, audience: desiredAudience) }
-        else { web?.reload() }
-    }
-
-    /// Fills an empty Live video title once per input; the script never returns its value.
-    private func fillTitle() {
-        guard let view = web, let script = scripts["title"], preparing, captureTarget != nil, !loading, !pageError,
-              !fillingTitle, instagramCaptureOrigin(view.url) else { return }
-        let url = view.url
-        let ticket = generation
-        fillingTitle = true
-        let fill = script.replacingOccurrences(of: "/*TITLE*/'Stream My Drone'", with: javaScriptLiteral(desiredTitle))
-            .replacingOccurrences(of: "/*REVISION*/'default'", with: javaScriptLiteral(titleRevision))
-            .replacingOccurrences(of: "/*FORCE*/false", with: forceTitle ? "true" : "false")
-        evaluate(fill) { [weak self] raw in
-            guard let self else { return }
-            self.fillingTitle = false
-            guard self.preparing, ticket == self.generation, view.url == url else { return }
-            switch raw as? String {
-            case "too-long": self.titleTooLong = true
-            case "filled", "matches": self.titleTooLong = false
-            default: break
-            }
-            if raw as? String == "filled" { Self.log.info("Instagram title: filled") }
-        }
-    }
-
-    /// Bounded draft navigation; signing in stays manual and publishing needs an explicit Start.
-    private func openProducer() {
-        guard let view = web, let script = scripts["open"], preparing, captureTarget != nil, !loading, !pageError,
-              !opening, !producerOpened, openAttempts < 12, instagramCaptureOrigin(view.url) else { return }
-        let url = view.url
-        let ticket = generation
-        opening = true
-        evaluate(script.replacingOccurrences(of: "/*ALLOW_CREATE*/true", with: createOpened ? "false" : "true")) { [weak self] raw in
-            guard let self else { return }
-            self.opening = false
-            guard self.preparing, ticket == self.generation, view.url == url else { return }
-            let state = raw as? String
-            if let state, ["blocked", "opened", "menu", "waiting", "covered", "unavailable", "ambiguous"].contains(state), state != self.lastOpenState {
-                // Only the script's fixed state code; never page text, addresses, keys or sign-in data.
-                Self.log.info("Instagram setup: \(state, privacy: .public)")
-                self.lastOpenState = state
-            }
-            // Signing in does not use up the retries; preparation resumes after it. The setup
-            // step below sees the same sign-in page and opens it.
-            if state == "blocked" { return }
-            if state == "waiting" || state == "covered" { return }
-            self.openAttempts += 1
-            if state == "ambiguous" { self.openAttempts = 12 }
-            if state == "menu" { self.createOpened = true }
-            if state == "opened" { self.producerOpened = true }
-            self.producerUnavailable = state == "ambiguous" || (self.openAttempts >= 12 && !self.producerOpened)
-        }
-    }
-
-    /// Runs whether the page shows or not. Signing in is always done by the user. A problem
-    /// is shown on the app's own card; Instagram's desktop page opens only when the user asks.
-    private func advanceSetup() {
-        guard preparing, automaticSetup else { return }
-        if signingIn {
-            // No time limit while the user signs in. Leaving the sign-in pages means it is done:
-            // the Producer continues in the desktop layout, behind the app again.
-            guard !loading, let view = web, instagramCaptureOrigin(view.url) else { return }
-            setPhoneLayout(false)
-            visible = false
-            setupDeadline = now + 60
-            view.load(URLRequest(url: Self.home))
-            return
-        }
-        if now >= setupDeadline || pageError || producerUnavailable || titleTooLong {
-            if !pageError && !titleTooLong { producerUnavailable = true }
-            diagnoseSetup()
-            return
-        }
-        guard !loading, !setupEvaluating, let view = web, let url = view.url, let script = scripts["setup"] else { return }
-        guard instagramCaptureOrigin(url) else { return beginSignIn() }
-        let ticket = generation
-        setupEvaluating = true
-        let source = script.replacingOccurrences(of: "/*REVISION*/''", with: javaScriptLiteral(titleRevision))
-            .replacingOccurrences(of: "/*AUDIENCE*/'PRACTICE'", with: javaScriptLiteral(desiredAudience.rawValue))
-        evaluate(source) { [weak self] raw in
-            guard let self else { return }
-            self.setupEvaluating = false
-            guard self.preparing, ticket == self.generation, view.url == url else { return }
-            let state = raw as? String
-            if let state, ["auth", "blocked", "ambiguous", "unavailable", "waiting", "covered", "selected", "audience-opened", "next"].contains(state),
-               state != self.lastSetupState {
-                Self.log.info("Instagram preparation: \(state, privacy: .public)")
-                self.lastSetupState = state
-            }
-            if state == "auth" {
-                self.beginSignIn()
-            } else if state == "blocked" || state == "ambiguous" || self.now >= self.setupDeadline {
-                self.producerUnavailable = true
-            } else {
-                self.visible = false
+    /**
+     * Signs this app out of Instagram so another account can connect: a broadcast nobody went
+     * live with is ended first, then the page, its cookies and its storage go.
+     */
+    func signOut(_ onDone: @escaping () -> Void) {
+        Self.log.info("Instagram sign-out")
+        signingOut = true
+        var done = false
+        let finish: () -> Void = { [weak self] in
+            guard !done else { return }
+            done = true
+            self?.clearWebSession {
+                self?.signingOut = false
+                onDone()
             }
         }
-    }
-
-    /// Instagram wants the user: its sign-in, verification or captcha. The page shows in the
-    /// phone layout, as in any app's Instagram sign-in; the desktop one is unreadable at phone size.
-    private func beginSignIn() {
-        visible = true
-        setupDeadline = now + 60
-        guard !signingIn, let view = web else { return }
-        // Something that keeps asking after two sign-in pages, such as a captcha on a signed-in
-        // page, is shown as it is.
-        guard signInLoads < 2 else { return }
-        signInLoads += 1
-        // The signed-out start page is a Producer address: go to the sign-in page itself. A
-        // verification page already under way is reloaded in place.
-        let target = instagramCaptureOrigin(view.url) ? Self.login : (view.url ?? Self.login)
-        setPhoneLayout(true)
-        Self.log.info("Instagram sign-in: phone layout")
-        view.load(URLRequest(url: target))
-    }
-
-    /// The phone layout uses WebKit's own user agent; the Producer needs the desktop Safari one.
-    private func setPhoneLayout(_ phone: Bool) {
-        guard signingIn != phone else { return }
-        signingIn = phone
-        web?.customUserAgent = phone ? nil : Self.userAgent
-    }
-
-    private func diagnoseSetup() {
-        guard !diagnosed, !loading, instagramCaptureOrigin(web?.url), let script = scripts["diagnose"] else { return }
-        diagnosed = true
-        evaluate(script) { raw in
-            guard let code = raw as? String, code.count <= 3_000 else { return }
-            // Defense in depth: only the probe's finite structural vocabulary reaches the log.
-            let allowed: Set<String> = ["practice", "public", "next", "audience", "start", "end", "button", "div", "span", "label",
-                "select", "input", "option", "other", "none", "combobox", "menuitem", "radio", "listbox", "dialog", "disabled",
-                "enabled", "blocked", "no-controls"]
-            let parts = code.split(whereSeparator: { $0 == ":" || $0 == "," }).map(String.init)
-            if parts.allSatisfy(allowed.contains) { Self.log.info("Instagram structure: \(code, privacy: .public)") }
+        guard let id = broadcastId, !liveStarted, web != nil else { return finish() }
+        broadcastId = nil
+        stopHeartbeat()
+        api("end", ["broadcastId": id], timeout: 5) { [weak self] result in
+            self?.apiLog("discard", result)
+            finish()
+        }
+        Task {
+            try? await Task.sleep(for: .seconds(5.5))
+            finish()
         }
     }
 
-    func retryOpenProducer() {
-        if automaticSetup, let target = captureTarget { return prepare(target, title: desiredTitle, audience: desiredAudience) }
-        openAttempts = 0
-        producerOpened = false
-        createOpened = false
-        producerUnavailable = false
-        setupDeadline = now + 60
-        openProducer()
-    }
-
-    /// Brings Instagram's own control into view; never publishes or changes Practice by itself.
-    func showLiveControl(_ result: @escaping (Bool) -> Void) {
-        guard let view = web, visible, !loading, !pageError, instagramCaptureOrigin(view.url), let script = scripts["controls"] else {
-            return result(false)
-        }
-        let url = view.url
-        let ticket = generation
-        view.scrollView.setZoomScale(view.scrollView.zoomScale * 0.5, animated: true)
-        evaluate(script) { [weak self] raw in
-            guard let self, self.visible, ticket == self.generation, view.url == url else { return }
-            result(raw as? Bool ?? false)
-        }
-    }
-
-    /// Signs out of Instagram in this app: cookies, storage and the retained page all go.
-    func clearWebSession() {
+    /// Signs out of Instagram in this app: cookies, storage, the retained page and the account all go.
+    func clearWebSession(_ onDone: (() -> Void)? = nil) {
+        accounts.clear()
+        account = nil
+        signedIn = false
         hide()
         destroy()
         let store = WKWebsiteDataStore.default()
-        store.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) {}
+        store.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) { [weak self] in
+            self?.refreshSignedIn()
+            onDone?()
+        }
     }
 
     func destroy() {
         if pendingEnd != nil { finishEnd(false) }
         cancelPublish()
+        stopHeartbeat()
         document += 1
         hasPage = false
         generation += 1
-        evaluating = false
-        opening = false
-        fillingTitle = false
+        creating = false
+        starting = false
+        checking = false
         connectedProfileId = nil
+        broadcastId = nil
+        liveStarted = false
         preparedTitle = nil
         preparedAudience = nil
         preparing = false
         automaticSetup = false
-        setupEvaluating = false
-        captureTarget = nil
         signingIn = false
+        captureTarget = nil
         automation?.cancel()
         web?.stopLoading()
         web?.removeFromSuperview()
@@ -798,7 +709,7 @@ final class InstagramProducerSession {
                      preferences: WKWebpagePreferences) async -> (WKNavigationActionPolicy, WKWebpagePreferences) {
             // Instagram's own frames load what they need; the page itself stays on Instagram.
             guard navigationAction.targetFrame?.isMainFrame ?? true else { return (.allow, preferences) }
-            preferences.preferredContentMode = session?.signingIn == true ? .mobile : .desktop
+            preferences.preferredContentMode = .mobile
             return (instagramNavigationAllowed(navigationAction.request.url) ? .allow : .cancel, preferences)
         }
 

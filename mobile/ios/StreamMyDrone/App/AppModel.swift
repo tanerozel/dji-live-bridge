@@ -329,7 +329,18 @@ final class AppModel {
         return nil
     }
 
-    /// Instagram's page showed the ingest: it is saved, and a waiting Go live continues.
+    /// Signs this app out of Instagram. With `reconnect`, Instagram's sign-in then opens for
+    /// another account; a broadcast nobody went live with is ended first.
+    func signOutInstagram(_ request: ProfileEditorRequest, reconnect: Bool, onDone: @escaping () -> Void) -> UiText? {
+        if liveInstagram { return .tr("instagram_error_edit_live") }
+        instagram.signOut { [weak self] in
+            if reconnect, let self { _ = self.connectInstagram(request) }
+            onDone()
+        }
+        return nil
+    }
+
+    /// Instagram created the broadcast: its ingest is saved, and a waiting Go live continues.
     private func instagramCaptured(_ target: InstagramCaptureTarget, _ credentials: InstagramCredentials) {
         let existing = target.profile
         var savedId: String?

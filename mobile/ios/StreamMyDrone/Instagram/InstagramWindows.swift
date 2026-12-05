@@ -89,7 +89,6 @@ private struct InstagramWindowView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.palette) private var palette
     let onDismiss: () -> Void
-    @State private var controlMissing = false
 
     var body: some View {
         let session = model.instagram
@@ -112,16 +111,15 @@ private struct InstagramWindowView: View {
                     .foregroundStyle(palette.muted)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Menu {
-                    if live {
-                        Button(tr("instagram_show_live_control")) { session.showLiveControl { controlMissing = !$0 } }
-                    } else {
+                // Signing out while Instagram is live would cut its own broadcast off.
+                if !live {
+                    Menu {
                         Button(tr("instagram_clear_session"), role: .destructive) { session.clearWebSession() }
+                    } label: {
+                        Image(systemName: "ellipsis.circle").font(.body).foregroundStyle(palette.muted).frame(width: 44, height: 44)
                     }
-                } label: {
-                    Image(systemName: "ellipsis.circle").font(.body).foregroundStyle(palette.muted).frame(width: 44, height: 44)
+                    .accessibilityLabel(tr("more"))
                 }
-                .accessibilityLabel(tr("more"))
             }
             .padding(.horizontal, 4)
             VStack(spacing: 8) {
@@ -130,7 +128,6 @@ private struct InstagramWindowView: View {
                 if session.producerUnavailable {
                     ProducerNotice(text: tr("instagram_setup_unavailable"), danger: false, onRetry: session.retryOpenProducer)
                 }
-                if live && controlMissing { ProducerNotice(text: tr("instagram_control_missing"), danger: false, onRetry: nil) }
                 if session.pageError { ProducerNotice(text: tr("instagram_error_page"), danger: true, onRetry: session.reload) }
             }
             .padding(.horizontal, 12)
@@ -140,11 +137,6 @@ private struct InstagramWindowView: View {
         }
         .foregroundStyle(palette.text)
         .background(palette.background.ignoresSafeArea())
-        .task(id: live && !session.loading) {
-            guard live && !session.loading else { return }
-            try? await Task.sleep(for: .seconds(2))
-            if !Task.isCancelled { session.showLiveControl { controlMissing = !$0 } }
-        }
     }
 }
 
