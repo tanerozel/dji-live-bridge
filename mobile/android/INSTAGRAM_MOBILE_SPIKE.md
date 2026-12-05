@@ -3,8 +3,8 @@
 > **5 Aralık 2026'dan beri** Android, Instagram'ı sayfadaki düğmelere tıklayarak değil,
 > Instagram'ın kendi web Live API'sini oturum açık `www.instagram.com` sayfasının içinden
 > çağırarak hazırlar. Aşağıdaki iki bölüm bugünkü akışı anlatır. "Elle aktarım yedeği" dışındaki
-> tarihli bölümler eski DOM otomasyonu dönemine aittir ve tarihçe olarak duruyor. iOS henüz eski
-> DOM otomasyonunu kullanıyor.
+> tarihli bölümler eski DOM otomasyonu dönemine aittir ve tarihçe olarak duruyor. iOS da aynı
+> gün aynı betiğe (`instagram-api.js`) geçti; aşağıdaki akış iki platformda aynıdır.
 
 ## Uygulanan ana akış
 
@@ -476,6 +476,26 @@ Meta kaynakları bu araştırmada erişim sınırı verdi; yeni bir resmî yayı
   yokken `fetch` başlıkları, hesap alanları ve CDN dışı fotoğraf reddi).
 - Henüz cihazda doğrulanmadı: ⇄ ile hesap değiştirme (düzeltmeden sonra), hesap kartında
   fotoğrafın görünmesi, uygulama arka plandayken/ekran kilitliyken kalp atışı ve bitirme.
-- Açık işler: iOS'u aynı API yaklaşımına taşımak; ardından iki platformda da kullanılmayan
-  `instagram_show_live_control` ve `instagram_control_missing` metinlerini kaldırmak. Önizleme
-  (yanıttaki DASH `.mpd` adresi) şimdilik gösterilmiyor.
+- Açık iş: önizleme (yanıttaki DASH `.mpd` adresi) şimdilik gösterilmiyor.
+
+### iOS'a taşıma (2026-12-05)
+
+- `Resources/Instagram/instagram-producer-*.js` (8 betik) silindi; Android'in `instagram-api.js`
+  dosyası birebir kopyalandı. `testTheBundledScriptMatchesTheAndroidApp` ikisinin aynı olduğunu
+  ve eski betiklerin pakette olmadığını denetler.
+- `InstagramProducerSession.swift` Android sürümünün karşılığı olarak yeniden yazıldı: aynı
+  `create`/`start`/`status`/`end` akışı, aynı süreler (hazırlık 60 sn, başlat 90 sn, kalp atışı
+  3 sn, bitir 8 sn), aynı günlük satırları (`Instagram API: create ok`). WKWebView hep
+  `.mobile` içerik kipinde ve kendi tarayıcı kimliğiyle; masaüstü kimliği ve 1100 px görünüm yok.
+  Betik bir belirteçle başlatılıp `poll` ile okunuyor (Android'le aynı betik için).
+- Hesap kartı ve çıkış `InstagramConnectView.swift`'te: bağlıyken kart ve ⇄, oturum varken
+  **Instagram'dan çıkış yap**. Oturum kontrolü `httpCookieStore` çerezlerinde yalnız
+  `sessionid` adına bakar. Hesap adı ve fotoğrafı Application Support/instagram altında,
+  `isExcludedFromBackup` ile iCloud yedeğinin dışında; çıkışta klasör silinir.
+- Instagram penceresindeki "canlı yayın düğmesini göster" menüsü kaldırıldı;
+  `instagram_show_live_control` ve `instagram_control_missing` metinleri iki platformdan, 15
+  dilden silindi.
+- Doğrulama: iOS'ta 99 test geçti (yeni: yükleme adresinin bölünmesi, API yanıtı ve yayın
+  kimliği, başlatma bekleme/yeniden deneme, çerez adı, hesap bilgisi, hesabın saklanıp
+  silinmesi ve yedek dışı klasör, betiğin Android'le aynılığı); derleme uyarısız. iPhone 18 Pro
+  simülatörüne yüklendi ve açıldı. Gerçek hesapla iOS'ta henüz denenmedi.

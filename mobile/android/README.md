@@ -135,7 +135,7 @@ Since 2026-12-05 the app prepares Instagram through Instagram's own web Live API
 inside the signed-in `www.instagram.com` page in a hidden WebView, instead of clicking through
 Live Producer. This is Instagram's internal, unofficial API: it can change without notice, needs
 an account with Live Producer access, and carries account-review/terms risk (accepted by the
-owner). iOS still uses the earlier DOM automation.
+owner). The iOS app runs the same script (`instagram-api.js`) the same way.
 
 - **Connect Instagram** loads the home page in the WebView's own phone layout. A signed-out page
   answers `auth` without sending a request, and Instagram's login page opens in a secure

@@ -109,7 +109,7 @@ Platform names and icons are shown only so users can recognise which destination
 OPTIONAL PLATFORM SIGN-IN (since 1.2)
 The app itself has no account. For convenience, YouTube and Instagram can be connected instead of pasting a stream key:
 - YouTube: "Connect account" uses Google Sign-In (scope youtube.force-ssl, verified by Google) to create the live broadcast and stream on the user's own channel. The Google token stays in the device Keychain and is sent only to Google.
-- Instagram: the user signs in on Instagram's own web page (Live Producer) inside the app; the app reads the stream key from that page and stores it only in the device Keychain.
+- Instagram: the user signs in on Instagram's own web page inside the app. From that signed-in page the app creates, starts and ends the live broadcast the way Instagram's own web Live Producer does, and stores its stream address and key only in the device Keychain. The connected account's name and picture are shown in the app and kept on the device only; "Sign out of Instagram" removes them together with the web session.
 - Facebook (since 1.3): "Connect account" opens Facebook's own login (Facebook Login for Business, permissions approved in Meta App Review: publish_video, Live Video API, pages_show_list, pages_read_engagement, pages_manage_posts, public_profile) to create a live video on the user's profile or Page. The token stays in the device Keychain and is sent only to Facebook.
 All are optional; "Enter stream key manually" works for every platform. Nothing is sent to the developer.
 
@@ -180,7 +180,8 @@ No account or login is needed.
 
 4. EXTERNAL SERVICES
 The app has no server, account system, analytics, advertising, payment processor or AI service of its own, and collects no data. It connects only to:
-- DJI Fly on the user's DJI remote controller, which sends the picture over the local network;
+- DJI Fly on the user's DJI remote controller or the phone attached to it, which sends the picture over the local network;
+- instagram.com, only after the user connects Instagram: Instagram's own web page runs inside the app, and the account's profile picture is loaded from Instagram's image servers;
 - the RTMP/RTMPS ingest servers of the platforms the user switches on (for example YouTube, Facebook, Instagram, TikTok, Twitch, Kick, or a custom server), using the user's own stream keys.
 Stream keys are stored in the iOS Keychain on the device only. Apple frameworks used: VideoToolbox, AVFoundation/AVKit (Picture in Picture), Security (Keychain and certificate checks for RTMPS). The RTMP protocol is implemented by a bundled open-source Rust library with OpenSSL for RTMPS.
 
