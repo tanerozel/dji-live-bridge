@@ -44,6 +44,9 @@ object NativeRelay {
     external fun nativePhoneAudioStop()
 
     external fun nativeSnapshot(): String
+
+    /** The relay's black box of the receiver's current or last run, as JSON (see BlackBox). */
+    external fun nativeDiagnostics(): String
     external fun nativeStop()
 
     /** Opens a preview session on the relay's video; returns its number. */

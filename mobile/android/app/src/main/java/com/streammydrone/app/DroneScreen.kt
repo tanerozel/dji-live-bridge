@@ -76,6 +76,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -197,6 +198,8 @@ internal fun DroneScreen(
     onShowGuide: () -> Unit,
     /** Turns the phone's microphone on or off for the broadcast. */
     onMicrophoneToggle: () -> Unit = {},
+    /** Sends the recent broadcasts' report (BlackBox) to the app the pilot picks. */
+    onShareReport: () -> Unit = {},
 ) {
     val snapshot = serviceState.snapshot
     val liveDestinations = serviceState.liveProfileIds.mapNotNull { id -> destinations.profiles.firstOrNull { it.id == id } }
@@ -275,6 +278,7 @@ internal fun DroneScreen(
                     onShowThemePicker = onShowThemePicker,
                     onShowGuide = onShowGuide,
                     onMicrophoneToggle = onMicrophoneToggle,
+                    onShareReport = onShareReport,
                 )
             }
         }
@@ -348,6 +352,7 @@ private fun Controls(
     onShowThemePicker: () -> Unit,
     onShowGuide: () -> Unit,
     onMicrophoneToggle: () -> Unit,
+    onShareReport: () -> Unit,
 ) {
     val snapshot = serviceState.snapshot
     val live = serviceState.isLive
@@ -421,6 +426,7 @@ private fun Controls(
                     }
                     add(MenuEntry(R.string.theme, Icons.Rounded.Palette, onShowThemePicker))
                     add(MenuEntry(R.string.how_to_use, Icons.AutoMirrored.Rounded.HelpOutline, onShowGuide))
+                    add(MenuEntry(R.string.share_report, Icons.Rounded.Share, onShareReport))
                 },
             ) { open -> GlassIconButton(icon = Icons.Rounded.Settings, description = stringResource(R.string.settings), onClick = open) }
             if (showPicture) {

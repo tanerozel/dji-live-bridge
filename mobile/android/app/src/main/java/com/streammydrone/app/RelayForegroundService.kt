@@ -126,6 +126,7 @@ class RelayForegroundService : Service() {
         stopMicrophone()
         commands.shutdown()
         NativeRelay.nativeStop()
+        BlackBox.save(this)
         deleteTlsCaBundle()
         releaseWakeLock()
         releaseWifiLock()
@@ -205,6 +206,7 @@ class RelayForegroundService : Service() {
         RelayServiceState.starting()
         acquireWifiLock()
         commands.execute {
+            BlackBox.rotate(this)
             val error = runCatching { NativeRelay.nativeStartReceiver() }.getOrDefault("jni_argument")
             if (error.isNotEmpty()) {
                 mainHandler.post {
@@ -227,13 +229,23 @@ class RelayForegroundService : Service() {
         stopTestVideoWork()
         RelayServiceState.starting()
         RelayServiceState.microphone(microphone != null)
-        commands.execute { NativeRelay.nativeStartReceiver() }
+        commands.execute {
+            // The run that failed is kept for the broadcast report, then a new one starts.
+            BlackBox.save(this)
+            BlackBox.rotate(this)
+            NativeRelay.nativeStartReceiver()
+        }
     }
 
     private fun pollSnapshots() {
         var previous = RelaySnapshot()
+        var blackBoxSavedAt = SystemClock.elapsedRealtime()
         try {
             while (!stopRequested.get()) {
+                if (SystemClock.elapsedRealtime() - blackBoxSavedAt >= BlackBox.SAVE_INTERVAL_MS) {
+                    BlackBox.save(this)
+                    blackBoxSavedAt = SystemClock.elapsedRealtime()
+                }
                 val snapshot = runCatching {
                     RelaySnapshot.fromJson(NativeRelay.nativeSnapshot())
                 }.getOrElse { error ->
@@ -514,6 +526,7 @@ class RelayForegroundService : Service() {
         }
         commands.execute {
             NativeRelay.nativeStop()
+            BlackBox.save(this)
             deleteTlsCaBundle()
             mainHandler.post {
                 publishStoppedState()

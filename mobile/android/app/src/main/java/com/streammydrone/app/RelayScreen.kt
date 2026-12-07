@@ -579,6 +579,7 @@ internal fun RelayScreen(
                         onShowThemePicker = { showThemePicker = true },
                         onShowGuide = { showGuide = true },
                         onMicrophoneToggle = ::toggleMicrophone,
+                        onShareReport = { BlackBox.share(context) },
                     )
                 }
             }
