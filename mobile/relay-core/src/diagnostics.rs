@@ -8,6 +8,9 @@
 //! - Per platform: what was written, what is still unsent, how late frames left and why frames
 //!   were skipped (congestion, waiting for a keyframe, lost, no connection).
 //!
+//! A second with nothing from the drone, no freeze going on and no platform attached is left
+//! out, so waiting for DJI Fly costs nothing; the times of the rows show the gaps.
+//!
 //! It lives in memory, bounded, from the receiver's start until the next start; stopping keeps
 //! it so the app can still save and share it. Nothing here holds a stream key or a platform
 //! address: outputs are known by the app's id for them.
@@ -51,6 +54,17 @@ pub(crate) struct Row {
     pub mic: bool,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub outputs: Vec<OutputRow>,
+}
+
+impl Row {
+    /// Nothing came from the drone, no freeze is going on and no platform is attached.
+    fn is_idle(&self) -> bool {
+        self.input_kbps == 0
+            && self.video_frames == 0
+            && self.audio_frames == 0
+            && self.longest_video_gap_ms == 0
+            && self.outputs.is_empty()
+    }
 }
 
 /// One platform in one second.
@@ -183,6 +197,9 @@ impl Recorder {
     }
 
     fn push_row(&mut self, mut row: Row) {
+        if row.is_idle() {
+            return;
+        }
         row.t = self.elapsed_ms(Instant::now());
         if self.rows.len() >= MAX_ROWS {
             self.rows.pop_front();
@@ -264,7 +281,10 @@ mod tests {
         let mut recorder = Recorder::new();
         recorder.push_event("receiver_started", String::new());
         for _ in 0..MAX_ROWS + 3 {
-            recorder.push_row(Row::default());
+            recorder.push_row(Row {
+                video_frames: 30,
+                ..Row::default()
+            });
         }
         for _ in 0..MAX_EVENTS + 2 {
             recorder.push_event("input_stall", "900 ms".to_owned());
@@ -279,6 +299,33 @@ mod tests {
         assert_eq!(parsed["events"][0]["kind"], "input_stall");
         assert_eq!(parsed["events"][0]["detail"], "900 ms");
         assert!(parsed["startedUnixMs"].as_u64().unwrap() > 0);
+    }
+
+    #[test]
+    fn idle_seconds_are_left_out_but_a_silent_broadcast_is_not() {
+        let mut recorder = Recorder::new();
+        // Waiting for DJI Fly, nothing on the air.
+        recorder.push_row(Row::default());
+        recorder.push_row(Row {
+            mic: true,
+            ..Row::default()
+        });
+        assert!(recorder.rows.is_empty());
+        // The drone froze: no input, but the freeze is still going on.
+        recorder.push_row(Row {
+            longest_video_gap_ms: 1_500,
+            ..Row::default()
+        });
+        // The drone is gone while a platform is still attached.
+        recorder.push_row(Row {
+            outputs: vec![OutputRow {
+                id: "a".to_owned(),
+                status: "live".to_owned(),
+                ..OutputRow::default()
+            }],
+            ..Row::default()
+        });
+        assert_eq!(recorder.rows.len(), 2);
     }
 
     #[test]
