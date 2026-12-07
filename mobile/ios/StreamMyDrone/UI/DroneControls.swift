@@ -8,6 +8,7 @@ struct DroneControls: View {
     let onPictureOnly: () -> Void
     let onFitToggle: () -> Void
     let onTestVideo: () -> Void
+    let onShareReport: () -> Void
     let inspectingVideo: Bool
 
     var body: some View {
@@ -136,6 +137,7 @@ struct DroneControls: View {
                 Button { sheet = .language } label: { Label(tr("language"), systemImage: "globe") }
                 Button { sheet = .theme } label: { Label(tr("theme"), systemImage: "paintpalette") }
                 Button { model.showGuide = true } label: { Label(tr("how_to_use"), systemImage: "questionmark.circle") }
+                Button(action: onShareReport) { Label(tr("share_report"), systemImage: "square.and.arrow.up") }
             } label: {
                 GlassIconLabel(systemImage: "gearshape")
             }

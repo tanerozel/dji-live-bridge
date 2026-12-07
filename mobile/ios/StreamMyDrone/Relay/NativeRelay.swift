@@ -45,6 +45,13 @@ enum NativeRelay {
         return Data(bytes: json, count: strlen(json))
     }
 
+    /// The relay's black box of the receiver's current or last run, as JSON (see BlackBox).
+    static func diagnosticsJson() -> String {
+        let json = djr_diagnostics_json()
+        defer { djr_string_free(json) }
+        return String(cString: json)
+    }
+
     static func stop() {
         djr_stop()
     }

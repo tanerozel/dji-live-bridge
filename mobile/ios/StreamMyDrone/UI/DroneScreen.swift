@@ -20,6 +20,7 @@ struct DroneScreen: View {
     @State private var stopped = false
     @State private var pickingVideo = false
     @State private var inspecting = false
+    @State private var report: ReportShare?
 
     var body: some View {
         let state = model.relay.state
@@ -47,6 +48,7 @@ struct DroneScreen: View {
                     onPictureOnly: { withAnimation { pictureOnly = true } },
                     onFitToggle: { model.setPictureFit(otherFit) },
                     onTestVideo: { pickingVideo = true },
+                    onShareReport: shareReport,
                     inspectingVideo: inspecting
                 )
                 .transition(.opacity)
@@ -81,6 +83,9 @@ struct DroneScreen: View {
             case .virtualMicrophone: DarkSheet { VirtualMicrophoneView() }
             }
         }
+        .sheet(item: $report) { report in
+            ActivityView(items: report.files).ignoresSafeArea()
+        }
         .sheet(isPresented: $pickingVideo) {
             VideoPicker {
                 pickingVideo = false
@@ -102,6 +107,19 @@ struct DroneScreen: View {
                 }
             }
             .ignoresSafeArea()
+        }
+    }
+
+    /// Offers the relay's black box of the last broadcasts (BlackBox) to the share sheet.
+    private func shareReport() {
+        Task {
+            let files = await Task.detached(priority: .userInitiated) { BlackBox.filesToShare() }.value
+            if files.isEmpty {
+                model.showMessage(.tr("report_empty"), long: true)
+            } else {
+                sheet = nil
+                report = ReportShare(files: files)
+            }
         }
     }
 }

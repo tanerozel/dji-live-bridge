@@ -57,12 +57,18 @@ final class RelayController {
             if state.isLive { return }
             stopTestVideoWork()
             state.snapshot = RelaySnapshot(status: "starting")
-            commands.async { _ = NativeRelay.startReceiver() }
+            commands.async {
+                // A new run of the relay's black box: keep the one that ended.
+                BlackBox.save()
+                BlackBox.rotate()
+                _ = NativeRelay.startReceiver()
+            }
         } else if !receiverStarted {
             receiverStarted = true
             // A note from before, such as a broadcast iOS ended in the background, stays up.
             state = RelayUiState(isActive: true, snapshot: RelaySnapshot(status: "starting"), notice: state.notice)
             commands.async { [weak self] in
+                BlackBox.rotate()
                 let error = NativeRelay.startReceiver()
                 Task { @MainActor in
                     guard let self else { return }
@@ -96,13 +102,19 @@ final class RelayController {
             snapshot: RelaySnapshot(status: "stopped", receivedBytes: state.snapshot.receivedBytes),
             notice: notice
         )
-        if wasStarted { commands.async { NativeRelay.stop() } }
+        if wasStarted {
+            commands.async {
+                NativeRelay.stop()
+                BlackBox.save()
+            }
+        }
     }
 
     private func startPolling() {
         pollTask?.cancel()
         pollTask = Task { [weak self] in
             var previous = RelaySnapshot()
+            var lastSaved = ContinuousClock.now
             while !Task.isCancelled {
                 let snapshot: RelaySnapshot
                 do {
@@ -114,6 +126,11 @@ final class RelayController {
                 logInterruptions(previous, snapshot)
                 previous = snapshot
                 running(snapshot)
+                // So a run iOS ended in the background still leaves its report.
+                if ContinuousClock.now - lastSaved >= BlackBox.saveInterval {
+                    lastSaved = ContinuousClock.now
+                    commands.async { BlackBox.save() }
+                }
                 try? await Task.sleep(for: .milliseconds(500))
             }
         }

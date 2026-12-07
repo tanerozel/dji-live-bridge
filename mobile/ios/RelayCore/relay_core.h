@@ -26,6 +26,10 @@ void djr_end_live(const char *_Nullable output_id);
 /// The relay's state as JSON; never NULL.
 char *_Nonnull djr_snapshot_json(void);
 
+/// The black box of the receiver's current or last run as JSON; never NULL. Free it with
+/// djr_string_free.
+char *_Nonnull djr_diagnostics_json(void);
+
 /// Stops every platform output and the receiver.
 void djr_stop(void);
 
