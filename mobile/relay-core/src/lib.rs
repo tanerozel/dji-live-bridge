@@ -5,7 +5,7 @@ use librtmp2::client::Client;
 use librtmp2::server::Server;
 use librtmp2::types::{Frame, FrameType, ServerConfig};
 use serde::Serialize;
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::ptr;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, SyncSender, TrySendError};
@@ -15,6 +15,7 @@ use std::time::{Duration, Instant};
 
 #[cfg(target_vendor = "apple")]
 mod apple_trust;
+mod diagnostics;
 pub mod ffi;
 pub mod phone_audio;
 mod preview;
@@ -156,19 +157,61 @@ struct IngestHealth {
     longest_stall: Duration,
     sources: u64,
     recent: VecDeque<Instant>,
+    /// What the black box's next row says about the input (see `diagnostics::Row`).
+    window: IngestWindow,
+    /// Drone timestamp of the last keyframe of the current source.
+    last_keyframe_ts: Option<u32>,
+}
+
+/// The input since the black box's last row.
+#[derive(Default)]
+struct IngestWindow {
+    video_frames: u32,
+    longest_gap: Duration,
+    keyframe_intervals_ms: Vec<u32>,
+    last_video: Option<(u32, Instant)>,
 }
 
 impl IngestHealth {
     fn video_arrived(&mut self, now: Instant) {
         if let Some(last) = self.last_video_at {
             let gap = now.saturating_duration_since(last);
+            self.window.longest_gap = self.window.longest_gap.max(gap);
             if gap >= STALL_THRESHOLD {
                 self.stalls += 1;
                 self.longest_stall = self.longest_stall.max(gap);
                 self.recent.push_back(now);
+                diagnostics::event("input_stall", format!("{} ms", gap.as_millis()));
             }
         }
         self.last_video_at = Some(now);
+    }
+
+    /// A video frame with drone timestamp `timestamp` arrived at `now`.
+    fn video_frame(&mut self, now: Instant, timestamp: u32, keyframe: bool) {
+        self.video_arrived(now);
+        self.window.video_frames = self.window.video_frames.saturating_add(1);
+        self.window.last_video = Some((timestamp, now));
+        if keyframe {
+            if let Some(previous) = self.last_keyframe_ts {
+                // A timeline that went back says nothing about the interval.
+                let interval = timestamp.wrapping_sub(previous);
+                if (interval as i32) > 0 {
+                    self.window.keyframe_intervals_ms.push(interval);
+                }
+            }
+            self.last_keyframe_ts = Some(timestamp);
+        }
+    }
+
+    /// The input part of the black box's next row; starts a new window.
+    fn take_window(&mut self, now: Instant) -> IngestWindow {
+        let mut window = std::mem::take(&mut self.window);
+        // A freeze still going on shows in the row it happens in, not only once it ends.
+        if let Some(last) = self.last_video_at {
+            window.longest_gap = window.longest_gap.max(now.saturating_duration_since(last));
+        }
+        window
     }
 
     /// A publisher started sending: the receiver's first, or DJI Fly reconnecting.
@@ -177,12 +220,16 @@ impl IngestHealth {
         if self.sources > 1 {
             self.recent.push_back(now);
         }
+        diagnostics::event("source_started", format!("#{}", self.sources));
         // The gap across a reconnect is the reconnect, not a stall.
         self.last_video_at = None;
+        self.last_keyframe_ts = None;
     }
 
     fn source_ended(&mut self) {
         self.last_video_at = None;
+        self.last_keyframe_ts = None;
+        diagnostics::event("source_ended", String::new());
     }
 
     fn source_reconnects(&self) -> u64 {
@@ -234,6 +281,16 @@ struct OutputState {
 /// A codec header that never reached an output: (source, sequence, header).
 type LostHeader = (u64, u64, Arc<[u8]>);
 
+/// Why an output skipped a frame; counted apart for the black box (see `diagnostics::Drops`).
+#[derive(Clone, Copy)]
+enum DropReason {
+    Congestion,
+    KeyframeWait,
+    Lost,
+    Offline,
+    Other,
+}
+
 /// One platform output: its own connection, retries, congestion state and counters.
 struct Output {
     id: String,
@@ -250,6 +307,10 @@ struct Output {
     /// when it reaches the frames after it, so the audio that follows is still decoded right.
     lost_audio_header: Mutex<Option<LostHeader>>,
     has_lost_audio_header: AtomicBool,
+    /// Skipped frames by DropReason, in its order.
+    drops: [AtomicU64; 5],
+    /// Bytes written but not yet delivered, as last measured.
+    unsent_bytes: AtomicU64,
 }
 
 impl Output {
@@ -269,6 +330,25 @@ impl Output {
             max_send_delay_ms: AtomicU64::new(0),
             lost_audio_header: Mutex::new(None),
             has_lost_audio_header: AtomicBool::new(false),
+            drops: Default::default(),
+            unsent_bytes: AtomicU64::new(0),
+        }
+    }
+
+    /// The output skipped a frame for `reason`.
+    fn skip(&self, reason: DropReason) {
+        self.dropped_frames.fetch_add(1, Ordering::Relaxed);
+        self.drops[reason as usize].fetch_add(1, Ordering::Relaxed);
+    }
+
+    fn drop_counts(&self) -> diagnostics::Drops {
+        let count = |reason: DropReason| self.drops[reason as usize].load(Ordering::Relaxed);
+        diagnostics::Drops {
+            congestion: count(DropReason::Congestion),
+            keyframe_wait: count(DropReason::KeyframeWait),
+            lost: count(DropReason::Lost),
+            offline: count(DropReason::Offline),
+            other: count(DropReason::Other),
         }
     }
 
@@ -307,12 +387,16 @@ impl Output {
     /// Frame `sequence` never reached this output. Whatever was queued before it is an old
     /// backlog, and its video cannot go on past the hole: it resumes at a later keyframe.
     fn lose(&self, sequence: u64) {
-        self.dropped_frames.fetch_add(1, Ordering::Relaxed);
+        self.skip(DropReason::Lost);
         self.lost_through.fetch_max(sequence, Ordering::Release);
     }
 
     fn set_status(&self, status: &str) {
+        let mut changed_from = None;
         if let Ok(mut current) = self.state.write() {
+            if current.status != status {
+                changed_from = Some(std::mem::take(&mut current.status));
+            }
             // A retry in progress still shows why the previous attempt failed.
             let failure = if status == "reconnecting" {
                 current.failure.take()
@@ -325,9 +409,26 @@ impl Output {
                 retry_in_seconds: None,
             };
         }
+        if let Some(previous) = changed_from {
+            diagnostics::event(
+                "output_status",
+                format!("{}: {previous} -> {status}", self.id),
+            );
+        }
     }
 
     fn set_reconnecting(&self, failure: Failure, delay: Duration) {
+        // The reason codes and details are fixed names (librtmp2's ErrorCode), never a URL or key.
+        diagnostics::event(
+            "output_failed",
+            format!(
+                "{}: {} {} (retry in {} s)",
+                self.id,
+                failure.reason,
+                failure.detail,
+                delay.as_secs()
+            ),
+        );
         if let Ok(mut current) = self.state.write() {
             *current = OutputState {
                 status: "reconnecting".to_owned(),
@@ -485,11 +586,24 @@ fn handle_frame(frame: &Frame) {
         }
     }
 
+    // None for a frame the outputs cannot take (too large, or no data).
+    let payload: Option<&[u8]> = if frame.size as usize > MAX_QUEUED_FRAME_BYTES
+        || (frame.size > 0 && frame.data.is_null())
+    {
+        None
+    } else if frame.size == 0 {
+        Some(&[])
+    } else {
+        // librtmp2 guarantees Frame.data remains valid for the duration of this callback.
+        Some(unsafe { std::slice::from_raw_parts(frame.data, frame.size as usize) })
+    };
+
     match frame.frame_type {
         FrameType::Video => {
             VIDEO_FRAMES.fetch_add(1, Ordering::Relaxed);
             if let Ok(mut health) = ingest_health().lock() {
-                health.video_arrived(Instant::now());
+                let keyframe = payload.is_some_and(is_video_keyframe);
+                health.video_frame(Instant::now(), frame.timestamp, keyframe);
             }
         }
         FrameType::Audio => {
@@ -498,7 +612,7 @@ fn handle_frame(frame: &Frame) {
         _ => {}
     }
 
-    if frame.size as usize > MAX_QUEUED_FRAME_BYTES || (frame.size > 0 && frame.data.is_null()) {
+    let Some(payload) = payload else {
         if let Ok(handles) = outputs().read() {
             let sequence = next_outbound_sequence();
             for handle in handles.iter() {
@@ -506,13 +620,6 @@ fn handle_frame(frame: &Frame) {
             }
         }
         return;
-    }
-
-    let payload: &[u8] = if frame.size == 0 {
-        &[]
-    } else {
-        // librtmp2 guarantees Frame.data remains valid for the duration of this callback.
-        unsafe { std::slice::from_raw_parts(frame.data, frame.size as usize) }
     };
     let source = SOURCE_GENERATION.load(Ordering::Relaxed);
     match frame.frame_type {
@@ -769,6 +876,7 @@ pub fn clear_destinations() {
 
 fn start_runtime(bind_address: &str, destination: Option<Destination>) -> Result<(), String> {
     stop_server();
+    diagnostics::start();
     #[cfg(target_vendor = "apple")]
     apple_trust::install();
     {
@@ -811,7 +919,8 @@ fn attach_destination(output_id: &str, destination: Destination) -> Result<(), S
     }
     detach_destination(output_id);
 
-    let output = Arc::new(Output::new(output_id, destination.secure));
+    let secure = destination.secure;
+    let output = Arc::new(Output::new(output_id, secure));
     let (sender, receiver) = mpsc::sync_channel(OUTBOUND_QUEUE_CAPACITY);
     let stop = Arc::new(AtomicBool::new(false));
     // handle_frame records a frame in the bootstrap before it reads the outputs, so taking the
@@ -840,6 +949,8 @@ fn attach_destination(output_id: &str, destination: Destination) -> Result<(), S
             thread,
         });
     drop(bootstrap);
+    let transport = if secure { "rtmps" } else { "rtmp" };
+    diagnostics::event("output_added", format!("{output_id} ({transport})"));
     Ok(())
 }
 
@@ -852,6 +963,7 @@ fn detach_destination(output_id: &str) {
     });
     if let Some(handle) = removed {
         stop_output(handle);
+        diagnostics::event("output_removed", output_id.to_owned());
     }
 }
 
@@ -865,7 +977,9 @@ fn detach_all_destinations() {
         handle.stop.store(true, Ordering::Release);
     }
     for handle in removed {
+        let output_id = handle.output.id.clone();
         stop_output(handle);
+        diagnostics::event("output_removed", output_id);
     }
 }
 
@@ -880,6 +994,103 @@ fn stop_output(handle: OutputHandle) {
     drop(sender);
     stop.store(true, Ordering::Release);
     let _ = thread.join();
+}
+
+/// Turns the relay's running counters into the black box's rows, one per ROW_INTERVAL.
+struct BlackBoxSampler {
+    next_row_at: Instant,
+    last_row_at: Instant,
+    received_bytes: u64,
+    audio_frames: u64,
+    microphone: bool,
+    /// Per output id: its sent payload bytes and skipped frames at the last row.
+    outputs: HashMap<String, (u64, diagnostics::Drops)>,
+}
+
+impl BlackBoxSampler {
+    fn new(now: Instant) -> Self {
+        Self {
+            next_row_at: now + diagnostics::ROW_INTERVAL,
+            last_row_at: now,
+            received_bytes: 0,
+            audio_frames: AUDIO_FRAMES.load(Ordering::Relaxed),
+            microphone: false,
+            outputs: HashMap::new(),
+        }
+    }
+
+    /// Writes a row when one is due; `received_bytes` is the current publisher's total.
+    fn sample(&mut self, now: Instant, received_bytes: u64) {
+        if now < self.next_row_at {
+            return;
+        }
+        let seconds = now
+            .saturating_duration_since(self.last_row_at)
+            .as_secs_f64()
+            .max(0.001);
+        self.next_row_at = now + diagnostics::ROW_INTERVAL;
+        self.last_row_at = now;
+        let kbps = |bytes: u64| (bytes as f64 * 8.0 / seconds / 1000.0).round() as u32;
+
+        // A new publisher (DJI Fly reconnecting) counts from zero again.
+        let input_bytes = received_bytes
+            .checked_sub(self.received_bytes)
+            .unwrap_or(received_bytes);
+        self.received_bytes = received_bytes;
+        let audio_frames = AUDIO_FRAMES.load(Ordering::Relaxed);
+        let audio_delta = audio_frames.saturating_sub(self.audio_frames);
+        self.audio_frames = audio_frames;
+        let input = ingest_health()
+            .lock()
+            .map(|mut health| health.take_window(now))
+            .unwrap_or_default();
+        let microphone = phone_audio::is_on();
+        if microphone != self.microphone {
+            let kind = if microphone { "mic_on" } else { "mic_off" };
+            diagnostics::event(kind, String::new());
+            self.microphone = microphone;
+        }
+
+        let mut rows = Vec::new();
+        let mut seen = HashMap::new();
+        if let Ok(handles) = outputs().read() {
+            for handle in handles.iter() {
+                let output = &handle.output;
+                let snapshot = output.snapshot();
+                let drops = output.drop_counts();
+                let (previous_bytes, previous_drops) =
+                    self.outputs.get(&output.id).copied().unwrap_or_default();
+                rows.push(diagnostics::OutputRow {
+                    id: output.id.clone(),
+                    status: snapshot.status,
+                    sent_kbps: kbps(snapshot.outbound_bytes.saturating_sub(previous_bytes)),
+                    unsent_kb: u32::try_from(output.unsent_bytes.load(Ordering::Relaxed) / 1024)
+                        .unwrap_or(u32::MAX),
+                    send_delay_ms: snapshot.send_delay_ms,
+                    drops: drops.since(&previous_drops),
+                    reconnects: snapshot.reconnect_attempts,
+                });
+                seen.insert(output.id.clone(), (snapshot.outbound_bytes, drops));
+            }
+        }
+        // Outputs that ended are forgotten; one added again under the same id starts over.
+        self.outputs = seen;
+
+        diagnostics::row(diagnostics::Row {
+            t: 0,
+            input_kbps: kbps(input_bytes),
+            video_frames: input.video_frames,
+            audio_frames: u32::try_from(audio_delta).unwrap_or(u32::MAX),
+            longest_video_gap_ms: u32::try_from(input.longest_gap.as_millis()).unwrap_or(u32::MAX),
+            keyframe_intervals_ms: input.keyframe_intervals_ms,
+            last_video_ts: input.last_video.map(|(timestamp, _)| timestamp),
+            last_video_at: input
+                .last_video
+                .map(|(_, arrived)| diagnostics::elapsed_ms(arrived)),
+            mic: microphone,
+            outputs: rows,
+        });
+    }
 }
 
 fn run_server(bind_address: &str, stop: Arc<AtomicBool>) {
@@ -926,6 +1137,7 @@ fn run_server(bind_address: &str, stop: Arc<AtomicBool>) {
     let mut bitrate_kbps = 0.0;
     let mut source_was_publishing = false;
     let mut next_snapshot_at = Instant::now();
+    let mut black_box = BlackBoxSampler::new(Instant::now());
 
     while !stop.load(Ordering::Acquire) {
         if let Err(error) = server.poll(25) {
@@ -970,6 +1182,7 @@ fn run_server(bind_address: &str, stop: Arc<AtomicBool>) {
         let received_bytes = publisher
             .map(|connection| connection.media_bytes_received)
             .unwrap_or(0);
+        black_box.sample(now, received_bytes);
         let elapsed = now.duration_since(previous_sample).as_secs_f64();
         if elapsed >= 0.5 {
             bitrate_kbps = if received_bytes >= previous_bytes {
@@ -1166,11 +1379,17 @@ fn send_output_frame(
 
 /// Writes what is queued for the platform, reads what it sent, and notices a connection that
 /// died or stopped taking data.
-fn service_output(client: &mut Client, stall: &mut StallWatch) -> Result<(), Failure> {
+fn service_output(
+    output: &Output,
+    client: &mut Client,
+    stall: &mut StallWatch,
+) -> Result<(), Failure> {
     client
         .poll(0)
         .map_err(|error| Failure::new("network", error))?;
-    if stall.stalled(unsent_output_bytes(client), Instant::now()) {
+    let unsent = unsent_output_bytes(client);
+    output.unsent_bytes.store(unsent as u64, Ordering::Relaxed);
+    if stall.stalled(unsent, Instant::now()) {
         return Err(Failure::new("stalled", ""));
     }
     Ok(())
@@ -1566,7 +1785,7 @@ fn run_outbound(
                 }
                 if let Some(active_client) = client.as_mut() {
                     last_serviced = Instant::now();
-                    if let Err(error) = service_output(active_client, &mut stall) {
+                    if let Err(error) = service_output(&output, active_client, &mut stall) {
                         client = None;
                         holding_since = None;
                         resume_pending = false;
@@ -1582,7 +1801,7 @@ fn run_outbound(
         if let Some(active_client) = client.as_mut() {
             if last_serviced.elapsed() >= OUTPUT_SERVICE_INTERVAL {
                 last_serviced = Instant::now();
-                if let Err(error) = service_output(active_client, &mut stall) {
+                if let Err(error) = service_output(&output, active_client, &mut stall) {
                     client = None;
                     holding_since = None;
                     resume_pending = false;
@@ -1617,7 +1836,7 @@ fn run_outbound(
 
         if client.is_none() {
             if Instant::now() < next_retry_at {
-                output.dropped_frames.fetch_add(1, Ordering::Relaxed);
+                output.skip(DropReason::Offline);
                 continue;
             }
             let status = if consecutive_failures == 0 {
@@ -1644,13 +1863,13 @@ fn run_outbound(
                     }
                     Err(error) => {
                         next_retry_at = schedule_retry(&output, &mut consecutive_failures, error);
-                        output.dropped_frames.fetch_add(1, Ordering::Relaxed);
+                        output.skip(DropReason::Offline);
                         continue;
                     }
                 },
                 Err(error) => {
                     next_retry_at = schedule_retry(&output, &mut consecutive_failures, error);
-                    output.dropped_frames.fetch_add(1, Ordering::Relaxed);
+                    output.skip(DropReason::Offline);
                     continue;
                 }
             }
@@ -1666,7 +1885,7 @@ fn run_outbound(
         if sequence <= loss_point {
             // Queued before the loss: an old backlog. Sending it would put the platform
             // behind, and a keyframe from it would lead into the hole.
-            output.dropped_frames.fetch_add(1, Ordering::Relaxed);
+            output.skip(DropReason::Lost);
             continue;
         }
         let Some(active_client) = client.as_mut() else {
@@ -1676,7 +1895,7 @@ fn run_outbound(
         let mut headers_sent = Ok(0u64);
         if waiting_for_keyframe {
             if !is_video_keyframe(&payload) {
-                output.dropped_frames.fetch_add(1, Ordering::Relaxed);
+                output.skip(DropReason::KeyframeWait);
                 continue;
             }
             waiting_for_keyframe = false;
@@ -1694,20 +1913,22 @@ fn run_outbound(
             }
         }
 
+        let unsent = unsent_output_bytes(active_client);
+        output.unsent_bytes.store(unsent as u64, Ordering::Relaxed);
         let drop_frame = congestion_drop(
             frame_type,
             &payload,
             &mut skipping_video,
-            unsent_output_bytes(active_client),
+            unsent,
             rate.congestion_limit(),
         );
         if drop_frame {
-            output.dropped_frames.fetch_add(1, Ordering::Relaxed);
+            output.skip(DropReason::Congestion);
             output.set_status("congested");
             continue;
         }
         let Some(output_timestamp) = clock.map(timestamp) else {
-            output.dropped_frames.fetch_add(1, Ordering::Relaxed);
+            output.skip(DropReason::Other);
             continue;
         };
 
@@ -1767,7 +1988,7 @@ fn run_outbound(
                 holding_since = None;
                 resume_pending = false;
                 next_retry_at = schedule_retry(&output, &mut consecutive_failures, error);
-                output.dropped_frames.fetch_add(1, Ordering::Relaxed);
+                output.skip(DropReason::Offline);
             }
         }
     }
@@ -1843,8 +2064,14 @@ pub fn stop_server() {
     if let Some(runtime) = current {
         runtime.stop.store(true, Ordering::Release);
         let _ = runtime.server_thread.join();
+        diagnostics::event("receiver_stopped", String::new());
     }
     reset_source_bootstrap();
+}
+
+/// The black box of the receiver's current or last run, as JSON (see diagnostics.rs).
+pub fn diagnostics_json() -> String {
+    diagnostics::json()
 }
 
 pub fn current_snapshot() -> RelaySnapshot {
@@ -1941,6 +2168,15 @@ pub extern "system" fn Java_com_streammydrone_app_NativeRelay_nativeSnapshot(
     _class: JClass<'_>,
 ) -> jstring {
     java_string(env, &snapshot_json())
+}
+
+/// The black box of the receiver's current or last run, as JSON.
+#[no_mangle]
+pub extern "system" fn Java_com_streammydrone_app_NativeRelay_nativeDiagnostics(
+    env: JNIEnv<'_>,
+    _class: JClass<'_>,
+) -> jstring {
+    java_string(env, &diagnostics_json())
 }
 
 #[no_mangle]
@@ -2642,7 +2878,39 @@ mod tests {
             (12, 'P'),
         ]);
         assert_eq!(platform.received_through(12), vec![10, 11, 12]);
+        // The black box tells the two kinds of skipped frames apart: the loss itself and the
+        // backlog before it (1-5), then what came before keyframe 10 (7-9).
+        let drops = output.output.drop_counts();
+        assert_eq!(drops.lost, 6);
+        assert_eq!(drops.keyframe_wait, 3);
+        assert_eq!(drops.congestion + drops.offline + drops.other, 0);
         output.finish();
+    }
+
+    #[test]
+    fn the_black_box_sees_keyframe_intervals_and_ongoing_gaps() {
+        let start = Instant::now();
+        let mut health = IngestHealth::default();
+        health.source_started(start);
+        health.video_frame(start, 1_000, true);
+        health.video_frame(start + ms(33), 1_033, false);
+        health.video_frame(start + ms(1_000), 3_000, true);
+        let window = health.take_window(start + ms(1_000));
+        assert_eq!(window.video_frames, 3);
+        assert_eq!(window.keyframe_intervals_ms, vec![2_000]);
+        assert_eq!(window.longest_gap, ms(967));
+        assert_eq!(window.last_video, Some((3_000, start + ms(1_000))));
+        // Nothing since: the freeze shows in the next row while it lasts.
+        let window = health.take_window(start + ms(2_500));
+        assert_eq!(window.video_frames, 0);
+        assert_eq!(window.longest_gap, ms(1_500));
+        // A new source has no interval to its first keyframe.
+        health.source_started(start + ms(3_000));
+        health.video_frame(start + ms(3_100), 50, true);
+        assert!(health
+            .take_window(start + ms(3_100))
+            .keyframe_intervals_ms
+            .is_empty());
     }
 
     #[test]

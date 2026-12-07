@@ -100,6 +100,13 @@ pub extern "C" fn djr_snapshot_json() -> *mut c_char {
     owned_string(&crate::snapshot_json())
 }
 
+/// The black box of the receiver's current or last run, as JSON; never null. Free it with
+/// `djr_string_free`.
+#[no_mangle]
+pub extern "C" fn djr_diagnostics_json() -> *mut c_char {
+    owned_string(&crate::diagnostics_json())
+}
+
 /// Stops every platform output and the receiver.
 #[no_mangle]
 pub extern "C" fn djr_stop() {

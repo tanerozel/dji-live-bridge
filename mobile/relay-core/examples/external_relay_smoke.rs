@@ -1,4 +1,6 @@
-use dji_relay_core::{current_snapshot, snapshot_json, start_bridge_on_with_tls_ca, stop_server};
+use dji_relay_core::{
+    current_snapshot, diagnostics_json, snapshot_json, start_bridge_on_with_tls_ca, stop_server,
+};
 use std::process::ExitCode;
 use std::thread;
 use std::time::{Duration, Instant};
@@ -45,6 +47,12 @@ fn main() -> ExitCode {
     let snapshot = current_snapshot();
     println!("{}", snapshot_json());
     stop_server();
+    // The black box of this run, for checking what a real broadcast would record.
+    if let Ok(path) = std::env::var("BLACK_BOX_OUT") {
+        if let Err(error) = std::fs::write(&path, diagnostics_json()) {
+            eprintln!("black box: {error}");
+        }
+    }
     let delivered = snapshot
         .outputs
         .first()
