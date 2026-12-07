@@ -41,6 +41,9 @@ const CONGESTION_SECONDS: f64 = 1.5;
 const MIN_CONGESTION_BYTES: usize = 512 * 1024;
 /// A platform connection whose unsent output has not shrunk for this long is treated as dead.
 const OUTPUT_STALL_TIMEOUT: Duration = Duration::from_secs(10);
+/// The output's connection is serviced (queued bytes written, the platform read, a dead link
+/// noticed) at least this often, also while every frame that comes due is being skipped.
+const OUTPUT_SERVICE_INTERVAL: Duration = Duration::from_millis(50);
 /// Every platform gets the drone's frames this long after their place on the drone's timeline,
 /// at the pace they were filmed. A pause in what DJI Fly sends (Wi-Fi roaming, a weak link) up
 /// to this long is then absorbed here and never reaches the platform as a gap.
@@ -105,6 +108,12 @@ pub struct OutputSnapshot {
     pub dropped_frames: u64,
     pub reconnect_attempts: u64,
     pub secure: bool,
+    /// From the moment the latest sent frame reached the relay until it was written to this
+    /// platform's connection. About OUTPUT_DELAY when all is well; more means the output fell
+    /// behind (a slow connect, a burst after a long input pause).
+    pub send_delay_ms: u64,
+    /// The largest such delay since the output started.
+    pub max_send_delay_ms: u64,
 }
 
 impl RelaySnapshot {
@@ -232,6 +241,8 @@ struct Output {
     reconnect_attempts: AtomicU64,
     /// Sequence of the newest frame lost before this output could read it; 0 for none.
     lost_through: AtomicU64,
+    send_delay_ms: AtomicU64,
+    max_send_delay_ms: AtomicU64,
 }
 
 impl Output {
@@ -247,7 +258,16 @@ impl Output {
             dropped_frames: AtomicU64::new(0),
             reconnect_attempts: AtomicU64::new(0),
             lost_through: AtomicU64::new(0),
+            send_delay_ms: AtomicU64::new(0),
+            max_send_delay_ms: AtomicU64::new(0),
         }
+    }
+
+    /// A frame that reached the relay at `arrived` was just written to the connection.
+    fn sent(&self, arrived: Instant) {
+        let delay = u64::try_from(arrived.elapsed().as_millis()).unwrap_or(u64::MAX);
+        self.send_delay_ms.store(delay, Ordering::Relaxed);
+        self.max_send_delay_ms.fetch_max(delay, Ordering::Relaxed);
     }
 
     /// Frame `sequence` never reached this output. Whatever was queued before it is an old
@@ -305,6 +325,8 @@ impl Output {
             dropped_frames: self.dropped_frames.load(Ordering::Relaxed),
             reconnect_attempts: self.reconnect_attempts.load(Ordering::Relaxed),
             secure: self.secure,
+            send_delay_ms: self.send_delay_ms.load(Ordering::Relaxed),
+            max_send_delay_ms: self.max_send_delay_ms.load(Ordering::Relaxed),
         }
     }
 }
@@ -318,6 +340,9 @@ struct OutboundFrame {
     frame_type: FrameType,
     timestamp: u32,
     payload: Arc<[u8]>,
+    /// When the frame reached the relay: from DJI Fly (before any lock in the callback) or from
+    /// the phone's microphone. Not when the output thread dequeued it.
+    arrived: Instant,
 }
 
 struct RuntimeControl {
@@ -407,6 +432,8 @@ fn allow_publish(_conn_id: u64, app: &str, stream_name: &str) -> bool {
 }
 
 fn handle_frame(frame: &Frame) {
+    // Before any lock below, so waiting for one does not count as the frame's travel to us.
+    let arrived = Instant::now();
     // A connection that was taken over (see run_server) may still deliver a late frame; the
     // first frame of a new publisher starts a new source for the preview and the output.
     let publisher = frame.publisher_conn_id;
@@ -473,7 +500,14 @@ fn handle_frame(frame: &Frame) {
     let Ok(handles) = outputs().read() else {
         return;
     };
-    send_to_outputs(&handles, source, frame.frame_type, frame.timestamp, payload);
+    send_to_outputs(
+        &handles,
+        source,
+        frame.frame_type,
+        frame.timestamp,
+        payload,
+        arrived,
+    );
 }
 
 /// Relays frames the app made itself (the phone's microphone) as part of source `generation`;
@@ -491,8 +525,11 @@ pub(crate) fn inject_frames(generation: u64, frames: &[(FrameType, u32, &[u8])])
         bootstrap.observe(frame_type, payload);
     }
     if let Ok(handles) = outputs().read() {
+        let arrived = Instant::now();
         for &(frame_type, timestamp, payload) in frames {
-            send_to_outputs(&handles, generation, frame_type, timestamp, payload);
+            send_to_outputs(
+                &handles, generation, frame_type, timestamp, payload, arrived,
+            );
         }
     }
     true
@@ -504,6 +541,7 @@ fn send_to_outputs(
     frame_type: FrameType,
     timestamp: u32,
     payload: &[u8],
+    arrived: Instant,
 ) {
     if handles.is_empty() {
         return;
@@ -517,6 +555,7 @@ fn send_to_outputs(
             frame_type,
             timestamp,
             payload: Arc::clone(&shared),
+            arrived,
         };
         match handle.sender.try_send(message) {
             Ok(()) => {}
@@ -1084,6 +1123,58 @@ fn send_output_frame(
         .map_err(|error| Failure::new("send_failed", error))
 }
 
+/// Writes what is queued for the platform, reads what it sent, and notices a connection that
+/// died or stopped taking data.
+fn service_output(client: &mut Client, stall: &mut StallWatch) -> Result<(), Failure> {
+    client
+        .poll(0)
+        .map_err(|error| Failure::new("network", error))?;
+    if stall.stalled(unsent_output_bytes(client), Instant::now()) {
+        return Err(Failure::new("stalled", ""));
+    }
+    Ok(())
+}
+
+/// Counts a failed connection attempt, shows why, and returns when to try again.
+fn schedule_retry(output: &Output, consecutive_failures: &mut u32, error: Failure) -> Instant {
+    *consecutive_failures = consecutive_failures.saturating_add(1);
+    output.reconnect_attempts.fetch_add(1, Ordering::Relaxed);
+    let delay = output_retry_delay(*consecutive_failures);
+    output.set_reconnecting(error, delay);
+    Instant::now() + delay
+}
+
+/// Whether congestion keeps this frame from the platform, with `unsent` bytes not yet delivered
+/// against `limit`. Video waits for a keyframe that finds the uplink caught up; audio goes on
+/// unless the uplink is far behind. Codec headers always go: without one the platform cannot
+/// decode what follows, and the phone's microphone sends its AAC header only once.
+fn congestion_drop(
+    frame_type: FrameType,
+    payload: &[u8],
+    skipping_video: &mut bool,
+    unsent: usize,
+    limit: usize,
+) -> bool {
+    match frame_type {
+        FrameType::Video if is_video_sequence_header(payload) => false,
+        FrameType::Video if *skipping_video => {
+            if is_video_keyframe(payload) && unsent < limit {
+                *skipping_video = false;
+                false
+            } else {
+                true
+            }
+        }
+        FrameType::Video if unsent > limit => {
+            *skipping_video = true;
+            true
+        }
+        FrameType::Audio if is_audio_sequence_header(payload) => false,
+        FrameType::Audio => unsent > limit.saturating_mul(2),
+        _ => false,
+    }
+}
+
 /// Estimates the stream's byte rate from what the source sends, to size the congestion limit.
 struct RateMeter {
     window_start: Instant,
@@ -1404,6 +1495,8 @@ fn run_outbound(
     let mut rate = RateMeter::new();
     let mut stall = StallWatch::default();
     let mut pacer = Pacer::new(OUTPUT_DELAY);
+    // When the connection last wrote and read; see OUTPUT_SERVICE_INTERVAL.
+    let mut last_serviced = Instant::now();
 
     while !stop.load(Ordering::Acquire) {
         let frame = match next_paced_frame(&receiver, &mut pacer, Duration::from_millis(50)) {
@@ -1429,37 +1522,38 @@ fn run_outbound(
                     }
                 }
                 if let Some(active_client) = client.as_mut() {
-                    let result = active_client
-                        .poll(0)
-                        .map_err(|error| Failure::new("network", error))
-                        .and_then(|()| {
-                            if stall.stalled(unsent_output_bytes(active_client), Instant::now()) {
-                                Err(Failure::new("stalled", ""))
-                            } else {
-                                Ok(())
-                            }
-                        });
-                    if let Err(error) = result {
+                    last_serviced = Instant::now();
+                    if let Err(error) = service_output(active_client, &mut stall) {
                         client = None;
                         holding_since = None;
                         resume_pending = false;
-                        consecutive_failures = consecutive_failures.saturating_add(1);
-                        output.reconnect_attempts.fetch_add(1, Ordering::Relaxed);
-                        let delay = output_retry_delay(consecutive_failures);
-                        next_retry_at = Instant::now() + delay;
-                        output.set_reconnecting(error, delay);
+                        next_retry_at = schedule_retry(&output, &mut consecutive_failures, error);
                     }
                 }
                 continue;
             }
             Err(mpsc::RecvTimeoutError::Disconnected) => break,
         };
+        // A frame that is skipped below never touches the connection, and while held frames keep
+        // coming due the timeout branch above does not run: service it here as well.
+        if let Some(active_client) = client.as_mut() {
+            if last_serviced.elapsed() >= OUTPUT_SERVICE_INTERVAL {
+                last_serviced = Instant::now();
+                if let Err(error) = service_output(active_client, &mut stall) {
+                    client = None;
+                    holding_since = None;
+                    resume_pending = false;
+                    next_retry_at = schedule_retry(&output, &mut consecutive_failures, error);
+                }
+            }
+        }
         let OutboundFrame {
             source: frame_source,
             sequence,
             frame_type,
             timestamp,
             payload,
+            arrived,
         } = frame;
 
         if frame_source != source {
@@ -1498,24 +1592,17 @@ fn run_outbound(
                         resume_pending = false;
                         holding_since = None;
                         skipping_video = false;
+                        last_serviced = Instant::now();
                         output.set_status("ready");
                     }
                     Err(error) => {
-                        consecutive_failures = consecutive_failures.saturating_add(1);
-                        output.reconnect_attempts.fetch_add(1, Ordering::Relaxed);
-                        let delay = output_retry_delay(consecutive_failures);
-                        next_retry_at = Instant::now() + delay;
-                        output.set_reconnecting(error, delay);
+                        next_retry_at = schedule_retry(&output, &mut consecutive_failures, error);
                         output.dropped_frames.fetch_add(1, Ordering::Relaxed);
                         continue;
                     }
                 },
                 Err(error) => {
-                    consecutive_failures = consecutive_failures.saturating_add(1);
-                    output.reconnect_attempts.fetch_add(1, Ordering::Relaxed);
-                    let delay = output_retry_delay(consecutive_failures);
-                    next_retry_at = Instant::now() + delay;
-                    output.set_reconnecting(error, delay);
+                    next_retry_at = schedule_retry(&output, &mut consecutive_failures, error);
                     output.dropped_frames.fetch_add(1, Ordering::Relaxed);
                     continue;
                 }
@@ -1557,26 +1644,13 @@ fn run_outbound(
             }
         }
 
-        let unsent = unsent_output_bytes(active_client);
-        let limit = rate.congestion_limit();
-        let drop_frame = match frame_type {
-            FrameType::Video if is_video_sequence_header(&payload) => false,
-            FrameType::Video if skipping_video => {
-                if is_video_keyframe(&payload) && unsent < limit {
-                    skipping_video = false;
-                    false
-                } else {
-                    true
-                }
-            }
-            FrameType::Video if unsent > limit => {
-                skipping_video = true;
-                true
-            }
-            // Audio goes on while video waits, unless the uplink is far behind.
-            FrameType::Audio => unsent > limit.saturating_mul(2),
-            _ => false,
-        };
+        let drop_frame = congestion_drop(
+            frame_type,
+            &payload,
+            &mut skipping_video,
+            unsent_output_bytes(active_client),
+            rate.congestion_limit(),
+        );
         if drop_frame {
             output.dropped_frames.fetch_add(1, Ordering::Relaxed);
             output.set_status("congested");
@@ -1601,6 +1675,9 @@ fn run_outbound(
             });
         match send_result {
             Ok(header_bytes) => {
+                // Sending wrote and read the connection (send_output_frame polls it).
+                last_serviced = Instant::now();
+                output.sent(arrived);
                 output.outbound_bytes.fetch_add(
                     header_bytes.saturating_add(payload.len() as u64),
                     Ordering::Relaxed,
@@ -1615,11 +1692,7 @@ fn run_outbound(
                 client = None;
                 holding_since = None;
                 resume_pending = false;
-                consecutive_failures = consecutive_failures.saturating_add(1);
-                output.reconnect_attempts.fetch_add(1, Ordering::Relaxed);
-                let delay = output_retry_delay(consecutive_failures);
-                next_retry_at = Instant::now() + delay;
-                output.set_reconnecting(error, delay);
+                next_retry_at = schedule_retry(&output, &mut consecutive_failures, error);
                 output.dropped_frames.fetch_add(1, Ordering::Relaxed);
             }
         }
@@ -1658,6 +1731,7 @@ fn run_outbound(
                 {
                     break;
                 }
+                output.sent(frame.arrived);
                 output
                     .outbound_bytes
                     .fetch_add(frame.payload.len() as u64, Ordering::Relaxed);
@@ -2109,6 +2183,7 @@ mod tests {
             frame_type: FrameType::Video,
             timestamp,
             payload: Arc::from(&[0x27, 0x01, 0x00][..]),
+            arrived: Instant::now(),
         }
     }
 
@@ -2262,6 +2337,7 @@ mod tests {
             frame_type: FrameType::Video,
             timestamp,
             payload: Arc::clone(&big),
+            arrived: start,
         };
         pacer.push(frame(0), start);
         assert!(pacer.pop_due(start).is_none());
@@ -2462,6 +2538,7 @@ mod tests {
             frame_type,
             timestamp: sequence as u32 * 20,
             payload: payload.into(),
+            arrived: Instant::now(),
         }
     }
 
@@ -2522,6 +2599,117 @@ mod tests {
             vec![1, 2, 3, 10, 12, 13, 14, 15]
         );
         output.finish();
+    }
+
+    #[test]
+    fn a_dead_connection_is_noticed_while_every_due_frame_is_skipped() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let output = TestOutput::start(&platform.url);
+        // Three seconds of video without a keyframe: after connecting, every frame that comes
+        // due is skipped, back to back, and none arrives meanwhile to wake the output up.
+        let frames: Vec<(u64, char)> = (1..=150).map(|sequence| (sequence, 'P')).collect();
+        output.send(&frames);
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while output.output.snapshot().status != "ready" {
+            assert!(Instant::now() < deadline, "the output never connected");
+            thread::sleep(ms(5));
+        }
+        thread::sleep(ms(300));
+        drop(platform);
+        let lost_at = Instant::now();
+        while output.output.reconnect_attempts.load(Ordering::Relaxed) == 0 {
+            assert!(
+                lost_at.elapsed() < Duration::from_secs(5),
+                "the dead connection was never noticed"
+            );
+            thread::sleep(ms(5));
+        }
+        // Noticed long before the skipped frames ran out (about 2.7 s later).
+        assert!(
+            lost_at.elapsed() < ms(1_000),
+            "noticed only after {:?}",
+            lost_at.elapsed()
+        );
+        assert!(output.output.dropped_frames.load(Ordering::Relaxed) < 150);
+        output.finish();
+    }
+
+    #[test]
+    fn the_send_delay_counts_from_the_frame_reaching_the_relay() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let output = TestOutput::start(&platform.url);
+        output.send(&[(1, 'K'), (2, 'A'), (3, 'P')]);
+        assert_eq!(platform.received_through(3), vec![1, 2, 3]);
+        let snapshot = output.output.snapshot();
+        let held = u64::try_from(OUTPUT_DELAY.as_millis()).unwrap();
+        // Held by the pacer for OUTPUT_DELAY, then written at once to a local platform.
+        assert!(
+            (held..held + 2_000).contains(&snapshot.send_delay_ms),
+            "{}",
+            snapshot.send_delay_ms
+        );
+        assert!(snapshot.max_send_delay_ms >= snapshot.send_delay_ms);
+        let json = serde_json::to_value(&snapshot).unwrap();
+        assert!(json.get("sendDelayMs").is_some());
+        assert!(json.get("maxSendDelayMs").is_some());
+        output.finish();
+    }
+
+    #[test]
+    fn congestion_never_drops_codec_headers() {
+        let video_header = [0x17, 0x00, 0x00, 0x00, 0x00];
+        let audio_header = [0xAF, 0x00, 0x12, 0x10];
+        let audio = [0xAF, 0x01, 0x21];
+        let inter = [0x27, 0x01, 0x00, 0x00, 0x00];
+        let limit = 1_000;
+        let far_behind = limit * 3;
+        let mut skipping = true;
+        // The phone microphone's AAC header comes once; losing it would leave its sound
+        // undecodable for the rest of the broadcast.
+        assert!(!congestion_drop(
+            FrameType::Audio,
+            &audio_header,
+            &mut skipping,
+            far_behind,
+            limit
+        ));
+        assert!(!congestion_drop(
+            FrameType::Video,
+            &video_header,
+            &mut skipping,
+            far_behind,
+            limit
+        ));
+        // Ordinary audio and video still give way.
+        assert!(congestion_drop(
+            FrameType::Audio,
+            &audio,
+            &mut skipping,
+            far_behind,
+            limit
+        ));
+        assert!(congestion_drop(
+            FrameType::Video,
+            &inter,
+            &mut skipping,
+            far_behind,
+            limit
+        ));
+        assert!(skipping);
+        // Audio below twice the limit goes on while video waits.
+        assert!(!congestion_drop(
+            FrameType::Audio,
+            &audio,
+            &mut skipping,
+            limit + 1,
+            limit
+        ));
     }
 
     #[test]
