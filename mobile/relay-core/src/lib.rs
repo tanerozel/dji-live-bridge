@@ -231,6 +231,9 @@ struct OutputState {
     retry_in_seconds: Option<u64>,
 }
 
+/// A codec header that never reached an output: (source, sequence, header).
+type LostHeader = (u64, u64, Arc<[u8]>);
+
 /// One platform output: its own connection, retries, congestion state and counters.
 struct Output {
     id: String,
@@ -243,6 +246,10 @@ struct Output {
     lost_through: AtomicU64,
     send_delay_ms: AtomicU64,
     max_send_delay_ms: AtomicU64,
+    /// An AAC header the queue had no room for: (source, sequence, header). The output adopts it
+    /// when it reaches the frames after it, so the audio that follows is still decoded right.
+    lost_audio_header: Mutex<Option<LostHeader>>,
+    has_lost_audio_header: AtomicBool,
 }
 
 impl Output {
@@ -260,7 +267,34 @@ impl Output {
             lost_through: AtomicU64::new(0),
             send_delay_ms: AtomicU64::new(0),
             max_send_delay_ms: AtomicU64::new(0),
+            lost_audio_header: Mutex::new(None),
+            has_lost_audio_header: AtomicBool::new(false),
         }
+    }
+
+    /// The AAC header `header`, frame `sequence` of `source`, never reached this output.
+    fn lose_audio_header(&self, source: u64, sequence: u64, header: Arc<[u8]>) {
+        if let Ok(mut lost) = self.lost_audio_header.lock() {
+            *lost = Some((source, sequence, header));
+            self.has_lost_audio_header.store(true, Ordering::Release);
+        }
+    }
+
+    /// The lost AAC header that applies to frame `sequence` of `source`, if there is one.
+    fn take_lost_audio_header(&self, source: u64, sequence: u64) -> Option<Arc<[u8]>> {
+        if !self.has_lost_audio_header.load(Ordering::Acquire) {
+            return None;
+        }
+        let mut lost = self.lost_audio_header.lock().ok()?;
+        let (lost_source, lost_sequence, _) = lost.as_ref()?;
+        if *lost_source == source && *lost_sequence > sequence {
+            // Lost after this frame: it applies to later ones.
+            return None;
+        }
+        let taken = lost.take();
+        self.has_lost_audio_header.store(false, Ordering::Release);
+        // A header of another source no longer applies.
+        taken.and_then(|(lost_source, _, header)| (lost_source == source).then_some(header))
     }
 
     /// A frame that reached the relay at `arrived` was just written to the connection.
@@ -560,7 +594,14 @@ fn send_to_outputs(
         match handle.sender.try_send(message) {
             Ok(()) => {}
             // A slow platform only loses its own frames; the others are unaffected.
-            Err(TrySendError::Full(_)) => handle.output.lose(sequence),
+            Err(TrySendError::Full(_)) => {
+                handle.output.lose(sequence);
+                if frame_type == FrameType::Audio && is_audio_sequence_header(payload) {
+                    handle
+                        .output
+                        .lose_audio_header(source, sequence, Arc::clone(&shared));
+                }
+            }
             Err(TrySendError::Disconnected(_)) => {}
         }
     }
@@ -1497,6 +1538,8 @@ fn run_outbound(
     let mut pacer = Pacer::new(OUTPUT_DELAY);
     // When the connection last wrote and read; see OUTPUT_SERVICE_INTERVAL.
     let mut last_serviced = Instant::now();
+    // The AAC header the platform has on this connection.
+    let mut sent_audio_header: Option<Vec<u8>> = None;
 
     while !stop.load(Ordering::Acquire) {
         let frame = match next_paced_frame(&receiver, &mut pacer, Duration::from_millis(50)) {
@@ -1566,6 +1609,9 @@ fn run_outbound(
                 waiting_for_keyframe = true;
             }
         }
+        if let Some(header) = output.take_lost_audio_header(source, sequence) {
+            bootstrap.observe(FrameType::Audio, &header);
+        }
         bootstrap.observe(frame_type, &payload);
         rate.add(payload.len());
 
@@ -1584,6 +1630,7 @@ fn run_outbound(
                 Ok(mut next_client) => match bootstrap.send_to(&mut next_client) {
                     Ok(bytes) => {
                         output.outbound_bytes.fetch_add(bytes, Ordering::Relaxed);
+                        sent_audio_header.clone_from(&bootstrap.audio_sequence);
                         client = Some(next_client);
                         consecutive_failures = 0;
                         stall = StallWatch::default();
@@ -1641,6 +1688,9 @@ fn run_outbound(
                 clock.resume(timestamp, gap);
                 resume_pending = false;
                 headers_sent = bootstrap.send_codec_headers(active_client, clock.origin);
+                if headers_sent.is_ok() {
+                    sent_audio_header.clone_from(&bootstrap.audio_sequence);
+                }
             }
         }
 
@@ -1661,7 +1711,26 @@ fn run_outbound(
             continue;
         };
 
+        // The AAC header this audio belongs to, when the platform did not get it: it was skipped
+        // while the output waited for a keyframe, queued before a loss, or lost to a full queue.
+        let is_audio_header = frame_type == FrameType::Audio && is_audio_sequence_header(&payload);
+        let missing_audio_header = bootstrap
+            .audio_sequence
+            .as_ref()
+            .filter(|header| {
+                frame_type == FrameType::Audio
+                    && !is_audio_header
+                    && sent_audio_header.as_ref() != Some(*header)
+            })
+            .cloned();
         let send_result = headers_sent
+            .and_then(|header_bytes| match missing_audio_header.as_deref() {
+                Some(header) => {
+                    send_output_frame(active_client, FrameType::Audio, output_timestamp, header)
+                        .map(|()| header_bytes.saturating_add(header.len() as u64))
+                }
+                None => Ok(header_bytes),
+            })
             .and_then(|header_bytes| {
                 send_output_frame(active_client, frame_type, output_timestamp, &payload)
                     .map(|()| header_bytes)
@@ -1678,6 +1747,11 @@ fn run_outbound(
                 // Sending wrote and read the connection (send_output_frame polls it).
                 last_serviced = Instant::now();
                 output.sent(arrived);
+                if is_audio_header {
+                    sent_audio_header = Some(payload.to_vec());
+                } else if missing_audio_header.is_some() {
+                    sent_audio_header = missing_audio_header;
+                }
                 output.outbound_bytes.fetch_add(
                     header_bytes.saturating_add(payload.len() as u64),
                     Ordering::Relaxed,
@@ -2520,12 +2594,14 @@ mod tests {
     }
 
     /// Frame `sequence` of a test stream, 20 ms apart: 'K' keyframe, 'P' other video, 'A'
-    /// audio. The payload ends with the sequence, so the platform's copy can be told apart.
-    /// Keyframes are 20 kB, several chunks of OUTPUT_CHUNK_SIZE.
+    /// audio, 'H' an AAC header other than the drone's (the phone microphone's). The payload
+    /// ends with the sequence, so the platform's copy can be told apart. Keyframes are 20 kB,
+    /// several chunks of OUTPUT_CHUNK_SIZE.
     fn media(sequence: u64, kind: char) -> OutboundFrame {
         let (frame_type, mut payload) = match kind {
             'K' => (FrameType::Video, vec![0x17, 0x01, 0x00, 0x00, 0x00]),
             'P' => (FrameType::Video, vec![0x27, 0x01, 0x00, 0x00, 0x00]),
+            'H' => (FrameType::Audio, MIC_HEADER.to_vec()),
             _ => (FrameType::Audio, vec![0xAF, 0x01]),
         };
         if kind == 'K' {
@@ -2598,6 +2674,77 @@ mod tests {
             platform.received_through(15),
             vec![1, 2, 3, 10, 12, 13, 14, 15]
         );
+        output.finish();
+    }
+
+    /// The start of the microphone's AAC header in the test stream (see `media`).
+    const MIC_HEADER: [u8; 4] = [0xAF, 0x00, 0x11, 0x90];
+
+    /// The AAC header in force when the platform got audio frame `sequence`: the last header
+    /// before it, by its first bytes.
+    fn audio_header_before(sequence: u64) -> Option<Vec<u8>> {
+        let frames = PLATFORM_FRAMES.lock().unwrap();
+        let at = frames.iter().position(|payload| {
+            payload.len() == 10
+                && payload[..2] == [0xAF, 0x01]
+                && payload[2..] == sequence.to_be_bytes()
+        })?;
+        frames[..at]
+            .iter()
+            .rev()
+            .find(|payload| is_audio_sequence_header(payload))
+            .map(|payload| payload[..4].to_vec())
+    }
+
+    #[test]
+    fn a_microphone_header_skipped_before_the_first_keyframe_is_sent_again() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let output = TestOutput::start(&platform.url);
+        // A new connection waits for a keyframe; the microphone switched on meanwhile.
+        output.send(&[(1, 'P'), (2, 'H'), (3, 'A'), (4, 'K'), (5, 'A'), (6, 'P')]);
+        assert_eq!(platform.received_through(6), vec![4, 5, 6]);
+        assert_eq!(audio_header_before(5), Some(MIC_HEADER.to_vec()));
+        output.finish();
+    }
+
+    #[test]
+    fn a_microphone_header_queued_before_a_loss_is_sent_again() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let output = TestOutput::start(&platform.url);
+        output.send(&[(1, 'K'), (2, 'A')]);
+        assert_eq!(platform.received_through(2), vec![1, 2]);
+        // The header (3) is part of the backlog dropped after loss 4.
+        output.output.lose(4);
+        output.send(&[(3, 'H'), (5, 'A'), (6, 'K'), (7, 'A')]);
+        assert_eq!(platform.received_through(7), vec![1, 2, 5, 6, 7]);
+        assert_eq!(audio_header_before(5), Some(MIC_HEADER.to_vec()));
+        output.finish();
+    }
+
+    #[test]
+    fn a_microphone_header_lost_to_a_full_queue_is_still_applied() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let output = TestOutput::start(&platform.url);
+        output.send(&[(1, 'K'), (2, 'A')]);
+        assert_eq!(platform.received_through(2), vec![1, 2]);
+        // What send_to_outputs does when the queue has no room for the header (frame 3).
+        let header = media(3, 'H').payload;
+        output.output.lose(3);
+        output.output.lose_audio_header(1, 3, header);
+        output.send(&[(4, 'A'), (5, 'K'), (6, 'A')]);
+        assert_eq!(platform.received_through(6), vec![1, 2, 4, 5, 6]);
+        assert_eq!(audio_header_before(4), Some(MIC_HEADER.to_vec()));
+        // The drone's own audio before the switch still had the drone's header.
+        assert_eq!(audio_header_before(2), Some(vec![0xAF, 0x00, 0x12, 0x10]));
         output.finish();
     }
 
