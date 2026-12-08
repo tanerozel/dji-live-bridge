@@ -75,6 +75,18 @@ private keys, recovery codes, or other credentials to this file.
 - [ ] Complete a long RC 2 to phone to real RTMPS destination field test
 - [ ] Promote to production only after the release checks pass
 
+## 1.4 (versionCode 5) update - 2026-12-05
+
+- [x] Instagram connect through Instagram's web Live API in the signed-in page (no DOM clicking),
+  account card with switch and sign-out; DJI Fly texts name the remote controller or its phone
+- [x] Signed AAB with `scripts/build-release.sh` (2026-12-05, same upload certificate as 1.3);
+  lint, unit tests, APK/AAB signature checks passed
+- [x] Production release `5 (1.4)`, 100%, release notes in 15 languages (`RELEASE_NOTES_1.4.txt`),
+  sent for review 2026-12-05 without an internal test. Managed publishing is off, so it goes live
+  when approved. No device-support changes against 1.3.
+- [ ] Instagram connect, account switch (⇄) and profile picture in the signed release (R8) build on a phone
+- [ ] Instagram heartbeat with the screen locked / app in the background
+
 ## 1.3 (versionCode 4) update - 2026-11-29
 
 - [x] Facebook "connect account" enabled in release (Meta App Review approved 2026-11-29)

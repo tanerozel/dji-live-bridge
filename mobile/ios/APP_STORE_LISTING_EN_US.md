@@ -117,6 +117,26 @@ MICROPHONE AND BLUETOOTH
 The microphone is used only after the user turns on "Phone microphone"; the voice replaces the drone's sound in the broadcast and is not recorded or sent anywhere else. Bluetooth is only checked for availability in the connection diagnostics.
 ```
 
+### What's New in 1.4
+
+```text
+- Instagram connects faster and more reliably, in every app language.
+- The Instagram screen shows the connected account; switch to another account or sign out in one tap.
+- Clearer DJI Fly instructions, whether it runs on the remote controller or on the phone attached to it.
+- Steadier stream to the platforms.
+- Fixes and improvements.
+```
+
+Turkish (tr):
+
+```text
+- Instagram, uygulamanın her dilinde daha hızlı ve daha güvenilir bağlanıyor.
+- Instagram ekranı bağlı hesabı gösteriyor; tek dokunuşla başka hesaba geç ya da çıkış yap.
+- Kumandada ya da kumandaya bağlı telefonda çalışan DJI Fly için daha anlaşılır talimatlar.
+- Platformlara daha kararlı yayın.
+- Hata düzeltmeleri ve iyileştirmeler.
+```
+
 ### What's New in 1.3
 
 ```text
