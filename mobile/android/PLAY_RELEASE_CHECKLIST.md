@@ -84,7 +84,10 @@ private keys, recovery codes, or other credentials to this file.
   `8519cd31…bd0966f`); lint, unit tests, APK/AAB signature checks passed; debug-only
   TranscodeProbe receiver absent from the release manifest
 - [x] Release notes in 15 languages (`RELEASE_NOTES_1.5.txt`)
-- [ ] Upload, test the Play build with DJI Fly on a phone, then production
+- [x] Production release `6 (1.5)`, 100%, all countries, notes in 15 languages; sent for review
+  2026-12-08 without an internal test (managed publishing off: live when approved). No
+  device-support changes against 1.4.
+- [ ] Test the Play build with DJI Fly on a phone once it is live
 
 ## 1.4 (versionCode 5) update - 2026-12-05
 
