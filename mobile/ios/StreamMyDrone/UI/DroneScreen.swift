@@ -113,7 +113,7 @@ struct DroneScreen: View {
     /// Offers the relay's black box of the last broadcasts (BlackBox) to the share sheet.
     private func shareReport() {
         Task {
-            let files = await Task.detached(priority: .userInitiated) { BlackBox.filesToShare() }.value
+            let files = await model.relay.reportFiles()
             if files.isEmpty {
                 model.showMessage(.tr("report_empty"), long: true)
             } else {

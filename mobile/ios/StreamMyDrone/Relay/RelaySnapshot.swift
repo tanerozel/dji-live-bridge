@@ -20,6 +20,10 @@ struct RelaySnapshot: Equatable {
     var sourceReconnects: Int64 = 0
     /// Stalls and reconnects within the last minute.
     var recentInterruptions: Int64 = 0
+    /// Video frames per second DJI Fly sends; 0 without video.
+    var inputFps: Double = 0
+    /// How long DJI Fly's video has been missing while its audio keeps coming, in ms; 0 otherwise.
+    var videoPausedMs: Int64 = 0
     /// One entry per platform the stream is going to.
     var outputs: [OutputSnapshot] = []
 
@@ -52,6 +56,8 @@ struct RelaySnapshot: Equatable {
             longestStallMs: raw.longestStallMs ?? 0,
             sourceReconnects: raw.sourceReconnects ?? 0,
             recentInterruptions: raw.recentInterruptions ?? 0,
+            inputFps: raw.inputFps ?? 0,
+            videoPausedMs: raw.videoPausedMs ?? 0,
             outputs: (raw.outputs ?? []).map { output in
                 OutputSnapshot(
                     id: output.id ?? "",
@@ -62,7 +68,8 @@ struct RelaySnapshot: Equatable {
                     outboundBytes: output.outboundBytes ?? 0,
                     droppedFrames: output.droppedFrames ?? 0,
                     reconnectAttempts: output.reconnectAttempts ?? 0,
-                    secure: output.secure ?? false
+                    secure: output.secure ?? false,
+                    uplinkShort: output.uplinkShort ?? false
                 )
             }
         )
@@ -81,6 +88,8 @@ struct OutputSnapshot: Equatable {
     var droppedFrames: Int64 = 0
     var reconnectAttempts: Int64 = 0
     var secure = false
+    /// The upload has not kept up with DJI Fly for a while (the relay's UplinkWatch).
+    var uplinkShort = false
 }
 
 /// Best first: a broadcast is live while any platform receives it.
@@ -107,6 +116,8 @@ private struct RawSnapshot: Decodable {
     var longestStallMs: Int64?
     var sourceReconnects: Int64?
     var recentInterruptions: Int64?
+    var inputFps: Double?
+    var videoPausedMs: Int64?
     var outputs: [RawOutput]?
 }
 
@@ -120,4 +131,5 @@ private struct RawOutput: Decodable {
     var droppedFrames: Int64?
     var reconnectAttempts: Int64?
     var secure: Bool?
+    var uplinkShort: Bool?
 }

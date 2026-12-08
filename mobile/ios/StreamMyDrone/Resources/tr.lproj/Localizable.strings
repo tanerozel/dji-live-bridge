@@ -120,8 +120,6 @@
 "hero_receiver_stopped" = "Alıcı durdu";
 "how_it_works" = "Nasıl çalışır";
 "how_to_use" = "Nasıl kullanılır?";
-"share_report" = "Yayın raporunu paylaş";
-"report_empty" = "Henüz kayıt yok: rapor, drone görüntüsü gelirken dolar.";
 "instagram_account_ready" = "Bağlı. Yayına geçtiğinde uygulama Instagram yayınını bu hesapta kendisi hazırlar.";
 "instagram_audience" = "Instagram yayın kitlesi";
 "instagram_audience_practice" = "Alıştırma";
@@ -278,6 +276,7 @@
 "profile_list_unreadable" = "Kayıtlı platformlar okunamadı";
 "receiver_off" = "Alıcı kapalı; DJI Fly bu telefona bağlanamaz.";
 "receiver_starting" = "Alıcı hazırlanıyor…";
+"report_empty" = "Henüz kayıt yok: rapor, drone görüntüsü gelirken dolar.";
 "retry" = "Yeniden dene";
 "save" = "Kaydet";
 "save_failed" = "Kaydedilemedi";
@@ -285,6 +284,7 @@
 "server_address" = "Sunucu adresi";
 "server_placeholder" = "rtmp://sunucu.adresi/live";
 "settings" = "Ayarlar";
+"share_report" = "Yayın raporunu paylaş";
 "show_details" = "Ayrıntıları göster";
 "stat_bitrate" = "Bit hızı";
 "stat_codec" = "Kodek";
@@ -334,9 +334,12 @@
 "theme_system" = "Sistem";
 "tip_check_key" = "Sürekli tekrarlanıyorsa yayın anahtarını, sunucu adresini ve platformda canlı yayının açık olduğunu kontrol et.";
 "tip_congested" = "Yükleme hızı yetmiyor; yayın sürüyor ama bazı görüntü kareleri atlanıyor. Daha güçlü bir bağlantıya geç, platform sayısını azalt ya da DJI Fly'da yayın kalitesini düşür.";
+"tip_congested_fps" = "Yükleme hızı DJI Fly'ın %1$ld fps yayınına yetmiyor; bazı kareler atlanıyor. DJI Fly'da daha düşük bir yayın kalitesi (30 fps) seç ya da daha güçlü bir bağlantıya geç veya platform sayısını azalt.";
 "tip_receiver_error" = "Yayını bitirip alıcıyı yeniden aç. Sorun sürerse telefonu yeniden başlatmayı dene.";
 "try_test_video" = "Drone yok mu? Test videosuyla dene";
 "update_key" = "Anahtarı güncelle";
+"video_paused_tip" = "Ses gelmeye devam ediyor, yani bağlantı sağlam. DJI Fly yayın ayarları değişince görüntüyü birkaç saniye durdurur; uzun sürerse DJI Fly'da drone'un görüntü bağlantısını kontrol et.";
+"video_paused_title" = "DJI Fly görüntü göndermeyi durdurdu";
 "vmic_allow_bluetooth" = "Bluetooth izni ver";
 "vmic_bluetooth_off" = "Bluetooth: kapalı";
 "vmic_bluetooth_permission" = "Bluetooth: izin gerekiyor";

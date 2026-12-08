@@ -120,8 +120,6 @@
 "hero_receiver_stopped" = "接收器已停止";
 "how_it_works" = "工作原理";
 "how_to_use" = "使用说明";
-"share_report" = "分享直播报告";
-"report_empty" = "暂无记录：接收无人机画面时会生成报告。";
 "instagram_account_ready" = "已连接。开始直播时，应用会自动在此账号上准备 Instagram 直播。";
 "instagram_audience" = "Instagram 观众";
 "instagram_audience_practice" = "练习";
@@ -278,6 +276,7 @@
 "profile_list_unreadable" = "无法读取已保存的平台";
 "receiver_off" = "接收器已关闭，DJI Fly 无法连接到这部手机。";
 "receiver_starting" = "正在准备接收器…";
+"report_empty" = "暂无记录：接收无人机画面时会生成报告。";
 "retry" = "重试";
 "save" = "保存";
 "save_failed" = "无法保存";
@@ -285,6 +284,7 @@
 "server_address" = "服务器地址";
 "server_placeholder" = "rtmp://your.server/live";
 "settings" = "设置";
+"share_report" = "分享直播报告";
 "show_details" = "显示详情";
 "stat_bitrate" = "码率";
 "stat_codec" = "编解码器";
@@ -334,9 +334,12 @@
 "theme_system" = "跟随系统";
 "tip_check_key" = "如果问题反复出现，请检查推流密钥和服务器地址，并确认平台已开启直播功能。";
 "tip_congested" = "上传速度太慢；直播仍在继续，但会跳过部分帧。请换用更强的网络、减少平台数量，或在 DJI Fly 中降低直播画质。";
+"tip_congested_fps" = "上传速度跟不上 DJI Fly 的 %1$ld fps 直播流，会跳过部分帧。请在 DJI Fly 中选择较低的直播画质（30 fps），或换用更强的网络、减少平台数量。";
 "tip_receiver_error" = "请结束直播并重新打开接收器。如果问题仍然存在，请尝试重启手机。";
 "try_test_video" = "没有无人机？试试测试视频";
 "update_key" = "更新密钥";
+"video_paused_tip" = "声音仍在传入，说明连接正常。DJI Fly 在直播设置变化时会暂停画面几秒；如果持续较久，请在 DJI Fly 中检查无人机的图传信号。";
+"video_paused_title" = "DJI Fly 已停止发送画面";
 "vmic_allow_bluetooth" = "允许蓝牙";
 "vmic_bluetooth_off" = "蓝牙：已关闭";
 "vmic_bluetooth_permission" = "蓝牙：需要权限";

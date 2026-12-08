@@ -120,8 +120,6 @@
 "hero_receiver_stopped" = "수신기 중지됨";
 "how_it_works" = "작동 방식";
 "how_to_use" = "사용 방법";
-"share_report" = "방송 보고서 공유";
-"report_empty" = "아직 기록이 없습니다. 드론 화면을 받는 동안 보고서가 기록됩니다.";
 "instagram_account_ready" = "연결되었습니다. 방송을 시작하면 앱이 이 계정에서 Instagram 방송을 자동으로 준비합니다.";
 "instagram_audience" = "Instagram 공개 범위";
 "instagram_audience_practice" = "연습";
@@ -278,6 +276,7 @@
 "profile_list_unreadable" = "저장된 플랫폼을 읽을 수 없습니다";
 "receiver_off" = "수신기가 꺼져 있어 DJI Fly가 이 휴대폰에 연결할 수 없습니다.";
 "receiver_starting" = "수신기를 준비하는 중…";
+"report_empty" = "아직 기록이 없습니다. 드론 화면을 받는 동안 보고서가 기록됩니다.";
 "retry" = "다시 시도";
 "save" = "저장";
 "save_failed" = "저장할 수 없습니다";
@@ -285,6 +284,7 @@
 "server_address" = "서버 주소";
 "server_placeholder" = "rtmp://your.server/live";
 "settings" = "설정";
+"share_report" = "방송 보고서 공유";
 "show_details" = "세부 정보 보기";
 "stat_bitrate" = "비트레이트";
 "stat_codec" = "코덱";
@@ -334,9 +334,12 @@
 "theme_system" = "시스템";
 "tip_check_key" = "계속 반복되면 스트림 키와 서버 주소를 확인하고, 플랫폼에서 라이브 방송이 켜져 있는지도 확인하세요.";
 "tip_congested" = "업로드 속도가 너무 느려 방송은 계속되지만 일부 프레임을 건너뜁니다. 연결 상태가 더 좋은 곳으로 옮기거나, 플랫폼 수를 줄이거나, DJI Fly에서 송출 화질을 낮추세요.";
+"tip_congested_fps" = "DJI Fly의 %1$ldfps 송출에 비해 업로드 속도가 너무 느려 일부 프레임을 건너뜁니다. DJI Fly에서 송출 화질을 낮추거나(30fps), 연결 상태가 더 좋은 곳으로 옮기거나, 플랫폼 수를 줄이세요.";
 "tip_receiver_error" = "방송을 종료하고 수신기를 다시 켜세요. 문제가 계속되면 휴대폰을 다시 시작해 보세요.";
 "try_test_video" = "드론이 없나요? 테스트 영상으로 해 보세요";
 "update_key" = "키 업데이트";
+"video_paused_tip" = "소리는 계속 들어오므로 연결은 정상입니다. DJI Fly는 송출 설정이 바뀌면 몇 초 동안 영상을 멈춥니다. 오래 계속되면 DJI Fly에서 드론의 영상 전송 상태를 확인하세요.";
+"video_paused_title" = "DJI Fly가 영상 전송을 멈췄습니다";
 "vmic_allow_bluetooth" = "Bluetooth 허용";
 "vmic_bluetooth_off" = "Bluetooth: 꺼짐";
 "vmic_bluetooth_permission" = "Bluetooth: 권한 필요";

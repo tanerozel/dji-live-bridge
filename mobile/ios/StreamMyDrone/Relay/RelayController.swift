@@ -84,6 +84,17 @@ final class RelayController {
         if let testVideo { startTestVideo(testVideo) }
     }
 
+    /**
+     * The broadcast reports for the share sheet. Saved on the command queue like every other
+     * save and rotation, so a receiver starting or stopping meanwhile cannot slip in between
+     * reading the relay's black box and writing it.
+     */
+    func reportFiles() async -> [URL] {
+        await withCheckedContinuation { continuation in
+            commands.async { continuation.resume(returning: BlackBox.filesToShare()) }
+        }
+    }
+
     /// Closes the receiver and ends any broadcast; `notice` says why, when it was not asked for.
     func stop(notice: RelayNotice? = nil) {
         let attempts = liveAttempts

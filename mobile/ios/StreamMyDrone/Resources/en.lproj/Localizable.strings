@@ -120,8 +120,6 @@
 "hero_receiver_stopped" = "Receiver stopped";
 "how_it_works" = "How it works";
 "how_to_use" = "How to use";
-"share_report" = "Share broadcast report";
-"report_empty" = "Nothing recorded yet: the report fills in while the drone's picture comes in.";
 "instagram_account_ready" = "Connected. When you go live, the app prepares the Instagram broadcast on this account by itself.";
 "instagram_audience" = "Instagram audience";
 "instagram_audience_practice" = "Practice";
@@ -278,6 +276,7 @@
 "profile_list_unreadable" = "Saved platforms could not be read";
 "receiver_off" = "The receiver is off; DJI Fly cannot connect to this phone.";
 "receiver_starting" = "Preparing the receiver…";
+"report_empty" = "Nothing recorded yet: the report fills in while the drone's picture comes in.";
 "retry" = "Try again";
 "save" = "Save";
 "save_failed" = "Could not save";
@@ -285,6 +284,7 @@
 "server_address" = "Server address";
 "server_placeholder" = "rtmp://your.server/live";
 "settings" = "Settings";
+"share_report" = "Share broadcast report";
 "show_details" = "Show details";
 "stat_bitrate" = "Bitrate";
 "stat_codec" = "Codec";
@@ -334,9 +334,12 @@
 "theme_system" = "System";
 "tip_check_key" = "If it keeps happening, check the stream key, the server address and that live streaming is turned on at the platform.";
 "tip_congested" = "The upload is too slow; the stream goes on but some frames are skipped. Move to a stronger connection, use fewer platforms or lower the stream quality in DJI Fly.";
+"tip_congested_fps" = "The upload is too slow for DJI Fly's %1$ld fps stream; frames are skipped. In DJI Fly, choose a lower live quality (30 fps), or move to a stronger connection or use fewer platforms.";
 "tip_receiver_error" = "End the stream and open the receiver again. If the problem continues, try restarting the phone.";
 "try_test_video" = "No drone? Try a test video";
 "update_key" = "Update key";
+"video_paused_tip" = "Sound still arrives, so the connection is fine. DJI Fly pauses the picture for a few seconds when its live settings change; if it lasts, check the drone's video link in DJI Fly.";
+"video_paused_title" = "DJI Fly stopped sending video";
 "vmic_allow_bluetooth" = "Allow Bluetooth";
 "vmic_bluetooth_off" = "Bluetooth: off";
 "vmic_bluetooth_permission" = "Bluetooth: permission required";

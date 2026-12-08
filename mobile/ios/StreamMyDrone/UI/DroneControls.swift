@@ -10,6 +10,8 @@ struct DroneControls: View {
     let onTestVideo: () -> Void
     let onShareReport: () -> Void
     let inspectingVideo: Bool
+    /// Banners the user closed (see MessageBanner).
+    @State private var closedBanners: Set<String> = []
 
     var body: some View {
         GeometryReader { geometry in
@@ -81,6 +83,12 @@ struct DroneControls: View {
             }
             .padding(.horizontal, Metrics.edge)
             .padding(.vertical, Metrics.gap)
+        }
+        // A closed banner stays closed only while it would show: the next pause or lost link
+        // shows it again, as on Android. Here, not on the banner's stack, which turning the phone
+        // replaces.
+        .onChange(of: MessageBanner.content(model: model, showPicture: showPicture)?.key) { _, key in
+            closedBanners = closedBanners.filter { $0 == key }
         }
     }
 
@@ -157,7 +165,7 @@ struct DroneControls: View {
                 Snackbar(message: snackbar, onAction: model.snackbarActionTapped)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            MessageBanner(showPicture: showPicture)
+            MessageBanner(showPicture: showPicture, closed: $closedBanners)
             AutomaticPlatforms()
             StreamToCard(onMore: { sheet = .platforms })
         }
@@ -474,10 +482,10 @@ private struct Snackbar: View {
 private struct MessageBanner: View {
     @Environment(AppModel.self) private var model
     let showPicture: Bool
-    @State private var closed: Set<String> = []
+    @Binding var closed: Set<String>
 
     var body: some View {
-        if let content, !closed.contains(content.key) {
+        if let content = Self.content(model: model, showPicture: showPicture), !closed.contains(content.key) {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: content.systemImage).font(.footnote).foregroundStyle(content.accent).padding(.top, 1)
                 VStack(alignment: .leading, spacing: 1) {
@@ -500,7 +508,7 @@ private struct MessageBanner: View {
         }
     }
 
-    private struct Content {
+    struct Content {
         let key: String
         let title: String?
         let message: String?
@@ -508,13 +516,15 @@ private struct MessageBanner: View {
         let accent: Color
     }
 
-    private var content: Content? {
+    static func content(model: AppModel, showPicture: Bool) -> Content? {
         let state = model.relay.state
         let phase = model.phase
         let snapshot = state.snapshot
         let holding = state.isLive && snapshot.outputStatus == "holding" && (phase == .waitingForDrone || phase == .droneConnected)
         // A test video starting and stopping counts as reconnects; only a flight says anything.
         let weakLink = showPicture && state.testVideoName == nil && snapshot.recentInterruptions >= 3
+        // DJI Fly's sound still comes but its picture does not: it is changing its live settings.
+        let videoPaused = showPicture && state.testVideoName == nil && snapshot.videoPausedMs >= videoPausedTipMs
         if let notice = state.notice {
             let title = notice.title.resolve()
             let message = notice.message.resolve()
@@ -529,6 +539,9 @@ private struct MessageBanner: View {
         if phase == .receiverError && showPicture {
             return Content(key: "receiver", title: tr("hero_receiver_stopped"), message: snapshot.error?.resolve(), systemImage: "exclamationmark.circle", accent: DroneColors.danger)
         }
+        if videoPaused {
+            return Content(key: "video_paused", title: tr("video_paused_title"), message: tr("video_paused_tip"), systemImage: "video.slash", accent: DroneColors.warning)
+        }
         if weakLink {
             let tip = model.lan?.kind == .hotspot ? "weak_link_tip_hotspot" : "weak_link_tip"
             return Content(key: "weak_link", title: tr("weak_link_title"), message: tr(tip), systemImage: "wifi.slash", accent: DroneColors.warning)
@@ -536,16 +549,34 @@ private struct MessageBanner: View {
         // The status panel already says what Instagram and a connected YouTube or Facebook confirmed.
         if let tip = liveTips(phase: phase, snapshot: snapshot, destinations: model.liveDestinations,
                               skipReminders: automaticProfileIds(model)).first {
-            return Content(key: tip, title: nil, message: tip, systemImage: "lightbulb", accent: DroneColors.warning)
+            // Closed, the slow-upload tip stays closed while the frame rate in it changes.
+            let key = uplinkTipShown(phase: phase, snapshot: snapshot, destinations: model.liveDestinations) ? "uplink_short" : tip
+            return Content(key: key, title: nil, message: tip, systemImage: "lightbulb", accent: DroneColors.warning)
         }
         return nil
     }
 }
 
+/// A pause in DJI Fly's video (its audio still coming) this long gets a banner.
+private let videoPausedTipMs: Int64 = 2_000
+/// Above this, the upload tip suggests DJI Fly's 30 fps quality.
+private let highInputFps = 35.0
+
+/// Whether the first live tip is the slow-upload one. Judged by the relay over the last seconds,
+/// so it neither flickers nor misses a slow link; its text shows the frame rate, so a banner
+/// keys it by this instead.
+func uplinkTipShown(phase: BridgePhase, snapshot: RelaySnapshot, destinations: [DestinationProfile]) -> Bool {
+    phase == .live && !destinations.isEmpty && snapshot.outputs.contains { $0.uplinkShort }
+}
+
 /// What the user can do about the stream's state right now, most urgent first.
 /// `skipReminders`: platforms the app starts by itself, with no "press Go live there" reminder.
 func liveTips(phase: BridgePhase, snapshot: RelaySnapshot, destinations: [DestinationProfile], skipReminders: Set<String> = []) -> [String] {
-    let congested = snapshot.outputs.contains { $0.status == "congested" }
+    if uplinkTipShown(phase: phase, snapshot: snapshot, destinations: destinations) {
+        // DJI Fly's high-quality modes send 50 or 60 fps at several times the bitrate of 30 fps.
+        let fps = snapshot.inputFps
+        return [fps > highInputFps ? tr("tip_congested_fps", Int(fps.rounded())) : tr("tip_congested")]
+    }
     let keys: [String]
     if destinations.isEmpty {
         keys = []
@@ -553,8 +584,6 @@ func liveTips(phase: BridgePhase, snapshot: RelaySnapshot, destinations: [Destin
         keys = ["tip_check_key"]
     } else if phase == .receiverError {
         keys = ["tip_receiver_error"]
-    } else if phase == .live && congested {
-        keys = ["tip_congested"]
     } else if phase == .live {
         var seen = Set<String>()
         keys = destinations.filter { !skipReminders.contains($0.id) }

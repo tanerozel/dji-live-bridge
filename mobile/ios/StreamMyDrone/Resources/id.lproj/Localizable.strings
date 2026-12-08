@@ -120,8 +120,6 @@
 "hero_receiver_stopped" = "Penerima berhenti";
 "how_it_works" = "Cara kerjanya";
 "how_to_use" = "Cara pakai";
-"share_report" = "Bagikan laporan siaran";
-"report_empty" = "Belum ada yang terekam: laporan terisi saat gambar drone masuk.";
 "instagram_account_ready" = "Terhubung. Saat siaran langsung dimulai, aplikasi menyiapkan siaran Instagram di akun ini secara otomatis.";
 "instagram_audience" = "Penonton Instagram";
 "instagram_audience_practice" = "Latihan";
@@ -278,6 +276,7 @@
 "profile_list_unreadable" = "Platform tersimpan tidak dapat dibaca";
 "receiver_off" = "Penerima nonaktif; DJI Fly tidak dapat terhubung ke ponsel ini.";
 "receiver_starting" = "Menyiapkan penerima…";
+"report_empty" = "Belum ada yang terekam: laporan terisi saat gambar drone masuk.";
 "retry" = "Coba lagi";
 "save" = "Simpan";
 "save_failed" = "Tidak dapat menyimpan";
@@ -285,6 +284,7 @@
 "server_address" = "Alamat server";
 "server_placeholder" = "rtmp://server.anda/live";
 "settings" = "Pengaturan";
+"share_report" = "Bagikan laporan siaran";
 "show_details" = "Tampilkan detail";
 "stat_bitrate" = "Bitrate";
 "stat_codec" = "Codec";
@@ -334,9 +334,12 @@
 "theme_system" = "Sistem";
 "tip_check_key" = "Jika terus terjadi, periksa stream key, alamat server, dan pastikan siaran langsung sudah diaktifkan di platform.";
 "tip_congested" = "Unggahan terlalu lambat; siaran tetap berjalan tetapi sebagian frame dilewati. Pindah ke koneksi yang lebih kuat, kurangi jumlah platform, atau turunkan kualitas siaran di DJI Fly.";
+"tip_congested_fps" = "Unggahan terlalu lambat untuk siaran %1$ld fps dari DJI Fly; sebagian frame dilewati. Di DJI Fly, pilih kualitas siaran yang lebih rendah (30 fps), atau pindah ke koneksi yang lebih kuat atau kurangi jumlah platform.";
 "tip_receiver_error" = "Akhiri siaran lalu aktifkan penerima lagi. Jika masalah berlanjut, coba mulai ulang ponsel.";
 "try_test_video" = "Tidak ada drone? Coba video uji";
 "update_key" = "Perbarui kunci";
+"video_paused_tip" = "Suara masih masuk, jadi koneksinya baik. DJI Fly menjeda gambar beberapa detik saat pengaturan siarannya berubah; jika berlangsung lama, periksa tautan video drone di DJI Fly.";
+"video_paused_title" = "DJI Fly berhenti mengirim gambar";
 "vmic_allow_bluetooth" = "Izinkan Bluetooth";
 "vmic_bluetooth_off" = "Bluetooth: nonaktif";
 "vmic_bluetooth_permission" = "Bluetooth: perlu izin";

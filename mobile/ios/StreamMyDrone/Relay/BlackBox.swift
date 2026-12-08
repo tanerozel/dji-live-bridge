@@ -10,7 +10,8 @@ import UIKit
  *
  * The last `keep` receiver runs are kept: the newest is written every minute while the receiver
  * runs and once more when it stops; starting the receiver again moves the older ones down.
- * Called on the relay's command queue or a background task, never on the main thread.
+ * Called on the relay's command queue only (RelayController), so saving, rotating and the
+ * receiver starting or stopping never interleave; never on the main thread.
  */
 enum BlackBox {
     private static let keep = 3
@@ -54,10 +55,28 @@ enum BlackBox {
         }
     }
 
-    /// Saves the current run; every kept one, newest first.
+    /// Saves the current run; a copy of every kept one, newest first. Copies, because a
+    /// receiver starting while the share sheet is open rotates the kept files under it.
     static func filesToShare() -> [URL] {
         save()
-        return (1...keep).map(file).filter { FileManager.default.fileExists(atPath: $0.path) }
+        let manager = FileManager.default
+        let shared = manager.temporaryDirectory.appendingPathComponent("black-box-share", isDirectory: true)
+        // Copies of earlier shares go once their share sheet is surely closed.
+        let old = (try? manager.contentsOfDirectory(at: shared, includingPropertiesForKeys: [.creationDateKey])) ?? []
+        for folder in old {
+            let created = (try? folder.resourceValues(forKeys: [.creationDateKey]))?.creationDate ?? .distantPast
+            if created < Date().addingTimeInterval(-3600) { try? manager.removeItem(at: folder) }
+        }
+        let folder = shared.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        guard (try? manager.createDirectory(at: folder, withIntermediateDirectories: true)) != nil else { return [] }
+        var originals = (1...keep).map(file)
+        #if DEBUG
+        originals.append(EncodeProbe.file)
+        #endif
+        return originals.compactMap { original in
+            let copy = folder.appendingPathComponent(original.lastPathComponent)
+            return (try? manager.copyItem(at: original, to: copy)) != nil ? copy : nil
+        }
     }
 
     /// What the relay cannot know: the app, the phone, and which platform each output id is.

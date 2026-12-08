@@ -120,8 +120,6 @@
 "hero_receiver_stopped" = "Empfänger gestoppt";
 "how_it_works" = "So funktioniert es";
 "how_to_use" = "Anleitung";
-"share_report" = "Streambericht teilen";
-"report_empty" = "Noch nichts aufgezeichnet: Der Bericht füllt sich, während das Drohnenbild ankommt.";
 "instagram_account_ready" = "Verbunden. Wenn du live gehst, bereitet die App die Instagram-Übertragung auf diesem Konto selbst vor.";
 "instagram_audience" = "Instagram-Publikum";
 "instagram_audience_practice" = "Übung";
@@ -278,6 +276,7 @@
 "profile_list_unreadable" = "Gespeicherte Plattformen konnten nicht gelesen werden";
 "receiver_off" = "Der Empfänger ist aus; DJI Fly kann sich nicht mit diesem Handy verbinden.";
 "receiver_starting" = "Empfänger wird vorbereitet…";
+"report_empty" = "Noch nichts aufgezeichnet: Der Bericht füllt sich, während das Drohnenbild ankommt.";
 "retry" = "Erneut versuchen";
 "save" = "Speichern";
 "save_failed" = "Speichern nicht möglich";
@@ -285,6 +284,7 @@
 "server_address" = "Server-Adresse";
 "server_placeholder" = "rtmp://dein.server/live";
 "settings" = "Einstellungen";
+"share_report" = "Streambericht teilen";
 "show_details" = "Details anzeigen";
 "stat_bitrate" = "Bitrate";
 "stat_codec" = "Codec";
@@ -334,9 +334,12 @@
 "theme_system" = "System";
 "tip_check_key" = "Wenn das immer wieder passiert, prüfe den Stream-Schlüssel, die Server-Adresse und ob Livestreaming auf der Plattform aktiviert ist.";
 "tip_congested" = "Der Upload ist zu langsam; der Stream läuft weiter, aber einige Einzelbilder werden übersprungen. Wechsle zu einer stärkeren Verbindung, nutze weniger Plattformen oder senke die Stream-Qualität in DJI Fly.";
+"tip_congested_fps" = "Der Upload ist zu langsam für den %1$ld-fps-Stream von DJI Fly; Einzelbilder werden übersprungen. Wähle in DJI Fly eine niedrigere Livestream-Qualität (30 fps), wechsle zu einer stärkeren Verbindung oder nutze weniger Plattformen.";
 "tip_receiver_error" = "Beende den Stream und starte den Empfänger neu. Besteht das Problem weiterhin, starte das Handy neu.";
 "try_test_video" = "Keine Drohne? Probier ein Testvideo";
 "update_key" = "Erneuern";
+"video_paused_tip" = "Der Ton kommt weiter an, die Verbindung steht also. DJI Fly hält das Bild ein paar Sekunden an, wenn sich die Livestream-Einstellungen ändern; dauert es länger, prüfe in DJI Fly die Videoverbindung der Drohne.";
+"video_paused_title" = "DJI Fly sendet kein Bild mehr";
 "vmic_allow_bluetooth" = "Bluetooth erlauben";
 "vmic_bluetooth_off" = "Bluetooth: aus";
 "vmic_bluetooth_permission" = "Bluetooth: Berechtigung erforderlich";

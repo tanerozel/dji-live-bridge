@@ -120,8 +120,6 @@
 "hero_receiver_stopped" = "Receptor parado";
 "how_it_works" = "Como funciona";
 "how_to_use" = "Como usar";
-"share_report" = "Compartilhar relatório da transmissão";
-"report_empty" = "Nada gravado ainda: o relatório é preenchido enquanto a imagem do drone chega.";
 "instagram_account_ready" = "Conectado. Quando você entrar ao vivo, o app prepara sozinho a transmissão do Instagram nesta conta.";
 "instagram_audience" = "Público do Instagram";
 "instagram_audience_practice" = "Prática";
@@ -278,6 +276,7 @@
 "profile_list_unreadable" = "Não foi possível ler as plataformas salvas";
 "receiver_off" = "O receptor está desligado; o DJI Fly não consegue se conectar a este celular.";
 "receiver_starting" = "Preparando o receptor…";
+"report_empty" = "Nada gravado ainda: o relatório é preenchido enquanto a imagem do drone chega.";
 "retry" = "Tentar novamente";
 "save" = "Salvar";
 "save_failed" = "Não foi possível salvar";
@@ -285,6 +284,7 @@
 "server_address" = "Endereço do servidor";
 "server_placeholder" = "rtmp://seu.servidor/live";
 "settings" = "Configurações";
+"share_report" = "Compartilhar relatório da transmissão";
 "show_details" = "Mostrar detalhes";
 "stat_bitrate" = "Taxa de bits";
 "stat_codec" = "Codec";
@@ -334,9 +334,12 @@
 "theme_system" = "Sistema";
 "tip_check_key" = "Se isso continuar acontecendo, confira a chave de transmissão, o endereço do servidor e se a transmissão ao vivo está ativada na plataforma.";
 "tip_congested" = "O upload está lento demais; a transmissão continua, mas alguns quadros são pulados. Mude para uma conexão mais forte, use menos plataformas ou reduza a qualidade da transmissão no DJI Fly.";
+"tip_congested_fps" = "O upload está lento demais para a transmissão de %1$ld fps do DJI Fly; quadros são pulados. No DJI Fly, escolha uma qualidade de transmissão menor (30 fps), ou mude para uma conexão mais forte ou use menos plataformas.";
 "tip_receiver_error" = "Encerre a transmissão e ligue o receptor de novo. Se o problema continuar, tente reiniciar o celular.";
 "try_test_video" = "Sem drone? Teste com um vídeo";
 "update_key" = "Nova chave";
+"video_paused_tip" = "O som continua chegando, então a conexão está boa. O DJI Fly pausa a imagem por alguns segundos quando as configurações da transmissão mudam; se demorar, verifique no DJI Fly o link de vídeo do drone.";
+"video_paused_title" = "O DJI Fly parou de enviar imagem";
 "vmic_allow_bluetooth" = "Permitir Bluetooth";
 "vmic_bluetooth_off" = "Bluetooth: desligado";
 "vmic_bluetooth_permission" = "Bluetooth: permissão necessária";
