@@ -75,6 +75,17 @@ private keys, recovery codes, or other credentials to this file.
 - [ ] Complete a long RC 2 to phone to real RTMPS destination field test
 - [ ] Promote to production only after the release checks pass
 
+## 1.5 (versionCode 6) update - 2026-12-08
+
+- [x] librtmp2 answers DJI Fly's missing ping replies without closing it (no more reconnect
+  every ~15 s); codec headers kept under congestion; broadcast report (black box) shareable from
+  Settings; "upload can't keep up / lower DJI Fly to 30 fps" and "DJI Fly stopped video" tips
+- [x] Signed AAB with `scripts/build-release.sh` (2026-12-08, same upload certificate
+  `8519cd31…bd0966f`); lint, unit tests, APK/AAB signature checks passed; debug-only
+  TranscodeProbe receiver absent from the release manifest
+- [x] Release notes in 15 languages (`RELEASE_NOTES_1.5.txt`)
+- [ ] Upload, test the Play build with DJI Fly on a phone, then production
+
 ## 1.4 (versionCode 5) update - 2026-12-05
 
 - [x] Instagram connect through Instagram's web Live API in the signed-in page (no DOM clicking),
