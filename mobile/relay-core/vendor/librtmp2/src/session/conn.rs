@@ -237,7 +237,8 @@ pub struct Conn {
     pub pending_cache_evictions: Vec<(String, String)>,
     /// Last measured client↔server RTT in milliseconds (RTMP UserControl ping).
     pub rtt_ms: f64,
-    pending_pings: HashMap<u32, Instant>,
+    /// Pings on the wire: when each left and `bytes_received` at that moment.
+    pending_pings: HashMap<u32, (Instant, u64)>,
     /// Ping queued in `send_buffer` but not yet fully flushed.
     queued_ping: Option<QueuedPing>,
     last_ping_sent: Option<Instant>,
@@ -1654,7 +1655,7 @@ impl Conn {
         };
         match event_type {
             UCTRL_PING_RESPONSE => {
-                if let Some(sent_at) = self.pending_pings.remove(&param1) {
+                if let Some((sent_at, _)) = self.pending_pings.remove(&param1) {
                     self.rtt_ms = sent_at.elapsed().as_secs_f64() * 1000.0;
                 }
             }
@@ -1709,12 +1710,19 @@ impl Conn {
             return Ok(());
         }
 
+        // A peer that sent anything after a ping is alive even if it never answers: librtmp-based
+        // publishers such as DJI Fly answer pings only while they wait for a command's result
+        // and stop reading the socket once they publish, so an answer is not required of them.
+        let received = self.bytes_received;
+        self.pending_pings.retain(|_, (sent, received_then)| {
+            now.duration_since(*sent) < PING_TIMEOUT || *received_then == received
+        });
         let had_stale_ping = self
             .pending_pings
             .values()
-            .any(|sent| now.duration_since(*sent) >= PING_TIMEOUT);
+            .any(|(sent, _)| now.duration_since(*sent) >= PING_TIMEOUT);
         self.pending_pings
-            .retain(|_, sent| now.duration_since(*sent) < PING_TIMEOUT);
+            .retain(|_, (sent, _)| now.duration_since(*sent) < PING_TIMEOUT);
         if had_stale_ping {
             return Err(ErrorCode::Protocol);
         }
@@ -2379,7 +2387,8 @@ impl Conn {
             return;
         }
         let now = Instant::now();
-        self.pending_pings.insert(queued.token, now);
+        self.pending_pings
+            .insert(queued.token, (now, self.bytes_received));
         self.last_ping_sent = Some(now);
         self.queued_ping = None;
     }
@@ -3945,13 +3954,42 @@ mod tests {
         conn.transport = None;
         conn.state = ConnState::AppConnected;
         conn.last_ping_sent = Some(Instant::now() - PING_TIMEOUT - Duration::from_secs(1));
-        conn.pending_pings
-            .insert(42, Instant::now() - PING_TIMEOUT - Duration::from_secs(1));
+        conn.pending_pings.insert(
+            42,
+            (Instant::now() - PING_TIMEOUT - Duration::from_secs(1), 0),
+        );
 
         assert!(
             matches!(conn.maybe_send_ping(), Err(ErrorCode::Protocol)),
             "stale unanswered pings must fail the connection"
         );
+    }
+
+    #[test]
+    fn a_publisher_that_keeps_sending_is_not_closed_for_unanswered_pings() {
+        // DJI Fly answers the ping sent while it connects, then never reads again: its media
+        // must keep the connection open, or it reconnects every 15 s and the broadcast hitches.
+        let mut conn = Conn::new();
+        conn.client_fd = 0;
+        conn.transport = None;
+        conn.state = ConnState::AppConnected;
+        let long_ago = Instant::now() - PING_TIMEOUT - Duration::from_secs(1);
+        conn.last_ping_sent = Some(long_ago);
+        conn.pending_pings.insert(42, (long_ago, 1_000));
+        conn.bytes_received = 250_000;
+
+        assert!(conn.maybe_send_ping().is_ok());
+        assert!(
+            !conn.pending_pings.contains_key(&42),
+            "a ping the peer outlived by sending data is forgotten"
+        );
+
+        // The same peer falling silent after the next ping is still noticed.
+        let token = conn.queued_ping.as_ref().unwrap().token;
+        conn.queued_ping = None;
+        conn.pending_pings
+            .insert(token, (long_ago, conn.bytes_received));
+        assert!(matches!(conn.maybe_send_ping(), Err(ErrorCode::Protocol)));
     }
 
     #[test]
@@ -3963,7 +4001,7 @@ mod tests {
         conn.last_ping_sent = Some(Instant::now() - PING_INTERVAL - Duration::from_millis(1));
         for token in 1..=MAX_PENDING_PINGS as u32 {
             conn.pending_pings
-                .insert(token, Instant::now() - Duration::from_millis(100));
+                .insert(token, (Instant::now() - Duration::from_millis(100), 0));
         }
 
         assert!(
