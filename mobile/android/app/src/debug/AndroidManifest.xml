@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: the TranscodeProbe switch, for adb (which holds DUMP), not for other apps. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver
+            android:name=".TranscodeProbeReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.streammydrone.app.debug.TRANSCODE_PROBE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

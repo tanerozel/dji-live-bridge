@@ -3,6 +3,12 @@ import GoogleSignIn
 
 @main
 struct StreamMyDroneApp: App {
+    init() {
+        #if DEBUG
+        EncodeProbe.startIfAsked()
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
