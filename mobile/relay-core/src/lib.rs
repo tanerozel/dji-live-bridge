@@ -61,6 +61,10 @@ const PACER_MAX_BYTES: usize = 32 * 1024 * 1024;
 const PACER_DRAIN_LIMIT: Duration = Duration::from_secs(4);
 /// How often the ingest rebuilds the status snapshot the app polls.
 const SNAPSHOT_INTERVAL: Duration = Duration::from_millis(250);
+/// The input frame rate is measured over this long.
+/// How long audio counts as still flowing after its last frame (see InputRate).
+const AUDIO_HOLD: Duration = Duration::from_secs(1);
+const FPS_INTERVAL: Duration = Duration::from_secs(2);
 /// Nice values for the media threads (Android's THREAD_PRIORITY_URGENT_DISPLAY is -8).
 const INGEST_THREAD_NICE: i32 = -8;
 const OUTPUT_THREAD_NICE: i32 = -8;
@@ -92,6 +96,12 @@ pub struct RelaySnapshot {
     pub phone_audio: bool,
     /// Microphone frames sent on the drone's timeline since the app started.
     pub phone_audio_frames: u64,
+    /// Video frames per second DJI Fly sends, over the last couple of seconds; 0 without video.
+    pub input_fps: f64,
+    /// While DJI Fly's audio keeps coming: how long its video has been missing, in ms; 0 when
+    /// the video flows or nothing comes at all. DJI Fly pauses video this way when it changes
+    /// its stream settings.
+    pub video_paused_ms: u64,
     /// One entry per platform the stream is going to.
     pub outputs: Vec<OutputSnapshot>,
 }
@@ -115,6 +125,9 @@ pub struct OutputSnapshot {
     pub send_delay_ms: u64,
     /// The largest such delay since the output started.
     pub max_send_delay_ms: u64,
+    /// The upload has not kept up with what DJI Fly sends for a while (see UplinkWatch): the
+    /// app suggests a lower quality in DJI Fly, a better connection or fewer platforms.
+    pub uplink_short: bool,
 }
 
 impl RelaySnapshot {
@@ -137,6 +150,8 @@ impl RelaySnapshot {
             recent_interruptions: 0,
             phone_audio: false,
             phone_audio_frames: 0,
+            input_fps: 0.0,
+            video_paused_ms: 0,
             outputs: Vec::new(),
         }
     }
@@ -281,6 +296,95 @@ struct OutputState {
 /// A codec header that never reached an output: (source, sequence, header).
 type LostHeader = (u64, u64, Arc<[u8]>);
 
+/// The newest codec header of one kind that the output's queue had no room for. The output
+/// adopts it when it reaches the frames after it, so what follows is still decoded right.
+#[derive(Default)]
+struct LostHeaderSlot {
+    header: Mutex<Option<LostHeader>>,
+    /// Set while `header` holds one: the frame path checks this without the lock.
+    pending: AtomicBool,
+}
+
+impl LostHeaderSlot {
+    fn lose(&self, source: u64, sequence: u64, header: Arc<[u8]>) {
+        if let Ok(mut lost) = self.header.lock() {
+            *lost = Some((source, sequence, header));
+            self.pending.store(true, Ordering::Release);
+        }
+    }
+
+    /// The lost header that applies to frame `sequence` of `source`, if there is one.
+    fn take(&self, source: u64, sequence: u64) -> Option<Arc<[u8]>> {
+        if !self.pending.load(Ordering::Acquire) {
+            return None;
+        }
+        let mut lost = self.header.lock().ok()?;
+        let (lost_source, lost_sequence, _) = lost.as_ref()?;
+        // Lost after this frame, or in a newer source than this (old, still paced) frame's:
+        // it applies to later frames.
+        if *lost_source > source || (*lost_source == source && *lost_sequence > sequence) {
+            return None;
+        }
+        let taken = lost.take();
+        self.pending.store(false, Ordering::Release);
+        // A header of an older source no longer applies.
+        taken.and_then(|(lost_source, _, header)| (lost_source == source).then_some(header))
+    }
+}
+
+/// The codec headers the platform has on one connection, so a frame that needs one it missed
+/// (skipped while waiting for a keyframe, queued before a loss, lost to a full queue, or
+/// changed by DJI Fly mid-stream) gets it first.
+#[derive(Default)]
+struct SentHeaders {
+    audio: Option<Vec<u8>>,
+    video: Option<Vec<u8>>,
+}
+
+impl SentHeaders {
+    /// The header `payload` needs and the platform lacks: the current AAC header before audio,
+    /// the current AVC header before a keyframe (frames after a header change start with one).
+    fn missing(
+        &self,
+        bootstrap: &MediaBootstrap,
+        frame_type: FrameType,
+        payload: &[u8],
+    ) -> Option<Vec<u8>> {
+        let (current, sent) = match frame_type {
+            FrameType::Audio if !is_audio_sequence_header(payload) => {
+                (&bootstrap.audio_sequence, &self.audio)
+            }
+            FrameType::Video if is_video_keyframe(payload) => {
+                (&bootstrap.video_sequence, &self.video)
+            }
+            _ => return None,
+        };
+        current
+            .as_ref()
+            .filter(|header| sent.as_ref() != Some(*header))
+            .cloned()
+    }
+
+    /// `payload` of `frame_type` reached the platform.
+    fn sent(&mut self, frame_type: FrameType, payload: &[u8]) {
+        match frame_type {
+            FrameType::Audio if is_audio_sequence_header(payload) => {
+                self.audio = Some(payload.to_vec());
+            }
+            FrameType::Video if is_video_sequence_header(payload) => {
+                self.video = Some(payload.to_vec());
+            }
+            _ => {}
+        }
+    }
+
+    /// The bootstrap's headers reached the platform (a new connection, or a source resumed).
+    fn sent_bootstrap(&mut self, bootstrap: &MediaBootstrap) {
+        self.audio.clone_from(&bootstrap.audio_sequence);
+        self.video.clone_from(&bootstrap.video_sequence);
+    }
+}
+
 /// Why an output skipped a frame; counted apart for the black box (see `diagnostics::Drops`).
 #[derive(Clone, Copy)]
 enum DropReason {
@@ -294,6 +398,8 @@ enum DropReason {
 /// One platform output: its own connection, retries, congestion state and counters.
 struct Output {
     id: String,
+    /// Unique per Output, so one added again under an old id is not mistaken for it.
+    serial: u64,
     secure: bool,
     state: RwLock<OutputState>,
     outbound_bytes: AtomicU64,
@@ -303,20 +409,25 @@ struct Output {
     lost_through: AtomicU64,
     send_delay_ms: AtomicU64,
     max_send_delay_ms: AtomicU64,
-    /// An AAC header the queue had no room for: (source, sequence, header). The output adopts it
-    /// when it reaches the frames after it, so the audio that follows is still decoded right.
-    lost_audio_header: Mutex<Option<LostHeader>>,
-    has_lost_audio_header: AtomicBool,
+    /// Codec headers the queue had no room for.
+    lost_audio_header: LostHeaderSlot,
+    lost_video_header: LostHeaderSlot,
     /// Skipped frames by DropReason, in its order.
     drops: [AtomicU64; 5],
     /// Bytes written but not yet delivered, as last measured.
     unsent_bytes: AtomicU64,
+    /// Times the status went from forwarding to congested.
+    congested_times: AtomicU64,
+    uplink_short: AtomicBool,
+    /// Payload bytes the full queue had no room for, not yet seen by the outbound thread.
+    lost_bytes: AtomicU64,
 }
 
 impl Output {
     fn new(id: &str, secure: bool) -> Self {
         Self {
             id: id.to_owned(),
+            serial: OUTPUT_SERIAL.fetch_add(1, Ordering::Relaxed),
             secure,
             state: RwLock::new(OutputState {
                 status: "armed".to_owned(),
@@ -328,10 +439,13 @@ impl Output {
             lost_through: AtomicU64::new(0),
             send_delay_ms: AtomicU64::new(0),
             max_send_delay_ms: AtomicU64::new(0),
-            lost_audio_header: Mutex::new(None),
-            has_lost_audio_header: AtomicBool::new(false),
+            lost_audio_header: LostHeaderSlot::default(),
+            lost_video_header: LostHeaderSlot::default(),
             drops: Default::default(),
             unsent_bytes: AtomicU64::new(0),
+            congested_times: AtomicU64::new(0),
+            uplink_short: AtomicBool::new(false),
+            lost_bytes: AtomicU64::new(0),
         }
     }
 
@@ -352,29 +466,13 @@ impl Output {
         }
     }
 
-    /// The AAC header `header`, frame `sequence` of `source`, never reached this output.
-    fn lose_audio_header(&self, source: u64, sequence: u64, header: Arc<[u8]>) {
-        if let Ok(mut lost) = self.lost_audio_header.lock() {
-            *lost = Some((source, sequence, header));
-            self.has_lost_audio_header.store(true, Ordering::Release);
+    /// The codec header `header`, frame `sequence` of `source`, never reached this output.
+    fn lose_header(&self, frame_type: FrameType, source: u64, sequence: u64, header: Arc<[u8]>) {
+        match frame_type {
+            FrameType::Audio => self.lost_audio_header.lose(source, sequence, header),
+            FrameType::Video => self.lost_video_header.lose(source, sequence, header),
+            _ => {}
         }
-    }
-
-    /// The lost AAC header that applies to frame `sequence` of `source`, if there is one.
-    fn take_lost_audio_header(&self, source: u64, sequence: u64) -> Option<Arc<[u8]>> {
-        if !self.has_lost_audio_header.load(Ordering::Acquire) {
-            return None;
-        }
-        let mut lost = self.lost_audio_header.lock().ok()?;
-        let (lost_source, lost_sequence, _) = lost.as_ref()?;
-        if *lost_source == source && *lost_sequence > sequence {
-            // Lost after this frame: it applies to later ones.
-            return None;
-        }
-        let taken = lost.take();
-        self.has_lost_audio_header.store(false, Ordering::Release);
-        // A header of another source no longer applies.
-        taken.and_then(|(lost_source, _, header)| (lost_source == source).then_some(header))
     }
 
     /// A frame that reached the relay at `arrived` was just written to the connection.
@@ -410,11 +508,31 @@ impl Output {
             };
         }
         if let Some(previous) = changed_from {
-            diagnostics::event(
-                "output_status",
-                format!("{}: {previous} -> {status}", self.id),
-            );
+            match (previous.as_str(), status) {
+                // Counted for the black box's rows instead (see OutputRow::congested_times).
+                ("forwarding", "congested") => {
+                    self.congested_times.fetch_add(1, Ordering::Relaxed);
+                }
+                ("congested", "forwarding") => {}
+                _ => diagnostics::event(
+                    "output_status",
+                    format!("{}: {previous} -> {status}", self.id),
+                ),
+            }
         }
+    }
+
+    fn set_uplink_short(&self, short: bool) {
+        if self.uplink_short.swap(short, Ordering::Relaxed) != short {
+            let kind = if short { "uplink_short" } else { "uplink_ok" };
+            diagnostics::event(kind, self.id.clone());
+        }
+    }
+
+    /// Without a connection there is no upload to judge: the warning goes, but the upload was
+    /// never seen to recover, so no uplink_ok (the rows show the flag ending).
+    fn clear_uplink_short(&self) {
+        self.uplink_short.store(false, Ordering::Relaxed);
     }
 
     fn set_reconnecting(&self, failure: Failure, delay: Duration) {
@@ -462,6 +580,7 @@ impl Output {
             secure: self.secure,
             send_delay_ms: self.send_delay_ms.load(Ordering::Relaxed),
             max_send_delay_ms: self.max_send_delay_ms.load(Ordering::Relaxed),
+            uplink_short: self.uplink_short.load(Ordering::Relaxed),
         }
     }
 }
@@ -508,6 +627,7 @@ static SOURCE_GENERATION: AtomicU64 = AtomicU64::new(0);
 /// Numbers the frames offered to the outputs, from 1, so that an output that lost one can
 /// tell which of its queued frames came before the loss.
 static OUTBOUND_SEQUENCE: AtomicU64 = AtomicU64::new(0);
+static OUTPUT_SERIAL: AtomicU64 = AtomicU64::new(0);
 /// A publisher is sending right now.
 static SOURCE_ACTIVE: AtomicBool = AtomicBool::new(false);
 /// The connection whose frames are relayed; frames of a connection it replaced are dropped.
@@ -703,10 +823,19 @@ fn send_to_outputs(
             // A slow platform only loses its own frames; the others are unaffected.
             Err(TrySendError::Full(_)) => {
                 handle.output.lose(sequence);
-                if frame_type == FrameType::Audio && is_audio_sequence_header(payload) {
+                handle
+                    .output
+                    .lost_bytes
+                    .fetch_add(payload.len() as u64, Ordering::Relaxed);
+                let header = match frame_type {
+                    FrameType::Audio => is_audio_sequence_header(payload),
+                    FrameType::Video => is_video_sequence_header(payload),
+                    _ => false,
+                };
+                if header {
                     handle
                         .output
-                        .lose_audio_header(source, sequence, Arc::clone(&shared));
+                        .lose_header(frame_type, source, sequence, Arc::clone(&shared));
                 }
             }
             Err(TrySendError::Disconnected(_)) => {}
@@ -1003,8 +1132,9 @@ struct BlackBoxSampler {
     received_bytes: u64,
     audio_frames: u64,
     microphone: bool,
-    /// Per output id: its sent payload bytes and skipped frames at the last row.
-    outputs: HashMap<String, (u64, diagnostics::Drops)>,
+    /// Per output (by serial): its sent payload bytes, skipped frames and congested times at
+    /// the last row.
+    outputs: HashMap<u64, (u64, diagnostics::Drops, u64)>,
 }
 
 impl BlackBoxSampler {
@@ -1058,8 +1188,12 @@ impl BlackBoxSampler {
                 let output = &handle.output;
                 let snapshot = output.snapshot();
                 let drops = output.drop_counts();
-                let (previous_bytes, previous_drops) =
-                    self.outputs.get(&output.id).copied().unwrap_or_default();
+                let congested_times = output.congested_times.load(Ordering::Relaxed);
+                let (previous_bytes, previous_drops, previous_congested) = self
+                    .outputs
+                    .get(&output.serial)
+                    .copied()
+                    .unwrap_or_default();
                 rows.push(diagnostics::OutputRow {
                     id: output.id.clone(),
                     status: snapshot.status,
@@ -1069,11 +1203,19 @@ impl BlackBoxSampler {
                     send_delay_ms: snapshot.send_delay_ms,
                     drops: drops.since(&previous_drops),
                     reconnects: snapshot.reconnect_attempts,
+                    congested_times: u32::try_from(
+                        congested_times.saturating_sub(previous_congested),
+                    )
+                    .unwrap_or(u32::MAX),
+                    uplink_short: snapshot.uplink_short,
                 });
-                seen.insert(output.id.clone(), (snapshot.outbound_bytes, drops));
+                seen.insert(
+                    output.serial,
+                    (snapshot.outbound_bytes, drops, congested_times),
+                );
             }
         }
-        // Outputs that ended are forgotten; one added again under the same id starts over.
+        // Outputs that ended are forgotten; one added again, even under the same id, starts over.
         self.outputs = seen;
 
         diagnostics::row(diagnostics::Row {
@@ -1138,6 +1280,7 @@ fn run_server(bind_address: &str, stop: Arc<AtomicBool>) {
     let mut source_was_publishing = false;
     let mut next_snapshot_at = Instant::now();
     let mut black_box = BlackBoxSampler::new(Instant::now());
+    let mut fps = InputRate::new(Instant::now());
 
     while !stop.load(Ordering::Acquire) {
         if let Err(error) = server.poll(25) {
@@ -1215,6 +1358,7 @@ fn run_server(bind_address: &str, stop: Arc<AtomicBool>) {
             ("listening", None, None, None)
         };
 
+        let (input_fps, audio_flowing) = fps.sample(now, source_is_publishing);
         let mut next = RelaySnapshot {
             status: status.to_owned(),
             remote_address,
@@ -1227,9 +1371,16 @@ fn run_server(bind_address: &str, stop: Arc<AtomicBool>) {
             rejected_publish_attempts: REJECTED_PUBLISH_ATTEMPTS.load(Ordering::Relaxed),
             phone_audio: phone_audio::is_on(),
             phone_audio_frames: phone_audio::frames_sent(),
+            input_fps,
             ..RelaySnapshot::stopped()
         };
         if let Ok(mut health) = ingest_health().lock() {
+            if audio_flowing {
+                next.video_paused_ms = health.last_video_at.map_or(0, |last| {
+                    u64::try_from(now.saturating_duration_since(last).as_millis())
+                        .unwrap_or(u64::MAX)
+                });
+            }
             next.stalls = health.stalls;
             next.longest_stall_ms =
                 u64::try_from(health.longest_stall.as_millis()).unwrap_or(u64::MAX);
@@ -1251,6 +1402,52 @@ fn run_server(bind_address: &str, stop: Arc<AtomicBool>) {
     final_snapshot.remote_address = None;
     apply_output_state(&mut final_snapshot);
     set_snapshot(final_snapshot);
+}
+
+/// The input's video frame rate, and whether its audio is still coming, from the frame counters.
+struct InputRate {
+    since: Instant,
+    video_frames: u64,
+    fps: f64,
+    audio_frames: u64,
+    last_audio_at: Option<Instant>,
+}
+
+impl InputRate {
+    fn new(now: Instant) -> Self {
+        Self {
+            since: now,
+            video_frames: VIDEO_FRAMES.load(Ordering::Relaxed),
+            fps: 0.0,
+            audio_frames: AUDIO_FRAMES.load(Ordering::Relaxed),
+            last_audio_at: None,
+        }
+    }
+
+    /// (video frames per second, audio arrived within AUDIO_HOLD) at `now`. The hold keeps
+    /// one quiet sample of bursty audio from ending a video pause.
+    fn sample(&mut self, now: Instant, publishing: bool) -> (f64, bool) {
+        let audio_frames = AUDIO_FRAMES.load(Ordering::Relaxed);
+        if audio_frames > self.audio_frames {
+            self.last_audio_at = Some(now);
+        }
+        self.audio_frames = audio_frames;
+        let audio_flowing = publishing
+            && self
+                .last_audio_at
+                .is_some_and(|at| now.saturating_duration_since(at) <= AUDIO_HOLD);
+        let elapsed = now.saturating_duration_since(self.since);
+        if !publishing {
+            *self = Self::new(now);
+        } else if elapsed >= FPS_INTERVAL {
+            let video_frames = VIDEO_FRAMES.load(Ordering::Relaxed);
+            self.fps =
+                video_frames.saturating_sub(self.video_frames) as f64 / elapsed.as_secs_f64();
+            self.video_frames = video_frames;
+            self.since = now;
+        }
+        (self.fps, audio_flowing)
+    }
 }
 
 #[derive(Clone, Default)]
@@ -1468,6 +1665,89 @@ impl RateMeter {
 
     fn congestion_limit(&self) -> usize {
         ((self.bytes_per_second * CONGESTION_SECONDS) as usize).max(MIN_CONGESTION_BYTES)
+    }
+}
+
+/// Seconds of one output that the upload warning looks at.
+const UPLINK_WINDOW: usize = 10;
+/// Of those, at least this many skipped frames for congestion...
+const UPLINK_CONGESTED_SECONDS: usize = 6;
+/// ...while less than this share of what came in went out: the upload is short.
+const UPLINK_SENT_SHARE: f64 = 0.8;
+
+/// One second of an output, for UplinkWatch.
+#[derive(Clone, Copy, Default)]
+struct UplinkSecond {
+    congested: bool,
+    offered: u64,
+    sent: u64,
+}
+
+/// Whether a platform's upload keeps up with DJI Fly, judged over the last UPLINK_WINDOW
+/// seconds instead of the moment, so the app's warning neither flickers on a link that
+/// recovers now and then nor stays silent on one that keeps falling behind. Short once most
+/// of the window was congested and much less went out than came in; fine again after a
+/// window without congestion.
+struct UplinkWatch {
+    second_started: Instant,
+    current: UplinkSecond,
+    seconds: VecDeque<UplinkSecond>,
+    short: bool,
+}
+
+impl UplinkWatch {
+    fn new(now: Instant) -> Self {
+        Self {
+            second_started: now,
+            current: UplinkSecond::default(),
+            seconds: VecDeque::with_capacity(UPLINK_WINDOW + 1),
+            short: false,
+        }
+    }
+
+    /// A frame of `bytes` reached the output, sent or not.
+    fn offered(&mut self, bytes: usize) {
+        self.current.offered = self.current.offered.saturating_add(bytes as u64);
+    }
+
+    fn sent(&mut self, bytes: u64) {
+        self.current.sent = self.current.sent.saturating_add(bytes);
+    }
+
+    fn congested(&mut self) {
+        self.current.congested = true;
+    }
+
+    /// Closes the second when it is over; the new verdict when it changed.
+    fn tick(&mut self, now: Instant) -> Option<bool> {
+        if now.saturating_duration_since(self.second_started) < Duration::from_secs(1) {
+            return None;
+        }
+        self.second_started = now;
+        self.seconds.push_back(std::mem::take(&mut self.current));
+        if self.seconds.len() > UPLINK_WINDOW {
+            self.seconds.pop_front();
+        }
+        if self.seconds.len() < UPLINK_WINDOW {
+            return None;
+        }
+        let congested = self
+            .seconds
+            .iter()
+            .filter(|second| second.congested)
+            .count();
+        let short = if self.short {
+            congested > 0
+        } else {
+            let offered: u64 = self.seconds.iter().map(|second| second.offered).sum();
+            let sent: u64 = self.seconds.iter().map(|second| second.sent).sum();
+            congested >= UPLINK_CONGESTED_SECONDS
+                && (sent as f64) < offered as f64 * UPLINK_SENT_SHARE
+        };
+        (short != self.short).then(|| {
+            self.short = short;
+            short
+        })
     }
 }
 
@@ -1757,10 +2037,24 @@ fn run_outbound(
     let mut pacer = Pacer::new(OUTPUT_DELAY);
     // When the connection last wrote and read; see OUTPUT_SERVICE_INTERVAL.
     let mut last_serviced = Instant::now();
-    // The AAC header the platform has on this connection.
-    let mut sent_audio_header: Option<Vec<u8>> = None;
+    // The codec headers the platform has on this connection.
+    let mut sent_headers = SentHeaders::default();
+    let mut uplink = UplinkWatch::new(Instant::now());
+    // The newest frame queued before the current connection was up (see UplinkWatch).
+    let mut uplink_from = 0u64;
 
     while !stop.load(Ordering::Acquire) {
+        // Only a live connection says anything about the upload (a new one starts a new watch).
+        // Frames the full queue dropped came in and never went out: offered, not sent.
+        let lost_bytes = output.lost_bytes.swap(0, Ordering::Relaxed);
+        if client.is_none() {
+            output.clear_uplink_short();
+        } else {
+            uplink.offered(lost_bytes as usize);
+            if let Some(short) = uplink.tick(Instant::now()) {
+                output.set_uplink_short(short);
+            }
+        }
         let frame = match next_paced_frame(&receiver, &mut pacer, Duration::from_millis(50)) {
             Ok(frame) => frame,
             Err(mpsc::RecvTimeoutError::Timeout) => {
@@ -1828,12 +2122,21 @@ fn run_outbound(
                 waiting_for_keyframe = true;
             }
         }
-        if let Some(header) = output.take_lost_audio_header(source, sequence) {
+        if let Some(header) = output.lost_audio_header.take(source, sequence) {
             bootstrap.observe(FrameType::Audio, &header);
+        }
+        if let Some(header) = output.lost_video_header.take(source, sequence) {
+            bootstrap.observe(FrameType::Video, &header);
         }
         bootstrap.observe(frame_type, &payload);
         rate.add(payload.len());
+        // Only frames that came after the connection was up say anything about its upload.
+        if sequence > uplink_from {
+            uplink.offered(payload.len());
+        }
 
+        // Losses before this connection existed say nothing about its upload.
+        let connected_before = client.is_some();
         if client.is_none() {
             if Instant::now() < next_retry_at {
                 output.skip(DropReason::Offline);
@@ -1849,7 +2152,10 @@ fn run_outbound(
                 Ok(mut next_client) => match bootstrap.send_to(&mut next_client) {
                     Ok(bytes) => {
                         output.outbound_bytes.fetch_add(bytes, Ordering::Relaxed);
-                        sent_audio_header.clone_from(&bootstrap.audio_sequence);
+                        sent_headers.sent_bootstrap(&bootstrap);
+                        uplink = UplinkWatch::new(Instant::now());
+                        output.lost_bytes.store(0, Ordering::Relaxed);
+                        uplink_from = OUTBOUND_SEQUENCE.load(Ordering::Relaxed);
                         client = Some(next_client);
                         consecutive_failures = 0;
                         stall = StallWatch::default();
@@ -1878,6 +2184,10 @@ fn run_outbound(
         let lost = output.lost_through.load(Ordering::Acquire);
         if lost > loss_point {
             loss_point = lost;
+            // On a live connection the queue filled because the upload fell behind.
+            if connected_before {
+                uplink.congested();
+            }
             // Video goes on from a keyframe after the hole, as it does under congestion; a new
             // connection still starts audio and video together at that keyframe.
             skipping_video = true;
@@ -1908,7 +2218,7 @@ fn run_outbound(
                 resume_pending = false;
                 headers_sent = bootstrap.send_codec_headers(active_client, clock.origin);
                 if headers_sent.is_ok() {
-                    sent_audio_header.clone_from(&bootstrap.audio_sequence);
+                    sent_headers.sent_bootstrap(&bootstrap);
                 }
             }
         }
@@ -1925,6 +2235,7 @@ fn run_outbound(
         if drop_frame {
             output.skip(DropReason::Congestion);
             output.set_status("congested");
+            uplink.congested();
             continue;
         }
         let Some(output_timestamp) = clock.map(timestamp) else {
@@ -1932,22 +2243,12 @@ fn run_outbound(
             continue;
         };
 
-        // The AAC header this audio belongs to, when the platform did not get it: it was skipped
-        // while the output waited for a keyframe, queued before a loss, or lost to a full queue.
-        let is_audio_header = frame_type == FrameType::Audio && is_audio_sequence_header(&payload);
-        let missing_audio_header = bootstrap
-            .audio_sequence
-            .as_ref()
-            .filter(|header| {
-                frame_type == FrameType::Audio
-                    && !is_audio_header
-                    && sent_audio_header.as_ref() != Some(*header)
-            })
-            .cloned();
+        // The codec header this frame needs, when the platform did not get it (see SentHeaders).
+        let missing_header = sent_headers.missing(&bootstrap, frame_type, &payload);
         let send_result = headers_sent
-            .and_then(|header_bytes| match missing_audio_header.as_deref() {
+            .and_then(|header_bytes| match missing_header.as_deref() {
                 Some(header) => {
-                    send_output_frame(active_client, FrameType::Audio, output_timestamp, header)
+                    send_output_frame(active_client, frame_type, output_timestamp, header)
                         .map(|()| header_bytes.saturating_add(header.len() as u64))
                 }
                 None => Ok(header_bytes),
@@ -1968,15 +2269,13 @@ fn run_outbound(
                 // Sending wrote and read the connection (send_output_frame polls it).
                 last_serviced = Instant::now();
                 output.sent(arrived);
-                if is_audio_header {
-                    sent_audio_header = Some(payload.to_vec());
-                } else if missing_audio_header.is_some() {
-                    sent_audio_header = missing_audio_header;
+                if let Some(header) = missing_header.as_deref() {
+                    sent_headers.sent(frame_type, header);
                 }
-                output.outbound_bytes.fetch_add(
-                    header_bytes.saturating_add(payload.len() as u64),
-                    Ordering::Relaxed,
-                );
+                sent_headers.sent(frame_type, &payload);
+                let bytes = header_bytes.saturating_add(payload.len() as u64);
+                output.outbound_bytes.fetch_add(bytes, Ordering::Relaxed);
+                uplink.sent(bytes);
                 if skipping_video {
                     output.set_status("congested");
                 } else {
@@ -2006,6 +2305,16 @@ fn run_outbound(
                 if Instant::now() >= deadline || frame.source != source {
                     break;
                 }
+                // Headers lost or skipped on the way, as in the loop above: learnt before
+                // any filter, so a header the platform cannot take still reaches the next
+                // keyframe.
+                if let Some(header) = output.lost_audio_header.take(source, frame.sequence) {
+                    bootstrap.observe(FrameType::Audio, &header);
+                }
+                if let Some(header) = output.lost_video_header.take(source, frame.sequence) {
+                    bootstrap.observe(FrameType::Video, &header);
+                }
+                bootstrap.observe(frame.frame_type, &frame.payload);
                 if frame.sequence <= loss_point {
                     continue;
                 }
@@ -2016,6 +2325,18 @@ fn run_outbound(
                 let Some(timestamp) = clock.map(frame.timestamp) else {
                     continue;
                 };
+                let mut bytes = frame.payload.len() as u64;
+                if let Some(header) =
+                    sent_headers.missing(&bootstrap, frame.frame_type, &frame.payload)
+                {
+                    if send_output_frame(&mut active_client, frame.frame_type, timestamp, &header)
+                        .is_err()
+                    {
+                        break;
+                    }
+                    sent_headers.sent(frame.frame_type, &header);
+                    bytes = bytes.saturating_add(header.len() as u64);
+                }
                 if send_output_frame(
                     &mut active_client,
                     frame.frame_type,
@@ -2026,10 +2347,9 @@ fn run_outbound(
                 {
                     break;
                 }
+                sent_headers.sent(frame.frame_type, &frame.payload);
                 output.sent(frame.arrived);
-                output
-                    .outbound_bytes
-                    .fetch_add(frame.payload.len() as u64, Ordering::Relaxed);
+                output.outbound_bytes.fetch_add(bytes, Ordering::Relaxed);
             }
         }
         flush_outbound_client(&mut active_client);
@@ -2830,7 +3150,8 @@ mod tests {
     }
 
     /// Frame `sequence` of a test stream, 20 ms apart: 'K' keyframe, 'P' other video, 'A'
-    /// audio, 'H' an AAC header other than the drone's (the phone microphone's). The payload
+    /// audio, 'H' an AAC header other than the drone's (the phone microphone's), 'V' an AVC
+    /// header other than the one the output started with (DJI Fly changed its encoder). The payload
     /// ends with the sequence, so the platform's copy can be told apart. Keyframes are 20 kB,
     /// several chunks of OUTPUT_CHUNK_SIZE.
     fn media(sequence: u64, kind: char) -> OutboundFrame {
@@ -2838,6 +3159,7 @@ mod tests {
             'K' => (FrameType::Video, vec![0x17, 0x01, 0x00, 0x00, 0x00]),
             'P' => (FrameType::Video, vec![0x27, 0x01, 0x00, 0x00, 0x00]),
             'H' => (FrameType::Audio, MIC_HEADER.to_vec()),
+            'V' => (FrameType::Video, NEW_VIDEO_HEADER.to_vec()),
             _ => (FrameType::Audio, vec![0xAF, 0x01]),
         };
         if kind == 'K' {
@@ -3007,13 +3329,221 @@ mod tests {
         // What send_to_outputs does when the queue has no room for the header (frame 3).
         let header = media(3, 'H').payload;
         output.output.lose(3);
-        output.output.lose_audio_header(1, 3, header);
+        output.output.lose_header(FrameType::Audio, 1, 3, header);
         output.send(&[(4, 'A'), (5, 'K'), (6, 'A')]);
         assert_eq!(platform.received_through(6), vec![1, 2, 4, 5, 6]);
         assert_eq!(audio_header_before(4), Some(MIC_HEADER.to_vec()));
         // The drone's own audio before the switch still had the drone's header.
         assert_eq!(audio_header_before(2), Some(vec![0xAF, 0x00, 0x12, 0x10]));
         output.finish();
+    }
+
+    /// The start of the AVC header of DJI Fly's new encoder settings (see `media`).
+    const NEW_VIDEO_HEADER: [u8; 6] = [0x17, 0x00, 0x00, 0x00, 0x00, 0x32];
+
+    /// The first bytes of every AVC header the platform got before keyframe `sequence`.
+    fn video_headers_before(sequence: u64) -> Vec<Vec<u8>> {
+        let frames = PLATFORM_FRAMES.lock().unwrap();
+        let at = frames
+            .iter()
+            .position(|payload| {
+                payload.len() > 20_000
+                    && payload[..2] == [0x17, 0x01]
+                    && payload[payload.len() - 8..] == sequence.to_be_bytes()
+            })
+            .expect("the keyframe never arrived");
+        frames[..at]
+            .iter()
+            // AVC (codec 7), not the AAC headers in between.
+            .filter(|payload| payload[0] & 0x0F == 7 && is_video_sequence_header(payload))
+            .map(|payload| payload[..payload.len().min(6)].to_vec())
+            .collect()
+    }
+
+    #[test]
+    fn a_video_header_lost_to_a_full_queue_comes_before_the_next_keyframe() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let output = TestOutput::start(&platform.url);
+        output.send(&[(1, 'K'), (2, 'A')]);
+        assert_eq!(platform.received_through(2), vec![1, 2]);
+        // DJI Fly changed its encoder while the queue was full: its new header (3) was lost.
+        let header = media(3, 'V').payload;
+        output.output.lose(3);
+        output.output.lose_header(FrameType::Video, 1, 3, header);
+        output.send(&[(4, 'A'), (5, 'P'), (6, 'K'), (7, 'A')]);
+        assert_eq!(platform.received_through(7), vec![1, 2, 4, 6, 7]);
+        let headers = video_headers_before(6);
+        assert_eq!(headers.last(), Some(&NEW_VIDEO_HEADER.to_vec()));
+        output.finish();
+    }
+
+    #[test]
+    fn a_video_header_skipped_while_waiting_for_a_keyframe_is_sent_with_it() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let output = TestOutput::start(&platform.url);
+        // A new connection waits for a keyframe; DJI Fly changed its encoder meanwhile.
+        output.send(&[(1, 'P'), (2, 'V'), (3, 'A'), (4, 'K'), (5, 'P')]);
+        assert_eq!(platform.received_through(5), vec![4, 5]);
+        let headers = video_headers_before(4);
+        assert_eq!(headers.last(), Some(&NEW_VIDEO_HEADER.to_vec()));
+        output.finish();
+    }
+
+    #[test]
+    fn a_video_header_that_arrives_in_order_is_sent_once() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let output = TestOutput::start(&platform.url);
+        output.send(&[(1, 'K'), (2, 'V'), (3, 'K'), (4, 'P')]);
+        assert_eq!(platform.received_through(4), vec![1, 3, 4]);
+        // The output's own at connect, then DJI Fly's new one; no copy of it before 3.
+        let headers = video_headers_before(3);
+        assert_eq!(headers.len(), 2);
+        assert_eq!(headers[1], NEW_VIDEO_HEADER.to_vec());
+        output.finish();
+    }
+
+    #[test]
+    fn a_video_header_with_an_old_timestamp_still_reaches_the_last_keyframe() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let output = TestOutput::start(&platform.url);
+        output.send(&[(1, 'K'), (2, 'A')]);
+        assert_eq!(platform.received_through(2), vec![1, 2]);
+        // Audio due a while from now holds what follows in the pacer (it lets frames go in
+        // order), so stopping leaves all of it to the final drain: DJI Fly's new header with
+        // timestamp 0, before the output's start, which the platform cannot take as it is, then
+        // keyframe 5.
+        let mut held = media(3, 'A');
+        held.timestamp = 4_000;
+        let mut header = media(4, 'V');
+        header.timestamp = 0;
+        let mut keyframe = media(5, 'K');
+        keyframe.timestamp = 4_020;
+        for frame in [held, header, keyframe] {
+            output.sender.send(frame).unwrap();
+        }
+        output.finish();
+        assert_eq!(platform.received_through(5), vec![1, 2, 3, 5]);
+        let headers = video_headers_before(5);
+        assert_eq!(headers.last(), Some(&NEW_VIDEO_HEADER.to_vec()));
+    }
+
+    #[test]
+    fn the_upload_warning_ends_quietly_without_a_connection() {
+        let output = Output::new("gone", false);
+        output.set_uplink_short(true);
+        output.clear_uplink_short();
+        assert!(!output.snapshot().uplink_short);
+        // An output added again under the same id is another one for the black box.
+        assert_ne!(output.serial, Output::new("gone", false).serial);
+    }
+
+    /// Runs `seconds` one-second steps of `watch`: `offered` kB in, `sent` kB out, congested
+    /// or not; the verdict after each step that changed it.
+    fn uplink_steps(
+        watch: &mut UplinkWatch,
+        start: &mut Instant,
+        seconds: usize,
+        offered: u64,
+        sent: u64,
+        congested: bool,
+    ) -> Vec<bool> {
+        let mut changes = Vec::new();
+        for _ in 0..seconds {
+            watch.offered(offered as usize * 1024);
+            watch.sent(sent * 1024);
+            if congested {
+                watch.congested();
+            }
+            *start += Duration::from_secs(1);
+            changes.extend(watch.tick(*start));
+        }
+        changes
+    }
+
+    #[test]
+    fn the_upload_warning_needs_a_sustained_shortfall_and_a_quiet_window_to_clear() {
+        let mut now = Instant::now();
+        let mut watch = UplinkWatch::new(now);
+        // A healthy link with the odd congested second: no warning.
+        assert!(uplink_steps(&mut watch, &mut now, 5, 700, 700, false).is_empty());
+        assert!(uplink_steps(&mut watch, &mut now, 2, 700, 650, true).is_empty());
+        assert!(uplink_steps(&mut watch, &mut now, 10, 700, 690, false).is_empty());
+        // Congested most of the time but still sending nearly all of it (a burst): no warning.
+        assert!(uplink_steps(&mut watch, &mut now, 10, 700, 650, true).is_empty());
+        assert!(uplink_steps(&mut watch, &mut now, 10, 700, 700, false).is_empty());
+        // The retest of 2026-12-08: 6.3 Mbit/s in, 1.9 out, congested nearly every second.
+        let changes = uplink_steps(&mut watch, &mut now, 10, 790, 240, true);
+        assert_eq!(changes, vec![true]);
+        // It stays on while any second of the window is still congested...
+        assert!(uplink_steps(&mut watch, &mut now, 9, 300, 300, false).is_empty());
+        // ...and clears after a whole window without congestion.
+        assert_eq!(
+            uplink_steps(&mut watch, &mut now, 1, 300, 300, false),
+            vec![false]
+        );
+    }
+
+    #[test]
+    fn congestion_flapping_is_counted_not_logged() {
+        let output = Output::new("flaps", false);
+        output.set_status("forwarding");
+        for _ in 0..3 {
+            output.set_status("congested");
+            output.set_status("forwarding");
+        }
+        assert_eq!(output.congested_times.load(Ordering::Relaxed), 3);
+        output.set_uplink_short(true);
+        output.set_uplink_short(true);
+        assert!(output.snapshot().uplink_short);
+    }
+
+    #[test]
+    fn the_input_rate_counts_video_frames_and_sees_audio_without_video() {
+        let start = Instant::now();
+        let mut rate = InputRate::new(start);
+        VIDEO_FRAMES.fetch_add(100, Ordering::Relaxed);
+        AUDIO_FRAMES.fetch_add(5, Ordering::Relaxed);
+        let (fps, audio) = rate.sample(start + ms(2_000), true);
+        // Other tests count frames too: at least the 100 of this one over two seconds.
+        assert!(fps >= 50.0, "{fps}");
+        assert!(audio);
+        // The rate stands until the next interval, and a quiet moment of audio is not an end.
+        assert_eq!(rate.sample(start + ms(2_250), true), (fps, true));
+        // Other tests may add audio frames meanwhile; a long silence is only seen without them.
+        if !rate.sample(start + ms(3_500), true).1 {
+            assert!(!rate.sample(start + ms(3_750), true).1);
+        }
+        // Without a publisher, nothing.
+        assert_eq!(rate.sample(start + ms(4_000), false), (0.0, false));
+    }
+
+    #[test]
+    fn a_lost_header_of_a_newer_source_waits_for_that_source() {
+        let slot = LostHeaderSlot::default();
+        let header: Arc<[u8]> = Arc::from(&MIC_HEADER[..]);
+        slot.lose(2, 10, Arc::clone(&header));
+        // Frames of source 1 still paced: not theirs, and not to be thrown away.
+        assert!(slot.take(1, 11).is_none());
+        // Source 2's frames before the loss neither.
+        assert!(slot.take(2, 9).is_none());
+        assert_eq!(slot.take(2, 11).as_deref(), Some(&MIC_HEADER[..]));
+        assert!(slot.take(2, 12).is_none());
+        // One of an older source is dropped.
+        slot.lose(1, 5, header);
+        assert!(slot.take(2, 13).is_none());
+        assert!(slot.take(1, 6).is_none());
     }
 
     #[test]

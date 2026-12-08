@@ -83,6 +83,22 @@ pub(crate) struct OutputRow {
     #[serde(skip_serializing_if = "Drops::is_empty")]
     pub drops: Drops,
     pub reconnects: u64,
+    /// Times the output went from forwarding to congested in this second. These are counted
+    /// here rather than logged as events: on a slow uplink they come several times a second
+    /// and would push the broadcast's other events out of the log.
+    #[serde(skip_serializing_if = "is_zero_u32")]
+    pub congested_times: u32,
+    /// The app tells the user the upload cannot keep up (see `UplinkWatch` in lib.rs).
+    #[serde(skip_serializing_if = "is_false")]
+    pub uplink_short: bool,
+}
+
+fn is_zero_u32(value: &u32) -> bool {
+    *value == 0
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 /// Skipped frames by reason. See `DropReason` in lib.rs.
