@@ -86,7 +86,7 @@ private keys, recovery codes, or other credentials to this file.
 - [x] Release notes in 15 languages (`RELEASE_NOTES_1.5.txt`)
 - [x] Production release `6 (1.5)`, 100%, all countries, notes in 15 languages; sent for review
   2026-12-08 without an internal test (managed publishing off: live when approved). No
-  device-support changes against 1.4.
+  device-support changes against 1.4. Approved and live (user confirmed).
 - [ ] Test the Play build with DJI Fly on a phone once it is live
 
 ## 1.4 (versionCode 5) update - 2026-12-05
