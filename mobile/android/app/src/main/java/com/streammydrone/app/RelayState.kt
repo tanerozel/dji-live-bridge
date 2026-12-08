@@ -80,6 +80,10 @@ data class RelaySnapshot(
     val sourceReconnects: Long = 0,
     /** Stalls and reconnects within the last minute. */
     val recentInterruptions: Long = 0,
+    /** Video frames per second DJI Fly sends; 0 without video. */
+    val inputFps: Double = 0.0,
+    /** How long DJI Fly's video has been missing while its audio keeps coming, in ms; 0 otherwise. */
+    val videoPausedMs: Long = 0,
     /** One entry per platform the stream is going to. */
     val outputs: List<OutputSnapshot> = emptyList(),
 ) {
@@ -112,6 +116,8 @@ data class RelaySnapshot(
                 longestStallMs = value.optLong("longestStallMs"),
                 sourceReconnects = value.optLong("sourceReconnects"),
                 recentInterruptions = value.optLong("recentInterruptions"),
+                inputFps = value.optDouble("inputFps", 0.0),
+                videoPausedMs = value.optLong("videoPausedMs"),
                 outputs = value.optJSONArray("outputs")?.let { outputs ->
                     List(outputs.length()) { index ->
                         val output = outputs.getJSONObject(index)
@@ -125,6 +131,7 @@ data class RelaySnapshot(
                             droppedFrames = output.optLong("droppedFrames"),
                             reconnectAttempts = output.optLong("reconnectAttempts"),
                             secure = output.optBoolean("secure"),
+                            uplinkShort = output.optBoolean("uplinkShort"),
                         )
                     }
                 }.orEmpty(),
@@ -145,6 +152,8 @@ data class OutputSnapshot(
     val droppedFrames: Long = 0,
     val reconnectAttempts: Long = 0,
     val secure: Boolean = false,
+    /** The upload has not kept up with DJI Fly for a while (the relay's UplinkWatch). */
+    val uplinkShort: Boolean = false,
 )
 
 /** Best first: a broadcast is live while any platform receives it. */

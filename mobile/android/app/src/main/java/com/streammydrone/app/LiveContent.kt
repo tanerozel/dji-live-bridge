@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -67,6 +68,17 @@ internal fun LiveDetails(
     }
 }
 
+/**
+ * Whether the first live tip is the slow-upload one. Judged by the relay over the last seconds,
+ * so it neither flickers nor misses a slow link; its text shows the frame rate, so a banner
+ * keys it by this instead.
+ */
+internal fun uplinkTipShown(
+    phase: BridgePhase,
+    snapshot: RelaySnapshot,
+    destinations: List<DestinationProfile>,
+): Boolean = phase == BridgePhase.LIVE && destinations.isNotEmpty() && snapshot.outputs.any { it.uplinkShort }
+
 /** What the user can do about the stream's state right now, most urgent first. */
 @Composable
 internal fun liveTips(
@@ -76,13 +88,21 @@ internal fun liveTips(
     /** Platforms the app starts by itself: no reminder to press "Go live" there. */
     skipReminders: Set<String> = emptySet(),
 ): List<String> {
-    val congested = snapshot.outputs.any { it.status == "congested" }
+    if (uplinkTipShown(phase, snapshot, destinations)) {
+        // DJI Fly's high-quality modes send 50 or 60 fps at several times the bitrate of 30 fps.
+        return listOf(
+            if (snapshot.inputFps > HIGH_INPUT_FPS) {
+                stringResource(R.string.tip_congested_fps, snapshot.inputFps.roundToInt())
+            } else {
+                stringResource(R.string.tip_congested)
+            },
+        )
+    }
     val tips = when {
         destinations.isEmpty() -> emptyList()
         phase == BridgePhase.RECONNECTING &&
             snapshot.outputs.any { it.reconnectAttempts >= RECONNECT_HINT_THRESHOLD } -> listOf(R.string.tip_check_key)
         phase == BridgePhase.RECEIVER_ERROR -> listOf(R.string.tip_receiver_error)
-        phase == BridgePhase.LIVE && congested -> listOf(R.string.tip_congested)
         phase == BridgePhase.LIVE -> destinations.filter { it.id !in skipReminders }.mapNotNull {
             when {
                 it.youtube != null -> R.string.youtube_auto_hint
@@ -330,4 +350,7 @@ private fun PhoneWifiRow(lan: LanAddress?) {
 }
 
 private const val RECONNECT_HINT_THRESHOLD = 3
+
+/** Above this, the upload tip suggests DJI Fly's 30 fps quality. */
+private const val HIGH_INPUT_FPS = 35.0
 private const val WIFI_REFRESH_MS = 2_000L

@@ -45,19 +45,24 @@ internal object BlackBox {
         }
     }
 
-    /** Writes the current run; a run without a single row yet leaves the files as they are. */
-    fun save(context: Context) {
+    /**
+     * Writes the current run; a run without a single row yet leaves the files as they are.
+     * False when writing failed.
+     */
+    fun save(context: Context): Boolean {
         synchronized(this) {
             try {
                 val relay = NativeRelay.nativeDiagnostics()
-                if (!relay.contains("\"rows\":[{")) return
+                if (!relay.contains("\"rows\":[{")) return true
                 val directory = directory(context).apply { mkdirs() }
                 val partial = File(directory, "writing.tmp")
                 partial.writeText("{\"app\":${appInfo(context)},\"relay\":$relay}")
-                if (!partial.renameTo(file(context, 1))) partial.delete()
+                if (partial.renameTo(file(context, 1))) return true
+                partial.delete()
             } catch (error: Exception) {
                 Log.w(LOG_TAG, "black box not saved", error)
             }
+            return false
         }
     }
 

@@ -178,6 +178,9 @@
     <string name="tip_check_key">계속 반복되면 스트림 키와 서버 주소를 확인하고, 플랫폼에서 라이브 방송이 켜져 있는지도 확인하세요.</string>
     <string name="tip_receiver_error">방송을 종료하고 수신기를 다시 켜세요. 문제가 계속되면 휴대폰을 다시 시작해 보세요.</string>
     <string name="tip_congested">업로드 속도가 너무 느려 방송은 계속되지만 일부 프레임을 건너뜁니다. 연결 상태가 더 좋은 곳으로 옮기거나, 플랫폼 수를 줄이거나, DJI Fly에서 송출 화질을 낮추세요.</string>
+    <string name="tip_congested_fps">DJI Fly의 %1$dfps 송출에 비해 업로드 속도가 너무 느려 일부 프레임을 건너뜁니다. DJI Fly에서 송출 화질을 낮추거나(30fps), 연결 상태가 더 좋은 곳으로 옮기거나, 플랫폼 수를 줄이세요.</string>
+    <string name="video_paused_title">DJI Fly가 영상 전송을 멈췄습니다</string>
+    <string name="video_paused_tip">소리는 계속 들어오므로 연결은 정상입니다. DJI Fly는 송출 설정이 바뀌면 몇 초 동안 영상을 멈춥니다. 오래 계속되면 DJI Fly에서 드론의 영상 전송 상태를 확인하세요.</string>
     <plurals name="platform_count">
         <item quantity="other">플랫폼 %d개</item>
     </plurals>

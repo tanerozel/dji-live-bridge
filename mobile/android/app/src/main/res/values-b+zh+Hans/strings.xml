@@ -178,6 +178,9 @@
     <string name="tip_check_key">如果问题反复出现，请检查推流密钥和服务器地址，并确认平台已开启直播功能。</string>
     <string name="tip_receiver_error">请结束直播并重新打开接收器。如果问题仍然存在，请尝试重启手机。</string>
     <string name="tip_congested">上传速度太慢；直播仍在继续，但会跳过部分帧。请换用更强的网络、减少平台数量，或在 DJI Fly 中降低直播画质。</string>
+    <string name="tip_congested_fps">上传速度跟不上 DJI Fly 的 %1$d fps 直播流，会跳过部分帧。请在 DJI Fly 中选择较低的直播画质（30 fps），或换用更强的网络、减少平台数量。</string>
+    <string name="video_paused_title">DJI Fly 已停止发送画面</string>
+    <string name="video_paused_tip">声音仍在传入，说明连接正常。DJI Fly 在直播设置变化时会暂停画面几秒；如果持续较久，请在 DJI Fly 中检查无人机的图传信号。</string>
     <plurals name="platform_count">
         <item quantity="other">%d 个平台</item>
     </plurals>

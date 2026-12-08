@@ -184,6 +184,9 @@
     <string name="tip_check_key">Si le problème persiste, vérifiez la clé de stream et l\'adresse du serveur, et assurez-vous que la diffusion en direct est activée sur la plateforme.</string>
     <string name="tip_receiver_error">Arrêtez le direct et réactivez le récepteur. Si le problème persiste, essayez de redémarrer le téléphone.</string>
     <string name="tip_congested">L\'envoi est trop lent ; le direct continue, mais certaines images sont sautées. Passez sur une meilleure connexion, utilisez moins de plateformes ou baissez la qualité de diffusion dans DJI Fly.</string>
+    <string name="tip_congested_fps">L\'envoi est trop lent pour le flux à %1$d i/s de DJI Fly ; des images sont sautées. Dans DJI Fly, choisissez une qualité de direct plus basse (30 i/s), ou passez sur une meilleure connexion ou utilisez moins de plateformes.</string>
+    <string name="video_paused_title">DJI Fly n\'envoie plus d\'image</string>
+    <string name="video_paused_tip">Le son arrive toujours : la connexion fonctionne. DJI Fly suspend l\'image quelques secondes quand ses réglages de direct changent ; si cela dure, vérifiez dans DJI Fly la liaison vidéo du drone.</string>
     <plurals name="platform_count">
         <item quantity="one">%d plateforme</item>
         <item quantity="many">%d plateformes</item>

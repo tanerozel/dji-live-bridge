@@ -184,6 +184,9 @@
     <string name="tip_check_key">Si sigue ocurriendo, comprueba la clave de transmisión, la dirección del servidor y que la transmisión en directo esté activada en la plataforma.</string>
     <string name="tip_receiver_error">Finaliza la transmisión y vuelve a activar el receptor. Si el problema continúa, prueba a reiniciar el teléfono.</string>
     <string name="tip_congested">La subida es demasiado lenta; la transmisión continúa, pero se saltan algunos fotogramas. Usa una conexión más potente o menos plataformas, o baja la calidad de transmisión en DJI Fly.</string>
+    <string name="tip_congested_fps">La subida es demasiado lenta para la transmisión de %1$d fps de DJI Fly; se saltan fotogramas. En DJI Fly elige una calidad de transmisión más baja (30 fps), o usa una conexión más potente o menos plataformas.</string>
+    <string name="video_paused_title">DJI Fly dejó de enviar imagen</string>
+    <string name="video_paused_tip">El sonido sigue llegando, así que la conexión está bien. DJI Fly pausa la imagen unos segundos cuando cambian sus ajustes de transmisión; si dura más, revisa en DJI Fly el enlace de vídeo del dron.</string>
     <plurals name="platform_count">
         <item quantity="one">%d plataforma</item>
         <item quantity="many">%d plataformas</item>

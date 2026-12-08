@@ -78,6 +78,7 @@ import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SignalCellularAlt
+import androidx.compose.material.icons.rounded.VideocamOff
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material.icons.rounded.Wifi
@@ -1087,6 +1088,8 @@ private fun Message(
     // A test video starting and stopping counts as reconnects; only a flight says anything.
     val flying = showPicture && serviceState.testVideoName == null
     val weakLink = flying && snapshot.recentInterruptions >= WEAK_LINK_INTERRUPTIONS
+    // DJI Fly's sound still comes but its picture does not: it is changing its live settings.
+    val videoPaused = flying && snapshot.videoPausedMs >= VIDEO_PAUSED_TIP_MS
     val wifi = rememberWifiAdvice(active = flying && lan?.kind == LanKind.WIFI)
     when {
         notice != null -> Banner(
@@ -1117,6 +1120,13 @@ private fun Message(
             icon = Icons.Rounded.ErrorOutline,
             accent = DangerColor,
         )
+        videoPaused -> Banner(
+            key = "video_paused",
+            title = stringResource(R.string.video_paused_title),
+            message = stringResource(R.string.video_paused_tip),
+            icon = Icons.Rounded.VideocamOff,
+            accent = WarningColor,
+        )
         wifi.roaming -> Banner(
             key = "wifi_roaming",
             title = stringResource(R.string.wifi_roaming_title),
@@ -1141,7 +1151,9 @@ private fun Message(
             accent = WarningColor,
         )
         else -> liveTips(phase, snapshot, liveDestinations, skipReminders = automaticProfileIds).firstOrNull()?.let { tip ->
-            Banner(key = tip, title = null, message = tip, icon = Icons.Rounded.Lightbulb, accent = WarningColor)
+            // Closed, the slow-upload tip stays closed while the frame rate in it changes.
+            val key = if (uplinkTipShown(phase, snapshot, liveDestinations)) "uplink_short" else tip
+            Banner(key = key, title = null, message = tip, icon = Icons.Rounded.Lightbulb, accent = WarningColor)
         }
     }
 }
@@ -2014,4 +2026,7 @@ private const val DIM_ALPHA = 0.55f
 
 /** Pauses and reconnects of the drone's stream within a minute before the screen says why. */
 private const val WEAK_LINK_INTERRUPTIONS = 3
+
+/** A pause in DJI Fly's video (its audio still coming) this long gets a banner. */
+private const val VIDEO_PAUSED_TIP_MS = 2_000L
 private const val WIFI_SAMPLE_MS = 2_000L

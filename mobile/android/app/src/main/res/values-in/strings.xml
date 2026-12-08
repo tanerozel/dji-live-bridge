@@ -178,6 +178,9 @@
     <string name="tip_check_key">Jika terus terjadi, periksa stream key, alamat server, dan pastikan siaran langsung sudah diaktifkan di platform.</string>
     <string name="tip_receiver_error">Akhiri siaran lalu aktifkan penerima lagi. Jika masalah berlanjut, coba mulai ulang ponsel.</string>
     <string name="tip_congested">Unggahan terlalu lambat; siaran tetap berjalan tetapi sebagian frame dilewati. Pindah ke koneksi yang lebih kuat, kurangi jumlah platform, atau turunkan kualitas siaran di DJI Fly.</string>
+    <string name="tip_congested_fps">Unggahan terlalu lambat untuk siaran %1$d fps dari DJI Fly; sebagian frame dilewati. Di DJI Fly, pilih kualitas siaran yang lebih rendah (30 fps), atau pindah ke koneksi yang lebih kuat atau kurangi jumlah platform.</string>
+    <string name="video_paused_title">DJI Fly berhenti mengirim gambar</string>
+    <string name="video_paused_tip">Suara masih masuk, jadi koneksinya baik. DJI Fly menjeda gambar beberapa detik saat pengaturan siarannya berubah; jika berlangsung lama, periksa tautan video drone di DJI Fly.</string>
     <plurals name="platform_count">
         <item quantity="other">%d platform</item>
     </plurals>

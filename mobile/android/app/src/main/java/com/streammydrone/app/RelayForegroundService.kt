@@ -41,6 +41,8 @@ class RelayForegroundService : Service() {
         Thread(task, "dji-relay-commands")
     }
     private val stopRequested = AtomicBoolean(false)
+    /** The stopped receiver's report is on disk: onDestroy need not write it again. */
+    private val finalReportSaved = AtomicBoolean(false)
     private var receiverStarted = false
     @Volatile private var receiverListening = false
     @Volatile private var pollThread: Thread? = null
@@ -118,6 +120,9 @@ class RelayForegroundService : Service() {
     }
 
     override fun onDestroy() {
+        // Only a stop that saved before the teardown began covers it: one still queued may save
+        // before the relay below has stopped, so then this teardown writes the report too.
+        val savedByStop = finalReportSaved.get()
         stopRequested.set(true)
         youtube.close()
         facebook.close()
@@ -126,7 +131,9 @@ class RelayForegroundService : Service() {
         stopMicrophone()
         commands.shutdown()
         NativeRelay.nativeStop()
-        BlackBox.save(this)
+        // Normally saved by the stop on the command thread; a teardown without a finished one
+        // (the system ending the service) writes it here, on the main thread.
+        if (!savedByStop) BlackBox.save(this)
         deleteTlsCaBundle()
         releaseWakeLock()
         releaseWifiLock()
@@ -202,6 +209,7 @@ class RelayForegroundService : Service() {
         if (receiverStarted) return
         receiverStarted = true
         stopRequested.set(false)
+        finalReportSaved.set(false)
         failureMessage = null
         RelayServiceState.starting()
         acquireWifiLock()
@@ -526,7 +534,7 @@ class RelayForegroundService : Service() {
         }
         commands.execute {
             NativeRelay.nativeStop()
-            BlackBox.save(this)
+            finalReportSaved.set(BlackBox.save(this))
             deleteTlsCaBundle()
             mainHandler.post {
                 publishStoppedState()

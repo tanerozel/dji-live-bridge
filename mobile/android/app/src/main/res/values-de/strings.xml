@@ -181,6 +181,9 @@
     <string name="tip_check_key">Wenn das immer wieder passiert, prüfe den Stream-Schlüssel, die Server-Adresse und ob Livestreaming auf der Plattform aktiviert ist.</string>
     <string name="tip_receiver_error">Beende den Stream und starte den Empfänger neu. Besteht das Problem weiterhin, starte das Handy neu.</string>
     <string name="tip_congested">Der Upload ist zu langsam; der Stream läuft weiter, aber einige Einzelbilder werden übersprungen. Wechsle zu einer stärkeren Verbindung, nutze weniger Plattformen oder senke die Stream-Qualität in DJI Fly.</string>
+    <string name="tip_congested_fps">Der Upload ist zu langsam für den %1$d-fps-Stream von DJI Fly; Einzelbilder werden übersprungen. Wähle in DJI Fly eine niedrigere Livestream-Qualität (30 fps), wechsle zu einer stärkeren Verbindung oder nutze weniger Plattformen.</string>
+    <string name="video_paused_title">DJI Fly sendet kein Bild mehr</string>
+    <string name="video_paused_tip">Der Ton kommt weiter an, die Verbindung steht also. DJI Fly hält das Bild ein paar Sekunden an, wenn sich die Livestream-Einstellungen ändern; dauert es länger, prüfe in DJI Fly die Videoverbindung der Drohne.</string>
     <plurals name="platform_count">
         <item quantity="one">%d Plattform</item>
         <item quantity="other">%d Plattformen</item>

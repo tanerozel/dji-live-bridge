@@ -178,6 +178,9 @@
     <string name="tip_check_key">繰り返し発生する場合は、ストリームキーとサーバーアドレスが正しいか、配信先でライブ配信が有効になっているかを確認してください。</string>
     <string name="tip_receiver_error">配信を終了して、受信サーバーをもう一度起動してください。問題が続く場合は、スマートフォンを再起動してみてください。</string>
     <string name="tip_congested">アップロード速度が足りません。配信は続いていますが、コマ落ちが発生しています。電波の良い場所に移動するか、配信先を減らすか、DJI Fly で配信の画質を下げてください。</string>
+    <string name="tip_congested_fps">DJI Fly の %1$d fps の配信にはアップロード速度が足りず、コマ落ちしています。DJI Fly で配信画質を下げる (30 fps) か、電波の良い場所に移動するか、配信先を減らしてください。</string>
+    <string name="video_paused_title">DJI Fly から映像が届いていません</string>
+    <string name="video_paused_tip">音声は届いているので、接続は問題ありません。DJI Fly は配信設定が変わると数秒間映像を止めます。長く続く場合は、DJI Fly でドローンの映像伝送を確認してください。</string>
     <plurals name="platform_count">
         <item quantity="other">配信先 %d 件</item>
     </plurals>

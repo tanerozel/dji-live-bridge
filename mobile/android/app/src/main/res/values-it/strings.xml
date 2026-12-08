@@ -184,6 +184,9 @@
     <string name="tip_check_key">Se succede ancora, controlla la chiave di streaming, l\'indirizzo del server e che sulla piattaforma le dirette siano attivate.</string>
     <string name="tip_receiver_error">Termina la diretta e riavvia il ricevitore. Se il problema persiste, prova a riavviare il telefono.</string>
     <string name="tip_congested">L\'upload è troppo lento: la diretta continua, ma alcuni fotogrammi vengono saltati. Passa a una connessione più veloce, usa meno piattaforme o abbassa la qualità della trasmissione in DJI Fly.</string>
+    <string name="tip_congested_fps">L\'upload è troppo lento per il flusso a %1$d fps di DJI Fly: alcuni fotogrammi vengono saltati. In DJI Fly scegli una qualità della diretta più bassa (30 fps), oppure passa a una connessione più veloce o usa meno piattaforme.</string>
+    <string name="video_paused_title">DJI Fly ha smesso di inviare il video</string>
+    <string name="video_paused_tip">L\'audio continua ad arrivare, quindi la connessione funziona. DJI Fly mette in pausa l\'immagine per qualche secondo quando cambiano le impostazioni della diretta; se dura a lungo, controlla in DJI Fly il collegamento video del drone.</string>
     <plurals name="platform_count">
         <item quantity="one">%d piattaforma</item>
         <item quantity="many">%d piattaforme</item>

@@ -182,6 +182,9 @@
     <string name="tip_check_key">If it keeps happening, check the stream key, the server address and that live streaming is turned on at the platform.</string>
     <string name="tip_receiver_error">End the stream and open the receiver again. If the problem continues, try restarting the phone.</string>
     <string name="tip_congested">The upload is too slow; the stream goes on but some frames are skipped. Move to a stronger connection, use fewer platforms or lower the stream quality in DJI Fly.</string>
+    <string name="tip_congested_fps">The upload is too slow for DJI Fly\'s %1$d fps stream; frames are skipped. In DJI Fly, choose a lower live quality (30 fps), or move to a stronger connection or use fewer platforms.</string>
+    <string name="video_paused_title">DJI Fly stopped sending video</string>
+    <string name="video_paused_tip">Sound still arrives, so the connection is fine. DJI Fly pauses the picture for a few seconds when its live settings change; if it lasts, check the drone\'s video link in DJI Fly.</string>
     <plurals name="platform_count">
         <item quantity="one">%d platform</item>
         <item quantity="other">%d platforms</item>
