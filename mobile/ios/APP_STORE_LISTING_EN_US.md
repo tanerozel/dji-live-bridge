@@ -117,6 +117,26 @@ MICROPHONE AND BLUETOOTH
 The microphone is used only after the user turns on "Phone microphone"; the voice replaces the drone's sound in the broadcast and is not recorded or sent anywhere else. Bluetooth is only checked for availability in the connection diagnostics.
 ```
 
+### What's New in 1.5
+
+```text
+- Fixed DJI Fly reconnecting every few seconds, which made the stream stutter.
+- If your upload can't keep up, the app tells you and suggests a lower DJI Fly quality (30 fps).
+- The app tells you when DJI Fly stops sending video.
+- New "Share broadcast report" in Settings: send us the details when a stream stutters.
+- Fixes and improvements.
+```
+
+Turkish (tr):
+
+```text
+- DJI Fly'ın birkaç saniyede bir yeniden bağlanıp yayını takılatması düzeltildi.
+- Yükleme hızı yetmezse uygulama haber verir ve DJI Fly'da daha düşük kalite (30 fps) önerir.
+- DJI Fly görüntü göndermeyi durdurduğunda uygulama haber verir.
+- Ayarlar'da yeni "Yayın raporunu paylaş": yayın takıldığında ayrıntıları bize gönderin.
+- Hata düzeltmeleri ve iyileştirmeler.
+```
+
 ### What's New in 1.4
 
 ```text
