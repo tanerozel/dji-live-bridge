@@ -8,21 +8,30 @@ struct DestinationEditorView: View {
     @State private var manual: Bool?
 
     var body: some View {
-        let manual = manual ?? request.profile.map { model.instagramManualProfiles.contains($0.id) } ?? false
         switch request.kind {
         case .instagram:
+            let manual = manual ?? request.profile.map { model.instagramManualProfiles.contains($0.id) } ?? false
             if manual {
                 ProfileEditorView(request: request, onAutomatic: { self.manual = false })
             } else {
                 InstagramConnectView(request: request, onManual: { self.manual = true })
             }
-        case .youtube where !manual && (request.profile?.youtube != nil || request.profile == nil && AccountConnection.youtube):
+        case .youtube where showsAccount(connected: request.profile?.youtube != nil, offered: AccountConnection.youtube):
             YouTubeProfileEditor(request: request, onManual: { self.manual = true })
-        case .facebook where !manual && (request.profile?.facebook != nil || request.profile == nil && AccountConnection.facebook):
+        case .facebook where showsAccount(connected: request.profile?.facebook != nil, offered: AccountConnection.facebook):
             FacebookProfileEditor(request: request, onManual: { self.manual = true })
+        case .youtube where AccountConnection.youtube, .facebook where AccountConnection.facebook:
+            // A key profile can still switch to the account connection without being deleted first.
+            ProfileEditorView(request: request, onAutomatic: { self.manual = false })
         default:
             ProfileEditorView(request: request)
         }
+    }
+
+    /// A connected profile and a new one open on the account; a key profile stays on its key until asked.
+    private func showsAccount(connected: Bool, offered: Bool) -> Bool {
+        if let manual { return !manual && (connected || offered) }
+        return connected || (request.profile == nil && offered)
     }
 }
 
@@ -109,7 +118,7 @@ struct YouTubeProfileEditor: View {
                         }
                     }
                     if let error { AlertBanner(title: tr("save_failed"), message: error.resolve()) }
-                    if request.profile != nil {
+                    if request.profile?.youtube != nil {
                         SectionDivider()
                         Button(role: .destructive) { disconnect = true } label: {
                             Label(tr("youtube_disconnect"), systemImage: "minus.circle")
@@ -130,7 +139,8 @@ struct YouTubeProfileEditor: View {
                     // Both ways in sit together: connect the account, or paste a key by hand.
                     VStack(spacing: 4) {
                         ConnectButton(kind: .youtube, title: tr("youtube_connect"), enabled: !busy && !model.liveYouTube) { connect() }
-                        if request.profile == nil {
+                        // Also from a key profile, which came here from its key screen.
+                        if request.profile?.youtube == nil {
                             Button(tr("youtube_manual"), action: onManual)
                                 .font(.subheadline.weight(.semibold)).foregroundStyle(palette.link)
                                 .frame(maxWidth: .infinity, minHeight: 44).disabled(busy)

@@ -261,6 +261,11 @@
     <string name="theme">Thème</string>
     <string name="how_to_use">Mode d\'emploi</string>
     <string name="share_report">Partager le rapport du direct</string>
+    <string name="stream_delay">Délai du direct</string>
+    <string name="stream_delay_explainer">L’app retient la vidéo quelques secondes avant de l’envoyer, pour que les courtes coupures Wi-Fi entre DJI Fly et le téléphone n’atteignent jamais vos spectateurs. Avec un délai plus court, vos spectateurs sont plus proches du direct, mais ils peuvent voir des gels d’image. S’applique à partir du prochain direct.</string>
+    <string name="stream_delay_steady">3 secondes – le plus stable (recommandé)</string>
+    <string name="stream_delay_balanced">2 secondes</string>
+    <string name="stream_delay_low">1 seconde – au plus près du direct</string>
     <string name="report_empty">Rien n\'est encore enregistré : le rapport se remplit pendant que l\'image du drone arrive.</string>
     <string name="ok">OK</string>
     <string name="go_live">Passer en direct</string>
@@ -504,4 +509,16 @@
     <string name="phone_mic_on">Micro du téléphone activé : votre voix remplace le son du drone dans la diffusion.</string>
     <string name="phone_mic_permission">Autorisez l\'accès au micro pour parler pendant la diffusion. Si aucune demande n\'apparaît, autorisez-le dans les réglages du téléphone.</string>
     <string name="phone_mic_failed">Le micro du téléphone s\'est arrêté : %1$s</string>
+    <string name="twitch_connect">Connecter un compte Twitch</string>
+    <string name="twitch_connection_help">Connectez-vous à Twitch et l’app remplit votre clé de stream. Vous pouvez aussi la coller ci-dessous.</string>
+    <string name="twitch_connect_waiting">Autorisez l’accès sur la page Twitch, puis revenez ici.</string>
+    <string name="twitch_error_denied">Twitch n’a pas accordé l’accès. Réessayez.</string>
+    <string name="twitch_error_expired">Le code Twitch a expiré. Réessayez.</string>
+    <string name="twitch_error_streaming">Twitch ne permet pas encore à ce compte de streamer. Terminez les étapes demandées par Twitch sur twitch.tv, puis réessayez.</string>
+    <string name="twitch_error_network">Impossible de joindre Twitch. Vérifiez votre connexion et réessayez.</string>
+    <string name="twitch_error_api">Twitch n’a pas envoyé de clé de stream. Collez-la à la main.</string>
+    <string name="twitch_code_hint">Impossible de vous connecter ? Ouvrez twitch.tv/activate dans un navigateur ou sur un ordinateur et saisissez ce code :</string>
+    <string name="twitch_open_browser">Ouvrir dans le navigateur</string>
+    <string name="twitch_status_sending">Envoi vers twitch.tv/%1$s</string>
+    <string name="twitch_open_broadcast">Ouvrir sur Twitch</string>
 </resources>

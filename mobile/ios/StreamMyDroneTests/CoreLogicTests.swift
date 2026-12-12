@@ -183,3 +183,24 @@ final class PictureSizeTests: XCTestCase {
         assertSize(CGSize(width: 880, height: 495), pictureSize(width: 880, height: 400, aspect: wide, fit: .fill))
     }
 }
+
+final class StreamDelayTests: XCTestCase {
+    func testThreeSecondsUnlessThePilotChoseLess() throws {
+        let suite = "StreamDelayTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        let preferences = UiPreferences(defaults: defaults)
+        XCTAssertEqual(preferences.streamDelay, .steady)
+        XCTAssertEqual(preferences.streamDelay.millis, 3_000)
+        preferences.streamDelay = .low
+        XCTAssertEqual(UiPreferences(defaults: defaults).streamDelay.millis, 1_000)
+        XCTAssertEqual(StreamDelay.fromStorage("unknown"), .steady)
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    func testEveryChoiceIsWithinWhatTheRelayAccepts() {
+        for choice in StreamDelay.allCases {
+            XCTAssertTrue((1_000...3_000).contains(choice.millis), choice.rawValue)
+        }
+    }
+}

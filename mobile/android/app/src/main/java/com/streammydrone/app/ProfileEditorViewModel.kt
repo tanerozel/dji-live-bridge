@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.Job
 
 internal class ProfileEditorViewModel : ViewModel() {
     val instagramBrowser = InstagramBrowser()
@@ -64,10 +65,15 @@ internal class ProfileEditorState(
     var serverTouched by mutableStateOf(false)
     var keyTouched by mutableStateOf(false)
     var editorError by mutableStateOf<UiText?>(null)
+    /** Waiting for the user to approve on Twitch's page. */
+    var twitchJob by mutableStateOf<Job?>(null)
+    /** The code Twitch handed out, for entering on twitch.tv/activate anywhere. */
+    var twitchCode by mutableStateOf<TwitchDeviceCode?>(null)
     var showDiscardConfirmation by mutableStateOf(false)
     var showDeleteConfirmation by mutableStateOf(false)
 
     internal fun clearSecret() {
+        twitchJob?.cancel()
         instagramStartRequest = null
         youtube.clearSecret()
         streamKey = ""

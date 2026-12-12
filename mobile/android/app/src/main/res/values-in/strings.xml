@@ -251,6 +251,11 @@
     <string name="theme">Tema</string>
     <string name="how_to_use">Cara pakai</string>
     <string name="share_report">Bagikan laporan siaran</string>
+    <string name="stream_delay">Jeda siaran</string>
+    <string name="stream_delay_explainer">Aplikasi menahan video beberapa detik sebelum mengirimnya, sehingga gangguan Wi-Fi singkat antara DJI Fly dan ponsel tidak pernah sampai ke penonton. Dengan jeda lebih pendek, penonton lebih dekat ke siaran langsung, tetapi mungkin melihat gambar macet. Berlaku mulai siaran berikutnya.</string>
+    <string name="stream_delay_steady">3 detik – paling stabil (disarankan)</string>
+    <string name="stream_delay_balanced">2 detik</string>
+    <string name="stream_delay_low">1 detik – paling dekat ke langsung</string>
     <string name="report_empty">Belum ada yang terekam: laporan terisi saat gambar drone masuk.</string>
     <string name="ok">OK</string>
     <string name="go_live">Mulai siaran</string>
@@ -494,4 +499,16 @@
     <string name="phone_mic_on">Mikrofon ponsel aktif: suara Anda menggantikan suara drone dalam siaran.</string>
     <string name="phone_mic_permission">Izinkan akses mikrofon untuk berbicara selama siaran. Jika permintaan tidak muncul, izinkan di pengaturan ponsel.</string>
     <string name="phone_mic_failed">Mikrofon ponsel berhenti: %1$s</string>
+    <string name="twitch_connect">Hubungkan akun Twitch</string>
+    <string name="twitch_connection_help">Masuk ke Twitch dan aplikasi akan mengisi stream key Anda. Anda juga bisa menempelkannya di bawah.</string>
+    <string name="twitch_connect_waiting">Izinkan akses di halaman Twitch, lalu kembali ke sini.</string>
+    <string name="twitch_error_denied">Twitch tidak memberi akses. Coba lagi.</string>
+    <string name="twitch_error_expired">Kode Twitch sudah kedaluwarsa. Coba lagi.</string>
+    <string name="twitch_error_streaming">Twitch belum mengizinkan akun ini melakukan siaran. Selesaikan langkah yang diminta Twitch di twitch.tv, lalu coba lagi.</string>
+    <string name="twitch_error_network">Twitch tidak dapat dihubungi. Periksa koneksi dan coba lagi.</string>
+    <string name="twitch_error_api">Twitch tidak mengirim stream key. Tempelkan secara manual.</string>
+    <string name="twitch_code_hint">Tidak bisa masuk di sana? Buka twitch.tv/activate di browser atau komputer, lalu masukkan kode ini:</string>
+    <string name="twitch_open_browser">Buka di browser</string>
+    <string name="twitch_status_sending">Mengirim ke twitch.tv/%1$s</string>
+    <string name="twitch_open_broadcast">Buka di Twitch</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.streammydrone.app
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.core.content.edit
 
 /** Non-sensitive UI settings. Stream keys never go here; they stay in [DestinationProfileStore]. */
@@ -25,6 +26,10 @@ internal class UiPreferences(context: Context) {
         }
         set(value) = preferences.edit { putString(KEY_BROADCAST_TITLE, value?.let(::validateBroadcastTitle)) }
 
+    var streamDelay: StreamDelay
+        get() = StreamDelay.fromStorage(preferences.getString(KEY_STREAM_DELAY, null))
+        set(value) = preferences.edit { putString(KEY_STREAM_DELAY, value.storageValue) }
+
     var instagramAudience: InstagramAudience
         get() = InstagramAudience.fromStorage(preferences.getString("instagram_audience", null))
         set(value) = preferences.edit { putString("instagram_audience", value.name) }
@@ -37,5 +42,24 @@ internal class UiPreferences(context: Context) {
         const val KEY_BROADCAST_TITLE = "last_broadcast_title"
         const val KEY_THEME = "theme"
         const val KEY_PICTURE_FIT = "picture_fit"
+        const val KEY_STREAM_DELAY = "stream_delay"
+    }
+}
+
+/**
+ * How long the relay holds the video before each platform gets it. The longer it is, the longer
+ * a Wi-Fi pause between DJI Fly and the phone can be without the viewers seeing it; the shorter,
+ * the sooner they see the pilot. Applies to platforms started after the choice.
+ */
+enum class StreamDelay(val storageValue: String, val millis: Int, @StringRes val label: Int) {
+    STEADY("3s", 3_000, R.string.stream_delay_steady),
+    BALANCED("2s", 2_000, R.string.stream_delay_balanced),
+    LOW("1s", 1_000, R.string.stream_delay_low),
+    ;
+
+    companion object {
+        val DEFAULT = STEADY
+
+        fun fromStorage(value: String?): StreamDelay = entries.firstOrNull { it.storageValue == value } ?: DEFAULT
     }
 }

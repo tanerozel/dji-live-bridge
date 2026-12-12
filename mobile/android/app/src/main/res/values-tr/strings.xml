@@ -256,6 +256,11 @@
     <string name="theme">Tema</string>
     <string name="how_to_use">Nasıl kullanılır?</string>
     <string name="share_report">Yayın raporunu paylaş</string>
+    <string name="stream_delay">Yayın gecikmesi</string>
+    <string name="stream_delay_explainer">Uygulama görüntüyü göndermeden önce birkaç saniye bekletir; böylece DJI Fly ile telefon arasındaki kısa Wi-Fi kesintileri izleyicilerine yansımaz. Daha kısa gecikmede izleyiciler seni canlıya daha yakın görür ama donmalar görebilir. Bir sonraki yayından itibaren geçerli olur.</string>
+    <string name="stream_delay_steady">3 saniye – en kararlı (önerilen)</string>
+    <string name="stream_delay_balanced">2 saniye</string>
+    <string name="stream_delay_low">1 saniye – canlıya en yakın</string>
     <string name="report_empty">Henüz kayıt yok: rapor, drone görüntüsü gelirken dolar.</string>
     <string name="ok">Tamam</string>
     <string name="go_live">Canlı yayını başlat</string>
@@ -499,4 +504,16 @@
     <string name="phone_mic_on">Telefon mikrofonu açık: yayında drone sesi yerine senin sesin gidiyor.</string>
     <string name="phone_mic_permission">Yayında konuşmak için mikrofon izni ver. İzin penceresi çıkmazsa telefonun ayarlarından izin ver.</string>
     <string name="phone_mic_failed">Telefon mikrofonu durdu: %1$s</string>
+    <string name="twitch_connect">Twitch hesabını bağla</string>
+    <string name="twitch_connection_help">Twitch’e giriş yap, yayın anahtarını uygulama doldursun. İstersen aşağıya kendin de yapıştırabilirsin.</string>
+    <string name="twitch_connect_waiting">Twitch sayfasında erişime izin ver, sonra buraya dön.</string>
+    <string name="twitch_error_denied">Twitch erişim vermedi. Tekrar dene.</string>
+    <string name="twitch_error_expired">Twitch kodunun süresi doldu. Tekrar dene.</string>
+    <string name="twitch_error_streaming">Twitch bu hesabın henüz yayın yapmasına izin vermiyor. twitch.tv’de Twitch’in istediği adımları tamamla, sonra tekrar dene.</string>
+    <string name="twitch_error_network">Twitch’e ulaşılamadı. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="twitch_error_api">Twitch yayın anahtarını göndermedi. Anahtarı elle yapıştır.</string>
+    <string name="twitch_code_hint">Orada giriş yapamıyor musun? Bir tarayıcıda ya da bilgisayarda twitch.tv/activate adresini aç ve bu kodu gir:</string>
+    <string name="twitch_open_browser">Tarayıcıda aç</string>
+    <string name="twitch_status_sending">twitch.tv/%1$s adresine gidiyor</string>
+    <string name="twitch_open_broadcast">Twitch’te aç</string>
 </resources>

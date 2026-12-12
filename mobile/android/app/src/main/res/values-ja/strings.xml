@@ -251,6 +251,11 @@
     <string name="theme">テーマ</string>
     <string name="how_to_use">使い方</string>
     <string name="share_report">配信レポートを共有</string>
+    <string name="stream_delay">配信の遅延</string>
+    <string name="stream_delay_explainer">アプリは映像を数秒ためてから送信するため、DJI Fly とスマホの間の短い Wi-Fi の途切れが視聴者に届きません。遅延を短くすると視聴者はよりリアルタイムに近い映像を見られますが、映像が止まることがあります。次の配信から適用されます。</string>
+    <string name="stream_delay_steady">3 秒 – 最も安定 (推奨)</string>
+    <string name="stream_delay_balanced">2 秒</string>
+    <string name="stream_delay_low">1 秒 – 最もリアルタイムに近い</string>
     <string name="report_empty">まだ記録がありません。ドローンの映像を受信している間にレポートが記録されます。</string>
     <string name="ok">OK</string>
     <string name="go_live">配信を開始</string>
@@ -494,4 +499,16 @@
     <string name="phone_mic_on">スマートフォンのマイクがオンです。配信ではドローンの音の代わりにあなたの声が流れます。</string>
     <string name="phone_mic_permission">配信中に話すにはマイクへのアクセスを許可してください。確認が表示されない場合は、スマートフォンの設定で許可してください。</string>
     <string name="phone_mic_failed">スマートフォンのマイクが停止しました: %1$s</string>
+    <string name="twitch_connect">Twitch アカウントを接続</string>
+    <string name="twitch_connection_help">Twitch にサインインすると、アプリがストリームキーを自動で入力します。下に貼り付けることもできます。</string>
+    <string name="twitch_connect_waiting">Twitch のページでアクセスを許可してから、ここに戻ってください。</string>
+    <string name="twitch_error_denied">Twitch がアクセスを許可しませんでした。もう一度お試しください。</string>
+    <string name="twitch_error_expired">Twitch のコードの有効期限が切れました。もう一度お試しください。</string>
+    <string name="twitch_error_streaming">このアカウントはまだ Twitch で配信できません。twitch.tv で Twitch が求める手順を完了してから、もう一度お試しください。</string>
+    <string name="twitch_error_network">Twitchに接続できません。接続を確認して再試行してください。</string>
+    <string name="twitch_error_api">Twitch からストリームキーが届きませんでした。手動で貼り付けてください。</string>
+    <string name="twitch_code_hint">そこでサインインできない場合は、ブラウザーまたはパソコンで twitch.tv/activate を開き、このコードを入力してください:</string>
+    <string name="twitch_open_browser">ブラウザーで開く</string>
+    <string name="twitch_status_sending">twitch.tv/%1$s に送信中</string>
+    <string name="twitch_open_broadcast">Twitch で開く</string>
 </resources>

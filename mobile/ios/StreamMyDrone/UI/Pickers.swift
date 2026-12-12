@@ -21,6 +21,28 @@ struct ThemePicker: View {
     }
 }
 
+/// How long the video is held before the platforms get it; see StreamDelay.
+struct StreamDelayPicker: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var current = UiPreferences().streamDelay
+
+    var body: some View {
+        ChoiceList(title: tr("stream_delay")) {
+            ChoiceNote(text: tr("stream_delay_explainer"))
+            ForEach(StreamDelay.allCases) { choice in
+                ChoiceRow(selected: current == choice, title: tr(choice.labelKey)) {
+                    current = choice
+                    UiPreferences().streamDelay = choice
+                }
+            }
+        } onDone: {
+            dismiss()
+        }
+        .themed(model.theme)
+    }
+}
+
 /// The phone's language or one of the app's; it applies at once.
 struct LanguagePicker: View {
     @Environment(AppModel.self) private var model
@@ -59,6 +81,20 @@ private struct ChoiceList<Rows: View>: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(tr("ok"), action: onDone) } }
         }
         .presentationDetents([.medium, .large])
+    }
+}
+
+/// A short explanation above a list's choices.
+private struct ChoiceNote: View {
+    let text: String
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        Text(text)
+            .font(.subheadline)
+            .foregroundStyle(palette.muted)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 8)
     }
 }
 

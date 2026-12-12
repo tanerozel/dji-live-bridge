@@ -251,6 +251,11 @@
     <string name="theme">테마</string>
     <string name="how_to_use">사용 방법</string>
     <string name="share_report">방송 보고서 공유</string>
+    <string name="stream_delay">방송 지연</string>
+    <string name="stream_delay_explainer">앱은 영상을 보내기 전에 몇 초 동안 잡아 두어, DJI Fly와 휴대폰 사이의 짧은 Wi-Fi 끊김이 시청자에게 전달되지 않게 합니다. 지연을 줄이면 시청자가 실시간에 더 가깝게 보지만 화면이 멈출 수 있습니다. 다음 방송부터 적용됩니다.</string>
+    <string name="stream_delay_steady">3초 – 가장 안정적 (권장)</string>
+    <string name="stream_delay_balanced">2초</string>
+    <string name="stream_delay_low">1초 – 실시간에 가장 가까움</string>
     <string name="report_empty">아직 기록이 없습니다. 드론 화면을 받는 동안 보고서가 기록됩니다.</string>
     <string name="ok">확인</string>
     <string name="go_live">방송 시작</string>
@@ -494,4 +499,16 @@
     <string name="phone_mic_on">휴대폰 마이크 켜짐: 방송에서 드론 소리 대신 내 목소리가 나갑니다.</string>
     <string name="phone_mic_permission">방송 중에 말하려면 마이크 접근을 허용하세요. 요청이 나타나지 않으면 휴대폰 설정에서 허용하세요.</string>
     <string name="phone_mic_failed">휴대폰 마이크가 중지되었습니다: %1$s</string>
+    <string name="twitch_connect">Twitch 계정 연결</string>
+    <string name="twitch_connection_help">Twitch에 로그인하면 앱이 스트림 키를 자동으로 채웁니다. 아래에 직접 붙여넣을 수도 있습니다.</string>
+    <string name="twitch_connect_waiting">Twitch 페이지에서 액세스를 허용한 다음 여기로 돌아오세요.</string>
+    <string name="twitch_error_denied">Twitch가 액세스를 허용하지 않았습니다. 다시 시도하세요.</string>
+    <string name="twitch_error_expired">Twitch 코드가 만료되었습니다. 다시 시도하세요.</string>
+    <string name="twitch_error_streaming">Twitch가 아직 이 계정의 방송을 허용하지 않습니다. twitch.tv에서 Twitch가 요청하는 단계를 마친 후 다시 시도하세요.</string>
+    <string name="twitch_error_network">Twitch에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="twitch_error_api">Twitch가 스트림 키를 보내지 않았습니다. 직접 붙여넣으세요.</string>
+    <string name="twitch_code_hint">거기서 로그인이 안 되나요? 브라우저나 컴퓨터에서 twitch.tv/activate를 열고 이 코드를 입력하세요:</string>
+    <string name="twitch_open_browser">브라우저에서 열기</string>
+    <string name="twitch_status_sending">twitch.tv/%1$s(으)로 보내는 중</string>
+    <string name="twitch_open_broadcast">Twitch에서 열기</string>
 </resources>

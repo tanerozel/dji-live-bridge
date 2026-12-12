@@ -46,6 +46,8 @@ struct DestinationProfile: Identifiable, Equatable {
     var youtube: YouTubeConnection? = nil
     /// A connected Facebook account; its live videos get their stream URL when they start.
     var facebook: FacebookConnection? = nil
+    /// The Twitch channel whose key the app fetched; nil for a key pasted by hand.
+    var twitch: TwitchConnection? = nil
 }
 
 struct DestinationProfiles: Equatable {
@@ -110,7 +112,8 @@ final class DestinationProfileStore: @unchecked Sendable {
         serverUrl: String,
         streamKey: String,
         youtube: YouTubeConnection? = nil,
-        facebook: FacebookConnection? = nil
+        facebook: FacebookConnection? = nil,
+        twitch: TwitchConnection? = nil
     ) throws -> DestinationProfiles {
         try Self.lock.withLock {
             let normalizedName = try validateName(name)
@@ -122,6 +125,10 @@ final class DestinationProfileStore: @unchecked Sendable {
             if let facebook {
                 guard kind == .facebook else { throw DestinationProfileError("profile_error_corrupt") }
                 try facebook.validate()
+            }
+            if let twitch {
+                guard kind == .twitch else { throw DestinationProfileError("profile_error_corrupt") }
+                do { try twitch.validate() } catch { throw DestinationProfileError("profile_error_corrupt") }
             }
             var current = try readRecords()
             let index = existingId.flatMap { id in current.profiles.firstIndex { $0.id == id } }
@@ -144,7 +151,8 @@ final class DestinationProfileStore: @unchecked Sendable {
                 // A connected Facebook profile has no key to keep for a manual one.
                 throw DestinationProfileError("profile_error_key_required")
             }
-            let profile = DestinationProfile(id: id, name: normalizedName, kind: kind, serverUrl: normalizedUrl, youtube: youtube, facebook: facebook)
+            let profile = DestinationProfile(id: id, name: normalizedName, kind: kind, serverUrl: normalizedUrl, youtube: youtube, facebook: facebook,
+                                             twitch: twitch)
             if let index {
                 current.profiles[index] = profile
             } else {
@@ -235,8 +243,11 @@ final class DestinationProfileStore: @unchecked Sendable {
             if $0.facebook != nil && $0.kind != DestinationKind.facebook.rawValue {
                 throw DestinationProfileError("profile_error_corrupt")
             }
+            // Only shown, never needed to stream: an unreadable one is dropped, not the file.
+            let twitch = $0.twitch.flatMap { (try? $0.validate()) == nil ? nil : $0 }
             return DestinationProfile(id: $0.id, name: $0.name, kind: .fromStorage($0.kind), serverUrl: $0.serverUrl,
-                                      youtube: $0.youtube, facebook: $0.facebook)
+                                      youtube: $0.youtube, facebook: $0.facebook,
+                                      twitch: $0.kind == DestinationKind.twitch.rawValue ? twitch : nil)
         }
         var seen = Set<String>()
         let selected = stored.selectedProfileIds.filter { id in
@@ -250,7 +261,8 @@ final class DestinationProfileStore: @unchecked Sendable {
             version: Self.storageVersion,
             selectedProfileIds: value.selectedProfileIds,
             profiles: value.profiles.map {
-                StoredProfile(id: $0.id, name: $0.name, kind: $0.kind.rawValue, serverUrl: $0.serverUrl, youtube: $0.youtube, facebook: $0.facebook)
+                StoredProfile(id: $0.id, name: $0.name, kind: $0.kind.rawValue, serverUrl: $0.serverUrl, youtube: $0.youtube, facebook: $0.facebook,
+                              twitch: $0.twitch)
             }
         )
         do {
@@ -285,6 +297,7 @@ private struct StoredProfile: Codable {
     var serverUrl: String
     var youtube: YouTubeConnection?
     var facebook: FacebookConnection?
+    var twitch: TwitchConnection?
 }
 
 /// Stream keys as generic-password items of this app, one per profile.

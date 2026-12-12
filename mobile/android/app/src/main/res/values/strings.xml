@@ -257,6 +257,11 @@
     <string name="theme">Theme</string>
     <string name="how_to_use">How to use</string>
     <string name="share_report">Share broadcast report</string>
+    <string name="stream_delay">Stream delay</string>
+    <string name="stream_delay_explainer">The app holds the video for a few seconds before sending it, so short Wi-Fi drops between DJI Fly and the phone never reach your viewers. A shorter delay gets viewers closer to live, but they may see freezes. Applies from the next broadcast.</string>
+    <string name="stream_delay_steady">3 seconds – steadiest (recommended)</string>
+    <string name="stream_delay_balanced">2 seconds</string>
+    <string name="stream_delay_low">1 second – closest to live</string>
     <string name="report_empty">Nothing recorded yet: the report fills in while the drone\'s picture comes in.</string>
     <string name="ok">OK</string>
     <string name="go_live">Go live</string>
@@ -500,4 +505,16 @@
     <string name="phone_mic_on">Phone microphone on: your voice replaces the drone\'s sound on the broadcast.</string>
     <string name="phone_mic_permission">Allow microphone access to talk over the broadcast. If no prompt appears, allow it in the phone\'s settings.</string>
     <string name="phone_mic_failed">The phone\'s microphone stopped: %1$s</string>
+    <string name="twitch_connect">Connect Twitch account</string>
+    <string name="twitch_connection_help">Sign in to Twitch and the app fills in your stream key. You can also paste it below.</string>
+    <string name="twitch_connect_waiting">Allow access on the Twitch page, then come back here.</string>
+    <string name="twitch_error_denied">Twitch did not give access. Try again.</string>
+    <string name="twitch_error_expired">The Twitch code expired. Try again.</string>
+    <string name="twitch_error_streaming">Twitch does not let this account stream yet. Finish the steps Twitch asks for on twitch.tv, then try again.</string>
+    <string name="twitch_error_network">Could not reach Twitch. Check your connection and try again.</string>
+    <string name="twitch_error_api">Twitch did not send a stream key. Paste it by hand instead.</string>
+    <string name="twitch_code_hint">Can’t sign in there? Open twitch.tv/activate in a browser or on a computer and enter this code:</string>
+    <string name="twitch_open_browser">Open in browser</string>
+    <string name="twitch_status_sending">Sending to twitch.tv/%1$s</string>
+    <string name="twitch_open_broadcast">Open on Twitch</string>
 </resources>

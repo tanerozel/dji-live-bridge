@@ -15,6 +15,7 @@ struct UiPreferences {
     private static let notificationsAskedKey = "notifications_asked"
     private static let lastBroadcastTitleKey = "last_broadcast_title"
     private static let instagramAudienceKey = "instagram_audience"
+    private static let streamDelayKey = "stream_delay"
 
     var guideCompleted: Bool {
         get { defaults.bool(forKey: Self.guideCompletedKey) }
@@ -43,9 +44,48 @@ struct UiPreferences {
         nonmutating set { defaults.set(newValue.rawValue, forKey: Self.instagramAudienceKey) }
     }
 
+    /// How long the video is held before the platforms get it.
+    var streamDelay: StreamDelay {
+        get { StreamDelay.fromStorage(defaults.string(forKey: Self.streamDelayKey)) }
+        nonmutating set { defaults.set(newValue.rawValue, forKey: Self.streamDelayKey) }
+    }
+
     /// Whether the notification permission was asked for, which iOS allows only once.
     var notificationsAsked: Bool {
         get { defaults.bool(forKey: Self.notificationsAskedKey) }
         nonmutating set { defaults.set(newValue, forKey: Self.notificationsAskedKey) }
+    }
+}
+
+/// How long the relay holds the video before each platform gets it. The longer it is, the longer
+/// a Wi-Fi pause between DJI Fly and the phone can be without the viewers seeing it; the shorter,
+/// the sooner they see the pilot. Applies to platforms started after the choice.
+enum StreamDelay: String, CaseIterable, Identifiable {
+    case steady = "3s"
+    case balanced = "2s"
+    case low = "1s"
+
+    static let `default` = StreamDelay.steady
+
+    var id: String { rawValue }
+
+    var millis: UInt32 {
+        switch self {
+        case .steady: 3_000
+        case .balanced: 2_000
+        case .low: 1_000
+        }
+    }
+
+    var labelKey: String {
+        switch self {
+        case .steady: "stream_delay_steady"
+        case .balanced: "stream_delay_balanced"
+        case .low: "stream_delay_low"
+        }
+    }
+
+    static func fromStorage(_ value: String?) -> StreamDelay {
+        value.flatMap(StreamDelay.init(rawValue:)) ?? .default
     }
 }

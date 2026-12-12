@@ -64,7 +64,7 @@ struct FacebookProfileEditor: View {
                         HowItWorksCard(steps: [tr("facebook_step_account"), tr("facebook_step_prepare"), tr("facebook_auto_hint")])
                     }
                     if let error { AlertBanner(title: tr("save_failed"), message: error.resolve()) }
-                    if request.profile != nil {
+                    if request.profile?.facebook != nil {
                         SectionDivider()
                         Button(role: .destructive) { disconnect = true } label: {
                             Label(tr("facebook_disconnect"), systemImage: "minus.circle")
@@ -85,7 +85,8 @@ struct FacebookProfileEditor: View {
                     // Both ways in sit together: connect the account, or paste a key by hand.
                     VStack(spacing: 4) {
                         ConnectButton(kind: .facebook, title: tr("facebook_connect"), enabled: !busy && !model.liveFacebook) { connect() }
-                        if request.profile == nil {
+                        // Also from a key profile, which came here from its key screen.
+                        if request.profile?.facebook == nil {
                             Button(tr("youtube_manual"), action: onManual)
                                 .font(.subheadline.weight(.semibold)).foregroundStyle(palette.link)
                                 .frame(maxWidth: .infinity, minHeight: 44).disabled(busy)

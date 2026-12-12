@@ -218,8 +218,14 @@ final class RelayController {
                         finishRemote([profileId: owner])
                         return
                     }
+                    let delay = UiPreferences().streamDelay
                     commands.async { [weak self] in
-                        let problem = NativeRelay.goLive(outputId: profileId, serverUrl: credentials.serverUrl, streamKey: credentials.streamKey).map(nativeError)
+                        let problem = NativeRelay.goLive(
+                            outputId: profileId,
+                            serverUrl: credentials.serverUrl,
+                            streamKey: credentials.streamKey,
+                            delayMs: delay.millis
+                        ).map(nativeError)
                         if let problem {
                             Task { @MainActor in self?.goLiveFailed(profileId, owner: owner, error: problem) }
                         }

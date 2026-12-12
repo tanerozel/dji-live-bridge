@@ -401,7 +401,8 @@ class RelayForegroundService : Service() {
         } else {
             ""
         }
-        return NativeRelay.nativeGoLive(profileId, credentials.serverUrl, credentials.streamKey, tlsCaFile)
+        val delay = UiPreferences(this).streamDelay
+        return NativeRelay.nativeGoLive(profileId, credentials.serverUrl, credentials.streamKey, tlsCaFile, delay.millis)
     }
 
     /** Ends the broadcast on [profileId], or on every platform when null; the drone stays connected. */

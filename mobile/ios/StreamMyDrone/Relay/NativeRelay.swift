@@ -10,9 +10,9 @@ enum NativeRelay {
     }
 
     /// Sends the received stream to one more platform, known by `outputId` (the destination
-    /// profile id); an error code or nil.
-    static func goLive(outputId: String, serverUrl: String, streamKey: String) -> String? {
-        take(djr_go_live(outputId, serverUrl, streamKey))
+    /// profile id), with its frames held `delayMs` (see StreamDelay); an error code or nil.
+    static func goLive(outputId: String, serverUrl: String, streamKey: String, delayMs: UInt32) -> String? {
+        take(djr_go_live(outputId, serverUrl, streamKey, delayMs))
     }
 
     /// Stops sending to the platform `outputId`, or to all of them when it is nil; the drone

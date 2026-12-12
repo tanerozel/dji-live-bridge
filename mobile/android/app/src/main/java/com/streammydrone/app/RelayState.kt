@@ -19,13 +19,15 @@ object NativeRelay {
 
     /**
      * Sends the received stream to one more platform, known by [outputId] (the destination
-     * profile id); returns an error message or "".
+     * profile id), with its frames held [outputDelayMs] (see [StreamDelay]); returns an error
+     * message or "".
      */
     external fun nativeGoLive(
         outputId: String,
         targetServerUrl: String,
         targetStreamKey: String,
         tlsCaFile: String,
+        outputDelayMs: Int,
     ): String
 
     /** Stops sending to the platform [outputId], or to all of them when it is ""; the drone stays connected. */

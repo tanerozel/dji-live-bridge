@@ -144,6 +144,7 @@ struct DroneControls: View {
             Menu {
                 Button { sheet = .language } label: { Label(tr("language"), systemImage: "globe") }
                 Button { sheet = .theme } label: { Label(tr("theme"), systemImage: "paintpalette") }
+                Button { sheet = .streamDelay } label: { Label(tr("stream_delay"), systemImage: "timer") }
                 Button { model.showGuide = true } label: { Label(tr("how_to_use"), systemImage: "questionmark.circle") }
                 Button(action: onShareReport) { Label(tr("share_report"), systemImage: "square.and.arrow.up") }
             } label: {
@@ -613,7 +614,9 @@ private struct AutomaticPlatforms: View {
         let instagram = model.liveInstagram || ["instagram_end_starting", "instagram_end_failed"].contains(status)
         let youtube: [YouTubeBroadcastView] = model.liveDestinations.compactMap { model.youtubeViews[$0.id] }
         let facebook: [FacebookBroadcastView] = model.liveDestinations.compactMap { model.facebookViews[$0.id] }
-        if instagram || !youtube.isEmpty || !facebook.isEmpty {
+        // A connected Twitch channel: its stream is at a known address, so it gets a row to open it.
+        let twitch = model.liveDestinations.filter { $0.twitch != nil }
+        if instagram || !youtube.isEmpty || !facebook.isEmpty || !twitch.isEmpty {
             VStack(spacing: 0) {
                 if instagram { InstagramStatusRow() }
                 ForEach(youtube, id: \.profileId) { view in
@@ -627,6 +630,12 @@ private struct AutomaticPlatforms: View {
                         Divider().overlay(.white.opacity(0.08)).padding(.leading, 54).padding(.trailing, 12)
                     }
                     FacebookStatusRow(view: view)
+                }
+                ForEach(twitch) { profile in
+                    if instagram || !youtube.isEmpty || !facebook.isEmpty || profile.id != twitch.first?.id {
+                        Divider().overlay(.white.opacity(0.08)).padding(.leading, 54).padding(.trailing, 12)
+                    }
+                    TwitchStatusRow(profile: profile)
                 }
             }
             .padding(.vertical, 2)
@@ -709,6 +718,34 @@ private struct FacebookStatusRow: View {
             busy: view.pending(snapshot),
             openLabel: tr("facebook_open_broadcast"),
             onOpen: { openInApp(view.url) },
+            onRetry: nil
+        )
+    }
+}
+
+/// A connected Twitch channel: Twitch has no broadcast to create or confirm, it is live while it takes the stream.
+private struct TwitchStatusRow: View {
+    let profile: DestinationProfile
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let status = model.relay.state.snapshot.output(profile.id)?.status
+        let login = profile.twitch?.login ?? ""
+        let dot: Color = switch status {
+        case "forwarding": DroneColors.ready
+        case "congested", "reconnecting", "holding": DroneColors.warning
+        case "stopped", "error": DroneColors.danger
+        default: .white.opacity(0.5)
+        }
+        PlatformStatusRow(
+            kind: .twitch,
+            badge: nil,
+            badgeColor: .white,
+            status: status == "forwarding" ? tr("twitch_status_sending", login) : tr(outputLabelKey(status)),
+            dot: dot,
+            busy: status == "connecting" || status == "ready",
+            openLabel: tr("twitch_open_broadcast"),
+            onOpen: { if let url = profile.twitch?.channelURL { openInApp(url) } },
             onRetry: nil
         )
     }

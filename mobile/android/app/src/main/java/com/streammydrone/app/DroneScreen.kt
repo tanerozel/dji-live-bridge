@@ -80,6 +80,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.VideocamOff
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material.icons.rounded.WifiOff
@@ -201,6 +202,8 @@ internal fun DroneScreen(
     onMicrophoneToggle: () -> Unit = {},
     /** Sends the recent broadcasts' report (BlackBox) to the app the pilot picks. */
     onShareReport: () -> Unit = {},
+    /** Opens the stream delay choice (StreamDelay). */
+    onShowDelayPicker: () -> Unit = {},
 ) {
     val snapshot = serviceState.snapshot
     val liveDestinations = serviceState.liveProfileIds.mapNotNull { id -> destinations.profiles.firstOrNull { it.id == id } }
@@ -280,6 +283,7 @@ internal fun DroneScreen(
                     onShowGuide = onShowGuide,
                     onMicrophoneToggle = onMicrophoneToggle,
                     onShareReport = onShareReport,
+                    onShowDelayPicker = onShowDelayPicker,
                 )
             }
         }
@@ -354,6 +358,7 @@ private fun Controls(
     onShowGuide: () -> Unit,
     onMicrophoneToggle: () -> Unit,
     onShareReport: () -> Unit,
+    onShowDelayPicker: () -> Unit,
 ) {
     val snapshot = serviceState.snapshot
     val live = serviceState.isLive
@@ -366,6 +371,8 @@ private fun Controls(
         profile.facebook?.let { connection -> key(profile.id) { rememberFacebookBroadcast(profile, connection) } }
     }
     val instagramLive = liveDestinations.any { instagramPublicationConfirmed(it, snapshot.output(it.id), instagramConfirmation) }
+    // A connected Twitch channel: its stream is at a known address, so it gets a row to open it.
+    val twitch = liveDestinations.filter { it.twitch != null }
     val deviceCard: @Composable (Modifier) -> Unit = { modifier ->
         DeviceCard(phase = phase, testing = testing, onClick = onDetails, modifier = modifier)
     }
@@ -426,6 +433,7 @@ private fun Controls(
                         add(MenuEntry(R.string.language, Icons.Rounded.Language, onShowLanguagePicker))
                     }
                     add(MenuEntry(R.string.theme, Icons.Rounded.Palette, onShowThemePicker))
+                    add(MenuEntry(R.string.stream_delay, Icons.Rounded.Timer, onShowDelayPicker))
                     add(MenuEntry(R.string.how_to_use, Icons.AutoMirrored.Rounded.HelpOutline, onShowGuide))
                     add(MenuEntry(R.string.share_report, Icons.Rounded.Share, onShareReport))
                 },
@@ -475,6 +483,7 @@ private fun Controls(
             instagramAudience = instagramAudience?.takeIf { automaticInstagram.isNotEmpty() },
             youtube = youtube,
             facebook = facebook,
+            twitch = twitch,
             snapshot = snapshot,
             onOpenInstagram = onOpenInstagram,
             onRetryInstagram = onRetryInstagram,
@@ -636,11 +645,12 @@ private fun AutomaticPlatforms(
     instagramAudience: InstagramAudience?,
     youtube: List<YouTubeBroadcastView>,
     facebook: List<FacebookBroadcastView>,
+    twitch: List<DestinationProfile>,
     snapshot: RelaySnapshot,
     onOpenInstagram: () -> Unit,
     onRetryInstagram: () -> Unit,
 ) {
-    if (!instagram && youtube.isEmpty() && facebook.isEmpty()) return
+    if (!instagram && youtube.isEmpty() && facebook.isEmpty() && twitch.isEmpty()) return
     val context = LocalContext.current
     Column(
         modifier = Modifier
@@ -712,6 +722,32 @@ private fun AutomaticPlatforms(
                 onOpen = {
                     runCatching { openInApp(context, view.url) }.onFailure { view.error = uiText(R.string.facebook_error_api) }
                 },
+                onRetry = null,
+            )
+        }
+        twitch.forEachIndexed { index, profile ->
+            val connection = profile.twitch ?: return@forEachIndexed
+            if (instagram || youtube.isNotEmpty() || facebook.isNotEmpty() || index > 0) RowDivider()
+            // Twitch has no broadcast to create or confirm: the channel is live while it takes the stream.
+            val status = snapshot.output(profile.id)?.status
+            PlatformStatusRow(
+                kind = DestinationKind.TWITCH,
+                badge = null,
+                badgeColor = Color.White,
+                status = if (status == "forwarding") {
+                    stringResource(R.string.twitch_status_sending, connection.login)
+                } else {
+                    stringResource(outputLabel(status, BridgeTheme.colors).first)
+                },
+                dot = when (status) {
+                    "forwarding" -> ReadyColor
+                    "congested", "reconnecting", "holding" -> WarningColor
+                    "stopped", "error" -> DangerColor
+                    else -> Color.White.copy(alpha = 0.5f)
+                },
+                busy = status == "connecting" || status == "ready",
+                openLabel = stringResource(R.string.twitch_open_broadcast),
+                onOpen = { runCatching { openInApp(context, connection.channelUrl) } },
                 onRetry = null,
             )
         }
@@ -1723,6 +1759,7 @@ private fun SavedPlatform(profile: DestinationProfile, automaticInstagram: Boole
                     automaticInstagram -> stringResource(R.string.instagram_automatic_setup)
                     profile.youtube != null -> profile.youtube.channelTitle
                     profile.facebook != null -> profile.facebook.targetName
+                    profile.twitch != null -> profile.twitch.displayName
                     else -> stringResource(if (renewKey) R.string.key_changes_each_stream else R.string.key_saved)
                 },
                 color = if (renewKey) WarningColor else Color.White.copy(alpha = 0.6f),

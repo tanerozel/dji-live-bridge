@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Which sheet is open over the picture.
 enum DroneSheet: String, Identifiable {
-    case platforms, details, theme, language, virtualMicrophone
+    case platforms, details, theme, language, virtualMicrophone, streamDelay
     var id: String { rawValue }
 }
 
@@ -21,6 +21,8 @@ struct DroneScreen: View {
     @State private var pickingVideo = false
     @State private var inspecting = false
     @State private var report: ReportShare?
+    /// A platform's editor asked for from a sheet: it opens once the sheet is gone.
+    @State private var pendingEditor: ProfileEditorRequest?
 
     var body: some View {
         let state = model.relay.state
@@ -65,6 +67,14 @@ struct DroneScreen: View {
         .environment(\.colorScheme, .dark)
         // The title dialog goes over the picture, not under a sheet.
         .onChange(of: model.titleRequest) { if model.titleRequest != nil { sheet = nil } }
+        // The editor covers the whole app from the root, which cannot present while this screen's
+        // sheet is up (it would only appear after the sheet is swiped away): close the sheet first.
+        .onChange(of: model.editor?.id) {
+            guard sheet != nil, let request = model.editor else { return }
+            pendingEditor = request
+            model.editor = nil
+            sheet = nil
+        }
         .onChange(of: showPicture) { if !showPicture { pictureOnly = false } }
         .task(id: model.phase.hasPicture) {
             if model.phase.hasPicture {
@@ -74,12 +84,17 @@ struct DroneScreen: View {
                 if !Task.isCancelled { stopped = true }
             }
         }
-        .sheet(item: $sheet) { sheet in
+        .sheet(item: $sheet, onDismiss: {
+            guard let request = pendingEditor else { return }
+            pendingEditor = nil
+            model.editor = request
+        }) { sheet in
             switch sheet {
             case .platforms: DarkSheet { PlatformsSheet() }
             case .details: DarkSheet { LiveDetails(onEndPlatform: { model.confirmEndLive($0.id) }) }
             case .theme: ThemePicker()
             case .language: LanguagePicker()
+            case .streamDelay: StreamDelayPicker()
             case .virtualMicrophone: DarkSheet { VirtualMicrophoneView() }
             }
         }

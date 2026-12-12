@@ -47,8 +47,11 @@ const OUTPUT_STALL_TIMEOUT: Duration = Duration::from_secs(10);
 const OUTPUT_SERVICE_INTERVAL: Duration = Duration::from_millis(50);
 /// Every platform gets the drone's frames this long after their place on the drone's timeline,
 /// at the pace they were filmed. A pause in what DJI Fly sends (Wi-Fi roaming, a weak link) up
-/// to this long is then absorbed here and never reaches the platform as a gap.
+/// to this long is then absorbed here and never reaches the platform as a gap. The app may ask
+/// for less (see [output_delay]) to cut the viewers' delay at the cost of that protection.
 const OUTPUT_DELAY: Duration = Duration::from_secs(3);
+/// The shortest delay the app may ask for.
+const MIN_OUTPUT_DELAY: Duration = Duration::from_secs(1);
 /// Arrival jitter the pacer tolerates before it moves its reference point.
 const PACER_TOLERANCE: Duration = Duration::from_millis(500);
 /// When every frame in this window came late, the reference moves so the full delay is back.
@@ -120,7 +123,8 @@ pub struct OutputSnapshot {
     pub reconnect_attempts: u64,
     pub secure: bool,
     /// From the moment the latest sent frame reached the relay until it was written to this
-    /// platform's connection. About OUTPUT_DELAY when all is well; more means the output fell
+    /// platform's connection. About the output's delay (OUTPUT_DELAY unless the app chose
+    /// less) when all is well; more means the output fell
     /// behind (a slow connect, a burst after a long input pause).
     pub send_delay_ms: u64,
     /// The largest such delay since the output started.
@@ -268,6 +272,17 @@ struct Destination {
     url: String,
     secure: bool,
     tls_ca_file: Option<String>,
+    /// How long the pacer holds this platform's frames.
+    delay: Duration,
+}
+
+/// The pacer delay for `delay_ms` from the app: between MIN_OUTPUT_DELAY and OUTPUT_DELAY, and
+/// OUTPUT_DELAY for 0 (no choice made).
+fn output_delay(delay_ms: u64) -> Duration {
+    if delay_ms == 0 {
+        return OUTPUT_DELAY;
+    }
+    Duration::from_millis(delay_ms).clamp(MIN_OUTPUT_DELAY, OUTPUT_DELAY)
 }
 
 /// Why something failed: a code the app puts into words, and the technical cause in English.
@@ -929,6 +944,7 @@ fn build_destination(
         url: format!("{server_url}/{stream_key}"),
         secure,
         tls_ca_file: (secure && !tls_ca_file.is_empty()).then(|| tls_ca_file.to_owned()),
+        delay: OUTPUT_DELAY,
     })
 }
 
@@ -989,7 +1005,27 @@ pub fn set_destination_with_tls_ca(
     target_stream_key: &str,
     tls_ca_file: &str,
 ) -> Result<(), String> {
-    let destination = build_destination(target_server_url, target_stream_key, tls_ca_file)?;
+    set_destination_with_delay(
+        output_id,
+        target_server_url,
+        target_stream_key,
+        tls_ca_file,
+        0,
+    )
+}
+
+/// As [set_destination_with_tls_ca], with the platform's frames held `delay_ms` instead of
+/// OUTPUT_DELAY (0 keeps OUTPUT_DELAY; see [output_delay]). Applies to this output only, for
+/// as long as it runs.
+pub fn set_destination_with_delay(
+    output_id: &str,
+    target_server_url: &str,
+    target_stream_key: &str,
+    tls_ca_file: &str,
+    delay_ms: u64,
+) -> Result<(), String> {
+    let mut destination = build_destination(target_server_url, target_stream_key, tls_ca_file)?;
+    destination.delay = output_delay(delay_ms);
     attach_destination(output_id, destination)
 }
 
@@ -1049,6 +1085,7 @@ fn attach_destination(output_id: &str, destination: Destination) -> Result<(), S
     detach_destination(output_id);
 
     let secure = destination.secure;
+    let delay_ms = destination.delay.as_millis();
     let output = Arc::new(Output::new(output_id, secure));
     let (sender, receiver) = mpsc::sync_channel(OUTBOUND_QUEUE_CAPACITY);
     let stop = Arc::new(AtomicBool::new(false));
@@ -1079,7 +1116,10 @@ fn attach_destination(output_id: &str, destination: Destination) -> Result<(), S
         });
     drop(bootstrap);
     let transport = if secure { "rtmps" } else { "rtmp" };
-    diagnostics::event("output_added", format!("{output_id} ({transport})"));
+    diagnostics::event(
+        "output_added",
+        format!("{output_id} ({transport}, delay {delay_ms} ms)"),
+    );
     Ok(())
 }
 
@@ -2034,7 +2074,7 @@ fn run_outbound(
     let mut loss_point = 0u64;
     let mut rate = RateMeter::new();
     let mut stall = StallWatch::default();
-    let mut pacer = Pacer::new(OUTPUT_DELAY);
+    let mut pacer = Pacer::new(destination.delay);
     // When the connection last wrote and read; see OUTPUT_SERVICE_INTERVAL.
     let mut last_serviced = Instant::now();
     // The codec headers the platform has on this connection.
@@ -2425,8 +2465,8 @@ pub extern "system" fn Java_com_streammydrone_app_NativeRelay_nativeStartReceive
     java_string(env, &result)
 }
 
-/// Starts sending the received stream to one more platform, known by `output_id`; returns an
-/// error message or an empty string.
+/// Starts sending the received stream to one more platform, known by `output_id`, with its
+/// frames held `output_delay_ms` (0 for the default); returns an error message or an empty string.
 #[no_mangle]
 pub extern "system" fn Java_com_streammydrone_app_NativeRelay_nativeGoLive(
     mut env: JNIEnv<'_>,
@@ -2435,6 +2475,7 @@ pub extern "system" fn Java_com_streammydrone_app_NativeRelay_nativeGoLive(
     target_server_url: JString<'_>,
     target_stream_key: JString<'_>,
     tls_ca_file: JString<'_>,
+    output_delay_ms: jint,
 ) -> jstring {
     let output_id: String = match env.get_string(&output_id) {
         Ok(value) => value.into(),
@@ -2452,11 +2493,12 @@ pub extern "system" fn Java_com_streammydrone_app_NativeRelay_nativeGoLive(
         Ok(value) => value.into(),
         Err(_) => return java_string(env, "jni_argument"),
     };
-    let result = set_destination_with_tls_ca(
+    let result = set_destination_with_delay(
         &output_id,
         &target_server_url,
         &target_stream_key,
         &tls_ca_file,
+        u64::try_from(output_delay_ms).unwrap_or(0),
     )
     .err()
     .unwrap_or_default();
@@ -3114,8 +3156,13 @@ mod tests {
 
     impl TestOutput {
         fn start(url: &str) -> Self {
+            Self::start_with_delay(url, OUTPUT_DELAY)
+        }
+
+        fn start_with_delay(url: &str, delay: Duration) -> Self {
             let output = Arc::new(Output::new("test", false));
-            let destination = build_destination(url, "test-key-1234", "").unwrap();
+            let mut destination = build_destination(url, "test-key-1234", "").unwrap();
+            destination.delay = delay;
             let (sender, receiver) = mpsc::sync_channel(64);
             let stop = Arc::new(AtomicBool::new(false));
             let mut bootstrap = MediaBootstrap::default();
@@ -3603,6 +3650,34 @@ mod tests {
         let json = serde_json::to_value(&snapshot).unwrap();
         assert!(json.get("sendDelayMs").is_some());
         assert!(json.get("maxSendDelayMs").is_some());
+        output.finish();
+    }
+
+    #[test]
+    fn the_app_may_shorten_the_output_delay_within_limits() {
+        assert_eq!(output_delay(0), OUTPUT_DELAY);
+        assert_eq!(output_delay(3_000), OUTPUT_DELAY);
+        assert_eq!(output_delay(2_000), Duration::from_secs(2));
+        assert_eq!(output_delay(1_000), MIN_OUTPUT_DELAY);
+        assert_eq!(output_delay(1), MIN_OUTPUT_DELAY);
+        assert_eq!(output_delay(60_000), OUTPUT_DELAY);
+        let destination = build_destination("rtmp://example.com/live", "key-1234", "").unwrap();
+        assert_eq!(destination.delay, OUTPUT_DELAY);
+    }
+
+    #[test]
+    fn a_shorter_output_delay_sends_sooner() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let output = TestOutput::start_with_delay(&platform.url, MIN_OUTPUT_DELAY);
+        output.send(&[(1, 'K'), (2, 'A'), (3, 'P')]);
+        assert_eq!(platform.received_through(3), vec![1, 2, 3]);
+        let sent_after = output.output.snapshot().send_delay_ms;
+        let held = u64::try_from(MIN_OUTPUT_DELAY.as_millis()).unwrap();
+        let default = u64::try_from(OUTPUT_DELAY.as_millis()).unwrap();
+        assert!((held..default).contains(&sent_after), "{sent_after}");
         output.finish();
     }
 

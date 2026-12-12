@@ -280,7 +280,8 @@ final class AppModel {
     }
 
     /// Saves the key screen; returns the error for the screen to show, or nil once saved.
-    func saveProfile(_ request: ProfileEditorRequest, serverUrl: String, streamKey: String) -> UiText? {
+    /// `twitch` is the channel when the app fetched the key from Twitch, else nil.
+    func saveProfile(_ request: ProfileEditorRequest, serverUrl: String, streamKey: String, twitch: TwitchConnection? = nil) -> UiText? {
         if request.kind == .youtube && liveYouTube { return .tr("youtube_error_edit_live") }
         if request.kind == .facebook && liveFacebook { return .tr("facebook_error_edit_live") }
         // The store adds a new platform to the ones the broadcast goes to.
@@ -290,7 +291,8 @@ final class AppModel {
                 name: request.profile?.name ?? request.kind.displayName,
                 kind: request.kind,
                 serverUrl: serverUrl,
-                streamKey: streamKey
+                streamKey: streamKey,
+                twitch: twitch
             )
         }
         if error == nil {

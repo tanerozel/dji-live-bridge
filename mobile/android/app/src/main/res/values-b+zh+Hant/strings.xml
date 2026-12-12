@@ -251,6 +251,11 @@
     <string name="theme">主題</string>
     <string name="how_to_use">使用說明</string>
     <string name="share_report">分享直播報告</string>
+    <string name="stream_delay">直播延遲</string>
+    <string name="stream_delay_explainer">App 會先將影片緩衝幾秒再傳送，這樣 DJI Fly 與手機之間短暫的 Wi-Fi 中斷就不會影響觀眾。延遲越短，觀眾看到的畫面越接近即時，但可能出現卡頓。從下一次直播開始生效。</string>
+    <string name="stream_delay_steady">3 秒 – 最穩定（建議）</string>
+    <string name="stream_delay_balanced">2 秒</string>
+    <string name="stream_delay_low">1 秒 – 最接近即時</string>
     <string name="report_empty">尚無記錄：接收無人機畫面時會產生報告。</string>
     <string name="ok">確定</string>
     <string name="go_live">開始直播</string>
@@ -494,4 +499,16 @@
     <string name="phone_mic_on">手機麥克風已開啟：直播中以你的聲音取代無人機的聲音。</string>
     <string name="phone_mic_permission">要在直播時說話，請允許使用麥克風。如果沒有出現提示，請在手機設定中允許。</string>
     <string name="phone_mic_failed">手機麥克風已停止：%1$s</string>
+    <string name="twitch_connect">連結 Twitch 帳戶</string>
+    <string name="twitch_connection_help">登入 Twitch 後，App 會自動填入串流金鑰。也可以在下方貼上。</string>
+    <string name="twitch_connect_waiting">請在 Twitch 頁面上允許存取，然後回到這裡。</string>
+    <string name="twitch_error_denied">Twitch 未授予存取權。請再試一次。</string>
+    <string name="twitch_error_expired">Twitch 驗證碼已過期。請再試一次。</string>
+    <string name="twitch_error_streaming">Twitch 目前不允許此帳戶直播。請在 twitch.tv 完成 Twitch 要求的步驟後再試。</string>
+    <string name="twitch_error_network">無法連線至 Twitch。請檢查網路後再試。</string>
+    <string name="twitch_error_api">Twitch 未傳送串流金鑰。請手動貼上。</string>
+    <string name="twitch_code_hint">無法在此登入？請在瀏覽器或電腦上開啟 twitch.tv/activate 並輸入此代碼：</string>
+    <string name="twitch_open_browser">在瀏覽器中開啟</string>
+    <string name="twitch_status_sending">正在傳送至 twitch.tv/%1$s</string>
+    <string name="twitch_open_broadcast">在 Twitch 中開啟</string>
 </resources>

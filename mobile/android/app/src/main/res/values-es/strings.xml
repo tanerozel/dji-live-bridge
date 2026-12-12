@@ -261,6 +261,11 @@
     <string name="theme">Tema</string>
     <string name="how_to_use">Cómo se usa</string>
     <string name="share_report">Compartir informe de la transmisión</string>
+    <string name="stream_delay">Retraso de la transmisión</string>
+    <string name="stream_delay_explainer">La app retiene el vídeo unos segundos antes de enviarlo, para que los cortes breves de Wi-Fi entre DJI Fly y el teléfono nunca lleguen a tus espectadores. Con un retraso menor, los espectadores te ven más cerca del directo, pero pueden ver congelaciones. Se aplica desde la próxima transmisión.</string>
+    <string name="stream_delay_steady">3 segundos – lo más estable (recomendado)</string>
+    <string name="stream_delay_balanced">2 segundos</string>
+    <string name="stream_delay_low">1 segundo – lo más cerca del directo</string>
     <string name="report_empty">Aún no hay nada grabado: el informe se llena mientras llega la imagen del dron.</string>
     <string name="ok">Aceptar</string>
     <string name="go_live">Transmitir en directo</string>
@@ -504,4 +509,16 @@
     <string name="phone_mic_on">Micrófono del teléfono activado: tu voz sustituye al sonido del dron en la emisión.</string>
     <string name="phone_mic_permission">Permite el acceso al micrófono para hablar durante la emisión. Si no aparece la solicitud, permítelo en los ajustes del teléfono.</string>
     <string name="phone_mic_failed">El micrófono del teléfono se detuvo: %1$s</string>
+    <string name="twitch_connect">Conectar cuenta de Twitch</string>
+    <string name="twitch_connection_help">Inicia sesión en Twitch y la app rellenará tu clave de transmisión. También puedes pegarla abajo.</string>
+    <string name="twitch_connect_waiting">Permite el acceso en la página de Twitch y luego vuelve aquí.</string>
+    <string name="twitch_error_denied">Twitch no concedió el acceso. Inténtalo de nuevo.</string>
+    <string name="twitch_error_expired">El código de Twitch caducó. Inténtalo de nuevo.</string>
+    <string name="twitch_error_streaming">Twitch todavía no permite transmitir con esta cuenta. Completa los pasos que pide Twitch en twitch.tv e inténtalo de nuevo.</string>
+    <string name="twitch_error_network">No se pudo conectar con Twitch. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="twitch_error_api">Twitch no envió una clave de transmisión. Pégala a mano.</string>
+    <string name="twitch_code_hint">¿No puedes iniciar sesión ahí? Abre twitch.tv/activate en un navegador o en un ordenador e introduce este código:</string>
+    <string name="twitch_open_browser">Abrir en el navegador</string>
+    <string name="twitch_status_sending">Enviando a twitch.tv/%1$s</string>
+    <string name="twitch_open_broadcast">Abrir en Twitch</string>
 </resources>

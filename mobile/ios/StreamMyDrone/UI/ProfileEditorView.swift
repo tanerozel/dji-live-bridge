@@ -8,8 +8,9 @@ struct ProfileEditorView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.palette) private var palette
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     let request: ProfileEditorRequest
-    /// For Instagram: back to the connection the app prepares itself.
+    /// For Instagram, YouTube and Facebook: switch to the connection the app prepares itself.
     var onAutomatic: (() -> Void)?
 
     @State private var serverUrl: String
@@ -22,6 +23,10 @@ struct ProfileEditorView: View {
     @State private var editorError: UiText?
     @State private var showDiscard = false
     @State private var showDelete = false
+    /// Waiting for the user to approve on Twitch's page.
+    @State private var twitchTask: Task<Void, Never>?
+    /// The code Twitch handed out, for entering on twitch.tv/activate anywhere.
+    @State private var twitchCode: TwitchDeviceCode?
     @FocusState private var focus: Field?
 
     private enum Field { case server, key }
@@ -75,6 +80,35 @@ struct ProfileEditorView: View {
                         Text(kind.displayName).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
                         Text(tr(kind.keyHelpKey)).font(.subheadline).foregroundStyle(palette.muted).multilineTextAlignment(.center)
                     }
+                    if kind == .twitch && twitchConfigured, let account = request.profile?.twitch, twitchTask == nil {
+                        twitchAccountCard(account)
+                    } else if kind == .twitch && twitchConfigured {
+                        // Twitch hands the app the key itself once the user approves; pasting stays possible.
+                        BridgeCard(spacing: 12) {
+                            Text(tr(twitchTask == nil ? "twitch_connection_help" : "twitch_connect_waiting"))
+                                .font(.subheadline).foregroundStyle(palette.muted)
+                            if twitchTask != nil {
+                                if let twitchCode, !twitchCode.userCode.isEmpty {
+                                    Text(tr("twitch_code_hint")).font(.footnote).foregroundStyle(palette.muted)
+                                    Text(twitchCode.userCode)
+                                        .font(.title.monospaced().weight(.semibold))
+                                        .textSelection(.enabled)
+                                        .frame(maxWidth: .infinity)
+                                        .environment(\.layoutDirection, .leftToRight)
+                                    Button(tr("twitch_open_browser")) { openURL(twitchCode.verificationUri) }
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(palette.link)
+                                }
+                                HStack {
+                                    ProgressView()
+                                    Spacer()
+                                    Button(tr("cancel")) { twitchTask?.cancel() }
+                                }
+                            } else {
+                                ConnectButton(kind: .twitch, title: tr("twitch_connect")) { connectTwitchAccount() }
+                            }
+                        }
+                    }
                     if serverExpanded {
                         FieldBox(label: tr("server_address"), error: serverTouched ? serverError : nil) {
                             TextField(kind.serverPlaceholder, text: $serverUrl)
@@ -127,7 +161,7 @@ struct ProfileEditorView: View {
                     }
                     if let editorError { AlertBanner(title: tr("save_failed"), message: editorError.resolve()) }
                     if let onAutomatic {
-                        Button(tr("instagram_connect")) { clearAndKeepOpen(); onAutomatic() }
+                        Button(tr(connectKey(kind))) { clearAndKeepOpen(); onAutomatic() }
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(palette.link)
                     }
@@ -153,9 +187,12 @@ struct ProfileEditorView: View {
         .interactiveDismissDisabled(hasChanges)
         .onAppear {
             // Most visits are only for a key, so the keyboard opens straight on it. Platforms
-            // without a published address start on the address instead.
+            // without a published address start on the address instead. Twitch starts on its
+            // Connect button.
+            if kind == .twitch && twitchConfigured { return }
             focus = kind.defaultServerUrl == nil && serverUrl.isEmpty ? .server : .key
         }
+        .onDisappear { twitchTask?.cancel() }
         .alert(tr("discard_title"), isPresented: $showDiscard) {
             Button(tr("delete"), role: .destructive) { clearAndClose() }
             Button(tr("go_back"), role: .cancel) {}
@@ -181,6 +218,58 @@ struct ProfileEditorView: View {
         if hasChanges { showDiscard = true } else { clearAndClose() }
     }
 
+    private func connectKey(_ kind: DestinationKind) -> String {
+        switch kind {
+        case .youtube: "youtube_connect"
+        case .facebook: "facebook_connect"
+        default: "instagram_connect"
+        }
+    }
+
+    /// The connected Twitch channel, with a way to connect another one.
+    private func twitchAccountCard(_ account: TwitchConnection) -> some View {
+        BridgeCard(padding: EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 8)) {
+            HStack(spacing: 12) {
+                Text(account.displayName.first.map { String($0).uppercased() } ?? "")
+                    .font(.headline)
+                    .foregroundStyle(palette.onAccentSoft)
+                    .frame(width: 40, height: 40)
+                    .background(palette.accentSoft, in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(account.displayName).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    Text("twitch.tv/\(account.login)").font(.footnote).foregroundStyle(palette.muted).lineLimit(1)
+                        .environment(\.layoutDirection, .leftToRight)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Button { connectTwitchAccount() } label: { Image(systemName: "arrow.left.arrow.right") }
+                    .font(.body.weight(.semibold)).foregroundStyle(palette.text)
+                    .frame(width: 44, height: 44).overlay(Circle().strokeBorder(palette.border, lineWidth: 1))
+                    .accessibilityLabel(tr("change"))
+            }
+        }
+    }
+
+    private func connectTwitchAccount() {
+        focus = nil
+        editorError = nil
+        twitchTask?.cancel()
+        twitchTask = Task {
+            defer {
+                twitchTask = nil
+                twitchCode = nil
+            }
+            do {
+                let result = try await TwitchActivation().run { twitchCode = $0 }
+                editorError = model.saveProfile(request, serverUrl: serverUrl, streamKey: result.key, twitch: result.connection)
+            } catch is CancellationError {
+            } catch let error as TwitchError {
+                editorError = error.text
+            } catch {
+                editorError = TwitchError().text
+            }
+        }
+    }
+
     private func clearAndKeepOpen() {
         streamKey = ""
         keyVisible = false
@@ -199,7 +288,9 @@ struct ProfileEditorView: View {
         keyTouched = true
         if serverError != nil { serverExpanded = true }
         guard serverError == nil, keyError == nil else { return }
-        editorError = model.saveProfile(request, serverUrl: serverUrl, streamKey: streamKey)
+        // A key pasted by hand may belong to another channel; keeping the key keeps the channel.
+        editorError = model.saveProfile(request, serverUrl: serverUrl, streamKey: streamKey,
+                                        twitch: streamKey.isEmpty ? request.profile?.twitch : nil)
         if editorError == nil {
             streamKey = ""
             keyVisible = false

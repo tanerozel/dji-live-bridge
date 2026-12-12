@@ -261,6 +261,11 @@
     <string name="theme">Tema</string>
     <string name="how_to_use">Como usar</string>
     <string name="share_report">Compartilhar relatório da transmissão</string>
+    <string name="stream_delay">Atraso da transmissão</string>
+    <string name="stream_delay_explainer">O app segura o vídeo por alguns segundos antes de enviá-lo, para que quedas curtas de Wi-Fi entre o DJI Fly e o celular nunca cheguem aos seus espectadores. Com um atraso menor, os espectadores ficam mais perto do ao vivo, mas podem ver travamentos. Vale a partir da próxima transmissão.</string>
+    <string name="stream_delay_steady">3 segundos – mais estável (recomendado)</string>
+    <string name="stream_delay_balanced">2 segundos</string>
+    <string name="stream_delay_low">1 segundo – mais perto do ao vivo</string>
     <string name="report_empty">Nada gravado ainda: o relatório é preenchido enquanto a imagem do drone chega.</string>
     <string name="ok">OK</string>
     <string name="go_live">Transmitir ao vivo</string>
@@ -504,4 +509,16 @@
     <string name="phone_mic_on">Microfone do celular ligado: sua voz substitui o som do drone na transmissão.</string>
     <string name="phone_mic_permission">Permita o acesso ao microfone para falar durante a transmissão. Se o pedido não aparecer, permita nas configurações do celular.</string>
     <string name="phone_mic_failed">O microfone do celular parou: %1$s</string>
+    <string name="twitch_connect">Conectar conta da Twitch</string>
+    <string name="twitch_connection_help">Entre na Twitch e o app preenche sua chave de transmissão. Você também pode colá-la abaixo.</string>
+    <string name="twitch_connect_waiting">Permita o acesso na página da Twitch e depois volte aqui.</string>
+    <string name="twitch_error_denied">A Twitch não concedeu acesso. Tente novamente.</string>
+    <string name="twitch_error_expired">O código da Twitch expirou. Tente novamente.</string>
+    <string name="twitch_error_streaming">A Twitch ainda não permite que esta conta transmita. Conclua as etapas que a Twitch pede em twitch.tv e tente novamente.</string>
+    <string name="twitch_error_network">Não foi possível acessar a Twitch. Verifique a conexão e tente novamente.</string>
+    <string name="twitch_error_api">A Twitch não enviou uma chave de transmissão. Cole-a manualmente.</string>
+    <string name="twitch_code_hint">Não consegue entrar ali? Abra twitch.tv/activate em um navegador ou computador e digite este código:</string>
+    <string name="twitch_open_browser">Abrir no navegador</string>
+    <string name="twitch_status_sending">Enviando para twitch.tv/%1$s</string>
+    <string name="twitch_open_broadcast">Abrir na Twitch</string>
 </resources>

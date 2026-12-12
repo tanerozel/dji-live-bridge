@@ -97,6 +97,8 @@ internal fun RelayScreen(
     val uiPreferences = remember(context.applicationContext) { UiPreferences(context.applicationContext) }
     var showGuide by rememberSaveable { mutableStateOf(!uiPreferences.guideCompleted) }
     var showThemePicker by rememberSaveable { mutableStateOf(false) }
+    var showDelayPicker by rememberSaveable { mutableStateOf(false) }
+    var streamDelay by remember(uiPreferences) { mutableStateOf(uiPreferences.streamDelay) }
     var showLanguagePicker by rememberSaveable { mutableStateOf(false) }
     var lan by remember { mutableStateOf(findLocalLanAddress()) }
     val profileStore = remember(context.applicationContext) {
@@ -482,7 +484,7 @@ internal fun RelayScreen(
                             onOpenInstagramBrowser = if (editing.kind == DestinationKind.INSTAGRAM) ({
                                 profileEditorViewModel.instagramBrowser.open(context)?.let { editing.editorError = it }
                             }) else null,
-                            onSave = { serverUrl, streamKey ->
+                            onSave = { serverUrl, streamKey, twitch ->
                                 val resume = editing.instagramStartRequest
                                 var savedId: String? = null
                                 // The store adds a new platform to the ones the broadcast goes to.
@@ -493,6 +495,7 @@ internal fun RelayScreen(
                                         kind = editing.kind,
                                         serverUrl = serverUrl,
                                         streamKey = streamKey,
+                                        twitch = twitch,
                                     ).also { updated ->
                                         savedId = editing.profile?.id ?: updated.profiles.last().id
                                     }
@@ -580,6 +583,7 @@ internal fun RelayScreen(
                         onShowGuide = { showGuide = true },
                         onMicrophoneToggle = ::toggleMicrophone,
                         onShareReport = { BlackBox.share(context) },
+                        onShowDelayPicker = { showDelayPicker = true },
                     )
                 }
             }
@@ -677,6 +681,17 @@ internal fun RelayScreen(
         )
     }
 
+    if (showDelayPicker) {
+        StreamDelayDialog(
+            current = streamDelay,
+            onSelect = { choice ->
+                streamDelay = choice
+                uiPreferences.streamDelay = choice
+            },
+            onDismiss = { showDelayPicker = false },
+        )
+    }
+
     if (showLanguagePicker && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         LanguagePickerDialog(onDismiss = { showLanguagePicker = false })
     }
@@ -754,6 +769,51 @@ private fun ThemePickerDialog(current: ThemeChoice, onSelect: (ThemeChoice) -> U
                             color = colors.text,
                         )
                         RadioButton(selected = choice == current, onClick = null)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) }
+        },
+    )
+}
+
+/** How long the video is held before the platforms get it; see [StreamDelay]. */
+@Composable
+private fun StreamDelayDialog(current: StreamDelay, onSelect: (StreamDelay) -> Unit, onDismiss: () -> Unit) {
+    val colors = BridgeTheme.colors
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = colors.card,
+        title = { Text(stringResource(R.string.stream_delay)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = stringResource(R.string.stream_delay_explainer),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.muted,
+                )
+                Column(modifier = Modifier.selectableGroup()) {
+                    StreamDelay.entries.forEach { choice ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 52.dp)
+                                .clip(MaterialTheme.shapes.small)
+                                .selectable(selected = choice == current, role = Role.RadioButton, onClick = { onSelect(choice) })
+                                .padding(horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
+                            Text(
+                                modifier = Modifier.weight(1f),
+                                text = stringResource(choice.label),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = colors.text,
+                            )
+                            RadioButton(selected = choice == current, onClick = null)
+                        }
                     }
                 }
             }

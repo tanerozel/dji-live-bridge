@@ -14,11 +14,13 @@
 /// Starts receiving DJI Fly on port 1935 with no platform attached; an error code or NULL.
 char *_Nullable djr_start_receiver(void);
 
-/// Sends the received stream to one more platform, known by output_id; an error code or NULL.
+/// Sends the received stream to one more platform, known by output_id, with its frames held
+/// output_delay_ms (1000-3000; 0 for the default 3000); an error code or NULL.
 /// RTMPS certificates are checked against the system's trust store.
 char *_Nullable djr_go_live(const char *_Nonnull output_id,
                             const char *_Nonnull server_url,
-                            const char *_Nonnull stream_key);
+                            const char *_Nonnull stream_key,
+                            uint32_t output_delay_ms);
 
 /// Stops sending to the platform output_id, or to all of them when it is NULL or "".
 void djr_end_live(const char *_Nullable output_id);

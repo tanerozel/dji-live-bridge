@@ -48,16 +48,18 @@ pub extern "C" fn djr_start_receiver() -> *mut c_char {
     result_string(crate::start_server())
 }
 
-/// Sends the received stream to one more platform, known by `output_id`; returns an error code
-/// or null. RTMPS is verified with the system's trust store.
+/// Sends the received stream to one more platform, known by `output_id`, with its frames held
+/// `output_delay_ms` (0 for the default); returns an error code or null. RTMPS is verified with
+/// the system's trust store.
 ///
 /// # Safety
-/// Every argument is null or a valid NUL-terminated string.
+/// Every string argument is null or a valid NUL-terminated string.
 #[no_mangle]
 pub unsafe extern "C" fn djr_go_live(
     output_id: *const c_char,
     server_url: *const c_char,
     stream_key: *const c_char,
+    output_delay_ms: u32,
 ) -> *mut c_char {
     // SAFETY: guaranteed by the caller.
     let arguments = unsafe {
@@ -70,11 +72,12 @@ pub unsafe extern "C" fn djr_go_live(
     let (Ok(output_id), Ok(server_url), Ok(stream_key)) = arguments else {
         return owned_string("ffi_argument");
     };
-    result_string(crate::set_destination_with_tls_ca(
+    result_string(crate::set_destination_with_delay(
         &output_id,
         &server_url,
         &stream_key,
         "",
+        u64::from(output_delay_ms),
     ))
 }
 
@@ -249,14 +252,14 @@ mod tests {
         let id = CString::new("youtube").unwrap();
         let url = CString::new("rtmp://127.0.0.1:9/live").unwrap();
         let key = CString::new("target-key-1234").unwrap();
-        let error = take(unsafe { djr_go_live(id.as_ptr(), url.as_ptr(), key.as_ptr()) });
+        let error = take(unsafe { djr_go_live(id.as_ptr(), url.as_ptr(), key.as_ptr(), 0) });
         assert_eq!(error.as_deref(), Some("receiver_not_running"));
     }
 
     #[test]
     fn a_bad_argument_is_an_error_not_a_crash() {
         let bad = [0xFFu8, 0xFE, 0];
-        let error = take(unsafe { djr_go_live(bad.as_ptr().cast(), ptr::null(), ptr::null()) });
+        let error = take(unsafe { djr_go_live(bad.as_ptr().cast(), ptr::null(), ptr::null(), 0) });
         assert_eq!(error.as_deref(), Some("ffi_argument"));
         unsafe { djr_end_live(ptr::null()) };
         unsafe { djr_string_free(ptr::null_mut()) };

@@ -256,6 +256,11 @@
     <string name="theme">थीम</string>
     <string name="how_to_use">इस्तेमाल कैसे करें</string>
     <string name="share_report">लाइव रिपोर्ट साझा करें</string>
+    <string name="stream_delay">स्ट्रीम में देरी</string>
+    <string name="stream_delay_explainer">ऐप वीडियो भेजने से पहले कुछ सेकंड रोककर रखता है, ताकि DJI Fly और फ़ोन के बीच छोटी Wi-Fi रुकावटें आपके दर्शकों तक कभी न पहुँचें। कम देरी से दर्शक लाइव के ज़्यादा क़रीब देखते हैं, लेकिन उन्हें वीडियो रुकता दिख सकता है। अगली लाइव स्ट्रीम से लागू होगा।</string>
+    <string name="stream_delay_steady">3 सेकंड – सबसे स्थिर (सुझाया गया)</string>
+    <string name="stream_delay_balanced">2 सेकंड</string>
+    <string name="stream_delay_low">1 सेकंड – लाइव के सबसे क़रीब</string>
     <string name="report_empty">अभी कुछ रिकॉर्ड नहीं हुआ: ड्रोन की तस्वीर आते समय रिपोर्ट भरती है।</string>
     <string name="ok">ठीक है</string>
     <string name="go_live">लाइव जाएँ</string>
@@ -499,4 +504,16 @@
     <string name="phone_mic_on">फ़ोन का माइक्रोफ़ोन चालू: प्रसारण में ड्रोन की आवाज़ की जगह आपकी आवाज़ जाएगी।</string>
     <string name="phone_mic_permission">प्रसारण के दौरान बोलने के लिए माइक्रोफ़ोन की अनुमति दें। अगर अनुरोध न दिखे, तो फ़ोन की सेटिंग में अनुमति दें।</string>
     <string name="phone_mic_failed">फ़ोन का माइक्रोफ़ोन रुक गया: %1$s</string>
+    <string name="twitch_connect">Twitch खाता जोड़ें</string>
+    <string name="twitch_connection_help">Twitch में साइन इन करें, ऐप आपकी स्ट्रीम की अपने-आप भर देगा। आप इसे नीचे पेस्ट भी कर सकते हैं।</string>
+    <string name="twitch_connect_waiting">Twitch पेज पर एक्सेस की अनुमति दें, फिर यहाँ लौटें।</string>
+    <string name="twitch_error_denied">Twitch ने एक्सेस नहीं दिया। फिर कोशिश करें।</string>
+    <string name="twitch_error_expired">Twitch कोड की समय-सीमा खत्म हो गई। फिर कोशिश करें।</string>
+    <string name="twitch_error_streaming">Twitch अभी इस खाते को स्ट्रीम करने नहीं देता। twitch.tv पर Twitch के बताए चरण पूरे करें, फिर कोशिश करें।</string>
+    <string name="twitch_error_network">Twitch से संपर्क नहीं हुआ। कनेक्शन जाँचकर फिर कोशिश करें।</string>
+    <string name="twitch_error_api">Twitch ने स्ट्रीम की नहीं भेजी। इसे हाथ से पेस्ट करें।</string>
+    <string name="twitch_code_hint">वहाँ साइन इन नहीं हो रहा? किसी ब्राउज़र या कंप्यूटर पर twitch.tv/activate खोलें और यह कोड डालें:</string>
+    <string name="twitch_open_browser">ब्राउज़र में खोलें</string>
+    <string name="twitch_status_sending">twitch.tv/%1$s पर भेजा जा रहा है</string>
+    <string name="twitch_open_broadcast">Twitch पर खोलें</string>
 </resources>

@@ -45,6 +45,8 @@ data class DestinationProfile(
     val youtube: YouTubeConnection? = null,
     /** A connected Facebook account; its live videos get their stream URL when they start. */
     val facebook: FacebookConnection? = null,
+    /** The Twitch channel whose key the app fetched; null for a key pasted by hand. */
+    val twitch: TwitchConnection? = null,
 )
 
 data class DestinationProfiles(
@@ -79,9 +81,11 @@ class DestinationProfileStore(context: Context) {
         streamKey: String,
         youtube: YouTubeConnection? = null,
         facebook: FacebookConnection? = null,
+        twitch: TwitchConnection? = null,
     ): DestinationProfiles = synchronized(STORE_LOCK) {
         require(youtube == null || kind == DestinationKind.YOUTUBE)
         require(facebook == null || kind == DestinationKind.FACEBOOK)
+        require(twitch == null || kind == DestinationKind.TWITCH)
         val normalizedName = validateName(name)
         val normalizedUrl = validateServerUrl(serverUrl)
         val current = readRecords()
@@ -113,6 +117,7 @@ class DestinationProfileStore(context: Context) {
             encryptedSecret = encryptedSecret,
             youtube = youtube,
             facebook = facebook,
+            twitch = twitch,
         )
         val updatedProfiles = current.profiles.toMutableList().apply {
             if (recordIndex >= 0) set(recordIndex, updatedRecord) else add(updatedRecord)
@@ -189,6 +194,8 @@ class DestinationProfileStore(context: Context) {
                             serverUrl = item.getString("serverUrl"),
                             youtube = item.optJSONObject("youtube")?.let(YouTubeConnection::fromJson),
                             facebook = item.optJSONObject("facebook")?.let(FacebookConnection::fromJson),
+                            // Only shown, never needed to stream: an unreadable one is dropped, not the file.
+                            twitch = item.optJSONObject("twitch")?.let { runCatching { TwitchConnection.fromJson(it) }.getOrNull() },
                             encryptedSecret = if (item.has("ciphertext")) EncryptedSecret(
                                 iv = Base64.decode(item.getString("iv"), Base64.NO_WRAP),
                                 ciphertext = Base64.decode(
@@ -223,6 +230,7 @@ class DestinationProfileStore(context: Context) {
                     .put("serverUrl", profile.serverUrl)
                     .put("youtube", profile.youtube?.toJson())
                     .put("facebook", profile.facebook?.toJson())
+                    .put("twitch", profile.twitch?.toJson())
                     .apply {
                         profile.encryptedSecret?.let { secret ->
                             put("iv", Base64.encodeToString(secret.iv, Base64.NO_WRAP))
@@ -253,7 +261,7 @@ class DestinationProfileStore(context: Context) {
 
     private fun StoredProfiles.toPublicState(): DestinationProfiles = DestinationProfiles(
         profiles = profiles.map { profile ->
-            DestinationProfile(profile.id, profile.name, profile.kind, profile.serverUrl, profile.youtube, profile.facebook)
+            DestinationProfile(profile.id, profile.name, profile.kind, profile.serverUrl, profile.youtube, profile.facebook, profile.twitch)
         },
         selectedProfileIds = selectedProfileIds,
     )
@@ -284,6 +292,7 @@ private data class StoredProfile(
     val encryptedSecret: EncryptedSecret?,
     val youtube: YouTubeConnection? = null,
     val facebook: FacebookConnection? = null,
+    val twitch: TwitchConnection? = null,
 )
 
 internal data class EncryptedSecret(
