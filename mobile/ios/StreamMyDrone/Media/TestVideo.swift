@@ -148,6 +148,8 @@ final class TestVideoConverter {
     private let lock = NSLock()
     private var reader: AVAssetReader?
     private var writer: AVAssetWriter?
+    /// Where the samples are read: the reader is cancelled there too, never during a read.
+    private var queue: DispatchQueue?
     private var cancelled = false
 
     /// Converts `source`; `onProgress` gets whole percents on the main thread.
@@ -176,11 +178,14 @@ final class TestVideoConverter {
 
     /// The reader stops, so both inputs run dry and finish; `run` then cancels the writer. A
     /// writer cancelled here would never ask for more, and the conversion would never end.
+    /// The reader is cancelled on the queue it is read on: cancelled from another thread during
+    /// `copyNextSampleBuffer`, AVFoundation crashes.
     func cancel() {
-        lock.withLock {
+        let (reader, queue) = lock.withLock {
             cancelled = true
-            reader?.cancelReading()
+            return (self.reader, self.queue)
         }
+        if let reader, let queue { queue.async { reader.cancelReading() } }
     }
 
     private var isCancelled: Bool { lock.withLock { cancelled } }
@@ -282,6 +287,7 @@ final class TestVideoConverter {
             throw writer.error ?? TestVideoError("test_video_convert_failed")
         }
         writer.startSession(atSourceTime: .zero)
+        let queue = DispatchQueue(label: "test-video-convert")
         try lock.withLock {
             if cancelled {
                 reader.cancelReading()
@@ -290,10 +296,10 @@ final class TestVideoConverter {
             }
             self.reader = reader
             self.writer = writer
+            self.queue = queue
         }
 
         let clipSeconds = max(clip.seconds, 0.001)
-        let queue = DispatchQueue(label: "test-video-convert")
         try await withThrowingTaskGroup(of: Void.self) { group in
             group.addTask {
                 try await pump(input: videoInput, on: queue) { [self] in
@@ -320,6 +326,8 @@ final class TestVideoConverter {
             throw isCancelled ? CancellationError() : (reader.error ?? TestVideoError("test_video_convert_failed"))
         }
         await writer.finishWriting()
+        // Cancelled while the file was being finished: the caller no longer wants it.
+        if isCancelled { throw CancellationError() }
         guard writer.status == .completed else { throw writer.error ?? TestVideoError("test_video_convert_failed") }
         await onProgress(100)
     }

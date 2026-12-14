@@ -352,7 +352,9 @@ final class RelayController {
                 if let converter {
                     do {
                         url = try await converter.convert(source: video.url) { percent in
-                            self?.state.testVideoConverting = percent
+                            // A late percent of a conversion that was replaced shows nothing.
+                            guard let self, self.converter === converter else { return }
+                            self.state.testVideoConverting = percent
                         }
                     } catch is CancellationError {
                         return
