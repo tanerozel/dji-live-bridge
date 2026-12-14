@@ -18,6 +18,8 @@ final class RelayController {
     /// Native start, go-live, end-live and stop calls run here, one at a time and in order.
     @ObservationIgnored private let commands = DispatchQueue(label: "dji-relay-commands", qos: .userInitiated)
     @ObservationIgnored private var receiverStarted = false
+    /// Counts receiver starts and stops, so the result of a start that a stop overtook is ignored.
+    @ObservationIgnored private var receiverRun = 0
     @ObservationIgnored private var receiverListening = false
     @ObservationIgnored private var pollTask: Task<Void, Never>?
     @ObservationIgnored private var testVideoTask: Task<Void, Never>?
@@ -28,6 +30,10 @@ final class RelayController {
     @ObservationIgnored let facebook = FacebookBroadcastManager.shared
     @ObservationIgnored private var liveAttempts: [String: UUID] = [:]
     @ObservationIgnored private var liveFailures: [String: UiText] = [:]
+    /// The delay chosen when the broadcast's first platform went live; the others it adds use it
+    /// too, so every platform of one broadcast is as far behind the drone (the setting applies
+    /// from the next broadcast).
+    @ObservationIgnored private var broadcastDelay = StreamDelay.default
     @ObservationIgnored private let profileStore: DestinationProfileStore
 
     init(profileStore: DestinationProfileStore = DestinationProfileStore()) {
@@ -65,13 +71,16 @@ final class RelayController {
             }
         } else if !receiverStarted {
             receiverStarted = true
+            receiverRun += 1
+            let run = receiverRun
             // A note from before, such as a broadcast iOS ended in the background, stays up.
             state = RelayUiState(isActive: true, snapshot: RelaySnapshot(status: "starting"), notice: state.notice)
             commands.async { [weak self] in
                 BlackBox.rotate()
                 let error = NativeRelay.startReceiver()
                 Task { @MainActor in
-                    guard let self else { return }
+                    // Stopped (or stopped and started again) meanwhile: this start is history.
+                    guard let self, self.receiverRun == run else { return }
                     if let error {
                         self.receiverStarted = false
                         self.state = RelayUiState(isActive: false, snapshot: RelaySnapshot(status: "error", error: nativeError(error)))
@@ -107,6 +116,7 @@ final class RelayController {
         pollTask = nil
         let wasStarted = receiverStarted
         receiverStarted = false
+        receiverRun += 1
         receiverListening = false
         state = RelayUiState(
             isActive: false,
@@ -193,6 +203,8 @@ final class RelayController {
         if !receiverStarted { startReceiver() }
         let added = profileIds.filter { !state.liveProfileIds.contains($0) }
         guard !added.isEmpty else { return }
+        if !state.isLive { broadcastDelay = UiPreferences().streamDelay }
+        let delay = broadcastDelay
         state.liveProfileIds += added
         state.notice = nil
         liveFailures.removeAll()
@@ -218,7 +230,6 @@ final class RelayController {
                         finishRemote([profileId: owner])
                         return
                     }
-                    let delay = UiPreferences().streamDelay
                     commands.async { [weak self] in
                         let problem = NativeRelay.goLive(
                             outputId: profileId,
@@ -256,7 +267,12 @@ final class RelayController {
         var attempts: [String: UUID] = [:]
         for id in ended { attempts[id] = liveAttempts.removeValue(forKey: id) }
         state.liveProfileIds.removeAll(where: ended.contains)
-        if !state.isLive { state.liveSince = nil }
+        if !state.isLive {
+            state.liveSince = nil
+            // The broadcast is over: the phone stops listening too (the pilot turns it on again
+            // for the next one), so it never records unseen between flights.
+            stopMicrophone()
+        }
         state.notice = notice
         let stillLive = state.isLive
         commands.async { NativeRelay.endLive(outputId: stillLive ? profileId : nil) }
@@ -289,7 +305,8 @@ final class RelayController {
             stopMicrophone()
             return
         }
-        var started: PhoneMicrophone?
+        // Weak: the microphone keeps this callback, which must not keep the microphone.
+        weak var started: PhoneMicrophone?
         let phoneMicrophone = PhoneMicrophone { [weak self] message in
             guard let self, self.microphone === started else { return }
             self.microphone = nil

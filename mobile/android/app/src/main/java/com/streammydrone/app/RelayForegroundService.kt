@@ -36,10 +36,8 @@ import kotlin.concurrent.thread
 class RelayForegroundService : Service() {
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    /** Native start, go-live, end-live and stop calls run here, one at a time and in order. */
-    private val commands: ExecutorService = Executors.newSingleThreadExecutor { task ->
-        Thread(task, "dji-relay-commands")
-    }
+    /** Set first thing in onDestroy: what this service queued or posted no longer acts. */
+    @Volatile private var destroyed = false
     private val stopRequested = AtomicBoolean(false)
     /** The stopped receiver's report is on disk: onDestroy need not write it again. */
     private val finalReportSaved = AtomicBoolean(false)
@@ -55,6 +53,11 @@ class RelayForegroundService : Service() {
     private val liveAttempts = mutableMapOf<String, Any>()
     private val pendingInstagramEnds = mutableSetOf<String>()
     @Volatile private var tlsCaBundle: File? = null
+    /**
+     * The delay chosen when the broadcast's first platform went live; the others it adds use it
+     * too, so every platform of one broadcast is as far behind the drone. Main thread only.
+     */
+    private var broadcastDelay = StreamDelay.DEFAULT
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
     private var shownNotification: Pair<String, Boolean>? = null
@@ -108,9 +111,27 @@ class RelayForegroundService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /** Queues a native call that is skipped if this service is gone by the time it runs. */
+    private fun runNative(task: () -> Unit) {
+        if (!destroyed) commands.execute { if (!destroyed) task() }
+    }
+
+    /** Runs [block] on the main thread, unless this service is gone by then. */
+    private fun postToService(block: () -> Unit) {
+        mainHandler.post { if (!destroyed) block() }
+    }
+
     override fun onTimeout(startId: Int, fgsType: Int) {
         failureMessage = uiText(R.string.error_background_limit)
         requestStop()
+        // Android allows only a few seconds; the relay may take longer to stop (a platform still
+        // connecting), so the service goes regardless and onDestroy finishes the teardown.
+        mainHandler.postDelayed({
+            if (!destroyed && receiverStarted) {
+                publishStoppedState()
+                finishService()
+            }
+        }, TIMEOUT_STOP_GRACE_MS)
     }
 
     /** Swiping the app away closes the receiver, but never a broadcast in progress. */
@@ -120,21 +141,25 @@ class RelayForegroundService : Service() {
     }
 
     override fun onDestroy() {
-        // Only a stop that saved before the teardown began covers it: one still queued may save
-        // before the relay below has stopped, so then this teardown writes the report too.
-        val savedByStop = finalReportSaved.get()
+        destroyed = true
         stopRequested.set(true)
         youtube.close()
         facebook.close()
         pollThread?.interrupt()
         stopTestVideoWork()
         stopMicrophone()
-        commands.shutdown()
-        NativeRelay.nativeStop()
-        // Normally saved by the stop on the command thread; a teardown without a finished one
-        // (the system ending the service) writes it here, on the main thread.
-        if (!savedByStop) BlackBox.save(this)
-        deleteTlsCaBundle()
+        // Stopping the relay can take seconds (a platform still connecting): it runs on the command
+        // thread, after anything queued before and before the next service's start. Normally the
+        // report was saved by a stop queued earlier; a teardown without one (the system ending
+        // the service) writes it here.
+        val context = applicationContext
+        val bundle = tlsCaBundle
+        tlsCaBundle = null
+        commands.execute {
+            NativeRelay.nativeStop()
+            if (!finalReportSaved.get()) BlackBox.save(context)
+            bundle?.delete()
+        }
         releaseWakeLock()
         releaseWifiLock()
         if (RelayServiceState.value.isActive) publishStoppedState()
@@ -188,7 +213,7 @@ class RelayForegroundService : Service() {
         }
         lateinit var started: PhoneMicrophone
         started = PhoneMicrophone { message ->
-            mainHandler.post {
+            postToService {
                 if (microphone === started) {
                     microphone = null
                     runCatching { startForegroundAs(false) }
@@ -213,11 +238,11 @@ class RelayForegroundService : Service() {
         failureMessage = null
         RelayServiceState.starting()
         acquireWifiLock()
-        commands.execute {
+        runNative {
             BlackBox.rotate(this)
             val error = runCatching { NativeRelay.nativeStartReceiver() }.getOrDefault("jni_argument")
             if (error.isNotEmpty()) {
-                mainHandler.post {
+                postToService {
                     RelayServiceState.failed(nativeError(error))
                     finishService()
                 }
@@ -237,7 +262,7 @@ class RelayForegroundService : Service() {
         stopTestVideoWork()
         RelayServiceState.starting()
         RelayServiceState.microphone(microphone != null)
-        commands.execute {
+        runNative {
             // The run that failed is kept for the broadcast report, then a new one starts.
             BlackBox.save(this)
             BlackBox.rotate(this)
@@ -317,6 +342,7 @@ class RelayForegroundService : Service() {
         }
         val added = profileIds.filterNot { it in liveProfileIds }
         if (added.isEmpty()) return
+        if (liveProfileIds.isEmpty()) broadcastDelay = UiPreferences(this).streamDelay
         liveProfileIds += added
         added.forEach { liveAttempts[it] = Any() }
         RelayServiceState.goingLive(added)
@@ -352,11 +378,13 @@ class RelayForegroundService : Service() {
     private fun attachProfiles(profileIds: List<String>, runtime: Map<String, DestinationCredentials> = emptyMap()) {
         if (profileIds.isEmpty()) return
         val attempts = profileIds.associateWith { liveAttempts[it] }
-        commands.execute {
+        // Read now, on the main thread: the broadcast's delay as of this Go live.
+        val delay = broadcastDelay
+        runNative {
             val store = DestinationProfileStore(applicationContext)
             val failures = profileIds.mapNotNull { profileId ->
                 val error = try {
-                    attachDestination(store, profileId, runtime[profileId]).takeIf(String::isNotEmpty)?.let(::nativeError)
+                    attachDestination(store, profileId, runtime[profileId], delay).takeIf(String::isNotEmpty)?.let(::nativeError)
                 } catch (failure: DestinationProfileException) {
                     failure.text
                 } catch (_: Exception) {
@@ -365,7 +393,7 @@ class RelayForegroundService : Service() {
                 val kind = runCatching { store.load().profiles.firstOrNull { it.id == profileId }?.kind }.getOrNull()
                 profileId to (kind?.let { uiText(R.string.named_error, it.nameText, error) } ?: error)
             }
-            if (failures.isNotEmpty()) mainHandler.post {
+            if (failures.isNotEmpty()) postToService {
                 if (!stopRequested.get()) goLiveFailed(failures.filter { (id, _) -> liveAttempts[id] === attempts[id] })
             }
         }
@@ -382,12 +410,12 @@ class RelayForegroundService : Service() {
         RelayServiceState.notLive(failed, RelayNotice(uiText(R.string.go_live_failed), message))
         if (liveProfileIds.isEmpty()) {
             releaseWakeLock()
-            commands.execute { deleteTlsCaBundle() }
+            runNative { deleteTlsCaBundle() }
         }
         showNotification(notificationText(RelayServiceState.value.snapshot))
     }
 
-    private fun attachDestination(store: DestinationProfileStore, profileId: String, runtime: DestinationCredentials?): String {
+    private fun attachDestination(store: DestinationProfileStore, profileId: String, runtime: DestinationCredentials?, delay: StreamDelay): String {
         val credentials = runtime ?: store.credentials(profileId)
         val tlsCaFile = if (credentials.serverUrl.startsWith("rtmps://")) {
             try {
@@ -401,7 +429,6 @@ class RelayForegroundService : Service() {
         } else {
             ""
         }
-        val delay = UiPreferences(this).streamDelay
         return NativeRelay.nativeGoLive(profileId, credentials.serverUrl, credentials.streamKey, tlsCaFile, delay.millis)
     }
 
@@ -437,9 +464,14 @@ class RelayForegroundService : Service() {
         liveProfileIds.removeAll(ended)
         RelayServiceState.notLive(ended)
         val targets = relayEndTargets(ended, liveProfileIds)
-        if (liveProfileIds.isEmpty()) releaseWakeLock()
+        if (liveProfileIds.isEmpty()) {
+            releaseWakeLock()
+            // The broadcast is over: the phone stops listening too (the pilot turns it on again
+            // for the next one), so it never records unseen between flights.
+            setMicrophone(false)
+        }
         showNotification(notificationText(RelayServiceState.value.snapshot))
-        commands.execute {
+        runNative {
             targets.forEach { NativeRelay.nativeEndLive(it) }
             if (targets == listOf("")) deleteTlsCaBundle()
         }
@@ -496,7 +528,7 @@ class RelayForegroundService : Service() {
             val detail = (error as? TestVideoException)?.text
                 ?: uiText(R.string.test_video_failed, error.message ?: error.javaClass.simpleName)
             val notice = RelayNotice(uiText(R.string.test_video_stopped), detail)
-            mainHandler.post {
+            postToService {
                 if (testVideoThread === self) {
                     testVideoThread = null
                     RelayServiceState.testVideo(null, notice)
@@ -533,11 +565,12 @@ class RelayForegroundService : Service() {
             finishService()
             return
         }
+        // A stop always runs, even if the service is destroyed before its turn comes.
         commands.execute {
             NativeRelay.nativeStop()
             finalReportSaved.set(BlackBox.save(this))
             deleteTlsCaBundle()
-            mainHandler.post {
+            postToService {
                 publishStoppedState()
                 finishService()
             }
@@ -702,6 +735,16 @@ class RelayForegroundService : Service() {
     }
 
     companion object {
+        /**
+         * Native start, go-live, end-live and stop calls run here, one at a time and in order,
+         * shared by every instance of the service: a stop a destroyed one queued always runs
+         * before the start of the next, and the relay stops without holding the main thread.
+         */
+        private val commands: ExecutorService = Executors.newSingleThreadExecutor { task ->
+            Thread(task, "dji-relay-commands")
+        }
+
+        private const val TIMEOUT_STOP_GRACE_MS = 2_000L
         private const val ACTION_START_RECEIVER = "com.streammydrone.app.action.START_RECEIVER"
         private const val ACTION_GO_LIVE = "com.streammydrone.app.action.GO_LIVE"
         private const val ACTION_END_LIVE = "com.streammydrone.app.action.END_LIVE"

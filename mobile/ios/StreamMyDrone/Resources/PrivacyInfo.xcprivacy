@@ -28,6 +28,16 @@
 				<string>35F9.1</string>
 			</array>
 		</dict>
+		<dict>
+			<!-- Shared broadcast reports: copies in the app's own temporary folder are removed an
+			     hour after they were made, by their creation date. -->
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>C617.1</string>
+			</array>
+		</dict>
 	</array>
 </dict>
 </plist>

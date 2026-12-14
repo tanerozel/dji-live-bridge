@@ -158,8 +158,9 @@ final class AppModel {
         } else if showingPicture {
             pictureGrace = Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(2_500))
-                guard !Task.isCancelled else { return }
-                self?.showingPicture = false
+                guard !Task.isCancelled, let self else { return }
+                showingPicture = false
+                updateIdleTimer()
             }
         }
         updateIdleTimer()

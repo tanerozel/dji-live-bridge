@@ -59,7 +59,8 @@ struct UiPreferences {
 
 /// How long the relay holds the video before each platform gets it. The longer it is, the longer
 /// a Wi-Fi pause between DJI Fly and the phone can be without the viewers seeing it; the shorter,
-/// the sooner they see the pilot. Applies to platforms started after the choice.
+/// the sooner they see the pilot. Applies from the next broadcast: every platform of one
+/// broadcast keeps the delay its first platform started with.
 enum StreamDelay: String, CaseIterable, Identifiable {
     case steady = "3s"
     case balanced = "2s"
