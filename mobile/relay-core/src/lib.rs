@@ -1893,8 +1893,10 @@ impl OutputClock {
 }
 
 /// Holds a platform's frames for [OUTPUT_DELAY] after the time the drone's timeline gives them,
-/// and lets them go in the order they came. Frames that arrive late because the Wi-Fi paused
-/// still leave on time, so the platform sees a steady stream instead of a gap and a burst.
+/// and lets them go in the order they came (only audio and video media frames of one source may
+/// pass each other, by when they are due; see [Pacer::push]). Frames that arrive late because the
+/// Wi-Fi paused still leave on time, so the platform sees a steady stream instead of a gap and a
+/// burst.
 ///
 /// The reference point maps a source timestamp to the moment it was expected to arrive. It
 /// follows the earliest arrivals: a frame that comes clearly early moves it back at once, and
@@ -1936,7 +1938,33 @@ impl Pacer {
     fn push(&mut self, frame: OutboundFrame, now: Instant) {
         let due = self.expected(&frame, now) + self.delay;
         self.bytes += frame.payload.len();
-        self.frames.push_back((due, frame));
+        // A frame goes ahead of held frames of the other kind that are due after it: with the
+        // phone's microphone on, its sound keeps coming during a Wi-Fi pause while the drone's
+        // video arrives late, and that video must not wait behind sound filmed after it.
+        let mut at = self.frames.len();
+        if Self::mergeable(&frame) {
+            while let Some((held_due, held)) = at.checked_sub(1).and_then(|i| self.frames.get(i)) {
+                if *held_due <= due
+                    || held.source != frame.source
+                    || held.frame_type == frame.frame_type
+                    || !Self::mergeable(held)
+                {
+                    break;
+                }
+                at -= 1;
+            }
+        }
+        self.frames.insert(at, (due, frame));
+    }
+
+    /// Audio and video media frames may pass each other; codec headers and anything else keep
+    /// their place, and so does everything around them.
+    fn mergeable(frame: &OutboundFrame) -> bool {
+        match frame.frame_type {
+            FrameType::Audio => !is_audio_sequence_header(&frame.payload),
+            FrameType::Video => !is_video_sequence_header(&frame.payload),
+            _ => false,
+        }
     }
 
     /// The first held frame if its time has come (or too much is held).
@@ -2162,12 +2190,7 @@ fn run_outbound(
                 waiting_for_keyframe = true;
             }
         }
-        if let Some(header) = output.lost_audio_header.take(source, sequence) {
-            bootstrap.observe(FrameType::Audio, &header);
-        }
-        if let Some(header) = output.lost_video_header.take(source, sequence) {
-            bootstrap.observe(FrameType::Video, &header);
-        }
+        adopt_lost_header(&output, &mut bootstrap, source, frame_type, sequence);
         bootstrap.observe(frame_type, &payload);
         rate.add(payload.len());
         // Only frames that came after the connection was up say anything about its upload.
@@ -2348,12 +2371,13 @@ fn run_outbound(
                 // Headers lost or skipped on the way, as in the loop above: learnt before
                 // any filter, so a header the platform cannot take still reaches the next
                 // keyframe.
-                if let Some(header) = output.lost_audio_header.take(source, frame.sequence) {
-                    bootstrap.observe(FrameType::Audio, &header);
-                }
-                if let Some(header) = output.lost_video_header.take(source, frame.sequence) {
-                    bootstrap.observe(FrameType::Video, &header);
-                }
+                adopt_lost_header(
+                    &output,
+                    &mut bootstrap,
+                    source,
+                    frame.frame_type,
+                    frame.sequence,
+                );
                 bootstrap.observe(frame.frame_type, &frame.payload);
                 if frame.sequence <= loss_point {
                     continue;
@@ -2395,6 +2419,27 @@ fn run_outbound(
         flush_outbound_client(&mut active_client);
     }
     output.set_status("stopped");
+}
+
+/// Lets frame `sequence` adopt a codec header of its own kind that the queue lost before it.
+/// Only its own kind: the pacer keeps each kind in order but lets audio and video pass each
+/// other, so a later frame of the other kind may come before frames that still need the old
+/// header (the final drain sends audio from before a loss).
+fn adopt_lost_header(
+    output: &Output,
+    bootstrap: &mut MediaBootstrap,
+    source: u64,
+    frame_type: FrameType,
+    sequence: u64,
+) {
+    let slot = match frame_type {
+        FrameType::Audio => &output.lost_audio_header,
+        FrameType::Video => &output.lost_video_header,
+        _ => return,
+    };
+    if let Some(header) = slot.take(source, sequence) {
+        bootstrap.observe(frame_type, &header);
+    }
 }
 
 fn flush_outbound_client(client: &mut Client) {
@@ -3051,8 +3096,145 @@ mod tests {
         );
     }
 
+    /// A paced frame of `kind`: 'A' audio, 'H' an AAC header, 'P' video, 'V' an AVC header.
+    fn paced_kind(source: u64, kind: char, timestamp: u32) -> OutboundFrame {
+        let (frame_type, payload): (FrameType, &[u8]) = match kind {
+            'A' => (FrameType::Audio, &[0xAF, 0x01, 0x00]),
+            'H' => (FrameType::Audio, &MIC_HEADER),
+            'V' => (FrameType::Video, &NEW_VIDEO_HEADER),
+            _ => (FrameType::Video, &[0x27, 0x01, 0x00]),
+        };
+        OutboundFrame {
+            frame_type,
+            payload: Arc::from(payload),
+            ..paced(source, timestamp)
+        }
+    }
+
+    /// Feeds `arrivals` (arrival ms, source, kind, source timestamp) and returns what left, in
+    /// order: (kind, timestamp, when in ms).
+    fn pace_kinds(arrivals: &[(u64, u64, char, u32)]) -> Vec<(char, u32, u64)> {
+        let start = Instant::now();
+        let mut pacer = Pacer::new(OUTPUT_DELAY);
+        let mut left = Vec::new();
+        let mut next = 0;
+        let end = arrivals.iter().map(|(at, ..)| *at).max().unwrap_or(0) + 10_000;
+        for tick in 0..=end {
+            let now = start + ms(tick);
+            while next < arrivals.len() && arrivals[next].0 == tick {
+                let (_, source, kind, timestamp) = arrivals[next];
+                pacer.push(paced_kind(source, kind, timestamp), now);
+                next += 1;
+            }
+            while let Some(frame) = pacer.pop_due(now) {
+                let kind = match frame.frame_type {
+                    FrameType::Audio if is_audio_sequence_header(&frame.payload) => 'H',
+                    FrameType::Audio => 'A',
+                    FrameType::Video if is_video_sequence_header(&frame.payload) => 'V',
+                    _ => 'P',
+                };
+                left.push((kind, frame.timestamp, tick));
+            }
+        }
+        left
+    }
+
+    /// 30 fps video whose frames filmed in `pause` arrive when it ends, and the phone's
+    /// microphone (AAC at 48 kHz, ~21 ms a frame) arriving on time throughout.
+    fn microphone_and_paused_video(pause: std::ops::Range<u64>) -> Vec<(u64, u64, char, u32)> {
+        let mut arrivals = Vec::new();
+        for i in 0..240u64 {
+            let filmed = i * 33;
+            let arrived = if pause.contains(&filmed) {
+                pause.end
+            } else {
+                filmed
+            };
+            arrivals.push((arrived, 1, 'P', filmed as u32));
+        }
+        for i in 0..375u64 {
+            let filmed = i * 1024 / 48;
+            arrivals.push((filmed, 1, 'A', filmed as u32));
+        }
+        arrivals.sort_by_key(|(arrived, ..)| *arrived);
+        arrivals
+    }
+
+    #[test]
+    fn with_the_microphone_on_a_wifi_pause_still_never_reaches_the_platform() {
+        for pause in [2_000..3_000, 2_000..4_500] {
+            let left = pace_kinds(&microphone_and_paused_video(pause.clone()));
+            assert_eq!(left.len(), 240 + 375, "{pause:?}");
+            // Every frame, video and sound, leaves exactly the delay after it was filmed: the
+            // late video does not wait behind sound filmed after it.
+            for (kind, timestamp, at) in &left {
+                assert_eq!(*at, u64::from(*timestamp) + 3_000, "{kind} {pause:?}");
+            }
+            let video: Vec<_> = left.iter().filter(|(kind, ..)| *kind == 'P').collect();
+            let longest_gap = video.windows(2).map(|w| w[1].2 - w[0].2).max().unwrap();
+            assert!(longest_gap <= 34, "{longest_gap} ms {pause:?}");
+        }
+    }
+
+    #[test]
+    fn audio_and_video_pass_each_other_but_never_their_own_kind() {
+        let left = pace_kinds(&[
+            (0, 1, 'P', 0),
+            (100, 1, 'A', 100),
+            (200, 1, 'P', 200),
+            (300, 1, 'A', 300),
+            // Late, and filmed before all of the above but the first.
+            (310, 1, 'P', 50),
+            (320, 1, 'A', 60),
+        ]);
+        let order: Vec<_> = left.iter().map(|(kind, ts, _)| (*kind, *ts)).collect();
+        // Video 50 passes audio 300 but stops at video 200; audio 60 stops at audio 300.
+        assert_eq!(
+            order,
+            vec![
+                ('P', 0),
+                ('A', 100),
+                ('P', 200),
+                ('P', 50),
+                ('A', 300),
+                ('A', 60)
+            ]
+        );
+    }
+
+    #[test]
+    fn codec_headers_and_a_new_source_keep_their_place() {
+        // A late frame cannot pass a codec header of either kind.
+        let left = pace_kinds(&[
+            (0, 1, 'P', 0),
+            (100, 1, 'A', 1_000),
+            (110, 1, 'V', 1_000),
+            (120, 1, 'P', 100),
+            (130, 1, 'H', 1_100),
+            (140, 1, 'P', 140),
+        ]);
+        let order: Vec<_> = left.iter().map(|(kind, ts, _)| (*kind, *ts)).collect();
+        assert_eq!(
+            order,
+            vec![
+                ('P', 0),
+                ('A', 1_000),
+                ('V', 1_000),
+                ('P', 100),
+                ('H', 1_100),
+                ('P', 140)
+            ]
+        );
+        // Nor a frame of another source, even one due later (it came early on its timeline).
+        let left = pace_kinds(&[(0, 1, 'A', 0), (0, 1, 'A', 400), (0, 2, 'P', 0)]);
+        let order: Vec<_> = left.iter().map(|(kind, ts, _)| (*kind, *ts)).collect();
+        assert_eq!(order, vec![('A', 0), ('A', 400), ('P', 0)]);
+    }
+
     /// What the local platform received, in order.
     static PLATFORM_FRAMES: Mutex<Vec<Vec<u8>>> = Mutex::new(Vec::new());
+    /// When each of PLATFORM_FRAMES arrived, and its RTMP timestamp.
+    static PLATFORM_ARRIVALS: Mutex<Vec<(Instant, u32)>> = Mutex::new(Vec::new());
     /// One local platform at a time, as they share PLATFORM_FRAMES.
     static PLATFORM_LOCK: Mutex<()> = Mutex::new(());
 
@@ -3063,7 +3245,12 @@ mod tests {
             // SAFETY: librtmp2 keeps the frame data valid during this callback.
             unsafe { std::slice::from_raw_parts(frame.data, frame.size as usize) }.to_vec()
         };
-        PLATFORM_FRAMES.lock().unwrap().push(payload);
+        let mut frames = PLATFORM_FRAMES.lock().unwrap();
+        frames.push(payload);
+        PLATFORM_ARRIVALS
+            .lock()
+            .unwrap()
+            .push((Instant::now(), frame.timestamp));
     }
 
     /// A local RTMP server in place of a platform; stops when dropped.
@@ -3076,6 +3263,7 @@ mod tests {
     impl LocalPlatform {
         fn start() -> Self {
             PLATFORM_FRAMES.lock().unwrap().clear();
+            PLATFORM_ARRIVALS.lock().unwrap().clear();
             let port = std::net::TcpListener::bind("127.0.0.1:0")
                 .and_then(|listener| listener.local_addr())
                 .unwrap()
@@ -3382,6 +3570,137 @@ mod tests {
         assert_eq!(audio_header_before(4), Some(MIC_HEADER.to_vec()));
         // The drone's own audio before the switch still had the drone's header.
         assert_eq!(audio_header_before(2), Some(vec![0xAF, 0x00, 0x12, 0x10]));
+        output.finish();
+    }
+
+    #[test]
+    fn a_lost_microphone_header_survives_late_video_passing_the_audio() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let output = TestOutput::start(&platform.url);
+        output.send(&[(1, 'K'), (2, 'A')]);
+        assert_eq!(platform.received_through(2), vec![1, 2]);
+        let header = media(3, 'H').payload;
+        output.output.lose(3);
+        output.output.lose_header(FrameType::Audio, 1, 3, header);
+        // Video 5, filmed before audio 4, goes ahead of it in the pacer.
+        let mut frames = [media(4, 'A'), media(5, 'P'), media(6, 'K'), media(7, 'A')];
+        for (frame, timestamp) in frames.iter_mut().zip([4_200, 4_100, 4_300, 4_320]) {
+            frame.timestamp = timestamp;
+        }
+        for frame in frames {
+            output.sender.send(frame).unwrap();
+        }
+        // Video waits for keyframe 6 after the loss; audio 4 already has the microphone's header.
+        assert_eq!(platform.received_through(7), vec![1, 2, 4, 6, 7]);
+        assert_eq!(audio_header_before(4), Some(MIC_HEADER.to_vec()));
+        assert_eq!(audio_header_before(7), Some(MIC_HEADER.to_vec()));
+        output.finish();
+    }
+
+    #[test]
+    fn the_final_drain_keeps_a_lost_microphone_header_after_the_audio_before_it() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let output = TestOutput::start(&platform.url);
+        output.send(&[(1, 'K'), (2, 'A')]);
+        assert_eq!(platform.received_through(2), vec![1, 2]);
+        // Audio 4 with the drone's header, the microphone's header (5) lost to a full queue,
+        // then video 6, filmed before audio 4, which goes ahead of it in the pacer.
+        let mut audio = media(4, 'A');
+        audio.timestamp = 3_200;
+        output.sender.send(audio).unwrap();
+        output.output.lose(5);
+        output
+            .output
+            .lose_header(FrameType::Audio, 1, 5, media(5, 'H').payload);
+        let mut video = media(6, 'P');
+        video.timestamp = 3_100;
+        output.sender.send(video).unwrap();
+        // "End broadcast" before either is due: the drain sends what it holds.
+        output.finish();
+        assert_eq!(platform.received_through(4), vec![1, 2, 4]);
+        // Video 6 must not have adopted the microphone's header for audio 4.
+        assert_eq!(audio_header_before(4), Some(vec![0xAF, 0x00, 0x12, 0x10]));
+    }
+
+    #[test]
+    fn with_the_microphone_on_a_real_platform_gets_no_gap_from_a_wifi_pause() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let output = TestOutput::start(&platform.url);
+        // 6 s of 30 fps video with a 2.5 s Wi-Fi pause, and the microphone throughout.
+        const VIDEO: u64 = 180;
+        const AUDIO: u64 = 282;
+        let video_ts = |i: u64| i * 1_000 / 30;
+        let audio_ts = |i: u64| i * 1_024 / 48;
+        // Video filmed during the pause arrives when it ends.
+        let video_arrives = |i: u64| match video_ts(i) {
+            filmed @ 2_000..4_500 => filmed.max(4_500),
+            filmed => filmed,
+        };
+        let mut sequence = 0;
+        let (mut video, mut audio) = (0, 0);
+        let start = Instant::now();
+        while video < VIDEO || audio < AUDIO {
+            let now = start.elapsed().as_millis() as u64;
+            while video < VIDEO && now >= video_arrives(video) {
+                sequence += 1;
+                let mut frame = media(sequence, if video % 30 == 0 { 'K' } else { 'P' });
+                frame.timestamp = video_ts(video) as u32;
+                output.sender.send(frame).unwrap();
+                video += 1;
+            }
+            while audio < AUDIO && now >= audio_ts(audio) {
+                sequence += 1;
+                let mut frame = media(sequence, 'A');
+                frame.timestamp = audio_ts(audio) as u32;
+                output.sender.send(frame).unwrap();
+                audio += 1;
+            }
+            thread::sleep(ms(1));
+        }
+        let received = platform.received_through(sequence);
+        assert_eq!(received.len() as u64, VIDEO + AUDIO);
+        // (is video, sequence, arrival, RTMP timestamp) for every test frame the platform got.
+        let arrivals: Vec<(bool, u64, Instant, u32)> = {
+            let frames = PLATFORM_FRAMES.lock().unwrap();
+            let at = PLATFORM_ARRIVALS.lock().unwrap();
+            frames
+                .iter()
+                .zip(at.iter())
+                .filter(|(payload, _)| payload.len() >= 10 && payload[1] == 1)
+                .map(|(payload, (at, timestamp))| {
+                    let sequence =
+                        u64::from_be_bytes(payload[payload.len() - 8..].try_into().unwrap());
+                    (payload[0] != 0xAF, sequence, *at, *timestamp)
+                })
+                .collect()
+        };
+        for is_video in [true, false] {
+            let kind: Vec<_> = arrivals.iter().filter(|(v, ..)| *v == is_video).collect();
+            assert_eq!(kind.len() as u64, if is_video { VIDEO } else { AUDIO });
+            assert!(kind.windows(2).all(|w| w[1].1 > w[0].1), "out of order");
+            assert!(
+                kind.windows(2).all(|w| w[1].3 > w[0].3),
+                "RTMP timestamps went back"
+            );
+        }
+        let video: Vec<_> = arrivals.iter().filter(|(v, ..)| *v).collect();
+        // Past the connection's start, consecutive video frames reach the platform at the pace
+        // they were filmed, across the pause too.
+        let longest_gap = video[10..]
+            .windows(2)
+            .map(|w| w[1].2.duration_since(w[0].2))
+            .max()
+            .unwrap();
+        assert!(longest_gap < ms(200), "{longest_gap:?}");
         output.finish();
     }
 
