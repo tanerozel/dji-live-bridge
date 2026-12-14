@@ -117,8 +117,8 @@ final class AppModel {
 
     /**
      * The app left the screen. A broadcast keeps going while its picture plays in Picture in
-     * Picture; otherwise iOS allows about 30 seconds, after which the broadcast ends cleanly and
-     * the receiver closes.
+     * Picture; otherwise iOS allows about 30 seconds, and 10 seconds before they run out the
+     * broadcast ends cleanly and the receiver closes.
      */
     func enteredBackground() {
         active = false
@@ -128,12 +128,12 @@ final class AppModel {
         guard relay.state.isActive else { return }
         let live = relay.state.isLive
         background.begin(warn: live && !picture.pictureInPicture) { [weak self] in
-            guard let self, !self.active else { return }
-            if self.picture.pictureInPicture { return }
+            guard let self, !self.active else { return nil }
+            if self.picture.pictureInPicture { return nil }
             let notice = self.relay.state.isLive
                 ? RelayNotice(title: .tr("ios_background_ended_title"), message: .tr("ios_background_ended"))
                 : nil
-            self.relay.stop(notice: notice)
+            return self.relay.stop(notice: notice)
         }
     }
 
@@ -475,7 +475,7 @@ final class AppModel {
         guard !liveFacebook else { return .tr("facebook_error_edit_live") }
         guard profile.facebook != nil else { return nil }
         do {
-            try await relay.facebook.finish(profileId: profile.id)
+            try await relay.facebook.finishOrForget(profileId: profile.id)
             try await FacebookAuthorization.shared.disconnect()
             destinations = try store.delete(profile.id)
             editor = nil

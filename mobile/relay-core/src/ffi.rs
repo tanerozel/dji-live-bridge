@@ -137,6 +137,12 @@ pub unsafe extern "C" fn djr_phone_audio_frame(pts_us: i64, data: *const u8, len
     crate::phone_audio::frame(pts_us, unsafe { bytes(data, length) });
 }
 
+/// The phone's network changed: platforms that could not be reached are tried at once.
+#[no_mangle]
+pub extern "C" fn djr_network_changed() {
+    crate::network_changed();
+}
+
 /// Goes back to DJI Fly's audio.
 #[no_mangle]
 pub extern "C" fn djr_phone_audio_stop() {

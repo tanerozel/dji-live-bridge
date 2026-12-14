@@ -11,6 +11,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.content.res.Configuration
+import android.net.ConnectivityManager
+import android.net.Network
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -24,6 +26,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import java.io.File
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -80,6 +83,19 @@ class RelayForegroundService : Service() {
             RelayServiceState.showNotice(RelayNotice(uiText(R.string.end_broadcast), uiText(R.string.facebook_error_end)))
         }
         facebook.recover()
+        // A platform that could not be reached waits up to 15 s between tries; when the phone
+        // gets another network (Wi-Fi to mobile data, or its connection back) it tries at once.
+        // Every call goes to the relay, the first too (it may be the connection coming back):
+        // the relay leaves connected platforms alone.
+        runCatching {
+            getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(networkCallback)
+            networkCallbackRegistered = true
+        }.onFailure { Log.w(LOG_TAG, "Network changes are not followed", it) }
+    }
+
+    private var networkCallbackRegistered = false
+    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) = NativeRelay.nativeNetworkChanged()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -143,8 +159,13 @@ class RelayForegroundService : Service() {
     override fun onDestroy() {
         destroyed = true
         stopRequested.set(true)
+        if (networkCallbackRegistered) {
+            runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(networkCallback) }
+            networkCallbackRegistered = false
+        }
         youtube.close()
         facebook.close()
+        InstagramProducerSession.releaseKept()
         pollThread?.interrupt()
         stopTestVideoWork()
         stopMicrophone()
@@ -458,8 +479,9 @@ class RelayForegroundService : Service() {
     private fun endRelay(profileIds: List<String>) {
         val ended = profileIds.filter { it in liveProfileIds }
         if (ended.isEmpty()) return
-        youtube.end(ended)
-        facebook.end(ended)
+        val drained = CountDownLatch(1)
+        youtube.end(ended, drained)
+        facebook.end(ended, drained)
         ended.forEach(liveAttempts::remove)
         liveProfileIds.removeAll(ended)
         RelayServiceState.notLive(ended)
@@ -471,9 +493,15 @@ class RelayForegroundService : Service() {
             setMicrophone(false)
         }
         showNotification(notificationText(RelayServiceState.value.snapshot))
-        runNative {
-            targets.forEach { NativeRelay.nativeEndLive(it) }
-            if (targets == listOf("")) deleteTlsCaBundle()
+        commands.execute {
+            try {
+                if (!destroyed) {
+                    targets.forEach { NativeRelay.nativeEndLive(it) }
+                    if (targets == listOf("")) deleteTlsCaBundle()
+                }
+            } finally {
+                drained.countDown()
+            }
         }
     }
 
@@ -554,8 +582,9 @@ class RelayForegroundService : Service() {
 
     private fun requestStop() {
         stopRequested.set(true)
-        youtube.end(liveProfileIds.toList())
-        facebook.end(liveProfileIds.toList())
+        val drained = CountDownLatch(1).takeIf { receiverStarted }
+        youtube.end(liveProfileIds.toList(), drained)
+        facebook.end(liveProfileIds.toList(), drained)
         liveAttempts.clear()
         liveProfileIds.clear()
         stopTestVideoWork()
@@ -567,7 +596,11 @@ class RelayForegroundService : Service() {
         }
         // A stop always runs, even if the service is destroyed before its turn comes.
         commands.execute {
-            NativeRelay.nativeStop()
+            try {
+                NativeRelay.nativeStop()
+            } finally {
+                drained?.countDown()
+            }
             finalReportSaved.set(BlackBox.save(this))
             deleteTlsCaBundle()
             postToService {

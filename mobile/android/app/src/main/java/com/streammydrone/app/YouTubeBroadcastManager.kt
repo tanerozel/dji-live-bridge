@@ -8,7 +8,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 // Serializes remote session changes across a service being destroyed/recreated and the editor's
@@ -19,6 +21,12 @@ private val YOUTUBE_SESSION_OPERATIONS = Any()
  * YouTube HTTP work never occupies the relay's command executor. Start/end are serialized here;
  * a cancelled preparation can never attach a destination after the user's End broadcast.
  */
+/**
+ * How long ending a YouTube or Facebook broadcast waits for the relay to send what it still held
+ * (it gives up after 4 s): told first, the platform would cut the pilot's last seconds.
+ */
+internal const val PLATFORM_DRAIN_WAIT_SECONDS = 15L
+
 internal class YouTubeBroadcastManager(context: Context, private val cleanupFailed: () -> Unit) {
     private val context = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
@@ -67,10 +75,16 @@ internal class YouTubeBroadcastManager(context: Context, private val cleanupFail
         }
     }
 
-    fun end(profileIds: List<String>) {
+    /** Ends these broadcasts once [drained] opens: the relay has sent the seconds it still held. */
+    fun end(profileIds: List<String>, drained: CountDownLatch? = null) {
         if (closed) return
         profileIds.forEach { pending.remove(it)?.set(true) }
-        worker.execute { profileIds.forEach { finishReportingFailure(it, owner) } }
+        worker.execute {
+            // Only a broadcast on this platform has last seconds worth waiting for.
+            val ours = runCatching { sessions.load().any { it.profileId in profileIds && it.owner == owner } }.getOrDefault(true)
+            if (ours) drained?.await(PLATFORM_DRAIN_WAIT_SECONDS, TimeUnit.SECONDS)
+            profileIds.forEach { finishReportingFailure(it, owner) }
+        }
     }
 
     fun close() {

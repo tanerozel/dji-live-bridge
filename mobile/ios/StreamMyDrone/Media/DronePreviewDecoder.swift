@@ -49,28 +49,43 @@ final class DronePreviewDecoder {
 
     private func feed() {
         var decoder: Decoder?
+        var config: AvcDecoderConfig?
         var configRecord: Data?
         var waitingForKeyframe = true
         var unsupportedTags = 0
+        // A session that could not start is tried again at a keyframe, at most once a second:
+        // the broadcast goes on meanwhile, the picture on the phone should come back too.
+        var retryAt: TimeInterval = 0
         defer {
             NativeRelay.previewStop(session: session)
             decoder?.invalidate()
             finished.signal()
         }
+        func open(_ config: AvcDecoderConfig) -> Decoder? {
+            guard let next = Decoder(config: config, owner: self) else {
+                Logger.bridge.info("Preview decoder could not start; it is tried again")
+                retryAt = ProcessInfo.processInfo.systemUptime + 1
+                return nil
+            }
+            let size = next.presentationSize
+            Task { @MainActor in onVideoSize(size) }
+            return next
+        }
         while isRunning {
             guard let (timestamp, body) = NativeRelay.previewNext(session: session, timeoutMs: 100) else { continue }
             switch parseFlvVideoTag(body) {
             case let .config(record) where record != configRecord:
-                guard let config = parseAvcConfigurationRecord(record), let next = Decoder(config: config, owner: self) else { continue }
+                guard let parsed = parseAvcConfigurationRecord(record) else { continue }
                 decoder?.invalidate()
-                decoder = next
+                decoder = open(parsed)
+                config = parsed
                 configRecord = record
                 waitingForKeyframe = true
-                let size = next.presentationSize
-                Task { @MainActor in onVideoSize(size) }
             case let .picture(keyframe, compositionTimeMs, data):
-                guard let current = decoder else { continue }
+                guard let config else { continue }
                 if waitingForKeyframe && !keyframe { continue }
+                if decoder == nil, ProcessInfo.processInfo.systemUptime >= retryAt { decoder = open(config) }
+                guard let current = decoder else { continue }
                 let presentationMs = Int64(timestamp) + Int64(compositionTimeMs)
                 // Set first: the frame may come out of the decoder before the call returns.
                 lock.withLock { newestInputMs = presentationMs }
@@ -80,8 +95,8 @@ final class DronePreviewDecoder {
                     // The session fails after the app was in the background; a fresh one
                     // resumes at the next keyframe.
                     Logger.bridge.info("Preview decoder restarted; it resumes at the next keyframe")
-                    decoder = Decoder(config: current.config, owner: self)
                     current.invalidate()
+                    decoder = open(config)
                     waitingForKeyframe = true
                 }
             case .unsupported:

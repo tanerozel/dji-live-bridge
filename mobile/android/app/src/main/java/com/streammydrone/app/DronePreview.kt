@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
+import android.os.SystemClock
 import android.util.Log
 import android.view.PixelCopy
 import android.view.Surface
@@ -280,6 +281,18 @@ internal class DronePreviewDecoder(
         var configRecord: ByteArray? = null
         var waitingForKeyframe = true
         var unsupportedTags = 0
+        // A decoder that could not start is tried again at a keyframe, at most once per RETRY_MS:
+        // the broadcast goes on meanwhile, the picture on the phone should come back too.
+        var retryAt = 0L
+
+        fun open(parsed: AvcDecoderConfig): Output? = try {
+            Output(createDecoder(parsed))
+        } catch (error: Exception) {
+            // MediaCodec throws IOException or IllegalStateException here.
+            Log.w(LOG_TAG, "The preview decoder could not start; it is tried again", error)
+            retryAt = SystemClock.elapsedRealtime() + RETRY_MS
+            null
+        }
         try {
             while (running) {
                 val packet = NativeRelay.nativePreviewNext(session, POLL_TIMEOUT_MS) ?: continue
@@ -290,15 +303,16 @@ internal class DronePreviewDecoder(
                         val parsed = parseAvcConfigurationRecord(tag.record) ?: continue
                         output?.close()
                         output = null
-                        output = Output(createDecoder(parsed))
+                        output = open(parsed)
                         config = parsed
                         configRecord = tag.record
                         waitingForKeyframe = true
                     }
                     is FlvVideoTag.Picture -> {
-                        val current = output ?: continue
                         val currentConfig = config ?: continue
                         if (waitingForKeyframe && !tag.keyframe) continue
+                        if (output == null && SystemClock.elapsedRealtime() >= retryAt) output = open(currentConfig)
+                        val current = output ?: continue
                         try {
                             waitingForKeyframe = !queue(current.codec, tag, currentConfig.nalLengthSize, timestampMs)
                             if (waitingForKeyframe && running) {
@@ -308,7 +322,7 @@ internal class DronePreviewDecoder(
                             // Includes CodecException: a fresh decoder resumes at the next keyframe.
                             current.close()
                             output = null
-                            output = Output(createDecoder(currentConfig))
+                            output = open(currentConfig)
                             waitingForKeyframe = true
                         }
                     }
@@ -320,7 +334,7 @@ internal class DronePreviewDecoder(
                 }
             }
         } catch (_: Exception) {
-            // A decoder that cannot be created, or a surface that went away, ends the preview only.
+            // A surface that went away ends the preview only.
         } finally {
             NativeRelay.nativePreviewStop(session)
             output?.close()
@@ -451,6 +465,7 @@ internal class DronePreviewDecoder(
         const val OUTPUT_TIMEOUT_US = 10_000L
         const val LATE_FRAME_US = 100_000L
         const val UNSUPPORTED_REPORT_AFTER = 30
+        const val RETRY_MS = 1_000L
 
         // A starting size only; the decoder takes the real one from the SPS. DJI Fly sends up to 1080p.
         const val DEFAULT_WIDTH = 1920

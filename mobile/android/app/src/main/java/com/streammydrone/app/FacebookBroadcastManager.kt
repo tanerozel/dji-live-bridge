@@ -8,7 +8,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 // Serializes remote session changes across a service being destroyed/recreated and the editor's
@@ -68,10 +70,16 @@ internal class FacebookBroadcastManager(context: Context, private val cleanupFai
         }
     }
 
-    fun end(profileIds: List<String>) {
+    /** Ends these broadcasts once [drained] opens: the relay has sent the seconds it still held. */
+    fun end(profileIds: List<String>, drained: CountDownLatch? = null) {
         if (closed) return
         profileIds.forEach { pending.remove(it)?.set(true) }
-        worker.execute { profileIds.forEach { finishReportingFailure(it, owner) } }
+        worker.execute {
+            // Only a broadcast on this platform has last seconds worth waiting for.
+            val ours = runCatching { sessions.load().any { it.profileId in profileIds && it.owner == owner } }.getOrDefault(true)
+            if (ours) drained?.await(PLATFORM_DRAIN_WAIT_SECONDS, TimeUnit.SECONDS)
+            profileIds.forEach { finishReportingFailure(it, owner) }
+        }
     }
 
     fun close() {
@@ -106,6 +114,22 @@ internal fun finishStoredFacebookSession(context: Context, profileId: String, ex
     // A failed request leaves its ID in private storage for the next retry, never a token/key.
     sessions.remove(profileId, session.liveVideoId)
 }
+
+/**
+ * For disconnecting: a live video this login can no longer reach (expired or revoked login, another
+ * account, a Page it lost) is only forgotten, so a lost login never blocks removing the account.
+ */
+internal fun finishOrForgetFacebookSession(context: Context, profileId: String): Unit = synchronized(FACEBOOK_SESSION_OPERATIONS) {
+    try {
+        finishStoredFacebookSession(context, profileId)
+    } catch (failure: FacebookLiveException) {
+        if (failure.failure !in FACEBOOK_NO_ACCESS) throw failure
+        val sessions = FacebookSessionStore(context)
+        sessions.load().filter { it.profileId == profileId }.forEach { sessions.remove(it.profileId, it.liveVideoId) }
+    }
+}
+
+private val FACEBOOK_NO_ACCESS = setOf(FacebookFailure.AUTH, FacebookFailure.WRONG_ACCOUNT, FacebookFailure.PAGE)
 
 internal data class FacebookSession(
     val profileId: String,

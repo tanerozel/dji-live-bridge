@@ -39,6 +39,11 @@ enum NativeRelay {
         djr_phone_audio_stop()
     }
 
+    /// The phone's network changed: platforms that could not be reached are tried at once.
+    static func networkChanged() {
+        djr_network_changed()
+    }
+
     static func snapshotJson() -> Data {
         let json = djr_snapshot_json()
         defer { djr_string_free(json) }

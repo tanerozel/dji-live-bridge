@@ -45,6 +45,9 @@ void djr_phone_audio_frame(int64_t pts_us, const uint8_t *_Nullable data, size_t
 /// Gives the broadcast DJI Fly's audio back.
 void djr_phone_audio_stop(void);
 
+/// The phone's network changed: platforms that could not be reached are tried at once.
+void djr_network_changed(void);
+
 void djr_string_free(char *_Nullable value);
 
 /// One video tag of the preview: its RTMP timestamp and the FLV video tag body.

@@ -1,4 +1,5 @@
 import Foundation
+import Network
 import Observation
 import os
 import UIKit
@@ -35,6 +36,7 @@ final class RelayController {
     /// from the next broadcast).
     @ObservationIgnored private var broadcastDelay = StreamDelay.default
     @ObservationIgnored private let profileStore: DestinationProfileStore
+    @ObservationIgnored private let networkWatch = NetworkWatch()
 
     init(profileStore: DestinationProfileStore = DestinationProfileStore()) {
         self.profileStore = profileStore
@@ -104,12 +106,15 @@ final class RelayController {
         }
     }
 
-    /// Closes the receiver and ends any broadcast; `notice` says why, when it was not asked for.
-    func stop(notice: RelayNotice? = nil) {
+    /**
+     * Closes the receiver and ends any broadcast; `notice` says why, when it was not asked for.
+     * The returned task ends once the relay has stopped and YouTube and Facebook were told.
+     */
+    @discardableResult
+    func stop(notice: RelayNotice? = nil) -> Task<Void, Never> {
         let attempts = liveAttempts
         liveAttempts.removeAll()
         liveFailures.removeAll()
-        finishRemote(attempts)
         stopTestVideoWork()
         stopMicrophone()
         pollTask?.cancel()
@@ -123,12 +128,23 @@ final class RelayController {
             snapshot: RelaySnapshot(status: "stopped", receivedBytes: state.snapshot.receivedBytes),
             notice: notice
         )
-        if wasStarted {
-            commands.async {
-                NativeRelay.stop()
-                BlackBox.save()
-            }
+        let stopped = wasStarted ? queued {
+            NativeRelay.stop()
+            BlackBox.save()
+        } : nil
+        // Told after the relay sent the seconds it still held, or those would be cut off.
+        return finishRemote(attempts, after: stopped)
+    }
+
+    /// Queues `work` on the command queue now, in order with every other native call; the task
+    /// ends once it has run.
+    private func queued(_ work: @escaping @Sendable () -> Void) -> Task<Void, Never> {
+        let (done, finish) = AsyncStream<Void>.makeStream()
+        commands.async {
+            work()
+            finish.finish()
         }
+        return Task { for await _ in done {} }
     }
 
     private func startPolling() {
@@ -275,23 +291,37 @@ final class RelayController {
         }
         state.notice = notice
         let stillLive = state.isLive
-        commands.async { NativeRelay.endLive(outputId: stillLive ? profileId : nil) }
-        finishRemote(attempts)
+        let sent = queued { NativeRelay.endLive(outputId: stillLive ? profileId : nil) }
+        // Told after the relay sent the seconds it still held, or those would be cut off.
+        finishRemote(attempts, after: sent)
     }
 
-    /// Ends what the app created on YouTube or Facebook for these attempts; each has at most one.
-    private func finishRemote(_ attempts: [String: UUID]) {
+    /**
+     * Ends what the app created on YouTube or Facebook for these attempts; each has at most one.
+     * Each end takes its place in its platform's lane now, so a new start of the same platform
+     * comes after it, and waits there for `drained`. The returned task ends when `drained` and
+     * every end are done.
+     */
+    @discardableResult
+    private func finishRemote(_ attempts: [String: UUID], after drained: Task<Void, Never>? = nil) -> Task<Void, Never> {
+        var work: [Task<Void, Never>] = []
         for (id, owner) in attempts {
-            Task { [weak self] in
-                guard let self else { return }
-                do { try await youtube.finish(profileId: id, owner: owner) }
-                catch { state.notice = RelayNotice(title: .tr("youtube_error_end"), message: .tr("youtube_error_end")) }
-            }
-            Task { [weak self] in
-                guard let self else { return }
-                do { try await facebook.finish(profileId: id, owner: owner) }
-                catch { state.notice = RelayNotice(title: .tr("facebook_error_end"), message: .tr("facebook_error_end")) }
-            }
+            let youtubeEnd = youtube.finishQueued(profileId: id, owner: owner, after: drained)
+            let facebookEnd = facebook.finishQueued(profileId: id, owner: owner, after: drained)
+            work.append(Task { [weak self] in
+                if case .failure = await youtubeEnd.result {
+                    self?.state.notice = RelayNotice(title: .tr("youtube_error_end"), message: .tr("youtube_error_end"))
+                }
+            })
+            work.append(Task { [weak self] in
+                if case .failure = await facebookEnd.result {
+                    self?.state.notice = RelayNotice(title: .tr("facebook_error_end"), message: .tr("facebook_error_end"))
+                }
+            })
+        }
+        return Task {
+            await drained?.value
+            for task in work { await task.value }
         }
     }
 
@@ -407,6 +437,33 @@ final class RelayController {
     }
 }
 
+// MARK: - Network
+
+/**
+ * A platform that could not be reached waits up to 15 s between tries; when the phone gets
+ * another network (Wi-Fi to mobile data, or its connection back) the relay tries at once.
+ * Platforms that are connected are left alone. Runs for the app's lifetime.
+ */
+final class NetworkWatch: @unchecked Sendable {
+    private let monitor = NWPathMonitor()
+    /// The monitor's queue only.
+    private var last: (satisfied: Bool, interfaces: [String])?
+
+    init() {
+        monitor.pathUpdateHandler = { [weak self] path in
+            guard let self else { return }
+            let now = (satisfied: path.status == .satisfied, interfaces: path.availableInterfaces.map(\.name))
+            // The first update is the network the phone already has.
+            defer { self.last = now }
+            guard let last = self.last, now.satisfied, !last.satisfied || last.interfaces != now.interfaces else { return }
+            NativeRelay.networkChanged()
+        }
+        monitor.start(queue: DispatchQueue(label: "network-watch"))
+    }
+
+    deinit { monitor.cancel() }
+}
+
 // MARK: - Background
 
 /**
@@ -414,39 +471,71 @@ final class RelayController {
  * every platform connection. While the picture plays in Picture in Picture the app keeps
  * running; otherwise it gets the usual short grace period, warns with a notification before it
  * runs out, and then ends the broadcast cleanly rather than letting the platforms time out.
+ * The shutdown starts `shutdownTime` before iOS's deadline, so the relay can send what it still
+ * holds, save its report and tell YouTube and Facebook before the app is suspended.
  */
 @MainActor
 final class BackgroundGuard {
     private var task: UIBackgroundTaskIdentifier = .invalid
-    private var warning: Task<Void, Never>?
+    private var deadline: Task<Void, Never>?
+    private var onExpire: (@MainActor () -> Task<Void, Never>?)?
 
-    /// The app went to the background; `onExpire` runs when iOS is about to suspend it.
-    func begin(warn: Bool, onExpire: @escaping @MainActor () -> Void) {
+    /// The relay's drain (at most 4 s) and the platforms' end requests fit in this.
+    private static let shutdownTime: Double = 10
+    /// The warning comes this long before the shutdown, while there is time to come back.
+    private static let warningLead: Double = 10
+
+    /**
+     * The app went to the background; `onExpire` runs before iOS suspends it and returns the
+     * shutdown it started, if any: the app stays awake until that finishes or iOS's time is up.
+     */
+    func begin(warn: Bool, onExpire: @escaping @MainActor () -> Task<Void, Never>?) {
         end()
+        self.onExpire = onExpire
         task = UIApplication.shared.beginBackgroundTask(withName: "relay") { [weak self] in
             MainActor.assumeIsolated {
-                onExpire()
+                // Out of time: a shutdown not started yet starts now, whatever of it is left is too late.
+                _ = self?.expire()
                 self?.end()
             }
         }
-        guard warn else { return }
-        // iOS grants about 30 seconds; the warning goes out while there is time to come back.
-        warning = Task {
-            try? await Task.sleep(for: .seconds(max(1, min(UIApplication.shared.backgroundTimeRemaining, 30) - 12)))
+        let remaining = min(UIApplication.shared.backgroundTimeRemaining, 30)
+        let shutdownAt = max(1, remaining - Self.shutdownTime)
+        let warnAt = warn ? max(0.5, shutdownAt - Self.warningLead) : nil
+        deadline = Task { [weak self] in
+            if let warnAt {
+                try? await Task.sleep(for: .seconds(warnAt))
+                guard !Task.isCancelled else { return }
+                let content = UNMutableNotificationContent()
+                content.title = tr("ios_background_warning_title")
+                content.body = tr("ios_background_warning_body")
+                content.interruptionLevel = .timeSensitive
+                try? await UNUserNotificationCenter.current().add(
+                    UNNotificationRequest(identifier: "background-warning", content: content, trigger: nil)
+                )
+            }
+            try? await Task.sleep(for: .seconds(shutdownAt - (warnAt ?? 0)))
+            guard !Task.isCancelled, let shutdown = self?.expire() else {
+                if !Task.isCancelled { self?.end() }
+                return
+            }
+            await shutdown.value
             guard !Task.isCancelled else { return }
-            let content = UNMutableNotificationContent()
-            content.title = tr("ios_background_warning_title")
-            content.body = tr("ios_background_warning_body")
-            content.interruptionLevel = .timeSensitive
-            try? await UNUserNotificationCenter.current().add(
-                UNNotificationRequest(identifier: "background-warning", content: content, trigger: nil)
-            )
+            self?.end()
         }
     }
 
+    /// Runs `onExpire` once.
+    private func expire() -> Task<Void, Never>? {
+        guard let onExpire else { return nil }
+        self.onExpire = nil
+        return onExpire()
+    }
+
     func end() {
-        warning?.cancel()
-        warning = nil
+        onExpire = nil
+        deadline?.cancel()
+        deadline = nil
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["background-warning"])
         if task != .invalid {
             UIApplication.shared.endBackgroundTask(task)

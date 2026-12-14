@@ -51,6 +51,11 @@ final class YouTubeBroadcastManager {
     }
 
     private func ordered<T>(_ action: @escaping @MainActor () async throws -> T) async throws -> T {
+        try await enqueue(action).value
+    }
+
+    /// Puts `action` at the end of the lane now, before this call returns.
+    private func enqueue<T>(_ action: @escaping @MainActor () async throws -> T) -> Task<T, Error> {
         let previous = tail
         // These tasks intentionally outlive cancellation of a screen or a preparation caller.
         // Once Google creates an event its ID must be saved/cleaned even if the user pressed stop.
@@ -59,7 +64,7 @@ final class YouTubeBroadcastManager {
             return try await action()
         }
         tail = Task { _ = await task.result }
-        return try await task.value
+        return task
     }
 
     /// Creates and binds this broadcast's event; `title` is the one confirmed before going live.
@@ -90,6 +95,18 @@ final class YouTubeBroadcastManager {
 
     func finish(profileId: String, owner: UUID? = nil) async throws {
         try await ordered { [self] in try await finishStored(profileId: profileId, owner: owner) }
+    }
+
+    /// Takes its place in the lane before it returns, so a start that comes later never ends
+    /// this broadcast early; there it first waits for `drained` (the relay sending what it still
+    /// held).
+    func finishQueued(profileId: String, owner: UUID, after drained: Task<Void, Never>?) -> Task<Void, Error> {
+        enqueue { [self] in
+            // Only a broadcast on this platform has last seconds worth waiting for.
+            guard try store.load().contains(where: { $0.profileId == profileId && $0.owner == owner }) else { return }
+            await drained?.value
+            try await finishStored(profileId: profileId, owner: owner)
+        }
     }
 
     /// The app's current broadcast for `profileId`, for reading its state.

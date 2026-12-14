@@ -330,7 +330,7 @@ internal fun FacebookProfileEditor(
                     scope.launch {
                         try {
                             withContext(Dispatchers.IO) {
-                                finishStoredFacebookSession(context, state.profile.id)
+                                finishOrForgetFacebookSession(context, state.profile.id)
                                 revokeFacebookAccess(context)
                             }
                             editor.error = onDelete()

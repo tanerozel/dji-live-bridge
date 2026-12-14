@@ -68,6 +68,11 @@ final class FacebookBroadcastManager {
     }
 
     private func ordered<T>(_ action: @escaping @MainActor () async throws -> T) async throws -> T {
+        try await enqueue(action).value
+    }
+
+    /// Puts `action` at the end of the lane now, before this call returns.
+    private func enqueue<T>(_ action: @escaping @MainActor () async throws -> T) -> Task<T, Error> {
         let previous = tail
         // Once Facebook creates a live video its ID must be saved/cleaned even if the user pressed stop.
         let task = Task { @MainActor in
@@ -75,7 +80,7 @@ final class FacebookBroadcastManager {
             return try await action()
         }
         tail = Task { _ = await task.result }
-        return try await task.value
+        return task
     }
 
     /// Creates this broadcast's live video and returns where to send the video.
@@ -98,6 +103,32 @@ final class FacebookBroadcastManager {
     func finish(profileId: String, owner: UUID? = nil) async throws {
         try await ordered { [self] in try await finishStored(profileId: profileId, owner: owner) }
     }
+
+    /// Takes its place in the lane before it returns, so a start that comes later never ends
+    /// this broadcast early; there it first waits for `drained` (the relay sending what it still
+    /// held).
+    func finishQueued(profileId: String, owner: UUID, after drained: Task<Void, Never>?) -> Task<Void, Error> {
+        enqueue { [self] in
+            // Only a broadcast on this platform has last seconds worth waiting for.
+            guard try store.load().contains(where: { $0.profileId == profileId && $0.owner == owner }) else { return }
+            await drained?.value
+            try await finishStored(profileId: profileId, owner: owner)
+        }
+    }
+
+    /// For disconnecting: a live video this login can no longer reach (expired or revoked login,
+    /// another account, a Page it lost) is only forgotten, so a lost login never blocks removing
+    /// the account.
+    func finishOrForget(profileId: String) async throws {
+        try await ordered { [self] in
+            do { try await finishStored(profileId: profileId, owner: nil) }
+            catch let error as FacebookError where Self.noAccess.contains(error.key) {
+                try store.save(try store.load().filter { $0.profileId != profileId })
+            }
+        }
+    }
+
+    private static let noAccess: Set<String> = ["facebook_error_auth", "facebook_error_account", "facebook_error_page"]
 
     /// The app's current live video for `profileId`, for reading its state.
     func session(for profileId: String) -> FacebookSession? {

@@ -26,7 +26,34 @@ import kotlin.math.max
  */
 internal class PhoneMicrophone(private val onFailed: (UiText) -> Unit) {
     @Volatile private var running = true
-    private val worker = thread(name = "dji-phone-microphone") { run() }
+    private val session: Long
+    private val worker: Thread
+
+    init {
+        synchronized(SESSIONS) {
+            session = ++latestSession
+            // A previous microphone that has not let go yet (stop waits only a second) still
+            // holds the recorder: this one starts after it, or after PREVIOUS_WAIT_MS.
+            val previous = latestWorker
+            worker = thread(name = "dji-phone-microphone") {
+                try {
+                    previous?.join(PREVIOUS_WAIT_MS)
+                    if (running) run()
+                } finally {
+                    // The newest microphone, when it ends (even stopped before it started),
+                    // gives the broadcast DJI Fly's audio back; an older one that let go late
+                    // leaves the relay to the one started since.
+                    synchronized(SESSIONS) {
+                        if (latestSession == session) {
+                            NativeRelay.nativePhoneAudioStop()
+                            PhoneMicrophoneLevel.value = 0f
+                        }
+                    }
+                }
+            }
+            latestWorker = worker
+        }
+    }
 
     /** Stops recording and gives the broadcast DJI Fly's audio back. */
     fun stop() {
@@ -67,8 +94,6 @@ internal class PhoneMicrophone(private val onFailed: (UiText) -> Unit) {
             Log.w(LOG_TAG, "The phone's microphone stopped", error)
             if (running) onFailed(uiText(R.string.phone_mic_failed, error.message ?: error.javaClass.simpleName))
         } finally {
-            NativeRelay.nativePhoneAudioStop()
-            PhoneMicrophoneLevel.value = 0f
             runCatching { record?.stop() }
             record?.release()
             runCatching { encoder?.stop() }
@@ -88,7 +113,10 @@ internal class PhoneMicrophone(private val onFailed: (UiText) -> Unit) {
         var levelAt = SystemClock.elapsedRealtime()
 
         fun configure(config: ByteArray) {
-            val error = NativeRelay.nativePhoneAudioStart(config)
+            val error = synchronized(SESSIONS) {
+                if (latestSession != session) return
+                NativeRelay.nativePhoneAudioStart(config)
+            }
             check(error.isEmpty()) { error }
             configured = true
         }
@@ -135,7 +163,9 @@ internal class PhoneMicrophone(private val onFailed: (UiText) -> Unit) {
                     info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0 -> {
                         if (!configured) configure(output.copyOf(info.size))
                     }
-                    configured && info.size > 0 -> NativeRelay.nativePhoneAudioFrame(info.presentationTimeUs, output, info.size)
+                    configured && info.size > 0 -> synchronized(SESSIONS) {
+                        if (latestSession == session) NativeRelay.nativePhoneAudioFrame(info.presentationTimeUs, output, info.size)
+                    }
                 }
             }
         }
@@ -149,6 +179,12 @@ internal class PhoneMicrophone(private val onFailed: (UiText) -> Unit) {
         const val INPUT_TIMEOUT_US = 10_000L
         const val LEVEL_INTERVAL_MS = 100L
         const val STOP_TIMEOUT_MS = 1_000L
+        const val PREVIOUS_WAIT_MS = 3_000L
+
+        val SESSIONS = Any()
+        /** Under SESSIONS: the newest microphone and its thread. */
+        var latestSession = 0L
+        var latestWorker: Thread? = null
     }
 }
 

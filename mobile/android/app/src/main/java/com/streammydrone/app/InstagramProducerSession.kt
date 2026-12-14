@@ -335,6 +335,31 @@ internal class InstagramProducerSession {
         if (!interactive) view.clearFocus()
     }
 
+    /**
+     * The screen is going away for good (the app was swiped from Recents) while the service
+     * still sends to Instagram. Instagram's End and heartbeat live here, so the session stays,
+     * holding no Activity (the page moves to the application's context), until the broadcast
+     * ends or the next screen takes it back with [adoptKept]. False when there is nothing to keep.
+     */
+    fun keepWhileLive(): Boolean {
+        val live = broadcastId != null &&
+            (pendingEnd != null || connectedProfileId in RelayServiceState.value.liveProfileIds)
+        if (!live) return false
+        hide()
+        web?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        wrapper?.baseContext = application
+        kept = this
+        retained = WeakReference(this)
+        return true
+    }
+
+    /** A kept session whose broadcast is over goes: nothing is left to end or keep alive. */
+    private fun releaseIfKept() {
+        if (kept !== this) return
+        kept = null
+        destroy()
+    }
+
     fun detach() {
         // Release of the old Compose host can run after the new host has reparented this view.
         handler.post { if (web?.isAttachedToWindow != true) wrapper?.baseContext = application }
@@ -570,6 +595,7 @@ internal class InstagramProducerSession {
                     publishStatus = R.string.instagram_publish_failed
                 }
                 liveStarted = false
+                releaseIfKept()
                 return@api
             }
             if (!liveStarted || profileId == null || pendingPublish != null) return@api
@@ -621,6 +647,8 @@ internal class InstagramProducerSession {
             handler.removeCallbacks(heartbeat)
         }
         callback?.invoke(success)
+        // Without its screen nobody can try the End again, and the ingest is cut either way.
+        releaseIfKept()
     }
 
     /**
@@ -691,6 +719,18 @@ internal class InstagramProducerSession {
 
         // A notification may finish the retained page; no Activity or destroyed ViewModel is retained.
         private var retained: WeakReference<InstagramProducerSession>? = null
+        /** Main thread only: the session [keepWhileLive] kept after its screen went away. */
+        private var kept: InstagramProducerSession? = null
+
+        /** The session a screen that went away kept, for the new screen to take over. */
+        fun adoptKept(): InstagramProducerSession? = kept.also { kept = null }
+
+        /** The service stopped: nothing is sent to Instagram any more, so nothing is kept. */
+        fun releaseKept() {
+            val session = kept ?: return
+            kept = null
+            session.destroy()
+        }
 
         fun singlePublicationConfirmed(profileIds: List<String>, snapshot: RelaySnapshot): Boolean {
             val profileId = profileIds.singleOrNull() ?: return false

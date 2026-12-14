@@ -8,7 +8,8 @@ import kotlinx.coroutines.Job
 
 internal class ProfileEditorViewModel : ViewModel() {
     val instagramBrowser = InstagramBrowser()
-    val instagramProducer = InstagramProducerSession()
+    /** Survives this screen while it still broadcasts to Instagram (see keepWhileLive). */
+    val instagramProducer = InstagramProducerSession.adoptKept() ?: InstagramProducerSession()
     /** Explicit manual-save fallback is valid for this app session, without a retained WebView. */
     val instagramManualProfiles = mutableSetOf<String>()
     var broadcastTitle: String? = null
@@ -29,7 +30,7 @@ internal class ProfileEditorViewModel : ViewModel() {
     }
 
     override fun onCleared() {
-        instagramProducer.destroy()
+        if (!instagramProducer.keepWhileLive()) instagramProducer.destroy()
         state?.clearSecret()
         state = null
         super.onCleared()

@@ -646,6 +646,8 @@ static SOURCE_GENERATION: AtomicU64 = AtomicU64::new(0);
 /// tell which of its queued frames came before the loss.
 static OUTBOUND_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 static OUTPUT_SERIAL: AtomicU64 = AtomicU64::new(0);
+/// Counts the phone's network changes (see `network_changed`).
+static NETWORK_EPOCH: AtomicU64 = AtomicU64::new(0);
 /// A publisher is sending right now.
 static SOURCE_ACTIVE: AtomicBool = AtomicBool::new(false);
 /// The connection whose frames are relayed; frames of a connection it replaced are dropped.
@@ -1662,6 +1664,33 @@ fn service_output(
     Ok(())
 }
 
+/// After the phone's network changed, an output that could not reach its platform tries again
+/// at once with its backoff started over (it still shows as reconnecting); true if it does. A
+/// connected output keeps its connection: if the change broke it, sending fails and it
+/// reconnects then, after the shortest delay.
+fn retry_after_network_change(
+    connected: bool,
+    consecutive_failures: &mut u32,
+    next_retry_at: &mut Instant,
+    now: Instant,
+) -> bool {
+    if connected || *consecutive_failures == 0 {
+        return false;
+    }
+    *consecutive_failures = 1;
+    *next_retry_at = (*next_retry_at).min(now);
+    true
+}
+
+/**
+ * The phone joined another network or got its connection back (the app reports it): platforms
+ * that could not be reached are tried at once instead of after up to OUTPUT_RETRY_MAX_DELAY.
+ */
+pub fn network_changed() {
+    NETWORK_EPOCH.fetch_add(1, Ordering::AcqRel);
+    diagnostics::event("network_changed", String::new());
+}
+
 /// Counts a failed connection attempt, shows why, and returns when to try again.
 fn schedule_retry(output: &Output, consecutive_failures: &mut u32, error: Failure) -> Instant {
     *consecutive_failures = consecutive_failures.saturating_add(1);
@@ -2198,6 +2227,7 @@ fn run_outbound(
     let mut ready_at: Option<Instant> = None;
     // Connection attempts since the last one that worked, counting this one (black box).
     let mut attempts_in_row = 0u32;
+    let mut network_epoch = NETWORK_EPOCH.load(Ordering::Acquire);
 
     while !stop.load(Ordering::Acquire) {
         // Only a live connection says anything about the upload (a new one starts a new watch).
@@ -2288,6 +2318,18 @@ fn run_outbound(
 
         // Losses before this connection existed say nothing about its upload.
         let connected_before = client.is_some();
+        let epoch = NETWORK_EPOCH.load(Ordering::Acquire);
+        if epoch != network_epoch {
+            network_epoch = epoch;
+            if retry_after_network_change(
+                client.is_some(),
+                &mut consecutive_failures,
+                &mut next_retry_at,
+                Instant::now(),
+            ) {
+                diagnostics::event("output_network_retry", output.id.clone());
+            }
+        }
         if client.is_none() {
             if Instant::now() < next_retry_at {
                 output.skip(DropReason::Offline);
@@ -2737,6 +2779,15 @@ pub extern "system" fn Java_com_streammydrone_app_NativeRelay_nativePhoneAudioFr
     phone_audio::frame(pts_us, &frame[..length]);
 }
 
+/// The phone's network changed; see `network_changed`.
+#[no_mangle]
+pub extern "system" fn Java_com_streammydrone_app_NativeRelay_nativeNetworkChanged(
+    _env: JNIEnv<'_>,
+    _class: JClass<'_>,
+) {
+    network_changed();
+}
+
 /// Goes back to DJI Fly's audio.
 #[no_mangle]
 pub extern "system" fn Java_com_streammydrone_app_NativeRelay_nativePhoneAudioStop(
@@ -2857,6 +2908,44 @@ mod tests {
         assert_eq!(output_retry_delay(4), Duration::from_secs(8));
         assert_eq!(output_retry_delay(5), Duration::from_secs(15));
         assert_eq!(output_retry_delay(50), Duration::from_secs(15));
+    }
+
+    #[test]
+    fn a_network_change_retries_only_outputs_that_failed() {
+        let now = Instant::now();
+        let later = now + Duration::from_secs(15);
+
+        // Failed five times, waiting 15 s: tries now, backoff from the start.
+        let (mut failures, mut retry_at) = (5, later);
+        assert!(retry_after_network_change(
+            false,
+            &mut failures,
+            &mut retry_at,
+            now
+        ));
+        assert_eq!((failures, retry_at), (1, now));
+        // Its next failure waits 2 s, not 15 s.
+        assert_eq!(output_retry_delay(failures + 1), Duration::from_secs(2));
+
+        // Connected: its connection is left alone.
+        let (mut failures, mut retry_at) = (0, now);
+        assert!(!retry_after_network_change(
+            true,
+            &mut failures,
+            &mut retry_at,
+            later
+        ));
+        assert_eq!((failures, retry_at), (0, now));
+
+        // Never failed (still connecting the first time): nothing to bring forward.
+        let (mut failures, mut retry_at) = (0, later);
+        assert!(!retry_after_network_change(
+            false,
+            &mut failures,
+            &mut retry_at,
+            now
+        ));
+        assert_eq!((failures, retry_at), (0, later));
     }
 
     #[test]

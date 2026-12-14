@@ -45,6 +45,9 @@ object NativeRelay {
     /** Gives the broadcast DJI Fly's audio back. */
     external fun nativePhoneAudioStop()
 
+    /** The phone's network changed: platforms that could not be reached are tried at once. */
+    external fun nativeNetworkChanged()
+
     external fun nativeSnapshot(): String
 
     /** The relay's black box of the receiver's current or last run, as JSON (see BlackBox). */
