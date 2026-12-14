@@ -34,8 +34,14 @@ internal class UiPreferences(context: Context) {
         get() = InstagramAudience.fromStorage(preferences.getString("instagram_audience", null))
         set(value) = preferences.edit { putString("instagram_audience", value.name) }
 
+    /** Viewers' comments over the picture during a connected Facebook broadcast; the pilot can hide them. */
+    var liveCommentsShown: Boolean
+        get() = preferences.getBoolean(KEY_LIVE_COMMENTS, true)
+        set(value) = preferences.edit { putBoolean(KEY_LIVE_COMMENTS, value) }
+
     private companion object {
         const val FILE_NAME = "ui_preferences"
+        const val KEY_LIVE_COMMENTS = "live_comments_shown"
 
         // Bumped when the guide changes so everyone sees the new one once.
         const val KEY_GUIDE_COMPLETED = "guide_completed_v3"

@@ -65,6 +65,11 @@ facebookLoginConfigId=1133738702566263
 veya ortam değişkeni olarak `FACEBOOK_APP_ID` / `FACEBOOK_LOGIN_CONFIG_ID`. Değerler yoksa uygulama
 yine derlenir; Facebook profil ekranı "yapılandırılmamış" hatası gösterir.
 
+Debug derlemeler isteğe bağlı olarak ayrı bir yapılandırma kullanır (`facebookDebugLoginConfigId`,
+ortam değişkeni `FACEBOOK_DEBUG_LOGIN_CONFIG_ID`; yoksa yukarıdakine düşer). "Stream My Drone debug"
+(1681642350414296), canlı yorumlar için `pages_read_user_content` ekler. Meta, henüz onaylanmamış
+izinleri yalnızca uygulamada rolü olan kişilerden ister, bu yüzden onay gelmeden önce test edilebilir.
+
 ## Facebook SDK yok
 
 Android Facebook SDK'sı (18.3.0) `config_id` gönderemiyor, bu yüzden kullanılmıyor. Giriş iOS ile

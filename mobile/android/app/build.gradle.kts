@@ -16,8 +16,15 @@ val facebookAppId = (providers.gradleProperty("facebookAppId").orNull ?: provide
     .orEmpty().trim()
 val facebookLoginConfigId = (providers.gradleProperty("facebookLoginConfigId").orNull ?: providers.environmentVariable("FACEBOOK_LOGIN_CONFIG_ID").orNull)
     .orEmpty().trim()
-if (!facebookAppId.matches(Regex("[0-9]*")) || !facebookLoginConfigId.matches(Regex("[0-9]*"))) {
-    throw GradleException("facebookAppId and facebookLoginConfigId must be digits.")
+// Debug builds may use their own configuration, to try permissions that are not approved yet: Meta
+// asks for those only from people with a role on the app. Falls back to the release configuration.
+val facebookDebugLoginConfigId = (providers.gradleProperty("facebookDebugLoginConfigId").orNull
+    ?: providers.environmentVariable("FACEBOOK_DEBUG_LOGIN_CONFIG_ID").orNull)
+    .orEmpty().trim().ifEmpty { facebookLoginConfigId }
+if (!facebookAppId.matches(Regex("[0-9]*")) || !facebookLoginConfigId.matches(Regex("[0-9]*")) ||
+    !facebookDebugLoginConfigId.matches(Regex("[0-9]*"))
+) {
+    throw GradleException("facebookAppId, facebookLoginConfigId and facebookDebugLoginConfigId must be digits.")
 }
 
 val hasAnyReleaseSigningValue = releaseSigningValues.values.any { !it.isNullOrBlank() }
@@ -80,6 +87,7 @@ android {
         debug {
             buildConfigField("boolean", "YOUTUBE_ACCOUNT_CONNECTION", "true")
             buildConfigField("boolean", "FACEBOOK_ACCOUNT_CONNECTION", "true")
+            buildConfigField("String", "FACEBOOK_LOGIN_CONFIG_ID", "\"$facebookDebugLoginConfigId\"")
         }
         release {
             buildConfigField("boolean", "YOUTUBE_ACCOUNT_CONNECTION", "true")

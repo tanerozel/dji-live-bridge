@@ -55,6 +55,12 @@ internal class FacebookLiveVideo(val id: String, val serverUrl: String, val key:
 /** Read-only platform confirmation; the relay's forwarding state cannot supply this. */
 internal data class FacebookLiveStatus(val id: String, val status: String, val permalink: String?)
 
+/** A viewer's comment, shown to the pilot only: it is never drawn into the broadcast. */
+internal data class FacebookComment(val id: String, val name: String?, val message: String)
+
+internal const val FACEBOOK_COMMENT_LIMIT = 25
+internal const val FACEBOOK_COMMENT_MAX_CHARS = 300
+
 internal enum class FacebookFailure { AUTH, SETUP, WRONG_ACCOUNT, PAGE, LIVE_DISABLED, RATE, NETWORK, NOT_FOUND, API }
 
 internal class FacebookLiveException(val failure: FacebookFailure) : Exception()
@@ -225,6 +231,35 @@ internal class FacebookApi(private val transport: FacebookTransport) {
         FacebookLiveStatus(id, result.optString("status"), facebookPermalink(result.optString("permalink_url")))
     } catch (failure: FacebookLiveException) {
         if (failure.failure == FacebookFailure.NOT_FOUND) null else throw failure
+    }
+
+    /**
+     * The newest comments on a live video, oldest first. Facebook recommends polling this edge in
+     * reverse-chronological order while live. `no_filter` keeps short comments ("👍", "nice")
+     * that Facebook's low-quality filter would hide from the pilot. A commenter's name may be
+     * missing when Facebook does not share it with this app; the comment is still shown.
+     */
+    fun comments(liveVideoId: String, token: String, limit: Int = FACEBOOK_COMMENT_LIMIT): List<FacebookComment> {
+        val result = transport.request(
+            "GET",
+            "$liveVideoId/comments",
+            mapOf(
+                "order" to "reverse_chronological",
+                "filter" to "stream",
+                "live_filter" to "no_filter",
+                "fields" to "id,message,created_time,from{name}",
+                "limit" to limit.toString(),
+            ),
+            token,
+        )
+        val items = result.optJSONArray("data") ?: return emptyList()
+        return (0 until items.length()).mapNotNull { index ->
+            val item = items.optJSONObject(index) ?: return@mapNotNull null
+            val id = item.optString("id").takeIf(String::isNotBlank) ?: return@mapNotNull null
+            val message = item.optString("message").trim().takeIf(String::isNotEmpty) ?: return@mapNotNull null
+            val name = item.optJSONObject("from")?.optString("name")?.trim()?.takeIf(String::isNotEmpty)
+            FacebookComment(id, name, message.take(FACEBOOK_COMMENT_MAX_CHARS))
+        }.reversed()
     }
 
     /** The permissions the user actually granted; a business login does not list them in its redirect. */

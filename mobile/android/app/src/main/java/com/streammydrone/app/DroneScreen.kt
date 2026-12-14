@@ -49,12 +49,14 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Comment
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CommentsDisabled
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -373,6 +375,20 @@ private fun Controls(
     val instagramLive = liveDestinations.any { instagramPublicationConfirmed(it, snapshot.output(it.id), instagramConfirmation) }
     // A connected Twitch channel: its stream is at a known address, so it gets a row to open it.
     val twitch = liveDestinations.filter { it.twitch != null }
+    val context = LocalContext.current
+    val uiPreferences = remember(context.applicationContext) { UiPreferences(context.applicationContext) }
+    var commentsShown by remember(uiPreferences) { mutableStateOf(uiPreferences.liveCommentsShown) }
+    // Viewers' comments are for the pilot's screen only; the broadcast goes out untouched.
+    val facebookComments = liveDestinations.mapNotNull { profile ->
+        profile.facebook?.let { connection -> key(profile.id) { rememberFacebookComments(profile, connection, commentsShown && showPicture) } }
+    }
+    val comments = facebookComments.flatMap { it.comments }
+    val commentsOverlay: @Composable (Modifier) -> Unit = { modifier ->
+        if (commentsShown && showPicture) {
+            val note = stringResource(R.string.comments_unavailable).takeIf { comments.isEmpty() && facebookComments.any { it.unavailable } }
+            LiveCommentsOverlay(comments, note, modifier)
+        }
+    }
     val deviceCard: @Composable (Modifier) -> Unit = { modifier ->
         DeviceCard(phase = phase, testing = testing, onClick = onDetails, modifier = modifier)
     }
@@ -416,7 +432,8 @@ private fun Controls(
             )
         }
     }
-    val sideButtonCount = (if (showPicture) 2 else 0) + 1 + (if (testing) 1 else 0)
+    val canShowComments = showPicture && facebookComments.isNotEmpty()
+    val sideButtonCount = (if (showPicture) 2 else 0) + 1 + (if (testing) 1 else 0) + (if (canShowComments) 1 else 0)
     val sideButtons: @Composable (vertical: Boolean) -> Unit = { vertical ->
         SideButtons(vertical) {
             val whole = pictureState.shownFit == PictureFit.WHOLE
@@ -438,6 +455,16 @@ private fun Controls(
                     add(MenuEntry(R.string.share_report, Icons.Rounded.Share, onShareReport))
                 },
             ) { open -> GlassIconButton(icon = Icons.Rounded.Settings, description = stringResource(R.string.settings), onClick = open) }
+            if (canShowComments) {
+                GlassIconButton(
+                    icon = if (commentsShown) Icons.Rounded.CommentsDisabled else Icons.AutoMirrored.Rounded.Comment,
+                    description = stringResource(if (commentsShown) R.string.comments_hide else R.string.comments_show),
+                    onClick = {
+                        commentsShown = !commentsShown
+                        uiPreferences.liveCommentsShown = commentsShown
+                    },
+                )
+            }
             if (showPicture) {
                 GlassIconButton(
                     icon = Icons.Rounded.Image,
@@ -570,7 +597,13 @@ private fun Controls(
                         sideButtons(true)
                     }
                 }
-                Spacer(modifier = Modifier.weight(1f))
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                ) {
+                    commentsOverlay(Modifier.align(Alignment.BottomStart))
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Bottom,
@@ -608,6 +641,12 @@ private fun Controls(
                             .verticalScroll(rememberScrollState()),
                     )
                     Box(modifier = Modifier.align(Alignment.TopEnd)) { sideButtons(vertical) }
+                    // Left of the side buttons, so a long comment never runs under them.
+                    commentsOverlay(
+                        Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(end = SIDE_BUTTON + GAP),
+                    )
                 }
                 bottom()
                 actions(Modifier.fillMaxWidth())

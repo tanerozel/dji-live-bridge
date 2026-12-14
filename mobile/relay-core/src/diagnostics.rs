@@ -25,15 +25,16 @@ pub(crate) const ROW_INTERVAL: Duration = Duration::from_secs(1);
 /// Four hours of rows; the oldest go first.
 const MAX_ROWS: usize = 4 * 60 * 60;
 const MAX_EVENTS: usize = 5_000;
-/// Bumped when the meaning of a field changes.
-const FORMAT_VERSION: u32 = 1;
+/// Bumped when the meaning of a field changes. 2: `t` counts the time the phone slept.
+const FORMAT_VERSION: u32 = 2;
 const FORMAT: &str = "stream-my-drone-black-box";
 
 /// One second of the relay.
 #[derive(Clone, Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Row {
-    /// Milliseconds since the receiver started.
+    /// Milliseconds since the receiver started, the time the phone slept included, so
+    /// `startedUnixMs + t` is the wall-clock time of the row.
     pub t: u64,
     /// What DJI Fly sent in this second (parsed media), in kbit/s.
     pub input_kbps: u32,
@@ -153,8 +154,37 @@ struct Event {
     detail: String,
 }
 
+/// Milliseconds on a clock that keeps running while the phone sleeps. `Instant` stops then
+/// (CLOCK_MONOTONIC on Android, CLOCK_UPTIME_RAW on iOS), which put a flight made after the phone
+/// had slept hours too early on the black box's timeline.
+fn clock_ms() -> u64 {
+    #[cfg(any(target_os = "android", target_os = "linux"))]
+    const CLOCK: libc::clockid_t = libc::CLOCK_BOOTTIME;
+    // Darwin's CLOCK_MONOTONIC counts sleep, unlike its CLOCK_UPTIME_RAW.
+    #[cfg(target_vendor = "apple")]
+    const CLOCK: libc::clockid_t = libc::CLOCK_MONOTONIC;
+
+    #[cfg(any(target_os = "android", target_os = "linux", target_vendor = "apple"))]
+    {
+        let mut now = libc::timespec {
+            tv_sec: 0,
+            tv_nsec: 0,
+        };
+        // SAFETY: `now` is a valid timespec for the call to fill.
+        if unsafe { libc::clock_gettime(CLOCK, &mut now) } == 0 {
+            let seconds = u64::try_from(now.tv_sec).unwrap_or(0);
+            let millis = u64::try_from(now.tv_nsec).unwrap_or(0) / 1_000_000;
+            return seconds.saturating_mul(1000).saturating_add(millis);
+        }
+    }
+    static BASE: OnceLock<Instant> = OnceLock::new();
+    let base = *BASE.get_or_init(Instant::now);
+    u64::try_from(base.elapsed().as_millis()).unwrap_or(u64::MAX)
+}
+
 struct Recorder {
-    started: Instant,
+    /// [`clock_ms`] when the receiver started.
+    started_ms: u64,
     started_unix_ms: u64,
     rows: VecDeque<Row>,
     events: VecDeque<Event>,
@@ -190,7 +220,7 @@ impl Recorder {
             .map(|value| u64::try_from(value.as_millis()).unwrap_or(u64::MAX))
             .unwrap_or(0);
         Self {
-            started: Instant::now(),
+            started_ms: clock_ms(),
             started_unix_ms,
             rows: VecDeque::new(),
             events: VecDeque::new(),
@@ -199,12 +229,21 @@ impl Recorder {
         }
     }
 
+    /// Milliseconds from the start to now, the time asleep included.
+    fn now_ms(&self) -> u64 {
+        clock_ms().saturating_sub(self.started_ms)
+    }
+
+    /// Milliseconds from the start to `at`, a moment just past: how long ago it was on
+    /// `Instant`'s clock is taken off [`Self::now_ms`], so `at` lines up with the rows.
     fn elapsed_ms(&self, at: Instant) -> u64 {
-        u64::try_from(at.saturating_duration_since(self.started).as_millis()).unwrap_or(u64::MAX)
+        let ago = u64::try_from(Instant::now().saturating_duration_since(at).as_millis())
+            .unwrap_or(u64::MAX);
+        self.now_ms().saturating_sub(ago)
     }
 
     fn push_event(&mut self, kind: &'static str, detail: String) {
-        let t = self.elapsed_ms(Instant::now());
+        let t = self.now_ms();
         if self.events.len() >= MAX_EVENTS {
             self.events.pop_front();
             self.dropped_events += 1;
@@ -216,7 +255,7 @@ impl Recorder {
         if row.is_idle() {
             return;
         }
-        row.t = self.elapsed_ms(Instant::now());
+        row.t = self.now_ms();
         if self.rows.len() >= MAX_ROWS {
             self.rows.pop_front();
             self.dropped_rows += 1;
@@ -342,6 +381,30 @@ mod tests {
             ..Row::default()
         });
         assert_eq!(recorder.rows.len(), 2);
+    }
+
+    #[test]
+    fn times_line_up_on_one_clock() {
+        let mut recorder = Recorder::new();
+        // As if the receiver had started three hours ago and the phone slept in between.
+        recorder.started_ms = recorder.started_ms.saturating_sub(3 * 60 * 60 * 1000);
+        recorder.push_row(Row {
+            video_frames: 30,
+            ..Row::default()
+        });
+        let row_t = recorder.rows[0].t;
+        assert!(row_t >= 3 * 60 * 60 * 1000);
+        // A frame that arrived 200 ms ago sits 200 ms before now on the same timeline.
+        let at = Instant::now()
+            .checked_sub(Duration::from_millis(200))
+            .unwrap();
+        let frame_t = recorder.elapsed_ms(at);
+        let now_t = recorder.now_ms();
+        assert!(
+            now_t - frame_t >= 190 && now_t - frame_t <= 260,
+            "{now_t} {frame_t}"
+        );
+        assert!(frame_t + 260 >= row_t);
     }
 
     #[test]

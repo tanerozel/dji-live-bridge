@@ -1,5 +1,6 @@
 package com.streammydrone.app
 
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -222,5 +223,30 @@ class FacebookApiTest {
         assertThrows(IllegalArgumentException::class.java) {
             FacebookConnection.fromJson(profile.copy(privacy = "CUSTOM").toJson())
         }
+    }
+    @Test fun `comments are read newest first and returned oldest first, without empty ones`() {
+        val data = JSONArray()
+            .put(JSONObject().put("id", "c3").put("message", "  Harika görüntü  ").put("from", JSONObject().put("name", "Mehmet")))
+            .put(JSONObject().put("id", "c2").put("message", "   "))
+            .put(JSONObject().put("id", "c1").put("message", "👍"))
+        val transport = FakeTransport { JSONObject().put("data", data) }
+        val comments = FacebookApi(transport).comments("video-a", "page-token")
+        assertEquals(listOf(FacebookComment("c1", null, "👍"), FacebookComment("c3", "Mehmet", "Harika görüntü")), comments)
+        val request = transport.requests.single()
+        assertEquals("GET", request.method)
+        assertEquals("video-a/comments", request.path)
+        assertEquals("page-token", request.token)
+        assertEquals("reverse_chronological", request.params["order"])
+        assertEquals("no_filter", request.params["live_filter"])
+    }
+
+    @Test fun `merging comments skips ones already shown and keeps the newest`() {
+        val first = listOf(FacebookComment("c1", "A", "one"), FacebookComment("c2", "B", "two"))
+        val merged = mergeComments(first, listOf(FacebookComment("c2", "B", "two"), FacebookComment("c3", null, "three")))
+        assertEquals(listOf("c1", "c2", "c3"), merged.map { it.id })
+        val many = (1..80).map { FacebookComment("x$it", null, "m$it") }
+        val kept = mergeComments(emptyList(), many)
+        assertEquals("x80", kept.last().id)
+        assertTrue(kept.size < many.size)
     }
 }
