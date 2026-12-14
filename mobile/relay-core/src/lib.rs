@@ -436,6 +436,8 @@ struct Output {
     uplink_short: AtomicBool,
     /// Payload bytes the full queue had no room for, not yet seen by the outbound thread.
     lost_bytes: AtomicU64,
+    /// Frames the full queue had no room for, ever (for the black box).
+    queue_full: AtomicU64,
 }
 
 impl Output {
@@ -461,6 +463,7 @@ impl Output {
             congested_times: AtomicU64::new(0),
             uplink_short: AtomicBool::new(false),
             lost_bytes: AtomicU64::new(0),
+            queue_full: AtomicU64::new(0),
         }
     }
 
@@ -837,6 +840,7 @@ fn send_to_outputs(
             Ok(()) => {}
             // A slow platform only loses its own frames; the others are unaffected.
             Err(TrySendError::Full(_)) => {
+                handle.output.queue_full.fetch_add(1, Ordering::Relaxed);
                 handle.output.lose(sequence);
                 handle
                     .output
@@ -1577,7 +1581,29 @@ fn output_retry_delay(consecutive_failures: u32) -> Duration {
     Duration::from_secs(1u64 << exponent).min(OUTPUT_RETRY_MAX_DELAY)
 }
 
-fn connect_output(destination: &Destination) -> Result<Client, Failure> {
+/// How long one connection attempt's steps took, for the black box.
+#[derive(Default)]
+struct ConnectTimes {
+    connect: Duration,
+    /// None when the attempt did not get as far as publishing.
+    publish: Option<Duration>,
+}
+
+/// The black box's line for one connection attempt of output `id`: its number in a row of
+/// attempts, whether it worked, how long it took, and how many frames the full queue lost
+/// meanwhile (the output thread waits for the platform while connecting).
+fn connect_event(id: &str, attempt: u32, ok: bool, times: &ConnectTimes, lost: u64) -> String {
+    let publish = times
+        .publish
+        .map_or_else(|| "-".to_owned(), |publish| publish.as_millis().to_string());
+    format!(
+        "{id}: attempt {attempt} {}, connect {} ms, publish {publish} ms, queue lost {lost}",
+        if ok { "ok" } else { "failed" },
+        times.connect.as_millis(),
+    )
+}
+
+fn connect_output(destination: &Destination, times: &mut ConnectTimes) -> Result<Client, Failure> {
     let mut client = Client::new();
     client
         .set_chunk_size(OUTPUT_CHUNK_SIZE)
@@ -1586,7 +1612,10 @@ fn connect_output(destination: &Destination) -> Result<Client, Failure> {
     if destination.secure {
         client.set_tls_client_config(destination.tls_ca_file.clone(), false);
     }
-    client.connect(&destination.url).map_err(|error| {
+    let started = Instant::now();
+    let connected = client.connect(&destination.url);
+    times.connect = started.elapsed();
+    connected.map_err(|error| {
         let reason = if destination.secure {
             "tls_or_network"
         } else {
@@ -1596,9 +1625,10 @@ fn connect_output(destination: &Destination) -> Result<Client, Failure> {
     })?;
     // The platform checks the key before it answers publish, which can take longer than connecting.
     client.set_connect_timeout(OUTPUT_PUBLISH_TIMEOUT);
-    client
-        .publish()
-        .map_err(|error| Failure::new("publish_rejected", error))?;
+    let started = Instant::now();
+    let published = client.publish();
+    times.publish = Some(started.elapsed());
+    published.map_err(|error| Failure::new("publish_rejected", error))?;
     Ok(client)
 }
 
@@ -2164,6 +2194,10 @@ fn run_outbound(
     let mut uplink = UplinkWatch::new(Instant::now());
     // The newest frame queued before the current connection was up (see UplinkWatch).
     let mut uplink_from = 0u64;
+    // When the current connection was up, until its first keyframe went out (black box).
+    let mut ready_at: Option<Instant> = None;
+    // Connection attempts since the last one that worked, counting this one (black box).
+    let mut attempts_in_row = 0u32;
 
     while !stop.load(Ordering::Acquire) {
         // Only a live connection says anything about the upload (a new one starts a new watch).
@@ -2265,31 +2299,46 @@ fn run_outbound(
                 "reconnecting"
             };
             output.set_status(status);
-            match connect_output(&destination) {
-                Ok(mut next_client) => match bootstrap.send_to(&mut next_client) {
-                    Ok(bytes) => {
-                        output.outbound_bytes.fetch_add(bytes, Ordering::Relaxed);
-                        sent_headers.sent_bootstrap(&bootstrap);
-                        uplink = UplinkWatch::new(Instant::now());
-                        output.lost_bytes.store(0, Ordering::Relaxed);
-                        uplink_from = OUTBOUND_SEQUENCE.load(Ordering::Relaxed);
-                        client = Some(next_client);
-                        consecutive_failures = 0;
-                        stall = StallWatch::default();
-                        clock.restart();
-                        waiting_for_keyframe = bootstrap.video_seen;
-                        resume_pending = false;
-                        holding_since = None;
-                        skipping_video = false;
-                        last_serviced = Instant::now();
-                        output.set_status("ready");
-                    }
-                    Err(error) => {
-                        next_retry_at = schedule_retry(&output, &mut consecutive_failures, error);
-                        output.skip(DropReason::Offline);
-                        continue;
-                    }
-                },
+            // Frames the ingest could not queue while this thread waits for the platform.
+            let lost = || output.queue_full.load(Ordering::Relaxed);
+            let lost_before = lost();
+            attempts_in_row = attempts_in_row.saturating_add(1);
+            let mut times = ConnectTimes::default();
+            let connected = connect_output(&destination, &mut times).and_then(|mut next_client| {
+                bootstrap
+                    .send_to(&mut next_client)
+                    .map(|bytes| (next_client, bytes))
+            });
+            diagnostics::event(
+                "output_connect",
+                connect_event(
+                    &output.id,
+                    attempts_in_row,
+                    connected.is_ok(),
+                    &times,
+                    lost().saturating_sub(lost_before),
+                ),
+            );
+            match connected {
+                Ok((next_client, bytes)) => {
+                    output.outbound_bytes.fetch_add(bytes, Ordering::Relaxed);
+                    sent_headers.sent_bootstrap(&bootstrap);
+                    uplink = UplinkWatch::new(Instant::now());
+                    output.lost_bytes.store(0, Ordering::Relaxed);
+                    uplink_from = OUTBOUND_SEQUENCE.load(Ordering::Relaxed);
+                    client = Some(next_client);
+                    consecutive_failures = 0;
+                    attempts_in_row = 0;
+                    stall = StallWatch::default();
+                    clock.restart();
+                    waiting_for_keyframe = bootstrap.video_seen;
+                    resume_pending = false;
+                    holding_since = None;
+                    skipping_video = false;
+                    last_serviced = Instant::now();
+                    ready_at = Some(last_serviced);
+                    output.set_status("ready");
+                }
                 Err(error) => {
                     next_retry_at = schedule_retry(&output, &mut consecutive_failures, error);
                     output.skip(DropReason::Offline);
@@ -2393,6 +2442,14 @@ fn run_outbound(
                 let bytes = header_bytes.saturating_add(payload.len() as u64);
                 output.outbound_bytes.fetch_add(bytes, Ordering::Relaxed);
                 uplink.sent(bytes);
+                if frame_type == FrameType::Video && is_video_keyframe(&payload) {
+                    if let Some(ready) = ready_at.take() {
+                        diagnostics::event(
+                            "output_first_keyframe",
+                            format!("{}: {} ms", output.id, ready.elapsed().as_millis()),
+                        );
+                    }
+                }
                 if skipping_video {
                     output.set_status("congested");
                 } else {
@@ -2770,6 +2827,26 @@ mod tests {
             build_destination("rtmp://example.com/live", "secret-key-1234", "").unwrap();
         assert_eq!(destination.url, "rtmp://example.com/live/secret-key-1234");
         assert!(!snapshot_json().contains("secret-key-1234"));
+    }
+
+    #[test]
+    fn the_black_box_line_of_a_connection_attempt() {
+        let times = ConnectTimes {
+            connect: ms(420),
+            publish: Some(ms(1_310)),
+        };
+        assert_eq!(
+            connect_event("youtube", 1, true, &times, 0),
+            "youtube: attempt 1 ok, connect 420 ms, publish 1310 ms, queue lost 0"
+        );
+        let refused = ConnectTimes {
+            connect: ms(3_000),
+            publish: None,
+        };
+        assert_eq!(
+            connect_event("facebook", 3, false, &refused, 41),
+            "facebook: attempt 3 failed, connect 3000 ms, publish - ms, queue lost 41"
+        );
     }
 
     #[test]
