@@ -1900,18 +1900,50 @@ impl OutputClock {
 ///
 /// The reference point maps a source timestamp to the moment it was expected to arrive. It
 /// follows the earliest arrivals: a frame that comes clearly early moves it back at once, and
-/// a window in which every frame came late moves it forward, so the full delay returns after
-/// the drone's clock and the phone's drift apart. A new source or a jump in the timeline starts
-/// it over.
+/// a window in which every frame came late moves it forward, gradually (see [Ramp]), so the full
+/// delay returns after the drone's clock and the phone's drift apart or the drone's stream fell
+/// behind for good. A new source or a jump in the timeline starts it over.
 struct Pacer {
     delay: Duration,
     frames: VecDeque<(Instant, OutboundFrame)>,
     bytes: usize,
     /// (source, wall time, source timestamp) of the reference point.
     anchor: Option<(u64, Instant, u32)>,
+    /// The latest forward move of the reference point, spread over the drone's timeline.
+    ramp: Option<Ramp>,
+    /// The ramp is still under way: the window does not measure meanwhile, as its reference moves.
+    ramping: bool,
     window_start: Option<Instant>,
     /// The smallest lateness seen in the current window.
     window_lateness: Duration,
+}
+
+/// While the pacer moves its reference point forward, each frame is expected this many times
+/// less later than the drone's timeline has advanced since the move began: frames leave about
+/// 10% slower than they were filmed until the full delay is back (1.5 s in 15 s of stream),
+/// instead of the platform getting nothing for the whole move at once.
+const PACER_CATCH_UP_DIVISOR: u32 = 10;
+
+/// A forward move of the pacer's reference point, spread over the drone's timeline. It depends
+/// on a frame's timestamp alone, so audio and video filmed together move together however late
+/// either arrives.
+#[derive(Clone, Copy)]
+struct Ramp {
+    /// The source timestamp the move starts at.
+    from: u32,
+    shift: Duration,
+}
+
+impl Ramp {
+    /// How far the reference has moved for a frame with `timestamp`.
+    fn at(&self, timestamp: u32) -> Duration {
+        let since = timestamp.wrapping_sub(self.from) as i32;
+        if since <= 0 {
+            return Duration::ZERO;
+        }
+        (Duration::from_millis(since.unsigned_abs().into()) / PACER_CATCH_UP_DIVISOR)
+            .min(self.shift)
+    }
 }
 
 impl Pacer {
@@ -1921,6 +1953,8 @@ impl Pacer {
             frames: VecDeque::new(),
             bytes: 0,
             anchor: None,
+            ramp: None,
+            ramping: false,
             window_start: None,
             window_lateness: Duration::MAX,
         }
@@ -2002,20 +2036,28 @@ impl Pacer {
         let Some(expected) = expected else {
             return self.restart(frame, now);
         };
+        let moved = self
+            .ramp
+            .map_or(Duration::ZERO, |ramp| ramp.at(frame.timestamp));
+        let expected = expected + moved;
         if expected > now + PACER_TOLERANCE {
-            // Earlier than the reference allows: the reference itself came late.
-            if expected > now + PACER_JUMP {
-                return self.restart(frame, now);
-            }
-            let early = expected - now;
-            self.anchor = Some((source, at.checked_sub(early).unwrap_or(now), timestamp));
-            self.window_start = Some(now);
-            self.window_lateness = Duration::MAX;
-            return now;
+            // Earlier than the reference allows: the reference itself came late (or, beyond
+            // PACER_JUMP, the timeline jumped). Either way this frame becomes the reference, and
+            // a move under way is called off.
+            return self.restart(frame, now);
         }
         let lateness = now.saturating_duration_since(expected);
         if lateness > PACER_JUMP {
             return self.restart(frame, now);
+        }
+        if self.ramping {
+            if self.ramp.is_some_and(|ramp| moved < ramp.shift) {
+                return expected;
+            }
+            // The full delay is back: measure afresh from here.
+            self.ramping = false;
+            self.window_start = Some(now);
+            self.window_lateness = Duration::MAX;
         }
         self.window_lateness = self.window_lateness.min(lateness);
         let window_start = *self.window_start.get_or_insert(now);
@@ -2024,8 +2066,18 @@ impl Pacer {
             self.window_start = Some(now);
             self.window_lateness = Duration::MAX;
             if shift > PACER_TOLERANCE {
-                self.anchor = Some((source, at + shift, timestamp));
-                return expected + shift;
+                // A finished move becomes part of the reference; the new one starts here.
+                if let Some(ramp) = self.ramp.take() {
+                    self.anchor = Some((source, at + ramp.shift, timestamp));
+                }
+                self.ramp = Some(Ramp {
+                    from: frame.timestamp,
+                    shift,
+                });
+                self.ramping = true;
+                // For the black box: the drone's stream fell behind for good, and the platform
+                // gets the next shift × PACER_CATCH_UP_DIVISOR of stream a little slower.
+                diagnostics::event("pacer_catch_up", format!("{} ms", shift.as_millis()));
             }
         }
         expected
@@ -2033,6 +2085,8 @@ impl Pacer {
 
     fn restart(&mut self, frame: &OutboundFrame, now: Instant) -> Instant {
         self.anchor = Some((frame.source, now, frame.timestamp));
+        self.ramp = None;
+        self.ramping = false;
         self.window_start = Some(now);
         self.window_lateness = Duration::MAX;
         now
@@ -2910,8 +2964,12 @@ mod tests {
 
     /// Feeds `arrivals` (arrival ms, source timestamp) and returns when each frame left, in ms.
     fn pace(arrivals: &[(u64, u32)]) -> Vec<(u32, u64)> {
+        pace_with(OUTPUT_DELAY, arrivals)
+    }
+
+    fn pace_with(delay: Duration, arrivals: &[(u64, u32)]) -> Vec<(u32, u64)> {
         let start = Instant::now();
-        let mut pacer = Pacer::new(OUTPUT_DELAY);
+        let mut pacer = Pacer::new(delay);
         let mut left = Vec::new();
         let mut next = 0;
         let end = arrivals.last().map_or(0, |(at, _)| *at) + 10_000;
@@ -3005,17 +3063,141 @@ mod tests {
         assert_eq!(at, u64::from(timestamp) + 3_000);
     }
 
+    /// The longest time between two frames leaving, among those filmed from `from` on.
+    fn longest_gap_from(left: &[(u32, u64)], from: u32) -> u64 {
+        let after: Vec<_> = left.iter().filter(|(ts, _)| *ts >= from).collect();
+        after.windows(2).map(|w| w[1].1 - w[0].1).max().unwrap()
+    }
+
     #[test]
     fn a_clock_that_falls_behind_gets_its_full_delay_back() {
-        // From 1 s on, every frame arrives 1.5 s later than its timestamp says.
+        // From 1 s on, every frame arrives 1.5 s later than its timestamp says: 50 s of stream.
         let mut arrivals: Vec<_> = (0..30).map(|i| (i * 33, i as u32 * 33)).collect();
-        arrivals.extend((30..800).map(|i| (i * 33 + 1_500, i as u32 * 33)));
+        arrivals.extend((30..1_500).map(|i| (i * 33 + 1_500, i as u32 * 33)));
+        for delay in [ms(1_000), ms(2_000), ms(3_000)] {
+            let left = pace_with(delay, &arrivals);
+            assert_eq!(left.len(), 1_500);
+            // The full delay comes back by the end, and stays: no second move.
+            let (timestamp, at) = *left.last().unwrap();
+            assert_eq!(timestamp, 1_499 * 33);
+            assert_eq!(ms(at - arrivals.last().unwrap().0), delay);
+            // Gradually: frames leave at most ~10% further apart than filmed, never a gap of
+            // the whole move (only a 1 s delay could not hide the 1.5 s step itself).
+            assert!(longest_gap_from(&left, 2_000) <= 37, "{delay:?}");
+        }
+    }
+
+    #[test]
+    fn two_moves_in_a_row_across_a_timestamp_wrap() {
+        // The drone's 32-bit timestamps wrap mid-stream; frames fall 1.5 s behind from 1 s on,
+        // and 0.8 s more once the first move is done (from about 36 s).
+        let base = u32::MAX - 30_000;
+        let arrivals: Vec<_> = (0..2_000u64)
+            .map(|i| {
+                let late = match i {
+                    0..30 => 0,
+                    30..1_100 => 1_500,
+                    _ => 2_300,
+                };
+                (i * 33 + late, base.wrapping_add(i as u32 * 33))
+            })
+            .collect();
         let left = pace(&arrivals);
-        assert_eq!(left.len(), 800);
-        let (timestamp, at) = *left.last().unwrap();
-        let arrived = arrivals.last().unwrap().0;
-        assert_eq!(timestamp, 799 * 33);
-        assert_eq!(at - arrived, 3_000);
+        assert_eq!(left.len(), 2_000);
+        let (_, at) = *left.last().unwrap();
+        assert_eq!(at, arrivals.last().unwrap().0 + 3_000);
+        let longest = left[60..]
+            .windows(2)
+            .map(|w| w[1].1 - w[0].1)
+            .max()
+            .unwrap();
+        assert!(longest <= 37, "{longest} ms");
+    }
+
+    #[test]
+    fn the_move_back_to_the_full_delay_keeps_audio_and_video_together() {
+        // Audio and video arrive 0.8 s late for good from 1 s on, and a 2 s Wi-Fi pause hits
+        // both while the pacer is moving its reference (from about 19 s of stream).
+        let late = |filmed: u64| match filmed {
+            0..1_000 => filmed,
+            22_000..24_000 => 24_000 + 800,
+            _ => filmed + 800,
+        };
+        let mut arrivals = Vec::new();
+        for i in 0..1_200u64 {
+            arrivals.push((late(i * 33), 1, 'P', (i * 33) as u32));
+        }
+        for i in 0..1_850u64 {
+            let filmed = i * 1_024 / 48;
+            arrivals.push((late(filmed), 1, 'A', filmed as u32));
+        }
+        arrivals.sort_by_key(|(arrived, ..)| *arrived);
+        let left = pace_kinds(&arrivals);
+        assert_eq!(left.len(), 1_200 + 1_850);
+        // What leaves stays in the order it was filmed, sound and picture together...
+        let after: Vec<_> = left.iter().filter(|(_, ts, _)| *ts >= 2_000).collect();
+        assert!(after.windows(2).all(|w| w[1].1 >= w[0].1));
+        // ...without a gap across the move and the pause, and the full delay comes back.
+        let video: Vec<_> = after.iter().filter(|(kind, ..)| *kind == 'P').collect();
+        let longest = video.windows(2).map(|w| w[1].2 - w[0].2).max().unwrap();
+        assert!(longest <= 37, "{longest} ms");
+        let (_, timestamp, at) = **after.last().unwrap();
+        assert_eq!(at, late(u64::from(timestamp)) + 3_000);
+    }
+
+    #[test]
+    fn with_the_microphone_on_late_video_alone_moves_nothing() {
+        // The microphone's sound comes on time; only the video is 0.8 s late, then 2.8 s.
+        let mut arrivals = Vec::new();
+        for i in 0..900u64 {
+            let filmed = i * 33;
+            let arrived = match filmed {
+                0..1_000 => filmed,
+                20_000..22_000 => 22_000 + 800,
+                _ => filmed + 800,
+            };
+            arrivals.push((arrived, 1, 'P', filmed as u32));
+        }
+        for i in 0..1_400u64 {
+            let filmed = i * 1_024 / 48;
+            arrivals.push((filmed, 1, 'A', filmed as u32));
+        }
+        arrivals.sort_by_key(|(arrived, ..)| *arrived);
+        let left = pace_kinds(&arrivals);
+        assert_eq!(left.len(), 900 + 1_400);
+        for (kind, timestamp, at) in &left {
+            assert_eq!(*at, u64::from(*timestamp) + 3_000, "{kind}");
+        }
+    }
+
+    #[test]
+    fn a_new_source_or_a_jump_during_the_move_starts_over() {
+        // 1.5 s late for good from 1 s on, until the move is under way (about 19 s)...
+        let mut arrivals: Vec<_> = (0..30).map(|i| (i * 33, i as u32 * 33)).collect();
+        arrivals.extend((30..700).map(|i| (i * 33 + 1_500, i as u32 * 33)));
+        // ...then the timeline jumps a minute ahead, on time.
+        let jumped = 700 * 33 + 1_500;
+        arrivals.extend((0..100).map(|i| (jumped + i * 33, 90_000 + i as u32 * 33)));
+        let left = pace(&arrivals);
+        assert_eq!(left.iter().filter(|(ts, _)| *ts >= 90_000).count(), 100);
+        for (timestamp, at) in left.iter().filter(|(ts, _)| *ts >= 90_000) {
+            assert_eq!(*at, jumped + u64::from(timestamp - 90_000) + 3_000);
+        }
+        // A new source likewise.
+        let start = Instant::now();
+        let mut pacer = Pacer::new(OUTPUT_DELAY);
+        for i in 0..30u64 {
+            pacer.push(paced(1, i as u32 * 33), start + ms(i * 33));
+        }
+        for i in 30..700u64 {
+            pacer.push(paced(1, i as u32 * 33), start + ms(i * 33 + 1_500));
+        }
+        assert!(pacer.ramping);
+        let now = start + ms(700 * 33 + 1_500);
+        pacer.push(paced(2, 5), now);
+        assert!(pacer.ramp.is_none());
+        let due = pacer.frames.back().unwrap().0;
+        assert_eq!(due, now + OUTPUT_DELAY);
     }
 
     #[test]
