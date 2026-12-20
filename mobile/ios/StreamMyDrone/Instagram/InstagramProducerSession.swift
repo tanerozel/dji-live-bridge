@@ -45,6 +45,13 @@ final class InstagramProducerSession {
     private(set) var signingIn = false
     /// The account this phone is signed in to, once a connection has named it.
     private(set) var account: InstagramAccount?
+    /// Viewers' comments on the live broadcast, oldest first; read only while `commentsWanted`.
+    private(set) var comments: [LiveComment] = []
+    /// The pilot's screen shows comments: the heartbeat reads them too.
+    @ObservationIgnored var commentsWanted = false
+    @ObservationIgnored private var commentsBroadcastId: String?
+    @ObservationIgnored private var commentsSince: Int64 = 0
+    @ObservationIgnored private var readingComments = false
     /// Whether the app's web storage holds an Instagram sign-in; only cookie names are looked at.
     private(set) var signedIn = false
     private(set) var signingOut = false
@@ -565,6 +572,30 @@ final class InstagramProducerSession {
             let since = self.publicationConfirmation.flatMap { $0.profileId == profileId ? $0.since : nil }
             self.publicationConfirmation = live ? InstagramPublicationConfirmation(profileId: profileId, since: since ?? self.now) : nil
             self.publishStatus = live ? "instagram_publish_live" : "instagram_publish_failed"
+            if live && self.commentsWanted { self.readComments(id) }
+        }
+    }
+
+    /// Viewers' comments for the pilot's screen; never part of the broadcast.
+    private func readComments(_ id: String) {
+        guard !readingComments else { return }
+        if commentsBroadcastId != id {
+            // A new broadcast starts with an empty list.
+            commentsBroadcastId = id
+            commentsSince = 0
+            comments = []
+        }
+        readingComments = true
+        // A second back, so a comment written in the same second as the last one is not missed;
+        // the merge drops the repeats.
+        let since = max(commentsSince - 1, 0)
+        api("comments", ["broadcastId": id, "since": since], timeout: 8) { [weak self] result in
+            guard let self else { return }
+            self.readingComments = false
+            guard self.commentsBroadcastId == id, result["state"] as? String == "ok" else { return }
+            let latest = instagramComments(result)
+            if let newest = latest.map(\.at).max() { self.commentsSince = max(self.commentsSince, newest) }
+            self.comments = mergeLiveComments(self.comments, latest)
         }
     }
 

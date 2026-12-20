@@ -134,6 +134,14 @@ internal class InstagramProducerSession {
     private var wrapper: MutableContextWrapper? = null
     private var application: Context? = null
     private var accounts: InstagramAccountStore? = null
+    /** Viewers' comments on the live broadcast, oldest first; read only while [commentsWanted]. */
+    var comments by mutableStateOf<List<LiveComment>>(emptyList())
+        private set
+    /** The pilot's screen shows comments: the heartbeat reads them too. */
+    var commentsWanted = false
+    private var commentsBroadcastId: String? = null
+    private var commentsSince = 0L
+    private var readingComments = false
     /** The account this phone is signed in to, once a connection has named it. */
     var account by mutableStateOf<InstagramAccount?>(null)
         private set
@@ -603,6 +611,29 @@ internal class InstagramProducerSession {
             val since = publicationConfirmation?.takeIf { it.profileId == profileId }?.sinceElapsedMillis
             publicationConfirmation = if (live) InstagramPublicationConfirmation(profileId, since ?: SystemClock.elapsedRealtime()) else null
             publishStatus = if (live) R.string.instagram_publish_live else R.string.instagram_publish_failed
+            if (live && commentsWanted) readComments(id)
+        }
+    }
+
+    /** Viewers' comments for the pilot's screen; never part of the broadcast. */
+    private fun readComments(id: String) {
+        if (readingComments) return
+        if (commentsBroadcastId != id) {
+            // A new broadcast starts with an empty list.
+            commentsBroadcastId = id
+            commentsSince = 0
+            comments = emptyList()
+        }
+        readingComments = true
+        // A second back, so a comment written in the same second as the last one is not missed;
+        // the merge drops the repeats.
+        val since = (commentsSince - 1).coerceAtLeast(0)
+        api("comments", JSONObject().put("broadcastId", id).put("since", since), 8_000) { result ->
+            readingComments = false
+            if (commentsBroadcastId != id || result.optString("state") != "ok") return@api
+            val latest = instagramComments(result)
+            latest.maxOfOrNull { it.at }?.let { commentsSince = maxOf(commentsSince, it) }
+            comments = mergeComments(comments, latest)
         }
     }
 

@@ -63,6 +63,10 @@ final class AppModel {
     private(set) var youtubeViews: [String: YouTubeBroadcastView] = [:]
     /// What Facebook says about each live connected Facebook profile.
     private(set) var facebookViews: [String: FacebookBroadcastView] = [:]
+    /// Viewers' comments on each live connected Facebook profile, for the pilot only.
+    private(set) var facebookComments: [String: FacebookCommentsFeed] = [:]
+    /// Whether those comments are drawn over the picture; hiding them also stops reading them.
+    private(set) var commentsShown: Bool
 
     @ObservationIgnored private let store: DestinationProfileStore
     @ObservationIgnored private let preferences = UiPreferences()
@@ -79,6 +83,7 @@ final class AppModel {
         showGuide = !preferences.guideCompleted
         theme = preferences.theme
         pictureFit = preferences.pictureFit
+        commentsShown = preferences.liveCommentsShown
         do {
             destinations = try store.load()
         } catch {
@@ -97,6 +102,8 @@ final class AppModel {
     func becameActive() {
         active = true
         background.end()
+        // Comments stopped in the background start again.
+        updateCommentFeeds()
         if !showGuide {
             LocalNetworkPermission.request()
             if !relay.state.isActive { relay.startReceiver() }
@@ -125,6 +132,8 @@ final class AppModel {
         networkTask?.cancel()
         youtubeViews.values.forEach { $0.stop() }
         facebookViews.values.forEach { $0.stop() }
+        facebookComments.values.forEach { $0.stop() }
+        instagram.commentsWanted = false
         guard relay.state.isActive else { return }
         let live = relay.state.isLive
         background.begin(warn: live && !picture.pictureInPicture) { [weak self] in
@@ -171,6 +180,12 @@ final class AppModel {
     /// The phone is a monitor while the picture shows; it should not go dark mid-flight.
     private func updateIdleTimer() {
         UIApplication.shared.isIdleTimerDisabled = active && (showPicture || relay.state.isLive)
+    }
+
+    func setCommentsShown(_ shown: Bool) {
+        commentsShown = shown
+        preferences.liveCommentsShown = shown
+        updateCommentFeeds()
     }
 
     func setPictureFit(_ fit: PictureFit) {
@@ -408,6 +423,25 @@ final class AppModel {
             facebookViews[profile.id] = view
             if active { view.start(relay.facebook) }
         }
+        updateCommentFeeds()
+    }
+
+    /// One comment feed per live connected Facebook profile; each reads only while the app is on
+    /// screen and the comments are shown.
+    private func updateCommentFeeds() {
+        let liveFacebook = liveDestinations.filter { $0.facebook != nil }
+        for (id, feed) in facebookComments where !liveFacebook.contains(where: { $0.id == id && $0.facebook == feed.connection }) {
+            feed.stop()
+            facebookComments[id] = nil
+        }
+        for profile in liveFacebook {
+            guard let connection = profile.facebook else { continue }
+            let feed = facebookComments[profile.id] ?? FacebookCommentsFeed(profileId: profile.id, connection: connection)
+            facebookComments[profile.id] = feed
+            if active && commentsShown { feed.start(relay.facebook) } else { feed.stop() }
+        }
+        // Instagram's comments come with its own heartbeat, read only while they would show.
+        instagram.commentsWanted = active && commentsShown && liveInstagram
     }
 
     func deleteProfile(_ profile: DestinationProfile) -> UiText? {

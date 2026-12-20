@@ -5,9 +5,9 @@
     <!-- Meta app for "Connect Facebook account" (public). Empty: the editor says Facebook is not set up. -->
     <key>FacebookAppID</key>
     <string>1140011221710660</string>
-    <!-- Facebook Login for Business configuration (user access token with the live video permissions). -->
+    <!-- Facebook Login for Business configuration, per build configuration (FACEBOOK_LOGIN_CONFIG_ID): Release uses the production one, Debug the one that also asks for permissions still in review. -->
     <key>FacebookLoginConfigID</key>
-    <string>1133738702566263</string>
+    <string>$(FACEBOOK_LOGIN_CONFIG_ID)</string>
     <key>GIDClientID</key>
     <string>976687442774-07f5kicfkavd31lvhr1jb0jbk72efngd.apps.googleusercontent.com</string>
     <key>CFBundleURLTypes</key>

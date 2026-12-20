@@ -226,12 +226,13 @@ class FacebookApiTest {
     }
     @Test fun `comments are read newest first and returned oldest first, without empty ones`() {
         val data = JSONArray()
-            .put(JSONObject().put("id", "c3").put("message", "  Harika görüntü  ").put("from", JSONObject().put("name", "Mehmet")))
+            .put(JSONObject().put("id", "c3").put("message", "  Harika görüntü  ").put("from", JSONObject().put("name", "Mehmet"))
+                .put("created_time", "2026-12-20T13:22:10+0000"))
             .put(JSONObject().put("id", "c2").put("message", "   "))
             .put(JSONObject().put("id", "c1").put("message", "👍"))
         val transport = FakeTransport { JSONObject().put("data", data) }
         val comments = FacebookApi(transport).comments("video-a", "page-token")
-        assertEquals(listOf(FacebookComment("c1", null, "👍"), FacebookComment("c3", "Mehmet", "Harika görüntü")), comments)
+        assertEquals(listOf(LiveComment("c1", null, "👍"), LiveComment("c3", "Mehmet", "Harika görüntü", 1_797_772_930L)), comments)
         val request = transport.requests.single()
         assertEquals("GET", request.method)
         assertEquals("video-a/comments", request.path)
@@ -241,12 +242,25 @@ class FacebookApiTest {
     }
 
     @Test fun `merging comments skips ones already shown and keeps the newest`() {
-        val first = listOf(FacebookComment("c1", "A", "one"), FacebookComment("c2", "B", "two"))
-        val merged = mergeComments(first, listOf(FacebookComment("c2", "B", "two"), FacebookComment("c3", null, "three")))
+        val first = listOf(LiveComment("c1", "A", "one"), LiveComment("c2", "B", "two"))
+        val merged = mergeComments(first, listOf(LiveComment("c2", "B", "two"), LiveComment("c3", null, "three")))
         assertEquals(listOf("c1", "c2", "c3"), merged.map { it.id })
-        val many = (1..80).map { FacebookComment("x$it", null, "m$it") }
+        val many = (1..150).map { LiveComment("x$it", null, "m$it") }
         val kept = mergeComments(emptyList(), many)
-        assertEquals("x80", kept.last().id)
+        assertEquals("x150", kept.last().id)
         assertTrue(kept.size < many.size)
+    }
+
+    @Test fun `instagram comments come oldest first with a prefixed id and skip empty ones`() {
+        val result = JSONObject().put("state", "ok").put("comments", JSONArray()
+            .put(JSONObject().put("id", "180").put("name", "pilot.fan").put("message", " Süper ").put("at", 1_797_772_940L))
+            .put(JSONObject().put("id", "179").put("name", JSONObject.NULL).put("message", "first").put("at", 1_797_772_930L))
+            .put(JSONObject().put("id", "181").put("message", "   ").put("at", 1_797_772_950L))
+            .put(JSONObject().put("message", "no id")))
+        assertEquals(
+            listOf(LiveComment("instagram:179", null, "first", 1_797_772_930L), LiveComment("instagram:180", "pilot.fan", "Süper", 1_797_772_940L)),
+            instagramComments(result),
+        )
+        assertEquals(emptyList<LiveComment>(), instagramComments(JSONObject().put("state", "ok")))
     }
 }

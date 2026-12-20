@@ -56,7 +56,18 @@ internal class FacebookLiveVideo(val id: String, val serverUrl: String, val key:
 internal data class FacebookLiveStatus(val id: String, val status: String, val permalink: String?)
 
 /** A viewer's comment, shown to the pilot only: it is never drawn into the broadcast. */
-internal data class FacebookComment(val id: String, val name: String?, val message: String)
+/**
+ * A viewer's comment for the pilot's screen. [at] is when it was written, in seconds since 1970
+ * (0 when unknown), so comments from Facebook and Instagram can share one list in order.
+ */
+internal data class LiveComment(val id: String, val name: String?, val message: String, val at: Long = 0)
+
+/** Facebook's created_time, e.g. 2026-12-20T13:22:10+0000, in seconds since 1970; 0 if unreadable. */
+internal fun facebookCommentTime(value: String?): Long = try {
+    java.time.OffsetDateTime.parse(value.orEmpty(), java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssZ")).toEpochSecond()
+} catch (_: Exception) {
+    0L
+}
 
 internal const val FACEBOOK_COMMENT_LIMIT = 25
 internal const val FACEBOOK_COMMENT_MAX_CHARS = 300
@@ -239,7 +250,7 @@ internal class FacebookApi(private val transport: FacebookTransport) {
      * that Facebook's low-quality filter would hide from the pilot. A commenter's name may be
      * missing when Facebook does not share it with this app; the comment is still shown.
      */
-    fun comments(liveVideoId: String, token: String, limit: Int = FACEBOOK_COMMENT_LIMIT): List<FacebookComment> {
+    fun comments(liveVideoId: String, token: String, limit: Int = FACEBOOK_COMMENT_LIMIT): List<LiveComment> {
         val result = transport.request(
             "GET",
             "$liveVideoId/comments",
@@ -258,7 +269,7 @@ internal class FacebookApi(private val transport: FacebookTransport) {
             val id = item.optString("id").takeIf(String::isNotBlank) ?: return@mapNotNull null
             val message = item.optString("message").trim().takeIf(String::isNotEmpty) ?: return@mapNotNull null
             val name = item.optJSONObject("from")?.optString("name")?.trim()?.takeIf(String::isNotEmpty)
-            FacebookComment(id, name, message.take(FACEBOOK_COMMENT_MAX_CHARS))
+            LiveComment(id, name, message.take(FACEBOOK_COMMENT_MAX_CHARS), facebookCommentTime(item.optString("created_time")))
         }.reversed()
     }
 

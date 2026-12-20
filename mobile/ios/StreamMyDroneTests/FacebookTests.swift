@@ -161,6 +161,43 @@ final class FacebookAPITests: XCTestCase {
         let pages = try await FacebookAPI(transport: remote).pages(token: "token")
         XCTAssertEqual(pages.map(\.id), ["classic", "new-content", "new-full-control"])
     }
+
+    func testLiveCommentsAreReadNewestFirstAndShownOldestFirst() async throws {
+        let long = String(repeating: "a", count: facebookCommentMaxChars + 20)
+        let remote = FakeFacebook { call in
+            XCTAssertEqual(call.method, "GET")
+            XCTAssertEqual(call.path, "video-a/comments")
+            XCTAssertEqual(call.token, "page-token")
+            XCTAssertEqual(call.params["order"], "reverse_chronological")
+            XCTAssertEqual(call.params["filter"], "stream")
+            XCTAssertEqual(call.params["live_filter"], "no_filter")
+            XCTAssertEqual(call.params["fields"], "id,message,created_time,from{name}")
+            XCTAssertEqual(call.params["limit"], String(facebookCommentLimit))
+            return ["data": [
+                ["id": "c3", "message": long],
+                ["id": "c2", "message": "   "],
+                ["id": "c1", "message": " Great view! ", "from": ["name": " Ayşe "]],
+                ["message": "no id"],
+            ]]
+        }
+        let comments = try await FacebookAPI(transport: remote).comments("video-a", token: "page-token")
+        XCTAssertEqual(comments, [
+            LiveComment(id: "c1", name: "Ayşe", message: "Great view!"),
+            LiveComment(id: "c3", name: nil, message: String(repeating: "a", count: facebookCommentMaxChars)),
+        ])
+    }
+
+    func testMergingCommentsSkipsKnownOnesAndKeepsTheNewest() {
+        let first = (1..<commentsKept).map { LiveComment(id: "c\($0)", name: nil, message: "m\($0)") }
+        let latest = [LiveComment(id: "c\(commentsKept - 1)", name: nil, message: "old"),
+                      LiveComment(id: "c\(commentsKept)", name: nil, message: "new"),
+                      LiveComment(id: "c\(commentsKept + 1)", name: nil, message: "newer")]
+        let merged = mergeLiveComments(first, latest)
+        XCTAssertEqual(merged.count, commentsKept)
+        XCTAssertEqual(merged.first?.id, "c2")
+        XCTAssertEqual(merged.last?.id, "c\(commentsKept + 1)")
+        XCTAssertEqual(mergeLiveComments(merged, Array(latest.prefix(2))), merged)
+    }
 }
 
 @MainActor
@@ -223,4 +260,26 @@ private final class MemoryKeys: StreamKeyStore {
         return key
     }
     func delete(for profileId: String) { values[profileId] = nil }
+}
+
+final class LiveCommentsTests: XCTestCase {
+    func testInstagramCommentsComeOldestFirstWithAPrefixedId() {
+        let result: [String: Any] = ["state": "ok", "comments": [
+            ["id": "180", "name": "pilot.fan", "message": " Süper ", "at": 1_797_772_940],
+            ["id": "179", "name": NSNull(), "message": "first", "at": 1_797_772_930],
+            ["id": "181", "message": "   ", "at": 1_797_772_950],
+            ["message": "no id"],
+        ]]
+        XCTAssertEqual(instagramComments(result), [
+            LiveComment(id: "instagram:179", name: nil, message: "first", at: 1_797_772_930),
+            LiveComment(id: "instagram:180", name: "pilot.fan", message: "Süper", at: 1_797_772_940),
+        ])
+        XCTAssertEqual(instagramComments(["state": "ok"]), [])
+    }
+
+    func testFacebookCommentTimeReadsGraphTimestamps() {
+        XCTAssertEqual(facebookCommentTime("2026-12-20T13:22:10+0000"), 1_797_772_930)
+        XCTAssertEqual(facebookCommentTime("yesterday"), 0)
+        XCTAssertEqual(facebookCommentTime(nil), 0)
+    }
 }

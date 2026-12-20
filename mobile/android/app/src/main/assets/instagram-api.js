@@ -13,6 +13,9 @@
   //   end     {broadcastId}      -> {state: 'ok'}
   //   status  {broadcastId}      -> {state: 'ok', broadcastStatus}: Live Producer's heartbeat,
   //                                 which the app sends every few seconds to keep it alive
+  //   comments {broadcastId, since} -> {state: 'ok', comments: [{id, name, message, at}]}: viewers'
+  //                                 comments written after `since` (seconds), for the pilot's
+  //                                 screen only; name is the commenter's @username
   //   poll                       -> the outcome of the run with that token, or {state: 'pending'}
   // Failures: {state: 'auth'} (sign-in or verification needed), {state: 'error', code}.
   const action = /*ACTION*/'';
@@ -159,6 +162,24 @@
       if (result.state !== 'ok') return result;
       const status = typeof result.json.broadcast_status === 'string' && /^[a-z_]{1,32}$/.test(result.json.broadcast_status) ? result.json.broadcast_status : 'unknown';
       return { state: 'ok', broadcastStatus: status };
+    }
+    if (action === 'comments') {
+      const since = Number.isInteger(input.since) && input.since > 0 ? input.since : 0;
+      const result = await send(`/api/v1/live/${broadcastId}/get_comment/?last_comment_ts=${since}`);
+      if (result.state !== 'ok') return result;
+      const list = Array.isArray(result.json.comments) ? result.json.comments.slice(-50) : [];
+      const comments = list.map(item => {
+        if (!item || typeof item !== 'object') return null;
+        const message = typeof item.text === 'string' ? item.text.trim().slice(0, 300) : '';
+        const user = item.user && typeof item.user.username === 'string' && /^[A-Za-z0-9._]{1,30}$/.test(item.user.username) ? item.user.username : null;
+        const at = Number.isFinite(item.created_at) && item.created_at > 0 ? Math.floor(item.created_at) : 0;
+        // A numeric pk past 2^53 loses its last digits in JSON.parse: the time and name keep two
+        // such comments apart.
+        const commentId = id(item.pk_id) || id(typeof item.pk === 'string' ? item.pk : null) ||
+          (Number.isFinite(item.pk) ? `${Math.round(item.pk)}-${at}-${user || ''}` : null);
+        return commentId && message ? { id: commentId, name: user, message, at } : null;
+      }).filter(Boolean);
+      return { state: 'ok', comments };
     }
     return { state: 'error', code: 'action' };
   };

@@ -186,6 +186,10 @@ internal fun DroneScreen(
     instagramManualProfileIds: Set<String> = emptySet(),
     /** The audience the app chose on Instagram for this broadcast. */
     instagramAudience: InstagramAudience? = null,
+    /** Viewers' comments on the Instagram broadcast, oldest first. */
+    instagramComments: List<LiveComment> = emptyList(),
+    /** Whether the pilot's screen shows comments, so the Instagram heartbeat reads them. */
+    onInstagramCommentsWanted: (Boolean) -> Unit = {},
     /** Ends the broadcast on one platform, or on all of them for null. */
     onEndLive: (profileId: String?) -> Unit,
     /** A platform's switch: choose it for the next broadcast, or while live start or end it there. */
@@ -272,6 +276,8 @@ internal fun DroneScreen(
                     instagramConfirmation = instagramConfirmation,
                     instagramManualProfileIds = instagramManualProfileIds,
                     instagramAudience = instagramAudience,
+                    instagramComments = instagramComments,
+                    onInstagramCommentsWanted = onInstagramCommentsWanted,
                     onEndLive = onEndLive,
                     onPlatformToggle = onPlatformToggle,
                     onPlatformEdit = onPlatformEdit,
@@ -347,6 +353,8 @@ private fun Controls(
     instagramConfirmation: InstagramPublicationConfirmation?,
     instagramManualProfileIds: Set<String>,
     instagramAudience: InstagramAudience?,
+    instagramComments: List<LiveComment>,
+    onInstagramCommentsWanted: (Boolean) -> Unit,
     onEndLive: (profileId: String?) -> Unit,
     onPlatformToggle: (DestinationKind) -> Unit,
     onPlatformEdit: (DestinationKind) -> Unit,
@@ -382,10 +390,24 @@ private fun Controls(
     val facebookComments = liveDestinations.mapNotNull { profile ->
         profile.facebook?.let { connection -> key(profile.id) { rememberFacebookComments(profile, connection, commentsShown && showPicture) } }
     }
-    val comments = facebookComments.flatMap { it.comments }
+    // Instagram's comments come with its own heartbeat, read only while they would show.
+    val instagramOn = liveDestinations.any { it.kind == DestinationKind.INSTAGRAM }
+    val readInstagram = commentsShown && showPicture && instagramOn
+    DisposableEffect(readInstagram) {
+        onInstagramCommentsWanted(readInstagram)
+        onDispose { onInstagramCommentsWanted(false) }
+    }
+    // One list for every platform, in the order the comments were written.
+    val comments = (facebookComments.flatMap { it.comments } + if (instagramOn) instagramComments else emptyList())
+        .sortedBy { it.at }
     val commentsOverlay: @Composable (Modifier) -> Unit = { modifier ->
         if (commentsShown && showPicture) {
-            val note = stringResource(R.string.comments_unavailable).takeIf { comments.isEmpty() && facebookComments.any { it.unavailable } }
+            val note = when {
+                comments.isNotEmpty() -> null
+                facebookComments.any { it.profileTarget } -> stringResource(R.string.comments_page_only)
+                facebookComments.any { it.unavailable } -> stringResource(R.string.comments_unavailable)
+                else -> null
+            }
             LiveCommentsOverlay(comments, note, modifier)
         }
     }
@@ -432,7 +454,7 @@ private fun Controls(
             )
         }
     }
-    val canShowComments = showPicture && facebookComments.isNotEmpty()
+    val canShowComments = showPicture && (facebookComments.isNotEmpty() || instagramOn)
     val sideButtonCount = (if (showPicture) 2 else 0) + 1 + (if (testing) 1 else 0) + (if (canShowComments) 1 else 0)
     val sideButtons: @Composable (vertical: Boolean) -> Unit = { vertical ->
         SideButtons(vertical) {
@@ -602,7 +624,8 @@ private fun Controls(
                         .weight(1f)
                         .fillMaxWidth(),
                 ) {
-                    commentsOverlay(Modifier.align(Alignment.BottomStart))
+                    // Sideways the picture is wide: the comments keep to its left part.
+                    commentsOverlay(Modifier.align(Alignment.BottomStart).widthIn(max = 480.dp))
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),

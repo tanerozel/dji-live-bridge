@@ -74,6 +74,47 @@ Facebook only allows going live from accounts older than 60 days, and from Pages
 The app has no account and no server; tokens are stored only in the device's secure storage (iOS Keychain / Android Keystore).
 ```
 
+## Live comments submission (2026-12-20)
+
+Second submission: `pages_read_user_content` + **Business Asset User Profile Access**. Screencast
+`comments-screencast.mp4` (5 min, Android emulator, Page "Sipports"; Facebook's own dialogs are partly in
+Turkish because the test account's language is Turkish). Facebook never returns comments of a live video on a
+personal profile (checked 2026-12-20: total_count 2, data empty), so the feature is for Page broadcasts only.
+
+### pages_read_user_content
+
+```text
+Stream My Drone lets a drone pilot read the audience's comments while live on a Facebook Page. During a flight the pilot holds the remote controller and cannot open Facebook, so the app shows the comments on the pilot's own screen, over the drone picture.
+
+While a live video that the app created on the user's Page is running, the app calls GET /{live-video-id}/comments?order=reverse_chronological&filter=stream&live_filter=no_filter&fields=id,message,created_time,from{name} with that Page's access token every 4 seconds. It does this only while the app is open and the comments are switched on.
+
+The newest four comments (name and text) are drawn on the pilot's phone only. They are never added to the broadcast video, never stored on the device, and never sent to any server (we have no servers). The list is dropped when the broadcast ends. One tap on the comments button hides them and stops the calls. The app reads no other Page content: no posts, no comments outside the current live video, no messages.
+```
+
+### Business Asset User Profile Access
+
+```text
+Most viewers who comment on a Page's live video have no role on the Page. Facebook gives an app the commenter's name only with Business Asset User Profile Access. Stream My Drone shows that name next to the comment on the pilot's screen, so the pilot can see who asked a question and answer them by name during the live broadcast.
+
+Only the name (from{name}) of people who commented on the live video the user is broadcasting is read. The app does not read profile pictures, IDs of other people, or any other profile data. Names are kept in memory only for the duration of the broadcast, are shown only on the pilot's own phone, and are never stored or shared.
+```
+
+### Reviewer instructions (addition)
+
+```text
+New in this submission: live comments for Page broadcasts (pages_read_user_content, Business Asset User Profile Access).
+
+To test:
+1. Connect Facebook in the app and choose a Page you manage as the destination ("Broadcast to"). Facebook only shares live-video comments with apps for Page broadcasts, not for personal profiles, and only lets a Page go live if it meets Facebook's live requirements (in our screencast the Page "Sipports").
+2. Tap "No drone? Try a test video", pick any video, then tap "Go live". Wait for "Facebook confirmed: live".
+3. From another account (or the same one), write a comment on the Page's live video on facebook.com.
+4. Within a few seconds the comment appears with the commenter's name over the picture on the phone. It is visible to the pilot only; the broadcast video is unchanged.
+5. The speech-bubble button on the right hides the comments (and stops reading them); tap it again to show them.
+6. Tap "End broadcast" and confirm.
+
+The screencast was recorded with our test build on an Android emulator. Facebook's own login dialogs appear partly in Turkish because the test Facebook account's language is Turkish; the app itself is in English.
+```
+
 ## Data handling
 
 - Data processors / third parties with access to Platform Data: **none** (no server, no analytics).

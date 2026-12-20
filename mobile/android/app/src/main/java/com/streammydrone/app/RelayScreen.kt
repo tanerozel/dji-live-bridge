@@ -560,6 +560,8 @@ internal fun RelayScreen(
                         instagramConfirmation = profileEditorViewModel.instagramProducer.publicationConfirmation,
                         instagramManualProfileIds = profileEditorViewModel.instagramManualProfiles,
                         instagramAudience = profileEditorViewModel.broadcastInstagramAudience,
+                        instagramComments = profileEditorViewModel.instagramProducer.comments,
+                        onInstagramCommentsWanted = { profileEditorViewModel.instagramProducer.commentsWanted = it },
                         onOpenInstagram = {
                             profileEditorViewModel.instagramProducer.show(null)
                         },

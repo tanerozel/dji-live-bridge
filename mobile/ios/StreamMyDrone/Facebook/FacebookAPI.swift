@@ -62,6 +62,30 @@ struct FacebookLiveStatus: Equatable {
     let permalink: URL?
 }
 
+/// Comments read per request; only the newest few are drawn.
+let facebookCommentLimit = 25
+/// A longer comment is cut: the pilot glances at it during a flight.
+let facebookCommentMaxChars = 300
+
+/// One viewer's comment on a live video, shown to the pilot only.
+/// A viewer's comment for the pilot's screen. `at` is when it was written, in seconds since 1970
+/// (0 when unknown), so comments from Facebook and Instagram can share one list in order.
+struct LiveComment: Equatable, Identifiable {
+    let id: String
+    let name: String?
+    let message: String
+    var at: Int64 = 0
+}
+
+/// Facebook's created_time, e.g. 2026-12-20T13:22:10+0000, in seconds since 1970; 0 if unreadable.
+func facebookCommentTime(_ value: String?) -> Int64 {
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ssZ"
+    guard let value, let date = formatter.date(from: value) else { return 0 }
+    return Int64(date.timeIntervalSince1970)
+}
+
 /// Never exposes a response body, token, stream URL or underlying network error in diagnostics.
 struct FacebookError: Error, Equatable {
     let key: String
@@ -244,6 +268,30 @@ struct FacebookAPI {
         } catch let error as FacebookError where error == .notFound {
             return nil
         }
+    }
+
+    /**
+     * The newest viewers' comments on a live video, oldest first. Facebook shares them only for a
+     * live video on a Page, with `pages_read_user_content`; a commenter without a role on the Page
+     * comes without a name unless the app has Business Asset User Profile Access.
+     */
+    func comments(_ liveVideoId: String, token: String, limit: Int = facebookCommentLimit) async throws -> [LiveComment] {
+        let result = try await transport.request("GET", "\(liveVideoId)/comments", params: [
+            "order": "reverse_chronological",
+            "filter": "stream",
+            "live_filter": "no_filter",
+            "fields": "id,message,created_time,from{name}",
+            "limit": String(limit),
+        ], token: token)
+        let items: [LiveComment] = (result["data"] as? [[String: Any]] ?? []).compactMap { item in
+            guard let id = item["id"] as? String, !id.isEmpty else { return nil }
+            let message = (item["message"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !message.isEmpty else { return nil }
+            let name = ((item["from"] as? [String: Any])?["name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            return LiveComment(id: id, name: name?.isEmpty == false ? name : nil, message: String(message.prefix(facebookCommentMaxChars)),
+                               at: facebookCommentTime(item["created_time"] as? String))
+        }
+        return items.reversed()
     }
 
     /// The permissions the user actually granted; a business login does not list them in its redirect.

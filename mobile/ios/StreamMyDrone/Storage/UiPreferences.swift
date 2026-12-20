@@ -16,6 +16,7 @@ struct UiPreferences {
     private static let lastBroadcastTitleKey = "last_broadcast_title"
     private static let instagramAudienceKey = "instagram_audience"
     private static let streamDelayKey = "stream_delay"
+    private static let liveCommentsShownKey = "live_comments_shown"
 
     var guideCompleted: Bool {
         get { defaults.bool(forKey: Self.guideCompletedKey) }
@@ -48,6 +49,12 @@ struct UiPreferences {
     var streamDelay: StreamDelay {
         get { StreamDelay.fromStorage(defaults.string(forKey: Self.streamDelayKey)) }
         nonmutating set { defaults.set(newValue.rawValue, forKey: Self.streamDelayKey) }
+    }
+
+    /// Whether viewers' Facebook comments are drawn over the picture; on until the pilot hides them.
+    var liveCommentsShown: Bool {
+        get { defaults.object(forKey: Self.liveCommentsShownKey) as? Bool ?? true }
+        nonmutating set { defaults.set(newValue, forKey: Self.liveCommentsShownKey) }
     }
 
     /// Whether the notification permission was asked for, which iOS allows only once.
