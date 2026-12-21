@@ -65,6 +65,8 @@ final class AppModel {
     private(set) var facebookViews: [String: FacebookBroadcastView] = [:]
     /// Viewers' comments on each live connected Facebook profile, for the pilot only.
     private(set) var facebookComments: [String: FacebookCommentsFeed] = [:]
+    /// Viewers' chat on each live connected YouTube profile, for the pilot only.
+    private(set) var youtubeComments: [String: YouTubeCommentsFeed] = [:]
     /// Whether those comments are drawn over the picture; hiding them also stops reading them.
     private(set) var commentsShown: Bool
 
@@ -133,6 +135,7 @@ final class AppModel {
         youtubeViews.values.forEach { $0.stop() }
         facebookViews.values.forEach { $0.stop() }
         facebookComments.values.forEach { $0.stop() }
+        youtubeComments.values.forEach { $0.stop() }
         instagram.commentsWanted = false
         guard relay.state.isActive else { return }
         let live = relay.state.isLive
@@ -426,7 +429,7 @@ final class AppModel {
         updateCommentFeeds()
     }
 
-    /// One comment feed per live connected Facebook profile; each reads only while the app is on
+    /// One comment feed per live connected Facebook or YouTube profile; each reads only while the app is on
     /// screen and the comments are shown.
     private func updateCommentFeeds() {
         let liveFacebook = liveDestinations.filter { $0.facebook != nil }
@@ -439,6 +442,16 @@ final class AppModel {
             let feed = facebookComments[profile.id] ?? FacebookCommentsFeed(profileId: profile.id, connection: connection)
             facebookComments[profile.id] = feed
             if active && commentsShown { feed.start(relay.facebook) } else { feed.stop() }
+        }
+        for (id, feed) in youtubeComments where youtubeViews[id] !== feed.broadcast {
+            feed.stop()
+            youtubeComments[id] = nil
+        }
+        // A broadcast made for kids has no chat on YouTube.
+        for (id, view) in youtubeViews where AccountConnection.youtubeComments && !view.connection.madeForKids {
+            let feed = youtubeComments[id] ?? YouTubeCommentsFeed(broadcast: view)
+            youtubeComments[id] = feed
+            if active && commentsShown { feed.start() } else { feed.stop() }
         }
         // Instagram's comments come with its own heartbeat, read only while they would show.
         instagram.commentsWanted = active && commentsShown && liveInstagram

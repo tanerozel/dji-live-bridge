@@ -1,6 +1,11 @@
 import Foundation
 import Observation
 
+/// How often YouTube is asked while it has not confirmed the broadcast yet.
+private let statusPoll: Duration = .seconds(15)
+/// Once live, little changes: ask less, because every user of the app shares one daily quota.
+private let liveStatusPoll: Duration = .seconds(60)
+
 /// What YouTube last said about one connected profile's broadcast. Read-only: it never starts a
 /// broadcast or changes its audience.
 @MainActor
@@ -9,6 +14,8 @@ final class YouTubeBroadcastView {
     let profileId: String
     let connection: YouTubeConnection
     private(set) var status: YouTubeBroadcastStatus?
+    /// The live broadcast's chat. Kept through a failed check, dropped once the broadcast is not live.
+    private(set) var liveChatId: String?
     var error: UiText?
     @ObservationIgnored private var task: Task<Void, Never>?
 
@@ -47,7 +54,7 @@ final class YouTubeBroadcastView {
         return components.url ?? URL(string: "https://studio.youtube.com/")!
     }
 
-    /// Asks YouTube every 15 seconds while the app is on screen.
+    /// Asks YouTube every 15 seconds, or every minute once live, while the app is on screen.
     func start(_ manager: YouTubeBroadcastManager) {
         guard task == nil else { return }
         // A check from before must not stay labelled live after the app comes back.
@@ -67,6 +74,7 @@ final class YouTubeBroadcastView {
                     }
                     guard !Task.isCancelled else { return }
                     self.status = next
+                    self.liveChatId = next?.lifecycle == "live" ? next?.liveChatId : nil
                     self.error = nil
                 } catch {
                     guard !Task.isCancelled else { return }
@@ -75,7 +83,7 @@ final class YouTubeBroadcastView {
                     self.error = youTubeErrorText(error)
                     if let failure = error as? YouTubeError, ["youtube_error_auth", "youtube_error_quota"].contains(failure.key) { return }
                 }
-                try? await Task.sleep(for: .seconds(15))
+                try? await Task.sleep(for: self.live ? liveStatusPoll : statusPoll)
             }
         }
     }

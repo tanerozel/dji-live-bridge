@@ -40,6 +40,13 @@ struct DestinationEditorView: View {
 enum AccountConnection {
     static let youtube = true
     static let facebook = true
+    /// Off in release until Google raises the YouTube API quota: every user shares 10,000 units a
+    /// day, and when they run out nobody can start a YouTube broadcast (mobile/YOUTUBE_QUOTA_REQUEST.md).
+    #if DEBUG
+    static let youtubeComments = true
+    #else
+    static let youtubeComments = false
+    #endif
 }
 
 struct YouTubeProfileEditor: View {

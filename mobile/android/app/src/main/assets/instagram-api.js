@@ -13,9 +13,10 @@
   //   end     {broadcastId}      -> {state: 'ok'}
   //   status  {broadcastId}      -> {state: 'ok', broadcastStatus}: Live Producer's heartbeat,
   //                                 which the app sends every few seconds to keep it alive
-  //   comments {broadcastId, since} -> {state: 'ok', comments: [{id, name, message, at}]}: viewers'
+  //   comments {broadcastId, since} -> {state: 'ok', comments: [{id, name, message, at, avatar}]}: viewers'
   //                                 comments written after `since` (seconds), for the pilot's
-  //                                 screen only; name is the commenter's @username
+  //                                 screen only; name is the commenter's @username and
+  //                                 avatar the https address of their picture, or null
   //   poll                       -> the outcome of the run with that token, or {state: 'pending'}
   // Failures: {state: 'auth'} (sign-in or verification needed), {state: 'error', code}.
   const action = /*ACTION*/'';
@@ -177,7 +178,9 @@
         // such comments apart.
         const commentId = id(item.pk_id) || id(typeof item.pk === 'string' ? item.pk : null) ||
           (Number.isFinite(item.pk) ? `${Math.round(item.pk)}-${at}-${user || ''}` : null);
-        return commentId && message ? { id: commentId, name: user, message, at } : null;
+        const picture = item.user && typeof item.user.profile_pic_url === 'string' ? item.user.profile_pic_url : '';
+        const avatar = picture.startsWith('https://') && picture.length <= 2000 ? picture : null;
+        return commentId && message ? { id: commentId, name: user, message, at, avatar } : null;
       }).filter(Boolean);
       return { state: 'ok', comments };
     }

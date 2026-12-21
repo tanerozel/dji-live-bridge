@@ -87,11 +87,15 @@ android {
         debug {
             buildConfigField("boolean", "YOUTUBE_ACCOUNT_CONNECTION", "true")
             buildConfigField("boolean", "FACEBOOK_ACCOUNT_CONNECTION", "true")
+            buildConfigField("boolean", "YOUTUBE_COMMENTS", "true")
             buildConfigField("String", "FACEBOOK_LOGIN_CONFIG_ID", "\"$facebookDebugLoginConfigId\"")
         }
         release {
             buildConfigField("boolean", "YOUTUBE_ACCOUNT_CONNECTION", "true")
             buildConfigField("boolean", "FACEBOOK_ACCOUNT_CONNECTION", "true")
+            // Off until Google raises the YouTube API quota: every user shares 10,000 units a day, and
+            // when they run out nobody can start a YouTube broadcast (see mobile/YOUTUBE_QUOTA_REQUEST.md).
+            buildConfigField("boolean", "YOUTUBE_COMMENTS", "false")
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = signingConfigs.findByName("release")

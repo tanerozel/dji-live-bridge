@@ -18,11 +18,28 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
+/** How often YouTube is asked while it has not confirmed the broadcast yet. */
+private const val STATUS_POLL_MS = 15_000L
+
+/** Once live, little changes: ask less, because every user of the app shares one daily quota. */
+private const val LIVE_STATUS_POLL_MS = 60_000L
+
 /** What YouTube last said about one connected profile's broadcast. */
 @Stable
 internal class YouTubeBroadcastView(val connection: YouTubeConnection) {
     var status by mutableStateOf<YouTubeBroadcastStatus?>(null)
     var error by mutableStateOf<UiText?>(null)
+
+    /** The live broadcast's chat. Kept through a failed check, dropped once the broadcast is not live. */
+    var liveChatId by mutableStateOf<String?>(null)
+        private set
+
+    /** YouTube answered; null when the app has no broadcast here or YouTube no longer has it. */
+    fun confirmed(next: YouTubeBroadcastStatus?) {
+        status = next
+        error = null
+        liveChatId = next?.takeIf { it.lifecycle == "live" }?.liveChatId
+    }
 
     val live: Boolean get() = status?.lifecycle == "live"
 
@@ -69,8 +86,7 @@ internal fun rememberYouTubeBroadcast(profile: DestinationProfile, connection: Y
                                 .broadcastStatus(session.broadcastId, connection.channelId, connection.streamId)
                         }
                     }
-                    view.status = next
-                    view.error = null
+                    view.confirmed(next)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (failure: Exception) {
@@ -79,7 +95,7 @@ internal fun rememberYouTubeBroadcast(profile: DestinationProfile, connection: Y
                     view.error = youTubeError(failure)
                     if (failure is YouTubeException && failure.failure in setOf(YouTubeFailure.AUTH, YouTubeFailure.QUOTA)) break
                 }
-                delay(15_000)
+                delay(if (view.live) LIVE_STATUS_POLL_MS else STATUS_POLL_MS)
             }
         }
     }

@@ -43,6 +43,108 @@ private final class FakeYouTube: YouTubeTransport {
     }
 }
 
+private final class FakeYouTubeChat: YouTubeTransport {
+    var query: [String: String] = [:]
+    var path = ""
+    let answer: [String: Any]
+    init(_ answer: [String: Any]) { self.answer = answer }
+    func request(_ method: String, _ path: String, query: [String: String], body: [String: Any]?) async throws -> [String: Any] {
+        self.path = path
+        self.query = query
+        return answer
+    }
+}
+
+final class YouTubeCommentsTests: XCTestCase {
+    private func page(_ ids: [String] = [], poll: Duration = .zero) -> YouTubeChatPage {
+        YouTubeChatPage(comments: ids.map { LiveComment(id: $0, name: nil, message: "m", at: 1) }, nextPageToken: "next", poll: poll)
+    }
+
+    func testStatusCarriesTheChatOfTheBroadcast() async throws {
+        let remote = FakeYouTubeChat(["items": [["id": "b", "snippet": ["channelId": "c", "liveChatId": "chat"],
+                                                 "contentDetails": ["boundStreamId": "s"], "status": ["lifeCycleStatus": "live", "privacyStatus": "public"]]]])
+        let status = try await YouTubeAPI(transport: remote).broadcastStatus("b", channelId: "c", streamId: "s")
+        XCTAssertEqual(status?.liveChatId, "chat")
+    }
+
+    func testChatReadsMessagesOldestFirstAndSkipsEventsWithoutText() async throws {
+        let remote = FakeYouTubeChat(["nextPageToken": "p2", "pollingIntervalMillis": 5_000, "items": [
+            ["id": "2", "snippet": ["publishedAt": "2026-12-22T10:00:20.123456+00:00", "hasDisplayContent": true, "displayMessage": " Süper "],
+             "authorDetails": ["displayName": "@fan", "profileImageUrl": "https://yt3.ggpht.com/a=s88"]],
+            ["id": "1", "snippet": ["publishedAt": "2026-12-22T10:00:10Z", "displayMessage": "first"]],
+            ["id": "3", "snippet": ["publishedAt": "2026-12-22T10:00:30Z", "hasDisplayContent": false, "displayMessage": "hidden"]],
+            ["id": "4", "snippet": ["publishedAt": "2026-12-22T10:00:40Z"]],
+        ]])
+        let result = try await YouTubeAPI(transport: remote).chat("chat", pageToken: "p1")
+        XCTAssertEqual(remote.path, "youtube/v3/liveChat/messages")
+        XCTAssertEqual(remote.query["liveChatId"], "chat")
+        XCTAssertEqual(remote.query["pageToken"], "p1")
+        XCTAssertEqual(result.nextPageToken, "p2")
+        XCTAssertEqual(result.poll, .seconds(5))
+        XCTAssertEqual(result.comments.map(\.id), ["youtube:1", "youtube:2"])
+        XCTAssertEqual(result.comments.map(\.name), [nil, "@fan"])
+        XCTAssertEqual(result.comments.map(\.avatar), [nil, URL(string: "https://yt3.ggpht.com/a=s88")])
+        XCTAssertEqual(result.comments.last?.message, "Süper")
+        XCTAssertEqual(result.comments[1].at - result.comments[0].at, 10)
+    }
+
+    func testViewerPicturesComeOnlyFromThePlatformsOwnServers() {
+        XCTAssertNotNil(commentAvatarURL("https://scontent.cdninstagram.com/p.jpg?x=1"))
+        for value in [nil, "", "http://yt3.ggpht.com/a", "https://example.com/a", "https://evilggpht.com/a", "https://yt3.ggpht.com@example.com/a"] {
+            XCTAssertNil(commentAvatarURL(value))
+        }
+        XCTAssertEqual(commentInitial("@fan"), "F")
+        XCTAssertNil(commentInitial("@_"))
+    }
+
+    func testReadsStayTwentySecondsApartAndSlowDownInAQuietChat() {
+        let now = ContinuousClock.now
+        var reader = YouTubeCommentsReader()
+        reader.open("chat")
+        reader.reading(now)
+        XCTAssertEqual(reader.nextReadAt, now + .seconds(20))
+        for _ in 1..<youTubeQuietReads { reader.read(page(), now) }
+        XCTAssertEqual(reader.nextReadAt, now + .seconds(20))
+        reader.read(page(), now)
+        XCTAssertEqual(reader.nextReadAt, now + .seconds(40))
+        reader.read(page(["a"]), now)
+        XCTAssertEqual(reader.nextReadAt, now + .seconds(20))
+        reader.read(page(["b"], poll: .seconds(90)), now)
+        XCTAssertEqual(reader.nextReadAt, now + .seconds(90))
+    }
+
+    func testQuotaStopsThisBroadcastOnlyAndNetworkErrorsNeverDo() {
+        var reader = YouTubeCommentsReader()
+        reader.open("chat")
+        reader.read(page(["a"]), .now)
+        for _ in 0..<10 { reader.failed("youtube_error_network") }
+        XCTAssertFalse(reader.stopped)
+        XCTAssertEqual(reader.pageToken, "next")
+        reader.failed("youtube_error_quota")
+        reader.open("chat")
+        XCTAssertTrue(reader.stopped && reader.quotaReached)
+        XCTAssertEqual(reader.comments.map(\.id), ["a"])
+        reader.open("another")
+        XCTAssertFalse(reader.stopped || reader.quotaReached)
+        XCTAssertTrue(reader.comments.isEmpty)
+    }
+
+    func testRefusedReadsRestartFromRecentMessagesThenGiveUp() {
+        var reader = YouTubeCommentsReader()
+        reader.open("chat")
+        reader.read(page(["a"]), .now)
+        reader.failed("youtube_error_api")
+        XCTAssertNil(reader.pageToken)
+        XCTAssertFalse(reader.stopped)
+        reader.failed("youtube_error_auth")
+        reader.failed(nil)
+        XCTAssertTrue(reader.stopped)
+        XCTAssertFalse(reader.quotaReached)
+        let closed = GoogleYouTubeTransport.failure(status: 403, json: ["error": ["errors": [["reason": "liveChatDisabled"]]]])
+        XCTAssertEqual(closed.key, "youtube_chat_closed")
+    }
+}
+
 final class YouTubeAPITests: XCTestCase {
     func testBroadcastCarriesExplicitAudienceVisibilityAndAutoLifecycle() async throws {
         let remote = FakeYouTube()

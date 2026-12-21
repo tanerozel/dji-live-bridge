@@ -34,6 +34,22 @@ struct YouTubeBroadcastStatus: Equatable {
     let id: String
     let lifecycle: String
     let privacy: String
+    /// The broadcast's chat; nil when YouTube gives it none, such as a broadcast made for kids.
+    var liveChatId: String?
+}
+
+/// What one read of a live chat returned, and where the next read continues.
+struct YouTubeChatPage {
+    let comments: [LiveComment]
+    let nextPageToken: String?
+    let poll: Duration
+}
+
+/// YouTube's publishedAt, e.g. 2026-12-22T10:15:30.123456+00:00, in seconds since 1970; 0 if unreadable.
+func youTubeCommentTime(_ value: String?) -> Int64 {
+    // The formatter reads at most milliseconds, so the fraction goes: seconds are enough here.
+    let seconds = (value ?? "").replacingOccurrences(of: "\\.[0-9]+", with: "", options: .regularExpression)
+    return ISO8601DateFormatter().date(from: seconds).map { Int64($0.timeIntervalSince1970) } ?? 0
 }
 
 struct YouTubeStream {
@@ -124,6 +140,8 @@ final class GoogleYouTubeTransport: NSObject, YouTubeTransport, URLSessionTaskDe
         if status == 401 { key = "youtube_error_auth" }
         else if !reasons.isDisjoint(with: ["accessNotConfigured", "serviceDisabled"]) { key = "youtube_error_setup" }
         else if !reasons.isDisjoint(with: ["liveStreamingNotEnabled", "livePermissionBlocked", "insufficientLivePermissions"]) { key = "youtube_error_live" }
+        // Read only by the comments, which stop quietly: this key never reaches the screen.
+        else if !reasons.isDisjoint(with: ["liveChatDisabled", "liveChatEnded", "liveChatNotFound"]) { key = "youtube_chat_closed" }
         else if status == 429 || !reasons.isDisjoint(with: ["quotaExceeded", "dailyLimitExceeded", "rateLimitExceeded", "userRequestsExceedRateLimit"]) { key = "youtube_error_quota" }
         else if !reasons.isDisjoint(with: ["insufficientPermissions", "forbidden"]) { key = "youtube_error_auth" }
         else { key = "youtube_error_api" }
@@ -199,7 +217,35 @@ struct YouTubeAPI {
         }
         guard let status = item["status"] as? [String: Any], let lifecycle = status["lifeCycleStatus"] as? String,
               let privacy = status["privacyStatus"] as? String else { throw YouTubeError() }
-        return YouTubeBroadcastStatus(id: id, lifecycle: lifecycle, privacy: privacy)
+        let chat = (item["snippet"] as? [String: Any])?["liveChatId"] as? String
+        return YouTubeBroadcastStatus(id: id, lifecycle: lifecycle, privacy: privacy, liveChatId: chat?.isEmpty == false ? chat : nil)
+    }
+
+    /// New messages in a live chat, oldest first. Costs 5 units of the quota every user of the app shares.
+    func chat(_ liveChatId: String, pageToken: String?) async throws -> YouTubeChatPage {
+        var query = [
+            "part": "id,snippet,authorDetails",
+            "liveChatId": liveChatId,
+            "maxResults": "200",
+            "fields": "nextPageToken,pollingIntervalMillis,items(id,snippet(publishedAt,hasDisplayContent,displayMessage),authorDetails(displayName,profileImageUrl))",
+        ]
+        query["pageToken"] = pageToken
+        let result = try await transport.request("GET", "youtube/v3/liveChat/messages", query: query, body: nil)
+        let comments: [LiveComment] = (result["items"] as? [[String: Any]] ?? []).compactMap { item in
+            guard let id = item["id"] as? String, !id.isEmpty, let snippet = item["snippet"] as? [String: Any],
+                  snippet["hasDisplayContent"] as? Bool != false else { return nil }
+            let message = (snippet["displayMessage"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !message.isEmpty else { return nil }
+            let author = item["authorDetails"] as? [String: Any]
+            let name = (author?["displayName"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            return LiveComment(id: "youtube:\(id)", name: name?.isEmpty == false ? name : nil,
+                               message: String(message.prefix(facebookCommentMaxChars)), at: youTubeCommentTime(snippet["publishedAt"] as? String),
+                               avatar: commentAvatarURL(author?["profileImageUrl"] as? String))
+        }
+        let sorted = comments.enumerated().sorted { ($0.element.at, $0.offset) < ($1.element.at, $1.offset) }.map(\.element)
+        let next = result["nextPageToken"] as? String
+        return YouTubeChatPage(comments: sorted, nextPageToken: next?.isEmpty == false ? next : nil,
+                               poll: .milliseconds((result["pollingIntervalMillis"] as? NSNumber)?.int64Value ?? 0))
     }
 
     /// Deletes only an unstarted event; completed/live videos are never deleted.

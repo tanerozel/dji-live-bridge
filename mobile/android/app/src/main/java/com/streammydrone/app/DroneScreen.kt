@@ -146,6 +146,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -390,6 +391,10 @@ private fun Controls(
     val facebookComments = liveDestinations.mapNotNull { profile ->
         profile.facebook?.let { connection -> key(profile.id) { rememberFacebookComments(profile, connection, commentsShown && showPicture) } }
     }
+    // A broadcast made for kids has no chat on YouTube.
+    val youtubeComments = youtube.filter { BuildConfig.YOUTUBE_COMMENTS && !it.connection.madeForKids }.map { broadcast ->
+        key(broadcast) { rememberYouTubeComments(broadcast, commentsShown && showPicture) }
+    }
     // Instagram's comments come with its own heartbeat, read only while they would show.
     val instagramOn = liveDestinations.any { it.kind == DestinationKind.INSTAGRAM }
     val readInstagram = commentsShown && showPicture && instagramOn
@@ -398,17 +403,19 @@ private fun Controls(
         onDispose { onInstagramCommentsWanted(false) }
     }
     // One list for every platform, in the order the comments were written.
-    val comments = (facebookComments.flatMap { it.comments } + if (instagramOn) instagramComments else emptyList())
+    val comments = (facebookComments.flatMap { it.comments } + youtubeComments.flatMap { it.comments } + if (instagramOn) instagramComments else emptyList())
         .sortedBy { it.at }
-    val commentsOverlay: @Composable (Modifier) -> Unit = { modifier ->
+    val commentsOverlay: @Composable (Modifier, Dp, Boolean) -> Unit = { modifier, shadeEnd, shadeFades ->
         if (commentsShown && showPicture) {
             val note = when {
+                // Shown over older comments too: without it a stopped chat looks like a quiet one.
+                youtubeComments.any { it.quotaReached } -> stringResource(R.string.youtube_error_quota)
                 comments.isNotEmpty() -> null
                 facebookComments.any { it.profileTarget } -> stringResource(R.string.comments_page_only)
                 facebookComments.any { it.unavailable } -> stringResource(R.string.comments_unavailable)
                 else -> null
             }
-            LiveCommentsOverlay(comments, note, modifier)
+            LiveCommentsOverlay(comments, note, modifier, shadeEnd, shadeFades)
         }
     }
     val deviceCard: @Composable (Modifier) -> Unit = { modifier ->
@@ -454,7 +461,7 @@ private fun Controls(
             )
         }
     }
-    val canShowComments = showPicture && (facebookComments.isNotEmpty() || instagramOn)
+    val canShowComments = showPicture && (facebookComments.isNotEmpty() || youtubeComments.isNotEmpty() || instagramOn)
     val sideButtonCount = (if (showPicture) 2 else 0) + 1 + (if (testing) 1 else 0) + (if (canShowComments) 1 else 0)
     val sideButtons: @Composable (vertical: Boolean) -> Unit = { vertical ->
         SideButtons(vertical) {
@@ -625,7 +632,7 @@ private fun Controls(
                         .fillMaxWidth(),
                 ) {
                     // Sideways the picture is wide: the comments keep to its left part.
-                    commentsOverlay(Modifier.align(Alignment.BottomStart).widthIn(max = 480.dp))
+                    commentsOverlay(Modifier.align(Alignment.BottomStart).widthIn(max = 480.dp), 120.dp, true)
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -663,13 +670,16 @@ private fun Controls(
                             .padding(top = SIDE_BUTTON + GAP)
                             .verticalScroll(rememberScrollState()),
                     )
-                    Box(modifier = Modifier.align(Alignment.TopEnd)) { sideButtons(vertical) }
-                    // Left of the side buttons, so a long comment never runs under them.
+                    // Left of the side buttons, so a long comment never runs under them; drawn first,
+                    // because its shade reaches across the screen behind them.
                     commentsOverlay(
                         Modifier
                             .align(Alignment.BottomStart)
                             .padding(end = SIDE_BUTTON + GAP),
+                        SIDE_BUTTON + GAP + EDGE,
+                        false,
                     )
+                    Box(modifier = Modifier.align(Alignment.TopEnd)) { sideButtons(vertical) }
                 }
                 bottom()
                 actions(Modifier.fillMaxWidth())

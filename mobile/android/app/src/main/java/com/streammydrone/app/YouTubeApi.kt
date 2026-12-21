@@ -51,12 +51,21 @@ data class YouTubeConnection(
 internal data class YouTubeChannel(val id: String, val title: String)
 
 /** Read-only platform confirmation; the relay's forwarding state cannot supply this. */
-internal data class YouTubeBroadcastStatus(val id: String, val lifecycle: String, val privacy: String)
+internal data class YouTubeBroadcastStatus(
+    val id: String,
+    val lifecycle: String,
+    val privacy: String,
+    /** The broadcast's chat; null when YouTube gives it none, such as a broadcast made for kids. */
+    val liveChatId: String? = null,
+)
+
+/** What one read of a live chat returned, and where the next read continues. */
+internal class YouTubeChatPage(val comments: List<LiveComment>, val nextPageToken: String?, val pollMs: Long)
 
 /** Deliberately has no generated toString: the key stays out of diagnostics. */
 internal class YouTubeStream(val id: String, val serverUrl: String, val key: String)
 
-internal enum class YouTubeFailure { AUTH, SETUP, CHANNEL, WRONG_CHANNEL, LIVE_DISABLED, QUOTA, NETWORK, API, TITLE }
+internal enum class YouTubeFailure { AUTH, SETUP, CHANNEL, WRONG_CHANNEL, LIVE_DISABLED, QUOTA, NETWORK, API, TITLE, CHAT_CLOSED }
 
 internal class YouTubeException(val failure: YouTubeFailure) : Exception()
 
@@ -120,6 +129,7 @@ internal class GoogleYouTubeTransport(private val token: String, private val inv
                     code == 401 -> YouTubeFailure.AUTH
                     reasons.any { it in setOf("accessNotConfigured", "serviceDisabled") } -> YouTubeFailure.SETUP
                     reasons.any { it in setOf("liveStreamingNotEnabled", "livePermissionBlocked", "insufficientLivePermissions") } -> YouTubeFailure.LIVE_DISABLED
+                    reasons.any { it in setOf("liveChatDisabled", "liveChatEnded", "liveChatNotFound") } -> YouTubeFailure.CHAT_CLOSED
                     code == 429 || reasons.any { it in setOf("quotaExceeded", "dailyLimitExceeded", "rateLimitExceeded", "userRequestsExceedRateLimit") } -> YouTubeFailure.QUOTA
                     reasons.any { it in setOf("insufficientPermissions", "forbidden") } -> YouTubeFailure.AUTH
                     else -> YouTubeFailure.API
@@ -198,7 +208,33 @@ internal class YouTubeApi(private val transport: YouTubeTransport) {
             item.getJSONObject("contentDetails").optString("boundStreamId") != streamId
         ) throw YouTubeException(YouTubeFailure.WRONG_CHANNEL)
         val status = item.getJSONObject("status")
-        return YouTubeBroadcastStatus(id, status.getString("lifeCycleStatus"), status.getString("privacyStatus"))
+        return YouTubeBroadcastStatus(id, status.getString("lifeCycleStatus"), status.getString("privacyStatus"),
+            item.getJSONObject("snippet").optString("liveChatId").takeIf(String::isNotBlank))
+    }
+
+    /** New messages in a live chat, oldest first. Costs 5 units of the quota every user of the app shares. */
+    fun chat(liveChatId: String, pageToken: String?): YouTubeChatPage {
+        val query = mutableMapOf(
+            "part" to "id,snippet,authorDetails",
+            "liveChatId" to liveChatId,
+            "maxResults" to "200",
+            "fields" to "nextPageToken,pollingIntervalMillis,items(id,snippet(publishedAt,hasDisplayContent,displayMessage),authorDetails(displayName,profileImageUrl))",
+        )
+        if (pageToken != null) query["pageToken"] = pageToken
+        val result = transport.request("GET", "youtube/v3/liveChat/messages", query, null)
+        val items = result.optJSONArray("items")
+        val comments = (0 until (items?.length() ?: 0)).mapNotNull { index ->
+            val item = items?.optJSONObject(index) ?: return@mapNotNull null
+            val snippet = item.optJSONObject("snippet") ?: return@mapNotNull null
+            val id = item.optString("id").takeIf(String::isNotBlank) ?: return@mapNotNull null
+            if (!snippet.optBoolean("hasDisplayContent", true)) return@mapNotNull null
+            val message = snippet.optString("displayMessage").trim().take(FACEBOOK_COMMENT_MAX_CHARS).takeIf(String::isNotEmpty) ?: return@mapNotNull null
+            val author = item.optJSONObject("authorDetails")
+            val name = author?.optString("displayName")?.trim()?.takeIf(String::isNotEmpty)
+            LiveComment("youtube:$id", name, message, youTubeCommentTime(snippet.optString("publishedAt")),
+                commentAvatarUrl(author?.optString("profileImageUrl")))
+        }.sortedBy { it.at }
+        return YouTubeChatPage(comments, result.optString("nextPageToken").takeIf(String::isNotBlank), result.optLong("pollingIntervalMillis", 0L))
     }
 
     /** Idempotent: a missing or already completed broadcast needs no more remote work. */
@@ -213,6 +249,13 @@ internal class YouTubeApi(private val transport: YouTubeTransport) {
                 mapOf("part" to "id,status", "id" to broadcastId, "broadcastStatus" to "complete"), null)
         }
     }
+}
+
+/** YouTube's publishedAt, e.g. 2026-12-22T10:15:30.123456+00:00, in seconds since 1970; 0 if unreadable. */
+internal fun youTubeCommentTime(value: String): Long = try {
+    java.time.OffsetDateTime.parse(value).toEpochSecond()
+} catch (_: Exception) {
+    0L
 }
 
 /** Persist the ID before binding, so interruption or a bind failure can be recovered later. */

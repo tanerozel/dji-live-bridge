@@ -75,6 +75,8 @@ struct LiveComment: Equatable, Identifiable {
     let name: String?
     let message: String
     var at: Int64 = 0
+    /// The viewer's picture on the platform's own servers; nil shows their initial.
+    var avatar: URL?
 }
 
 /// Facebook's created_time, e.g. 2026-12-20T13:22:10+0000, in seconds since 1970; 0 if unreadable.

@@ -60,7 +60,7 @@ internal data class FacebookLiveStatus(val id: String, val status: String, val p
  * A viewer's comment for the pilot's screen. [at] is when it was written, in seconds since 1970
  * (0 when unknown), so comments from Facebook and Instagram can share one list in order.
  */
-internal data class LiveComment(val id: String, val name: String?, val message: String, val at: Long = 0)
+internal data class LiveComment(val id: String, val name: String?, val message: String, val at: Long = 0, val avatar: String? = null)
 
 /** Facebook's created_time, e.g. 2026-12-20T13:22:10+0000, in seconds since 1970; 0 if unreadable. */
 internal fun facebookCommentTime(value: String?): Long = try {

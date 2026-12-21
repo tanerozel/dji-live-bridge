@@ -52,7 +52,7 @@ struct DroneControls: View {
                         }
                         // Viewers' comments in the space between the top and bottom rows.
                         // The picture is wide here: the comments keep to its left part.
-                        commentsOverlay
+                        commentsOverlay(shadeEnd: 120, shadeFades: true)
                             .frame(maxWidth: 480)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                         HStack(alignment: .bottom, spacing: Metrics.edge) {
@@ -74,7 +74,7 @@ struct DroneControls: View {
                             // The card takes the middle; the settings button sits above its corner.
                             CenteredScroll { connect.padding(.top, Metrics.sideButton + Metrics.gap) }
                             // Viewers' comments at the bottom left, clear of the side buttons.
-                            commentsOverlay
+                            commentsOverlay(shadeEnd: Metrics.sideButton + Metrics.gap + Metrics.edge, shadeFades: false)
                                 .padding(.trailing, Metrics.sideButton + Metrics.gap)
                                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                             // When the platforms leave too little height, the buttons line up across.
@@ -159,7 +159,7 @@ struct DroneControls: View {
                 GlassIconLabel(systemImage: "gearshape")
             }
             .accessibilityLabel(tr("settings"))
-            if showPicture && (!model.facebookComments.isEmpty || model.liveInstagram) {
+            if showPicture && (!model.facebookComments.isEmpty || !model.youtubeComments.isEmpty || model.liveInstagram) {
                 GlassIconButton(
                     systemImage: model.commentsShown ? "text.bubble.fill" : "text.bubble",
                     label: tr(model.commentsShown ? "comments_hide" : "comments_show"),
@@ -175,19 +175,22 @@ struct DroneControls: View {
         }
     }
 
-    /// Viewers' Facebook comments over the picture, for the pilot only; never part of the broadcast.
-    @ViewBuilder private var commentsOverlay: some View {
+    /// Viewers' comments over the picture, for the pilot only; never part of the broadcast.
+    @ViewBuilder private func commentsOverlay(shadeEnd: CGFloat, shadeFades: Bool) -> some View {
         if showPicture && model.commentsShown {
             let feeds = Array(model.facebookComments.values)
             // One list for every platform, in the order the comments were written.
             let instagram = model.liveInstagram ? model.instagram.comments : []
-            let comments = (feeds.flatMap(\.comments) + instagram).enumerated()
+            let comments = (feeds.flatMap(\.comments) + model.youtubeComments.values.flatMap(\.comments) + instagram).enumerated()
                 .sorted { ($0.element.at, $0.offset) < ($1.element.at, $1.offset) }.map(\.element)
-            LiveCommentsOverlay(comments: comments, note: commentsNote(feeds, empty: comments.isEmpty))
+            LiveCommentsOverlay(comments: comments, note: commentsNote(feeds, empty: comments.isEmpty),
+                                shadeEnd: shadeEnd, shadeFades: shadeFades)
         }
     }
 
     private func commentsNote(_ feeds: [FacebookCommentsFeed], empty: Bool) -> String? {
+        // Shown over older comments too: without it a stopped chat looks like a quiet one.
+        if model.youtubeComments.values.contains(where: \.quotaReached) { return tr("youtube_error_quota") }
         guard empty else { return nil }
         if feeds.contains(where: \.profileTarget) { return tr("comments_page_only") }
         if feeds.contains(where: \.unavailable) { return tr("comments_unavailable") }
