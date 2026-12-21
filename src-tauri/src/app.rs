@@ -624,10 +624,7 @@ impl AppState {
             .transition(app, WorkflowState::PreparingObs)
             .await?;
         let capabilities = ffmpeg::capabilities().await;
-        if capabilities.ffmpeg_path.is_none()
-            || (!capabilities.h264_videotoolbox && !capabilities.libx264)
-            || !capabilities.aac
-        {
+        if !ffmpeg::can_produce(&capabilities) {
             self.state
                 .transition(app, WorkflowState::DroneConnected)
                 .await?;

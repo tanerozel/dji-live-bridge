@@ -31,6 +31,9 @@ pub struct FfmpegCapabilities {
     pub h264_nvenc: bool,
     pub h264_qsv: bool,
     pub h264_amf: bool,
+    /// Windows' own Media Foundation encoder: in the bundled LGPL build and on
+    /// every Windows 10/11 PC, even without a usable graphics driver. Last resort.
+    pub h264_mf: bool,
     /// VideoToolbox honours `-constant_bit_rate` (macOS 13+, not every GPU).
     pub h264_videotoolbox_cbr: bool,
     pub libx264: bool,
@@ -92,6 +95,7 @@ pub async fn capabilities() -> FfmpegCapabilities {
         result.h264_nvenc = encoders.contains("h264_nvenc");
         result.h264_qsv = encoders.contains("h264_qsv");
         result.h264_amf = encoders.contains("h264_amf");
+        result.h264_mf = encoders.contains("h264_mf");
         result.libx264 = encoders.contains("libx264");
         result.libopus = encoders.contains("libopus");
         result.opus = encoders.contains(" opus ");
@@ -106,6 +110,7 @@ pub async fn capabilities() -> FfmpegCapabilities {
         (&mut result.h264_nvenc, "h264_nvenc"),
         (&mut result.h264_qsv, "h264_qsv"),
         (&mut result.h264_amf, "h264_amf"),
+        (&mut result.h264_mf, "h264_mf"),
     ] {
         if *available {
             *available = encodes_a_frame(&ffmpeg, encoder).await;
@@ -251,8 +256,8 @@ pub fn virtual_camera_feed_args(overlay: Option<&OverlayInput>) -> Vec<String> {
 }
 
 /// Picks the H.264 encoder: hardware first, because it leaves the CPU free for
-/// the RTSP reader. The bundled LGPL build has no libx264, so a system FFmpeg
-/// is the only way that fallback ever applies.
+/// the RTSP reader. The bundled LGPL builds have no libx264, so on Windows the
+/// GPU encoders and then Media Foundation are what production runs on.
 pub fn select_h264_encoder(capabilities: &FfmpegCapabilities) -> Option<&'static str> {
     [
         ("h264_videotoolbox", capabilities.h264_videotoolbox),
@@ -260,9 +265,19 @@ pub fn select_h264_encoder(capabilities: &FfmpegCapabilities) -> Option<&'static
         ("h264_qsv", capabilities.h264_qsv),
         ("h264_amf", capabilities.h264_amf),
         ("libx264", capabilities.libx264),
+        ("h264_mf", capabilities.h264_mf),
     ]
     .into_iter()
     .find_map(|(name, available)| available.then_some(name))
+}
+
+/// Whether built-in production can run: an H.264 encoder that works on this
+/// computer and AAC. Any encoder `select_h264_encoder` can pick counts; asking
+/// for VideoToolbox or libx264 here left production off on every Windows PC.
+pub fn can_produce(capabilities: &FfmpegCapabilities) -> bool {
+    capabilities.ffmpeg_path.is_some()
+        && capabilities.aac
+        && select_h264_encoder(capabilities).is_some()
 }
 
 /// FFmpeg's capture input for the commentary microphone.
@@ -369,6 +384,14 @@ fn production_encoder_args(encoder: &str, videotoolbox_cbr: bool) -> Vec<&'stati
             "high",
             "-bf",
             "0",
+        ]);
+    } else if encoder == "h264_mf" {
+        args.extend([
+            "h264_mf",
+            "-rate_control",
+            "cbr",
+            "-scenario",
+            "live_streaming",
         ]);
     } else {
         args.extend([
@@ -954,6 +977,66 @@ fn parse_bitrate(stream: &Value) -> Option<u64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// What the bundled Windows FFmpeg (BtbN LGPL) offers: no libx264 and no
+    /// VideoToolbox, only the encoders that opened on this PC.
+    fn windows_bundled(nvenc: bool, qsv: bool, amf: bool, mf: bool) -> FfmpegCapabilities {
+        FfmpegCapabilities {
+            ffmpeg_path: Some(r"C:\Program Files\Stream My Drone\ffmpeg.exe".into()),
+            ffprobe_path: Some(r"C:\Program Files\Stream My Drone\ffprobe.exe".into()),
+            h264_nvenc: nvenc,
+            h264_qsv: qsv,
+            h264_amf: amf,
+            h264_mf: mf,
+            aac: true,
+            ..FfmpegCapabilities::default()
+        }
+    }
+
+    /// Production used to require VideoToolbox or libx264, so it was off on
+    /// every Windows PC although the GPU encoders were there.
+    #[test]
+    fn windows_production_runs_without_libx264() {
+        let intel = windows_bundled(false, true, false, true);
+        assert!(can_produce(&intel));
+        assert_eq!(select_h264_encoder(&intel), Some("h264_qsv"));
+    }
+
+    #[test]
+    fn media_foundation_is_the_last_resort() {
+        let no_gpu = windows_bundled(false, false, false, true);
+        assert!(can_produce(&no_gpu));
+        assert_eq!(select_h264_encoder(&no_gpu), Some("h264_mf"));
+        let with_x264 = FfmpegCapabilities {
+            libx264: true,
+            ..no_gpu
+        };
+        assert_eq!(select_h264_encoder(&with_x264), Some("libx264"));
+    }
+
+    #[test]
+    fn production_needs_an_encoder_aac_and_ffmpeg() {
+        assert!(!can_produce(&windows_bundled(false, false, false, false)));
+        let without_aac = FfmpegCapabilities {
+            aac: false,
+            ..windows_bundled(true, false, false, false)
+        };
+        assert!(!can_produce(&without_aac));
+        let without_ffmpeg = FfmpegCapabilities {
+            ffmpeg_path: None,
+            ..windows_bundled(true, false, false, false)
+        };
+        assert!(!can_produce(&without_ffmpeg));
+    }
+
+    #[test]
+    fn media_foundation_gets_its_own_rate_control() {
+        let args = production_encoder_args("h264_mf", false);
+        assert_eq!(&args[..2], ["-c:v", "h264_mf"]);
+        assert!(args.windows(2).any(|pair| pair == ["-rate_control", "cbr"]));
+        assert!(!args.contains(&"libx264"));
+        assert!(!args.contains(&"-x264-params"));
+    }
 
     #[test]
     fn portrait_fit_uses_blurred_background_not_black_bars() {

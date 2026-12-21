@@ -31,6 +31,11 @@ use tokio::sync::Mutex;
 
 use crate::error::{BridgeError, BridgeResult};
 
+/// Whether Stream My Drone Pro is on sale. While it is false every feature is
+/// free and the app shows nothing about Pro: the Polar account is not approved
+/// yet, so nobody could buy it. Set it to true once Polar can take payments.
+pub const SALES_OPEN: bool = false;
+
 /// Polar → Settings → General → Organization ID.
 /// Release builds fail without it (`scripts/check-license-config.sh`).
 pub const POLAR_ORGANIZATION_ID: &str = "d63dabac-e657-4df3-b759-a8c5b2af24ff";
@@ -65,6 +70,9 @@ pub enum LicenseStatus {
 #[serde(rename_all = "camelCase")]
 pub struct LicenseState {
     pub status: LicenseStatus,
+    /// False while Pro is not on sale (`SALES_OPEN`): everything is unlocked and
+    /// the app shows no Pro chip, card or dialog.
+    pub offered: bool,
     /// The activated key as Polar masks it for display, if there is one.
     pub display_key: Option<String>,
     /// False when this build has no Polar settings.
@@ -161,7 +169,7 @@ impl LicenseManager {
             .filter(|cache| cache.activation().is_some())
             .unwrap_or_default();
         let polar = Polar::current();
-        let status = if unlocked_for_development() || within_grace(cache.verified_active_unix) {
+        let status = if unlocked_without_purchase() || within_grace(cache.verified_active_unix) {
             LicenseStatus::Pro
         } else if polar.is_configured() && cache.activation().is_some() {
             LicenseStatus::Checking
@@ -170,8 +178,9 @@ impl LicenseManager {
         };
         let state = LicenseState {
             status,
+            offered: pro_offered(),
             display_key: cache.display_key.clone(),
-            purchase_available: polar.is_configured(),
+            purchase_available: pro_offered() && polar.is_configured(),
             portal_available: !polar.portal_url.is_empty(),
             last_error: None,
         };
@@ -194,7 +203,7 @@ impl LicenseManager {
     /// Asks Polar again. A failed check keeps a purchase confirmed within the
     /// offline grace period; otherwise the app counts as free.
     pub async fn refresh(&self) -> LicenseState {
-        if unlocked_for_development() || !self.polar.is_configured() {
+        if unlocked_without_purchase() || !self.polar.is_configured() {
             return self.state().await;
         }
         let activation = self.inner.lock().await.0.activation();
@@ -254,7 +263,7 @@ impl LicenseManager {
     }
 
     pub fn checkout_url(&self) -> BridgeResult<String> {
-        if !self.polar.is_configured() {
+        if !pro_offered() || !self.polar.is_configured() {
             return Err(unavailable());
         }
         Ok(self.polar.checkout_url.clone())
@@ -272,7 +281,7 @@ impl LicenseManager {
     pub async fn activate(&self, input: &str) -> BridgeResult<LicenseState> {
         let key = normalize_key(input)
             .ok_or_else(|| BridgeError::LicenseInvalid("No license key was entered".into()))?;
-        if !self.polar.is_configured() {
+        if !pro_offered() || !self.polar.is_configured() {
             return Err(unavailable());
         }
         let previous = self.inner.lock().await.0.activation();
@@ -341,6 +350,7 @@ impl LicenseManager {
         write_cache(&self.cache_path, cache)?;
         *state = LicenseState {
             status: LicenseStatus::Pro,
+            offered: true,
             display_key: cache.display_key.clone(),
             purchase_available: true,
             portal_available: !self.polar.portal_url.is_empty(),
@@ -433,7 +443,23 @@ impl LicenseManager {
 /// a purchase. `SMD_LICENSE_LOCKED=1` runs the real licence flow instead, to
 /// test buying. Release builds never unlock this way.
 fn unlocked_for_development() -> bool {
-    cfg!(debug_assertions) && std::env::var_os("SMD_LICENSE_LOCKED").is_none()
+    cfg!(debug_assertions) && !locked_for_testing()
+}
+
+/// `SMD_LICENSE_LOCKED=1` in a debug build: the real licence flow, even
+/// before Pro is on sale.
+fn locked_for_testing() -> bool {
+    cfg!(debug_assertions) && std::env::var_os("SMD_LICENSE_LOCKED").is_some()
+}
+
+/// Whether the app sells Pro at all; see `SALES_OPEN`.
+fn pro_offered() -> bool {
+    SALES_OPEN || locked_for_testing()
+}
+
+/// Every feature without a key: Pro is not on sale, or a development build.
+fn unlocked_without_purchase() -> bool {
+    !pro_offered() || unlocked_for_development()
 }
 
 fn unavailable() -> BridgeError {
@@ -543,6 +569,27 @@ mod tests {
             "last_validated_at": "2026-12-04T11:00:00Z",
             "expires_at": expires_at
         })
+    }
+
+    /// Until Polar can take payments every feature must stay open, with no
+    /// Pro chip, card or purchase in the app.
+    #[test]
+    fn while_sales_are_closed_everything_is_unlocked() {
+        if SALES_OPEN || locked_for_testing() {
+            return;
+        }
+        let dir = std::env::temp_dir().join(format!("smd-license-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let manager = LicenseManager::new(&dir);
+        let state = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .unwrap()
+            .block_on(manager.ensure_checked());
+        assert_eq!(state.status, LicenseStatus::Pro);
+        assert!(!state.offered);
+        assert!(!state.purchase_available);
+        assert!(manager.checkout_url().is_err());
+        let _ = fs::remove_dir_all(dir);
     }
 
     #[test]

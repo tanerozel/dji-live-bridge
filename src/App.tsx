@@ -1156,13 +1156,15 @@ function AboutCard({ license, act, t }: { license: BridgeSnapshot["license"]; ac
   return (
     <section className="card about-card">
       <header className="card-head"><h2>{t("about.title")}</h2></header>
-      <div className="row-between about-license">
-        <span>
-          <strong>{license.status === "Pro" ? t("pro.statusPro") : license.status === "Checking" ? t("pro.statusChecking") : t("pro.statusFree")}</strong>
-          {license.displayKey && <small className="hint">{license.displayKey}</small>}
-        </span>
-        <button className="soft" onClick={() => openPro("info")}>{license.status === "Pro" ? t("pro.details") : t("pro.upgrade")}</button>
-      </div>
+      {license.offered && (
+        <div className="row-between about-license">
+          <span>
+            <strong>{license.status === "Pro" ? t("pro.statusPro") : license.status === "Checking" ? t("pro.statusChecking") : t("pro.statusFree")}</strong>
+            {license.displayKey && <small className="hint">{license.displayKey}</small>}
+          </span>
+          <button className="soft" onClick={() => openPro("info")}>{license.status === "Pro" ? t("pro.details") : t("pro.upgrade")}</button>
+        </div>
+      )}
       <p className="about-name">Taner Özel</p>
       <p className="hint">{t("about.developer")}</p>
       <div className="row-start">

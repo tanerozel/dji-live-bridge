@@ -143,6 +143,8 @@ export type LicenseStatus = "Checking" | "Free" | "Pro";
 /** Stream My Drone Pro (one-time purchase): going live and the virtual camera. */
 export interface LicenseState {
   status: LicenseStatus;
+  /** False while Pro is not on sale: everything is unlocked and nothing about Pro is shown. */
+  offered: boolean;
   /** The activated Polar licence key, masked for display. */
   displayKey: string | null;
   /** False when this build cannot sell (no Polar settings). */

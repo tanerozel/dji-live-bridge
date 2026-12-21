@@ -105,21 +105,18 @@ pub fn collect(snapshot: &BridgeSnapshot, ffmpeg: &FfmpegCapabilities) -> Vec<Di
         },
     );
     items.push(
-        if ffmpeg.aac && (ffmpeg.h264_videotoolbox || ffmpeg.libx264) {
+        if let Some(encoder) = crate::ffmpeg::select_h264_encoder(ffmpeg)
+            .filter(|_| crate::ffmpeg::can_produce(ffmpeg))
+        {
             item(
                 "Built-in production",
                 DiagnosticLevel::Pass,
                 format!(
-                    "H.264 encoder: {} · AAC: available{}",
-                    if ffmpeg.h264_videotoolbox {
-                        "VideoToolbox"
-                    } else {
-                        "libx264"
-                    },
+                    "H.264 encoder: {encoder} · AAC: available{}",
                     if ffmpeg.avfoundation {
-                        " · AVFoundation microphone input: available"
+                        " · Microphone input: available"
                     } else {
-                        " · AVFoundation microphone input: unavailable"
+                        " · Microphone input: unavailable"
                     }
                 ),
                 None,
