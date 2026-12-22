@@ -91,7 +91,7 @@ internal fun PlatformTile(kind: DestinationKind, size: Dp, modifier: Modifier = 
     }
 }
 
-/** "Connect account" in the platform's own colors: brand background, white glyph and title. */
+/** "Connect account" in the platform's own colors: brand background, white glyph and title (black on Kick's green). */
 @Composable
 internal fun ConnectButton(
     kind: DestinationKind,
@@ -112,8 +112,9 @@ internal fun ConnectButton(
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(kind.glyph), null, Modifier.size(24.dp), tint = Color.White)
-        Text(text, style = MaterialTheme.typography.titleMedium, color = Color.White)
+        val content = if (kind == DestinationKind.KICK) Color.Black else Color.White
+        Icon(painterResource(kind.glyph), null, Modifier.size(24.dp), tint = content)
+        Text(text, style = MaterialTheme.typography.titleMedium, color = content)
     }
 }
 

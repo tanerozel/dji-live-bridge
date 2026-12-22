@@ -73,7 +73,8 @@ struct ConnectButton: View {
                 Image("platform-\(kind.rawValue)").resizable().renderingMode(.template).frame(width: 24, height: 24)
                 Text(title).font(.headline)
             }
-            .foregroundStyle(.white)
+            // Kick's green is too light for white text; Kick itself writes black on it.
+            .foregroundStyle(kind == .kick ? Color.black : Color.white)
             .frame(maxWidth: .infinity, minHeight: 54)
             .background(kind.tileBackground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .opacity(enabled ? 1 : 0.45)

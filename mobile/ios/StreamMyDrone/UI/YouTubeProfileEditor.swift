@@ -20,9 +20,11 @@ struct DestinationEditorView: View {
             YouTubeProfileEditor(request: request, onManual: { self.manual = true })
         case .facebook where showsAccount(connected: request.profile?.facebook != nil, offered: AccountConnection.facebook):
             FacebookProfileEditor(request: request, onManual: { self.manual = true })
-        case .twitch where showsAccount(connected: request.profile?.twitch != nil, offered: twitchConfigured):
+        // Twitch and Kick open on their connect screen also for a key saved by hand: connecting only
+        // fills in the key, and "Enter a stream key instead" leads to the key screen.
+        case .twitch where showsAccount(connected: twitchConfigured, offered: twitchConfigured):
             TwitchProfileEditor(request: request, onManual: { self.manual = true })
-        case .kick where showsAccount(connected: request.profile?.kick != nil, offered: kickConfigured):
+        case .kick where showsAccount(connected: kickConfigured, offered: kickConfigured):
             KickProfileEditor(request: request, onManual: { self.manual = true })
         case .youtube where AccountConnection.youtube, .facebook where AccountConnection.facebook, .twitch where twitchConfigured,
              .kick where kickConfigured:

@@ -45,12 +45,12 @@ internal class ProfileEditorState(
         (profile?.youtube != null || profile == null && BuildConfig.YOUTUBE_ACCOUNT_CONNECTION))
     var facebookSetup by mutableStateOf(kind == DestinationKind.FACEBOOK &&
         (profile?.facebook != null || profile == null && BuildConfig.FACEBOOK_ACCOUNT_CONNECTION))
-    /** Twitch's own connect screen; a key saved by hand keeps the key screen until asked. */
-    var twitchSetup by mutableStateOf(kind == DestinationKind.TWITCH && twitchConfigured &&
-        (profile?.twitch != null || profile == null))
-    /** Kick's own connect screen, the same way. */
-    var kickSetup by mutableStateOf(kind == DestinationKind.KICK && kickConfigured &&
-        (profile?.kick != null || profile == null))
+    /**
+     * Twitch's and Kick's own connect screens open first, also for a key saved by hand: connecting
+     * only fills in the key, and "Enter a stream key instead" leads to the key screen.
+     */
+    var twitchSetup by mutableStateOf(kind == DestinationKind.TWITCH && twitchConfigured)
+    var kickSetup by mutableStateOf(kind == DestinationKind.KICK && kickConfigured)
     var instagramManual by mutableStateOf(false)
     /** Sign out of the Instagram page: shown on the editor itself, the main screen is behind it. */
     var instagramSigningOut by mutableStateOf(false)
