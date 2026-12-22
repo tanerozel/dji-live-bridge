@@ -1341,7 +1341,7 @@ for (const { locale, labels } of BLOG) {
 
 // Pages runs Jekyll over docs/ by default; this turns that off so the files
 // are served exactly as generated.
-for (const page of ["privacy-policy.html", "terms.html", "refund-policy.html"]) {
+for (const page of ["privacy-policy.html", "terms.html", "refund-policy.html", "kick-callback.html"]) {
   writeFileSync(join(root, "docs", page), readFileSync(join(root, "site", page), "utf8"));
 }
 writeFileSync(join(root, "docs/CNAME"), "streammydrone.com\n");

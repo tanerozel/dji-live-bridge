@@ -335,7 +335,7 @@ for (const name of readdirSync(docsRoot, { recursive: true })) {
 }
 // The standalone legal pages. Paddle (the Merchant of Record for desktop Pro)
 // and the RevenueCat checkout link to terms.html and refund-policy.html.
-for (const name of ["privacy-policy.html", "terms.html", "refund-policy.html"]) {
+for (const name of ["privacy-policy.html", "terms.html", "refund-policy.html", "kick-callback.html"]) {
   const file = join(docsRoot, name);
   if (!existsSync(file)) {
     fail(name, "missing");

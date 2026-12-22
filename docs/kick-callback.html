@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Stream My Drone — Back to the app</title>
+    <link rel="canonical" href="https://streammydrone.com/kick-callback.html">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0e0f12; color: #f2f3f5;
+               min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+        main { max-width: 420px; }
+        h1 { font-size: 1.3em; margin-bottom: 12px; }
+        p { color: #a7abb3; line-height: 1.5; margin-bottom: 24px; }
+        a.button { display: inline-block; background: #53fc18; color: #0e0f12; font-weight: 700; text-decoration: none;
+                   padding: 14px 28px; border-radius: 12px; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Stream My Drone</h1>
+        <p>Kick sign-in finished. Return to the app to finish connecting your channel.</p>
+        <a class="button" id="back" href="streammydrone://kick">Open Stream My Drone</a>
+    </main>
+    <script>
+        // Kick only sends its sign-in back to an https address, so this page hands the answer
+        // (code and state, or an error) to the app at streammydrone://kick. Nothing is stored or sent elsewhere.
+        (function () {
+            var query = window.location.search;
+            if (!/^\?[A-Za-z0-9_\-.~%=&+]*$/.test(query)) return;
+            var target = "streammydrone://kick" + query;
+            document.getElementById("back").href = target;
+            window.location.replace(target);
+        })();
+    </script>
+</body>
+</html>
