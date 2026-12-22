@@ -118,6 +118,10 @@ internal fun ConnectButton(
     }
 }
 
+/** Platforms whose channel is live as soon as the video reaches them; there is no broadcast to confirm. */
+internal val DestinationKind.liveOnArrival: Boolean
+    get() = this == DestinationKind.TWITCH || this == DestinationKind.KICK
+
 /** Show renewal prompts only where the current connection flow needs a manual key. */
 internal val DestinationKind.requiresManualKeyRenewal: Boolean
     get() = this == DestinationKind.TIKTOK

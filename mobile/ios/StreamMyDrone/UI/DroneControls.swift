@@ -114,7 +114,12 @@ struct DroneControls: View {
         // Instagram's own start is the moment viewers see the broadcast.
         let since = instagramLive ? model.instagram.publicationConfirmation?.since : nil
         return StatusCard(look: statusLook(phase: model.phase, state: state, target: LiveTarget(model.liveDestinations),
-                                           confirmed: instagramLive || model.youtubeViews.values.contains { $0.live } || model.facebookViews.values.contains { $0.live(state.snapshot) },
+                                           // Twitch and Kick have no broadcast to confirm: the channel is live while it takes the video.
+                                           confirmed: instagramLive || model.youtubeViews.values.contains { $0.live }
+                                               || model.facebookViews.values.contains { $0.live(state.snapshot) }
+                                               || model.liveDestinations.contains {
+                                                   [.twitch, .kick].contains($0.kind) && state.snapshot.output($0.id)?.status == "forwarding"
+                                               },
                                            liveSince: since ?? state.liveSince))
     }
 

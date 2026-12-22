@@ -386,14 +386,16 @@ mod tests {
     #[test]
     fn times_line_up_on_one_clock() {
         let mut recorder = Recorder::new();
-        // As if the receiver had started three hours ago and the phone slept in between.
-        recorder.started_ms = recorder.started_ms.saturating_sub(3 * 60 * 60 * 1000);
+        // As if the receiver had started up to three hours ago and the phone slept in between. The
+        // clock counts from boot, so a machine that booted minutes ago (a CI runner) gets less.
+        let shift = recorder.started_ms.min(3 * 60 * 60 * 1000);
+        recorder.started_ms -= shift;
         recorder.push_row(Row {
             video_frames: 30,
             ..Row::default()
         });
         let row_t = recorder.rows[0].t;
-        assert!(row_t >= 3 * 60 * 60 * 1000);
+        assert!(row_t >= shift);
         // A frame that arrived 200 ms ago sits 200 ms before now on the same timeline.
         let at = Instant::now()
             .checked_sub(Duration::from_millis(200))

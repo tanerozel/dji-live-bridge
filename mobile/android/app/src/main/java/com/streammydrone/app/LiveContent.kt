@@ -201,7 +201,10 @@ private fun PlatformsCard(
         SectionHeader(title = stringResource(R.string.platforms))
         destinations.forEach { profile ->
             val (transportLabel, tone) = outputLabel(snapshot.output(profile.id)?.status, colors)
-            val label = if (instagramPublicationConfirmed(profile, snapshot.output(profile.id), instagramConfirmation)) R.string.status_live else transportLabel
+            // Twitch and Kick are live as soon as the video reaches them; Instagram once it confirmed.
+            val label = if (instagramPublicationConfirmed(profile, snapshot.output(profile.id), instagramConfirmation) ||
+                profile.kind.liveOnArrival && snapshot.output(profile.id)?.status == "forwarding"
+            ) R.string.status_live else transportLabel
             val name = profile.kind.displayName()
             Row(
                 modifier = Modifier.semantics(mergeDescendants = true) {},

@@ -439,7 +439,9 @@ private fun Controls(
                 liveSinceElapsedMillis = instagramConfirmation?.takeIf { instagramLive }?.sinceElapsedMillis
                     ?: serviceState.liveSinceElapsedMillis,
                 target = LiveTarget(liveDestinations),
-                confirmed = instagramLive || youtube.any { it.live } || facebook.any { it.live(snapshot) },
+                // Twitch and Kick have no broadcast to confirm: the channel is live while it takes the video.
+                confirmed = instagramLive || youtube.any { it.live } || facebook.any { it.live(snapshot) } ||
+                    liveDestinations.any { it.kind.liveOnArrival && snapshot.output(it.id)?.status == "forwarding" },
             ),
             modifier = modifier,
         )
