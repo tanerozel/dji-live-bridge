@@ -19,6 +19,7 @@ fs.mkdirSync(TMP, { recursive: true });
 const COMMON = path.join(ROOT, 'marketing/promo-video/out/3-adim/common');
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const FPS = 30;
+const RTL = ['ar'].includes(code); // Arabic: text runs right to left inside the same layout
 const VW = 1920, VH = 1080;
 
 // ---------- sources ----------
@@ -146,7 +147,7 @@ const ICON = `file://${path.join(COMMON, 'icon.png')}`;
 const css = `
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{background:transparent;overflow:hidden}
-body{font-family:-apple-system,"SF Pro Display","Helvetica Neue","Noto Sans",sans-serif;color:#fff;position:relative}
+body{font-family:-apple-system,"SF Pro Display","Helvetica Neue","Noto Sans",sans-serif;color:#fff;position:relative;direction:${RTL ? 'rtl' : 'ltr'}}
 .abs{position:absolute}
 .shadow{text-shadow:0 4px 18px rgba(0,0,0,.65),0 2px 4px rgba(0,0,0,.6)}
 .ring{position:absolute;border:8px solid ${ORANGE};border-radius:50%;box-shadow:0 0 0 6px rgba(255,106,19,.30),0 0 30px rgba(255,106,19,.85)}
@@ -157,7 +158,7 @@ body{font-family:-apple-system,"SF Pro Display","Helvetica Neue","Noto Sans",san
 .title{margin:22px 0 34px;font-size:62px;line-height:1.08;font-weight:800}
 .pt{display:flex;align-items:center;gap:20px;margin:10px 0;padding:14px 20px;border-radius:18px;font-size:34px;font-weight:700;line-height:1.15;color:rgba(255,255,255,.5)}
 .pt .n{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:26px}
-.pt.on{color:#fff;background:rgba(255,106,19,.16);box-shadow:inset 6px 0 0 ${ORANGE}}
+.pt.on{color:#fff;background:rgba(255,106,19,.16);box-shadow:inset ${RTL ? -6 : 6}px 0 0 ${ORANGE}}
 .pt.on .n{background:${ORANGE};border-color:${ORANGE}}
 .pt.done{color:rgba(255,255,255,.8)}
 .pt.done .n{border-color:#22C55E;color:#22C55E}

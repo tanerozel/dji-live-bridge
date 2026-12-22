@@ -28,6 +28,7 @@
 		5D0000000000000000000015 /* module.modulemap */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.module-map"; path = module.modulemap; sourceTree = "<group>"; };
 		5D0000000000000000000016 /* build-relay-core.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "build-relay-core.sh"; sourceTree = "<group>"; };
 		5D0000000000000000000017 /* import-android-strings.mjs */ = {isa = PBXFileReference; lastKnownFileType = text; path = "import-android-strings.mjs"; sourceTree = "<group>"; };
+		5D0000000000000000000018 /* Kick.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Kick.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -70,6 +71,7 @@
 				5D0000000000000000000031 /* RelayCore */,
 				5D0000000000000000000032 /* scripts */,
 				5D0000000000000000000013 /* StreamMyDrone-Info.plist */,
+				5D0000000000000000000018 /* Kick.xcconfig */,
 				5D0000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -366,6 +368,7 @@
 		};
 		5D0000000000000000000411 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5D0000000000000000000018 /* Kick.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -393,6 +396,7 @@
 		};
 		5D0000000000000000000412 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5D0000000000000000000018 /* Kick.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;

@@ -159,7 +159,8 @@ struct DroneControls: View {
                 GlassIconLabel(systemImage: "gearshape")
             }
             .accessibilityLabel(tr("settings"))
-            if showPicture && (!model.facebookComments.isEmpty || !model.youtubeComments.isEmpty || model.liveInstagram) {
+            if showPicture && (!model.facebookComments.isEmpty || !model.youtubeComments.isEmpty || !model.twitchComments.isEmpty ||
+                !model.kickComments.isEmpty || model.liveInstagram) {
                 GlassIconButton(
                     systemImage: model.commentsShown ? "text.bubble.fill" : "text.bubble",
                     label: tr(model.commentsShown ? "comments_hide" : "comments_show"),
@@ -181,7 +182,8 @@ struct DroneControls: View {
             let feeds = Array(model.facebookComments.values)
             // One list for every platform, in the order the comments were written.
             let instagram = model.liveInstagram ? model.instagram.comments : []
-            let comments = (feeds.flatMap(\.comments) + model.youtubeComments.values.flatMap(\.comments) + instagram).enumerated()
+            let comments = (feeds.flatMap(\.comments) + model.youtubeComments.values.flatMap(\.comments)
+                + model.twitchComments.values.flatMap(\.comments) + model.kickComments.values.flatMap(\.comments) + instagram).enumerated()
                 .sorted { ($0.element.at, $0.offset) < ($1.element.at, $1.offset) }.map(\.element)
             LiveCommentsOverlay(comments: comments, note: commentsNote(feeds, empty: comments.isEmpty),
                                 shadeEnd: shadeEnd, shadeFades: shadeFades)
@@ -651,8 +653,8 @@ private struct AutomaticPlatforms: View {
         let instagram = model.liveInstagram || ["instagram_end_starting", "instagram_end_failed"].contains(status)
         let youtube: [YouTubeBroadcastView] = model.liveDestinations.compactMap { model.youtubeViews[$0.id] }
         let facebook: [FacebookBroadcastView] = model.liveDestinations.compactMap { model.facebookViews[$0.id] }
-        // A connected Twitch channel: its stream is at a known address, so it gets a row to open it.
-        let twitch = model.liveDestinations.filter { $0.twitch != nil }
+        // A connected Twitch or Kick channel: its stream is at a known address, so it gets a row to open it.
+        let twitch = model.liveDestinations.filter { $0.twitch != nil || $0.kick != nil }
         if instagram || !youtube.isEmpty || !facebook.isEmpty || !twitch.isEmpty {
             VStack(spacing: 0) {
                 if instagram { InstagramStatusRow() }
@@ -767,7 +769,8 @@ private struct TwitchStatusRow: View {
 
     var body: some View {
         let status = model.relay.state.snapshot.output(profile.id)?.status
-        let login = profile.twitch?.login ?? ""
+        let kick = profile.kick
+        let login = profile.twitch?.login ?? kick?.slug ?? ""
         let dot: Color = switch status {
         case "forwarding": DroneColors.ready
         case "congested", "reconnecting", "holding": DroneColors.warning
@@ -775,14 +778,14 @@ private struct TwitchStatusRow: View {
         default: .white.opacity(0.5)
         }
         PlatformStatusRow(
-            kind: .twitch,
+            kind: profile.kind,
             badge: nil,
             badgeColor: .white,
-            status: status == "forwarding" ? tr("twitch_status_sending", login) : tr(outputLabelKey(status)),
+            status: status == "forwarding" ? tr(kick != nil ? "kick_status_sending" : "twitch_status_sending", login) : tr(outputLabelKey(status)),
             dot: dot,
             busy: status == "connecting" || status == "ready",
-            openLabel: tr("twitch_open_broadcast"),
-            onOpen: { if let url = profile.twitch?.channelURL { openInApp(url) } },
+            openLabel: tr(kick != nil ? "kick_open_broadcast" : "twitch_open_broadcast"),
+            onOpen: { if let url = profile.twitch?.channelURL ?? kick?.channelURL { openInApp(url) } },
             onRetry: nil
         )
     }

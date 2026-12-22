@@ -27,6 +27,17 @@ if (!facebookAppId.matches(Regex("[0-9]*")) || !facebookLoginConfigId.matches(Re
     throw GradleException("facebookAppId, facebookLoginConfigId and facebookDebugLoginConfigId must be digits.")
 }
 
+// Kick login (KickConnect.kt): Kick's token endpoint always wants the client secret and the app has
+// no server, so both ship inside the app. Keep them out of the repo: ~/.gradle/gradle.properties or
+// the environment. Without them the "connect Kick" screen is hidden.
+val kickClientId = (providers.gradleProperty("kickClientId").orNull ?: providers.environmentVariable("KICK_CLIENT_ID").orNull)
+    .orEmpty().trim()
+val kickClientSecret = (providers.gradleProperty("kickClientSecret").orNull ?: providers.environmentVariable("KICK_CLIENT_SECRET").orNull)
+    .orEmpty().trim()
+if (!kickClientId.matches(Regex("[A-Za-z0-9_-]*")) || !kickClientSecret.matches(Regex("[A-Za-z0-9_-]*"))) {
+    throw GradleException("kickClientId and kickClientSecret may hold only letters, digits, '-' and '_'.")
+}
+
 val hasAnyReleaseSigningValue = releaseSigningValues.values.any { !it.isNullOrBlank() }
 val hasCompleteReleaseSigning = releaseSigningValues.values.all { !it.isNullOrBlank() }
 
@@ -62,6 +73,8 @@ android {
 
         buildConfigField("String", "FACEBOOK_APP_ID", "\"$facebookAppId\"")
         buildConfigField("String", "FACEBOOK_LOGIN_CONFIG_ID", "\"$facebookLoginConfigId\"")
+        buildConfigField("String", "KICK_CLIENT_ID", "\"$kickClientId\"")
+        buildConfigField("String", "KICK_CLIENT_SECRET", "\"$kickClientSecret\"")
         // Facebook's login returns to fb<App ID>://authorize; without an App ID nothing may claim "fb".
         resValue("string", "fb_login_protocol_scheme", if (facebookAppId.isEmpty()) "streammydrone-no-facebook" else "fb$facebookAppId")
     }

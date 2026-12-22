@@ -1,0 +1,72 @@
+{
+  "vo": "不用电脑，也能用无人机在 YouTube、Facebook、Instagram 或 TikTok 直播。只要一部手机，三步就能开播。\n\n你需要：大疆无人机和遥控器、一部有移动数据的手机，还有 Stream My Drone 这个 App，支持安卓和 iPhone。\n\n第一步。打开 Stream My Drone，开启手机的个人热点。App 会显示遥控器要用的地址。然后在遥控器的 Wi-Fi 设置里，连上手机热点。\n\n第二步。在遥控器的相机画面，点三个点。进入图传，打开直播平台，选择 RTMP。把 App 上的地址输入到 RTMP 地址栏，推流密钥可以留空。最后点开始直播。\n\n第三步。画面传到手机后，App 会显示“就绪”。选择 Facebook、Instagram、YouTube 或 TikTok，也可以同时多平台直播。连接账号或粘贴推流密钥，再点“开始直播”。\n\n几秒钟后就开播了。就这么简单！航拍画面直接播出，粉丝可以实时观看。\n\n额外技巧。想加入自己的声音？点“开始直播”旁边的麦克风按钮，手机麦克风就会成为直播声音，你可以边飞边讲解。\n\n小提示。上传速度最好在 6 Mbps 以上。遥控器要靠近手机。没有屏幕的遥控器，建议用第二部手机运行 Stream My Drone。\n\n到 Google Play 或 App Store 下载 Stream My Drone，链接在简介里。觉得有用的话，记得订阅频道！",
+  "voice": "4VZIsMPtgggwNg7OXbPY",
+  "languageCode": "zh",
+  "hookTitle": "无人机\n*直播*",
+  "hookSub": "无需电脑，一部手机，3 步。",
+  "needTitle": "你需要",
+  "needs": [
+    [
+      "大疆无人机",
+      "遥控器 · DJI Fly"
+    ],
+    [
+      "手机",
+      "移动数据"
+    ],
+    [
+      "Stream My Drone",
+      "Android · iPhone"
+    ]
+  ],
+  "steps": [
+    "开热点，连遥控器",
+    "遥控器输入地址",
+    "选平台，开始直播"
+  ],
+  "stepPoints": [
+    [
+      "打开 Stream My Drone",
+      "开启手机热点",
+      "遥控器连上这个 Wi-Fi"
+    ],
+    [
+      "遥控器 → ••• → Transmission",
+      "Live Streaming Platforms → RTMP",
+      "在 RTMP Address 输入地址",
+      "Start Livestream"
+    ],
+    [
+      "等待“就绪”",
+      "选平台，连接账号",
+      "点“开始直播”"
+    ]
+  ],
+  "stepWord": "步骤",
+  "tagPhone": "手机",
+  "tagRc": "遥控器",
+  "chipReady": "✓ 无人机画面已传到手机",
+  "payoff": "直播\n*开始了！*",
+  "bonusTitle": "加入你的声音",
+  "bonusPoints": [
+    "点麦克风按钮",
+    "手机麦克风加入直播"
+  ],
+  "tipsTitle": "小提示",
+  "tips": [
+    "上传速度：6 Mbps 以上",
+    "遥控器靠近手机",
+    "无屏遥控器：用两部手机"
+  ],
+  "ctaTagline": "无人机直播，无需电脑",
+  "ctaLinks": "链接在简介里",
+  "ctaStores": [
+    "App Store",
+    "Google Play"
+  ],
+  "ctaDownload": "下载",
+  "ctaDownloadPlay": "立即下载",
+  "igLive": "直播",
+  "igJoined": "加入了",
+  "igComment": "添加评论……"
+}

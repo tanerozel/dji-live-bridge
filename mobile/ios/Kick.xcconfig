@@ -1,0 +1,9 @@
+// Kick login ("Connect Kick account"). Kick's token endpoint always wants the client secret and the
+// app has no server, so both ship inside the app. They are kept out of the repo: put them in
+// KickSecrets.xcconfig next to this file (git-ignored), as
+//   KICK_CLIENT_ID = ...
+//   KICK_CLIENT_SECRET = ...
+// Without it the "connect Kick" screen is hidden and Kick keys are pasted by hand.
+KICK_CLIENT_ID =
+KICK_CLIENT_SECRET =
+#include? "KickSecrets.xcconfig"

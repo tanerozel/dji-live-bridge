@@ -1,6 +1,5 @@
 package com.streammydrone.app
 
-import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,7 +44,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,10 +63,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * The stream key screen for one platform. The key stays masked unless the user shows it; the
@@ -78,10 +72,10 @@ import kotlinx.coroutines.withContext
 internal fun DestinationProfileEditor(
     state: ProfileEditorState,
     onDismiss: () -> Unit,
-    /** [twitch] is the channel when the app fetched the key from Twitch, else null. */
-    onSave: (serverUrl: String, streamKey: String, twitch: TwitchConnection?) -> UiText?,
+    /** [channel] is the Twitch or Kick channel when the app fetched the key, else null. */
+    onSave: (serverUrl: String, streamKey: String, channel: KeyConnection?) -> UiText?,
     onDelete: (() -> UiText?)?,
-    /** Switches YouTube or Facebook to its connected-account setup. */
+    /** Switches YouTube, Facebook or Twitch to its connected-account setup. */
     onConnectAccount: (() -> Unit)? = null,
     onOpenInstagram: (() -> Unit)? = null,
     onOpenInstagramBrowser: (() -> Unit)? = null,
@@ -97,10 +91,6 @@ internal fun DestinationProfileEditor(
     val profile = state.profile
     val kind = state.kind
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    // Twitch hands the app the key itself once the user approves; pasting stays possible.
-    val twitch = kind == DestinationKind.TWITCH && twitchConfigured
-    val twitchConnecting = state.twitchJob != null
 
     var serverUrl by state::serverUrl
     var streamKey by state::streamKey
@@ -147,47 +137,15 @@ internal fun DestinationProfileEditor(
         if (serverError != null || keyError != null) return
         // A key pasted by hand may belong to another channel; keeping the key keeps the channel.
         editorError = onSave(serverUrl, if (kind == DestinationKind.INSTAGRAM) streamKey.trim() else streamKey,
-            if (streamKey.isEmpty()) profile?.twitch else null)
+            if (streamKey.isEmpty()) profile?.twitch ?: profile?.kick else null)
         if (editorError == null) state.clearSecret()
-    }
-
-    fun connectTwitchAccount() {
-        focusManager.clearFocus()
-        editorError = null
-        state.twitchJob?.cancel()
-        state.twitchJob = scope.launch {
-            try {
-                val result = withContext(Dispatchers.IO) {
-                    connectTwitch(TwitchApi(HttpsTwitchTransport()), open = { code ->
-                        withContext(Dispatchers.Main) {
-                            state.twitchCode = code
-                            openInApp(context, code.verificationUri)
-                        }
-                    })
-                }
-                // Closes Twitch's page above the app, where Android lets the app come forward by itself.
-                runCatching {
-                    context.startActivity(Intent(context, MainActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
-                }
-                editorError = onSave(serverUrl, result.key, result.connection)
-                if (editorError == null) state.clearSecret()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                editorError = twitchError(error)
-            } finally {
-                state.twitchJob = null
-                state.twitchCode = null
-            }
-        }
     }
 
     BackHandler(onBack = ::requestDismiss)
     // Most visits are only for a key, so the keyboard opens straight on it. Platforms without a
     // published address start on the address instead; their field is always shown.
     LaunchedEffect(state) {
-        if (kind == DestinationKind.INSTAGRAM || twitch) return@LaunchedEffect
+        if (kind == DestinationKind.INSTAGRAM) return@LaunchedEffect
         if (kind.defaultServerUrl == null && serverUrl.isBlank()) serverFocus.requestFocus() else keyFocus.requestFocus()
     }
 
@@ -308,54 +266,6 @@ internal fun DestinationProfileEditor(
                 } else if (automaticInstagram) InstagramAutomaticSteps()
                 if (state.instagramManual && onOpenInstagramBrowser != null) InstagramSetupGuide(onOpenBrowser = onOpenInstagramBrowser)
 
-                val twitchAccount = profile?.twitch
-                if (twitch && twitchAccount != null && !twitchConnecting) {
-                    // Connected: the channel, and a way to connect another one.
-                    AccountCard(
-                        email = "twitch.tv/${twitchAccount.login}",
-                        channel = twitchAccount.displayName,
-                        enabled = true,
-                        onChange = ::connectTwitchAccount,
-                    )
-                } else if (twitch) {
-                    BridgeCard(verticalSpacing = 12.dp) {
-                        Text(
-                            text = stringResource(if (twitchConnecting) R.string.twitch_connect_waiting else R.string.twitch_connection_help),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.muted,
-                        )
-                        val code = state.twitchCode
-                        if (twitchConnecting && code != null && code.userCode.isNotEmpty()) {
-                            Text(
-                                text = stringResource(R.string.twitch_code_hint),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.muted,
-                            )
-                            Text(
-                                text = code.userCode,
-                                modifier = Modifier.fillMaxWidth(),
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontFamily = FontFamily.Monospace,
-                                textAlign = TextAlign.Center,
-                            )
-                            TextButton(onClick = {
-                                runCatching {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(code.verificationUri)))
-                                }
-                            }) { Text(stringResource(R.string.twitch_open_browser)) }
-                        }
-                        if (twitchConnecting) {
-                            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                CircularProgressIndicator(modifier = Modifier.size(18.dp), color = colors.muted, strokeWidth = 2.dp)
-                                Spacer(Modifier.weight(1f))
-                                TextButton(onClick = { state.twitchJob?.cancel() }) { Text(stringResource(R.string.cancel)) }
-                            }
-                        } else {
-                            ConnectButton(DestinationKind.TWITCH, stringResource(R.string.twitch_connect), ::connectTwitchAccount)
-                        }
-                    }
-                }
-
                 if (kind != DestinationKind.INSTAGRAM || state.instagramManual) {
                     if (serverExpanded) {
                         OutlinedTextField(
@@ -471,10 +381,14 @@ internal fun DestinationProfileEditor(
 
                 }
                 if (onConnectAccount != null) {
-                    val facebook = kind == DestinationKind.FACEBOOK
                     BridgeCard(verticalSpacing = 12.dp) {
                         Text(
-                            text = stringResource(if (facebook) R.string.facebook_connection_help else R.string.youtube_connection_help),
+                            text = stringResource(when (kind) {
+                                DestinationKind.FACEBOOK -> R.string.facebook_connection_help
+                                DestinationKind.TWITCH -> R.string.twitch_connection_help
+                                DestinationKind.KICK -> R.string.kick_connection_help
+                                else -> R.string.youtube_connection_help
+                            }),
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.muted,
                         )
@@ -485,7 +399,12 @@ internal fun DestinationProfileEditor(
                         ) {
                             PlatformTile(kind = kind, size = 20.dp)
                             Spacer(Modifier.width(8.dp))
-                            Text(stringResource(if (facebook) R.string.facebook_connect else R.string.youtube_connect))
+                            Text(stringResource(when (kind) {
+                                DestinationKind.FACEBOOK -> R.string.facebook_connect
+                                DestinationKind.TWITCH -> R.string.twitch_connect
+                                DestinationKind.KICK -> R.string.kick_connect
+                                else -> R.string.youtube_connect
+                            }))
                         }
                     }
                 }

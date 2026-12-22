@@ -43,7 +43,7 @@ internal class TwitchStreamKey(val connection: TwitchConnection, val key: String
  * Public facts about the connected channel, kept with the profile to show the account and link to
  * the stream. The key itself is stored encrypted like any other; no Twitch login is kept.
  */
-data class TwitchConnection(val login: String, val displayName: String) {
+data class TwitchConnection(val login: String, val displayName: String) : KeyConnection {
     init {
         require(login.matches(TWITCH_LOGIN))
     }
@@ -60,6 +60,9 @@ data class TwitchConnection(val login: String, val displayName: String) {
             TwitchConnection(value.getString("login"), value.optString("displayName").ifBlank { value.getString("login") })
     }
 }
+
+/** A channel the app read the stream key from: Twitch or Kick. */
+sealed interface KeyConnection
 
 internal class TwitchResponse(val code: Int, val body: JSONObject)
 

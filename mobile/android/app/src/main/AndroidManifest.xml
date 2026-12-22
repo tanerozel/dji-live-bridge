@@ -68,6 +68,20 @@
                 <data android:scheme="@string/fb_login_protocol_scheme" android:host="authorize" />
             </intent-filter>
         </activity>
+        <!-- Receives Kick's login (streammydrone://kick), forwarded by streammydrone.com/kick-callback.html in the Custom Tab. -->
+        <activity
+            android:name=".KickRedirectActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="streammydrone" android:host="kick" />
+            </intent-filter>
+        </activity>
         <service
             android:name=".RelayForegroundService"
             android:exported="false"

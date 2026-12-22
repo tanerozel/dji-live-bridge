@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The screen for one platform: Instagram, YouTube and Facebook connect themselves, the others take a key.
+/// The screen for one platform: Instagram, YouTube, Facebook, Twitch and Kick connect themselves, the others take a key.
 struct DestinationEditorView: View {
     @Environment(AppModel.self) private var model
     let request: ProfileEditorRequest
@@ -20,7 +20,12 @@ struct DestinationEditorView: View {
             YouTubeProfileEditor(request: request, onManual: { self.manual = true })
         case .facebook where showsAccount(connected: request.profile?.facebook != nil, offered: AccountConnection.facebook):
             FacebookProfileEditor(request: request, onManual: { self.manual = true })
-        case .youtube where AccountConnection.youtube, .facebook where AccountConnection.facebook:
+        case .twitch where showsAccount(connected: request.profile?.twitch != nil, offered: twitchConfigured):
+            TwitchProfileEditor(request: request, onManual: { self.manual = true })
+        case .kick where showsAccount(connected: request.profile?.kick != nil, offered: kickConfigured):
+            KickProfileEditor(request: request, onManual: { self.manual = true })
+        case .youtube where AccountConnection.youtube, .facebook where AccountConnection.facebook, .twitch where twitchConfigured,
+             .kick where kickConfigured:
             // A key profile can still switch to the account connection without being deleted first.
             ProfileEditorView(request: request, onAutomatic: { self.manual = false })
         default:

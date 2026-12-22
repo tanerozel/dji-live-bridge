@@ -382,8 +382,8 @@ private fun Controls(
         profile.facebook?.let { connection -> key(profile.id) { rememberFacebookBroadcast(profile, connection) } }
     }
     val instagramLive = liveDestinations.any { instagramPublicationConfirmed(it, snapshot.output(it.id), instagramConfirmation) }
-    // A connected Twitch channel: its stream is at a known address, so it gets a row to open it.
-    val twitch = liveDestinations.filter { it.twitch != null }
+    // A connected Twitch or Kick channel: its stream is at a known address, so it gets a row to open it.
+    val twitch = liveDestinations.filter { it.twitch != null || it.kick != null }
     val context = LocalContext.current
     val uiPreferences = remember(context.applicationContext) { UiPreferences(context.applicationContext) }
     var commentsShown by remember(uiPreferences) { mutableStateOf(uiPreferences.liveCommentsShown) }
@@ -395,6 +395,13 @@ private fun Controls(
     val youtubeComments = youtube.filter { BuildConfig.YOUTUBE_COMMENTS && !it.connection.madeForKids }.map { broadcast ->
         key(broadcast) { rememberYouTubeComments(broadcast, commentsShown && showPicture) }
     }
+    // A connected Twitch channel's chat, read without a login.
+    val twitchComments = twitch.map { profile ->
+        key(profile.id) {
+            if (profile.twitch != null) rememberTwitchComments(profile.twitch, commentsShown && showPicture)
+            else rememberKickComments(profile.kick!!, commentsShown && showPicture)
+        }
+    }
     // Instagram's comments come with its own heartbeat, read only while they would show.
     val instagramOn = liveDestinations.any { it.kind == DestinationKind.INSTAGRAM }
     val readInstagram = commentsShown && showPicture && instagramOn
@@ -403,7 +410,8 @@ private fun Controls(
         onDispose { onInstagramCommentsWanted(false) }
     }
     // One list for every platform, in the order the comments were written.
-    val comments = (facebookComments.flatMap { it.comments } + youtubeComments.flatMap { it.comments } + if (instagramOn) instagramComments else emptyList())
+    val comments = (facebookComments.flatMap { it.comments } + youtubeComments.flatMap { it.comments } +
+        twitchComments.flatMap { it.comments } + if (instagramOn) instagramComments else emptyList())
         .sortedBy { it.at }
     val commentsOverlay: @Composable (Modifier, Dp, Boolean) -> Unit = { modifier, shadeEnd, shadeFades ->
         if (commentsShown && showPicture) {
@@ -461,7 +469,7 @@ private fun Controls(
             )
         }
     }
-    val canShowComments = showPicture && (facebookComments.isNotEmpty() || youtubeComments.isNotEmpty() || instagramOn)
+    val canShowComments = showPicture && (facebookComments.isNotEmpty() || youtubeComments.isNotEmpty() || twitchComments.isNotEmpty() || instagramOn)
     val sideButtonCount = (if (showPicture) 2 else 0) + 1 + (if (testing) 1 else 0) + (if (canShowComments) 1 else 0)
     val sideButtons: @Composable (vertical: Boolean) -> Unit = { vertical ->
         SideButtons(vertical) {
@@ -798,16 +806,18 @@ private fun AutomaticPlatforms(
             )
         }
         twitch.forEachIndexed { index, profile ->
-            val connection = profile.twitch ?: return@forEachIndexed
+            val kick = profile.kick
+            val login = profile.twitch?.login ?: kick?.slug ?: return@forEachIndexed
+            val channelUrl = profile.twitch?.channelUrl ?: kick!!.channelUrl
             if (instagram || youtube.isNotEmpty() || facebook.isNotEmpty() || index > 0) RowDivider()
-            // Twitch has no broadcast to create or confirm: the channel is live while it takes the stream.
+            // Twitch and Kick have no broadcast to create or confirm: the channel is live while it takes the stream.
             val status = snapshot.output(profile.id)?.status
             PlatformStatusRow(
-                kind = DestinationKind.TWITCH,
+                kind = profile.kind,
                 badge = null,
                 badgeColor = Color.White,
                 status = if (status == "forwarding") {
-                    stringResource(R.string.twitch_status_sending, connection.login)
+                    stringResource(if (kick != null) R.string.kick_status_sending else R.string.twitch_status_sending, login)
                 } else {
                     stringResource(outputLabel(status, BridgeTheme.colors).first)
                 },
@@ -818,8 +828,8 @@ private fun AutomaticPlatforms(
                     else -> Color.White.copy(alpha = 0.5f)
                 },
                 busy = status == "connecting" || status == "ready",
-                openLabel = stringResource(R.string.twitch_open_broadcast),
-                onOpen = { runCatching { openInApp(context, connection.channelUrl) } },
+                openLabel = stringResource(if (kick != null) R.string.kick_open_broadcast else R.string.twitch_open_broadcast),
+                onOpen = { runCatching { openInApp(context, channelUrl) } },
                 onRetry = null,
             )
         }
@@ -1832,6 +1842,7 @@ private fun SavedPlatform(profile: DestinationProfile, automaticInstagram: Boole
                     profile.youtube != null -> profile.youtube.channelTitle
                     profile.facebook != null -> profile.facebook.targetName
                     profile.twitch != null -> profile.twitch.displayName
+                    profile.kick != null -> profile.kick.username
                     else -> stringResource(if (renewKey) R.string.key_changes_each_stream else R.string.key_saved)
                 },
                 color = if (renewKey) WarningColor else Color.White.copy(alpha = 0.6f),

@@ -428,7 +428,59 @@ internal fun RelayScreen(
                                 if (reconnect) prepareInstagram() else editing.instagramSignedOut = true
                             }
                         }
-                        if (editing.youtubeSetup) {
+                        // A key, pasted by hand or read from Twitch or Kick; [channel] is where it came from.
+                        val saveKey: (String, String, KeyConnection?) -> UiText? = { serverUrl, streamKey, channel ->
+                            val resume = editing.instagramStartRequest
+                            var savedId: String? = null
+                            // The store adds a new platform to the ones the broadcast goes to.
+                            updateProfiles(announce = false) {
+                                profileStore.save(
+                                    existingId = editing.profile?.id,
+                                    name = editing.profile?.name ?: editing.kind.displayName(context),
+                                    kind = editing.kind,
+                                    serverUrl = serverUrl,
+                                    streamKey = streamKey,
+                                    twitch = channel as? TwitchConnection,
+                                    kick = channel as? KickConnection,
+                                ).also { updated ->
+                                    savedId = editing.profile?.id ?: updated.profiles.last().id
+                                }
+                            }.also { error ->
+                                if (error == null) {
+                                    if (editing.kind == DestinationKind.INSTAGRAM) {
+                                        savedId?.let { profileEditorViewModel.instagramManualProfiles.add(it) }
+                                        profileEditorViewModel.instagramProducer.cancelPublish()
+                                        profileEditorViewModel.instagramProducer.hide()
+                                    }
+                                    profileEditorViewModel.close()
+                                    showMessage(
+                                        if (editing.profile == null) {
+                                            uiText(R.string.platform_added, editing.kind.displayName(context))
+                                        } else {
+                                            uiText(R.string.saved)
+                                        },
+                                    )
+                                    if (resume != null) goLive(resume)
+                                }
+                            }
+                        }
+                        if (editing.twitchSetup) {
+                            TwitchProfileEditor(
+                                state = editing,
+                                onDismiss = profileEditorViewModel::close,
+                                onManual = { editing.twitchSetup = false },
+                                onSave = saveKey,
+                                onDelete = deleteProfile,
+                            )
+                        } else if (editing.kickSetup) {
+                            KickProfileEditor(
+                                state = editing,
+                                onDismiss = profileEditorViewModel::close,
+                                onManual = { editing.kickSetup = false },
+                                onSave = saveKey,
+                                onDelete = deleteProfile,
+                            )
+                        } else if (editing.youtubeSetup) {
                             YouTubeProfileEditor(
                                 state = editing,
                                 onDismiss = profileEditorViewModel::close,
@@ -469,6 +521,8 @@ internal fun RelayScreen(
                             onConnectAccount = when (editing.kind) {
                                 DestinationKind.YOUTUBE -> if (BuildConfig.YOUTUBE_ACCOUNT_CONNECTION) ({ editing.youtubeSetup = true }) else null
                                 DestinationKind.FACEBOOK -> if (BuildConfig.FACEBOOK_ACCOUNT_CONNECTION) ({ editing.facebookSetup = true }) else null
+                                DestinationKind.TWITCH -> if (twitchConfigured) ({ editing.twitchSetup = true }) else null
+                                DestinationKind.KICK -> if (kickConfigured) ({ editing.kickSetup = true }) else null
                                 else -> null
                             },
                             onOpenInstagram = if (editing.kind == DestinationKind.INSTAGRAM) ({
@@ -484,40 +538,7 @@ internal fun RelayScreen(
                             onOpenInstagramBrowser = if (editing.kind == DestinationKind.INSTAGRAM) ({
                                 profileEditorViewModel.instagramBrowser.open(context)?.let { editing.editorError = it }
                             }) else null,
-                            onSave = { serverUrl, streamKey, twitch ->
-                                val resume = editing.instagramStartRequest
-                                var savedId: String? = null
-                                // The store adds a new platform to the ones the broadcast goes to.
-                                updateProfiles(announce = false) {
-                                    profileStore.save(
-                                        existingId = editing.profile?.id,
-                                        name = editing.profile?.name ?: editing.kind.displayName(context),
-                                        kind = editing.kind,
-                                        serverUrl = serverUrl,
-                                        streamKey = streamKey,
-                                        twitch = twitch,
-                                    ).also { updated ->
-                                        savedId = editing.profile?.id ?: updated.profiles.last().id
-                                    }
-                                }.also { error ->
-                                    if (error == null) {
-                                        if (editing.kind == DestinationKind.INSTAGRAM) {
-                                            savedId?.let { profileEditorViewModel.instagramManualProfiles.add(it) }
-                                            profileEditorViewModel.instagramProducer.cancelPublish()
-                                            profileEditorViewModel.instagramProducer.hide()
-                                        }
-                                        profileEditorViewModel.close()
-                                        showMessage(
-                                            if (editing.profile == null) {
-                                                uiText(R.string.platform_added, editing.kind.displayName(context))
-                                            } else {
-                                                uiText(R.string.saved)
-                                            },
-                                        )
-                                        if (resume != null) goLive(resume)
-                                    }
-                                }
-                            },
+                            onSave = saveKey,
                             onDelete = deleteProfile,
                         )
                     }

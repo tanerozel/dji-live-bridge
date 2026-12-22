@@ -67,6 +67,9 @@ final class AppModel {
     private(set) var facebookComments: [String: FacebookCommentsFeed] = [:]
     /// Viewers' chat on each live connected YouTube profile, for the pilot only.
     private(set) var youtubeComments: [String: YouTubeCommentsFeed] = [:]
+    /// Viewers' chat on each live connected Twitch channel, read without a login, for the pilot only.
+    private(set) var twitchComments: [String: TwitchCommentsFeed] = [:]
+    private(set) var kickComments: [String: KickCommentsFeed] = [:]
     /// Whether those comments are drawn over the picture; hiding them also stops reading them.
     private(set) var commentsShown: Bool
 
@@ -136,6 +139,8 @@ final class AppModel {
         facebookViews.values.forEach { $0.stop() }
         facebookComments.values.forEach { $0.stop() }
         youtubeComments.values.forEach { $0.stop() }
+        twitchComments.values.forEach { $0.stop() }
+        kickComments.values.forEach { $0.stop() }
         instagram.commentsWanted = false
         guard relay.state.isActive else { return }
         let live = relay.state.isLive
@@ -299,8 +304,9 @@ final class AppModel {
     }
 
     /// Saves the key screen; returns the error for the screen to show, or nil once saved.
-    /// `twitch` is the channel when the app fetched the key from Twitch, else nil.
-    func saveProfile(_ request: ProfileEditorRequest, serverUrl: String, streamKey: String, twitch: TwitchConnection? = nil) -> UiText? {
+    /// `twitch` and `kick` are the channel when the app fetched the key from Twitch or Kick, else nil.
+    func saveProfile(_ request: ProfileEditorRequest, serverUrl: String, streamKey: String, twitch: TwitchConnection? = nil,
+                     kick: KickConnection? = nil) -> UiText? {
         if request.kind == .youtube && liveYouTube { return .tr("youtube_error_edit_live") }
         if request.kind == .facebook && liveFacebook { return .tr("facebook_error_edit_live") }
         // The store adds a new platform to the ones the broadcast goes to.
@@ -311,7 +317,8 @@ final class AppModel {
                 kind: request.kind,
                 serverUrl: serverUrl,
                 streamKey: streamKey,
-                twitch: twitch
+                twitch: twitch,
+                kick: kick
             )
         }
         if error == nil {
@@ -429,8 +436,8 @@ final class AppModel {
         updateCommentFeeds()
     }
 
-    /// One comment feed per live connected Facebook or YouTube profile; each reads only while the app is on
-    /// screen and the comments are shown.
+    /// One comment feed per live connected Facebook, YouTube or Twitch profile; each reads only while the app
+    /// is on screen and the comments are shown.
     private func updateCommentFeeds() {
         let liveFacebook = liveDestinations.filter { $0.facebook != nil }
         for (id, feed) in facebookComments where !liveFacebook.contains(where: { $0.id == id && $0.facebook == feed.connection }) {
@@ -451,6 +458,28 @@ final class AppModel {
         for (id, view) in youtubeViews where AccountConnection.youtubeComments && !view.connection.madeForKids {
             let feed = youtubeComments[id] ?? YouTubeCommentsFeed(broadcast: view)
             youtubeComments[id] = feed
+            if active && commentsShown { feed.start() } else { feed.stop() }
+        }
+        let liveTwitch = liveDestinations.filter { $0.twitch != nil }
+        for (id, feed) in twitchComments where !liveTwitch.contains(where: { $0.id == id && $0.twitch == feed.connection }) {
+            feed.stop()
+            twitchComments[id] = nil
+        }
+        for profile in liveTwitch {
+            guard let connection = profile.twitch else { continue }
+            let feed = twitchComments[profile.id] ?? TwitchCommentsFeed(connection: connection)
+            twitchComments[profile.id] = feed
+            if active && commentsShown { feed.start() } else { feed.stop() }
+        }
+        let liveKick = liveDestinations.filter { $0.kick != nil }
+        for (id, feed) in kickComments where !liveKick.contains(where: { $0.id == id && $0.kick == feed.connection }) {
+            feed.stop()
+            kickComments[id] = nil
+        }
+        for profile in liveKick {
+            guard let connection = profile.kick else { continue }
+            let feed = kickComments[profile.id] ?? KickCommentsFeed(connection: connection)
+            kickComments[profile.id] = feed
             if active && commentsShown { feed.start() } else { feed.stop() }
         }
         // Instagram's comments come with its own heartbeat, read only while they would show.

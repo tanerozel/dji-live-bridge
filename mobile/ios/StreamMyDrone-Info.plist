@@ -5,6 +5,11 @@
     <!-- Meta app for "Connect Facebook account" (public). Empty: the editor says Facebook is not set up. -->
     <key>FacebookAppID</key>
     <string>1140011221710660</string>
+    <!-- Kick login, from Kick.xcconfig / KickSecrets.xcconfig (kept out of the repo). Empty: Kick keys are pasted by hand. -->
+    <key>KickClientID</key>
+    <string>$(KICK_CLIENT_ID)</string>
+    <key>KickClientSecret</key>
+    <string>$(KICK_CLIENT_SECRET)</string>
     <!-- Facebook Login for Business configuration, per build configuration (FACEBOOK_LOGIN_CONFIG_ID): Release uses the production one, Debug the one that also asks for permissions still in review. -->
     <key>FacebookLoginConfigID</key>
     <string>$(FACEBOOK_LOGIN_CONFIG_ID)</string>

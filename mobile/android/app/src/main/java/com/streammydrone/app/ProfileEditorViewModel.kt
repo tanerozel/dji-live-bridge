@@ -45,6 +45,12 @@ internal class ProfileEditorState(
         (profile?.youtube != null || profile == null && BuildConfig.YOUTUBE_ACCOUNT_CONNECTION))
     var facebookSetup by mutableStateOf(kind == DestinationKind.FACEBOOK &&
         (profile?.facebook != null || profile == null && BuildConfig.FACEBOOK_ACCOUNT_CONNECTION))
+    /** Twitch's own connect screen; a key saved by hand keeps the key screen until asked. */
+    var twitchSetup by mutableStateOf(kind == DestinationKind.TWITCH && twitchConfigured &&
+        (profile?.twitch != null || profile == null))
+    /** Kick's own connect screen, the same way. */
+    var kickSetup by mutableStateOf(kind == DestinationKind.KICK && kickConfigured &&
+        (profile?.kick != null || profile == null))
     var instagramManual by mutableStateOf(false)
     /** Sign out of the Instagram page: shown on the editor itself, the main screen is behind it. */
     var instagramSigningOut by mutableStateOf(false)
@@ -70,6 +76,8 @@ internal class ProfileEditorState(
     var twitchJob by mutableStateOf<Job?>(null)
     /** The code Twitch handed out, for entering on twitch.tv/activate anywhere. */
     var twitchCode by mutableStateOf<TwitchDeviceCode?>(null)
+    /** Kick's login is open or its key is being read. */
+    var kickBusy by mutableStateOf(false)
     var showDiscardConfirmation by mutableStateOf(false)
     var showDeleteConfirmation by mutableStateOf(false)
 
