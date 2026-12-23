@@ -186,6 +186,12 @@
     </plurals>
     <string name="hero_drone_lost">ドローンとの接続が切れました</string>
     <string name="hero_drone_lost_subtitle">配信は維持されています。DJI Fly が再接続すると、中断したところから再開します。</string>
+    <string name="takeover_title">別のデバイスに切り替わりました</string>
+    <string name="takeover_message">2 台目のデバイスがこのスマートフォンへ映像を送り始め、1 台目と入れ替わりました。心当たりがない場合は、このスマートフォンのテザリングか、自分だけが使う Wi-Fi を使ってください。</string>
+    <string name="interrupted_title">配信が中断されました</string>
+    <string name="interrupted_message">%1$s で配信中にアプリが終了しました。もう一度配信を開始しますか？ドローンの映像がまだ戻っていない場合は、映像を待ってからタイトルを確認します。</string>
+    <string name="interrupted_resume">もう一度配信</string>
+    <string name="interrupted_dismiss">後で</string>
     <string name="hero_receiver_stopped">受信サーバーが停止しました</string>
     <string name="stream_time">配信時間 %1$s</string>
     <string name="not_connecting">接続できない場合</string>

@@ -62,7 +62,9 @@ class RelayForegroundService : Service() {
      */
     private var broadcastDelay = StreamDelay.DEFAULT
     private var wakeLock: PowerManager.WakeLock? = null
-    private var wifiLock: WifiManager.WifiLock? = null
+    private var wifiLocks: List<WifiManager.WifiLock> = emptyList()
+    /** Main thread only. */
+    private val idleReceiver = IdleReceiver()
     private var shownNotification: Pair<String, Boolean>? = null
     /** Records while the pilot talks over the broadcast. Main thread only. */
     private var microphone: PhoneMicrophone? = null
@@ -299,6 +301,7 @@ class RelayForegroundService : Service() {
                 if (SystemClock.elapsedRealtime() - blackBoxSavedAt >= BlackBox.SAVE_INTERVAL_MS) {
                     BlackBox.save(this)
                     blackBoxSavedAt = SystemClock.elapsedRealtime()
+                    postToService { if (liveProfileIds.isNotEmpty()) rememberBroadcast() }
                 }
                 val snapshot = runCatching {
                     RelaySnapshot.fromJson(NativeRelay.nativeSnapshot())
@@ -306,12 +309,17 @@ class RelayForegroundService : Service() {
                     RelaySnapshot(status = "error", error = withCause(R.string.error_internal, error))
                 }
                 logInterruptions(previous, snapshot)
+                val takenOver = snapshot.sourceTakeovers > previous.sourceTakeovers
                 previous = snapshot
                 receiverListening = snapshot.status in LISTENING_STATUSES
                 mainHandler.post {
                     if (!stopRequested.get()) {
                         RelayServiceState.running(snapshot)
                         showNotification(notificationText(snapshot))
+                        if (takenOver && RelayServiceState.value.notice == null) {
+                            RelayServiceState.showNotice(RelayNotice(uiText(R.string.takeover_title), uiText(R.string.takeover_message)))
+                        }
+                        closeWhenIdle(snapshot)
                     }
                 }
                 Thread.sleep(SNAPSHOT_INTERVAL_MS)
@@ -319,6 +327,21 @@ class RelayForegroundService : Service() {
         } catch (_: InterruptedException) {
             // Stopping interrupts the sleep.
         }
+    }
+
+    /** Closes a receiver nobody has used for a while; opening the app opens it again. */
+    private fun closeWhenIdle(snapshot: RelaySnapshot) {
+        val idle = !RelayServiceState.appVisible && liveProfileIds.isEmpty() &&
+            RelayServiceState.value.testVideoName == null && snapshot.status !in setOf("connected", "publishing")
+        if (!idleReceiver.shouldClose(idle, SystemClock.elapsedRealtime())) return
+        Log.i(LOG_TAG, "The receiver closes: unused for ${IdleReceiver.LIMIT_MS / 60_000} minutes")
+        requestStop()
+    }
+
+    /** Notes on disk which platforms the broadcast is on, or that it is over (see OpenBroadcast). */
+    private fun rememberBroadcast() {
+        UiPreferences(this).openBroadcast =
+            liveProfileIds.takeIf { it.isNotEmpty() }?.let { OpenBroadcast(it.toList(), System.currentTimeMillis()) }
     }
 
     /**
@@ -366,6 +389,7 @@ class RelayForegroundService : Service() {
         if (liveProfileIds.isEmpty()) broadcastDelay = UiPreferences(this).streamDelay
         liveProfileIds += added
         added.forEach { liveAttempts[it] = Any() }
+        rememberBroadcast()
         RelayServiceState.goingLive(added)
         acquireWakeLock()
         showNotification(notificationText(RelayServiceState.value.snapshot))
@@ -427,6 +451,7 @@ class RelayForegroundService : Service() {
         facebook.end(failed)
         failed.forEach(liveAttempts::remove)
         liveProfileIds.removeAll(failed)
+        rememberBroadcast()
         val message = UiText.Raw(failures.joinToString("\n") { it.second.resolve(this) })
         RelayServiceState.notLive(failed, RelayNotice(uiText(R.string.go_live_failed), message))
         if (liveProfileIds.isEmpty()) {
@@ -484,6 +509,7 @@ class RelayForegroundService : Service() {
         facebook.end(ended, drained)
         ended.forEach(liveAttempts::remove)
         liveProfileIds.removeAll(ended)
+        rememberBroadcast()
         RelayServiceState.notLive(ended)
         val targets = relayEndTargets(ended, liveProfileIds)
         if (liveProfileIds.isEmpty()) {
@@ -587,6 +613,7 @@ class RelayForegroundService : Service() {
         facebook.end(liveProfileIds.toList(), drained)
         liveAttempts.clear()
         liveProfileIds.clear()
+        rememberBroadcast()
         stopTestVideoWork()
         stopMicrophone()
         pollThread?.interrupt()
@@ -661,29 +688,32 @@ class RelayForegroundService : Service() {
     /**
      * Keeps Wi-Fi out of power save while the receiver runs. In power save the access point holds
      * the remote's packets until the phone wakes for a beacon, which arrives as stutter.
+     *
+     * Two locks, because the low-latency one works only while the app is on screen: the other
+     * takes over with the screen off or DJI Fly in front. Newer Android versions turn the second
+     * into the first, so there nothing an app can hold covers a dark screen.
      */
     private fun acquireWifiLock() {
-        if (wifiLock?.isHeld == true) return
+        if (wifiLocks.isNotEmpty()) return
         val manager = applicationContext.getSystemService(WifiManager::class.java) ?: return
-        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            WifiManager.WIFI_MODE_FULL_LOW_LATENCY
-        } else {
-            @Suppress("DEPRECATION")
-            WifiManager.WIFI_MODE_FULL_HIGH_PERF
+        @Suppress("DEPRECATION")
+        val modes = buildList {
+            add(WifiManager.WIFI_MODE_FULL_HIGH_PERF)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) add(WifiManager.WIFI_MODE_FULL_LOW_LATENCY)
         }
-        wifiLock = runCatching {
-            manager.createWifiLock(mode, "$packageName:rtmp-receiver").apply {
-                setReferenceCounted(false)
-                acquire()
-            }
-        }.getOrNull()
+        wifiLocks = modes.mapNotNull { mode ->
+            runCatching {
+                manager.createWifiLock(mode, "$packageName:rtmp-receiver-$mode").apply {
+                    setReferenceCounted(false)
+                    acquire()
+                }
+            }.onFailure { Log.w(LOG_TAG, "Wi-Fi lock $mode is not available", it) }.getOrNull()
+        }
     }
 
     private fun releaseWifiLock() {
-        wifiLock?.let { lock ->
-            if (lock.isHeld) lock.release()
-        }
-        wifiLock = null
+        wifiLocks.forEach { lock -> if (lock.isHeld) lock.release() }
+        wifiLocks = emptyList()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

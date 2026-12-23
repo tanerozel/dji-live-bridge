@@ -133,6 +133,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
@@ -1010,6 +1011,8 @@ private class StatusLook(
     val leading: Leading,
     val headline: String?,
     val caption: (@Composable () -> Unit)?,
+    /** What a screen reader says: the state without the running time and bitrate, which never rest. */
+    val spoken: String,
 )
 
 /** The stream's state in a word, with a line under it, for the card in the top corner. */
@@ -1023,25 +1026,33 @@ private fun statusLook(
     /** A platform itself said the broadcast is on air, not only that video reaches it. */
     confirmed: Boolean,
 ): StatusLook {
-    fun text(value: String): @Composable () -> Unit = { StatusCaption(value) }
+    fun look(tone: Tone, leading: Leading, headline: String?, caption: String? = null) = StatusLook(
+        tone = tone,
+        leading = leading,
+        headline = headline,
+        caption = caption?.let { { StatusCaption(it) } },
+        spoken = listOfNotNull(headline, caption).joinToString(", "),
+    )
     if (!live) {
         return when (phase) {
             BridgePhase.PREVIEW ->
-                StatusLook(Tone.READY, Leading.CHECK, stringResource(R.string.status_ready), text(stringResource(R.string.status_not_live)))
+                look(Tone.READY, Leading.CHECK, stringResource(R.string.status_ready), stringResource(R.string.status_not_live))
             BridgePhase.IDLE, BridgePhase.START_FAILED, BridgePhase.RECEIVER_ERROR ->
-                StatusLook(Tone.ERROR, Leading.ERROR, stringResource(R.string.hero_receiver_stopped), null)
-            BridgePhase.STARTING -> StatusLook(Tone.BUSY, Leading.PROGRESS, null, text(stringResource(R.string.receiver_starting)))
-            else -> StatusLook(Tone.BUSY, Leading.PROGRESS, null, text(stringResource(R.string.status_waiting_for_picture)))
+                look(Tone.ERROR, Leading.ERROR, stringResource(R.string.hero_receiver_stopped))
+            BridgePhase.STARTING -> look(Tone.BUSY, Leading.PROGRESS, null, stringResource(R.string.receiver_starting))
+            else -> look(Tone.BUSY, Leading.PROGRESS, null, stringResource(R.string.status_waiting_for_picture))
         }
     }
     return when (phase) {
         BridgePhase.LIVE -> {
             val congested = snapshot.outputs.any { it.status == "congested" }
             val detail = if (congested) stringResource(R.string.status_congested) else formatBitrate(snapshot.bitrateKbps)
+            val headline = stringResource(if (confirmed) R.string.status_live else R.string.status_forwarding)
             StatusLook(
                 tone = if (congested) Tone.WARNING else Tone.LIVE,
                 leading = if (congested) Leading.WARNING else Leading.LIVE_DOT,
-                headline = stringResource(if (confirmed) R.string.status_live else R.string.status_forwarding),
+                headline = headline,
+                spoken = headline,
                 caption = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         liveSinceElapsedMillis?.let { since ->
@@ -1054,17 +1065,17 @@ private fun statusLook(
             )
         }
         BridgePhase.PREVIEW, BridgePhase.CONNECTING_TARGET ->
-            StatusLook(Tone.BUSY, Leading.PROGRESS, stringResource(R.string.status_connecting), text(target.label()))
+            look(Tone.BUSY, Leading.PROGRESS, stringResource(R.string.status_connecting), target.label())
         BridgePhase.RECONNECTING ->
-            StatusLook(Tone.WARNING, Leading.WARNING, stringResource(R.string.status_reconnecting), text(target.label()))
+            look(Tone.WARNING, Leading.WARNING, stringResource(R.string.status_reconnecting), target.label())
         BridgePhase.STARTING, BridgePhase.WAITING_FOR_DRONE, BridgePhase.DRONE_CONNECTED ->
             if (snapshot.outputStatus == "holding") {
-                StatusLook(Tone.WARNING, Leading.WARNING, null, text(stringResource(R.string.status_holding)))
+                look(Tone.WARNING, Leading.WARNING, null, stringResource(R.string.status_holding))
             } else {
-                StatusLook(Tone.BUSY, Leading.PROGRESS, null, text(stringResource(R.string.status_waiting_for_picture)))
+                look(Tone.BUSY, Leading.PROGRESS, null, stringResource(R.string.status_waiting_for_picture))
             }
-        BridgePhase.RECEIVER_ERROR -> StatusLook(Tone.ERROR, Leading.ERROR, stringResource(R.string.hero_receiver_stopped), null)
-        BridgePhase.IDLE, BridgePhase.START_FAILED -> StatusLook(Tone.ERROR, Leading.ERROR, stringResource(R.string.status_stopped), null)
+        BridgePhase.RECEIVER_ERROR -> look(Tone.ERROR, Leading.ERROR, stringResource(R.string.hero_receiver_stopped))
+        BridgePhase.IDLE, BridgePhase.START_FAILED -> look(Tone.ERROR, Leading.ERROR, stringResource(R.string.status_stopped))
     }
 }
 
@@ -1078,7 +1089,11 @@ private fun StatusCard(look: StatusLook, modifier: Modifier = Modifier) {
             .border(1.dp, look.tone.accent.copy(alpha = 0.75f), CARD_SHAPE)
             .heightIn(min = CARD_HEIGHT)
             .padding(horizontal = 10.dp, vertical = 8.dp)
-            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+            // Not the texts inside: a live region with the running time in it speaks every second.
+            .clearAndSetSemantics {
+                contentDescription = look.spoken
+                liveRegion = LiveRegionMode.Polite
+            },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -1398,6 +1413,10 @@ private fun StreamToCard(
                         checked = kind in on,
                         saved = kind in saved,
                         state = liveProfile?.let { outputLabel(snapshot.output(it.id)?.status, colors).second },
+                        stateText = liveProfile?.let { stringResource(outputLabel(spokenOutputStatus(snapshot.output(it.id)?.status), colors).first) },
+                        // The others have a row of their own that says it (see AutomaticPlatforms).
+                        announce = liveProfile != null && kind != DestinationKind.INSTAGRAM && liveProfile.youtube == null &&
+                            liveProfile.facebook == null && liveProfile.twitch == null && liveProfile.kick == null,
                         onToggle = { onToggle(kind) },
                         onEdit = { onEdit(kind) },
                         modifier = Modifier.width(tileWidth),
@@ -1409,6 +1428,12 @@ private fun StreamToCard(
     }
 }
 
+/**
+ * A slow upload comes and goes many times a minute, too often to be spoken each time; when it
+ * lasts, the upload tip says so.
+ */
+private fun spokenOutputStatus(status: String?): String? = if (status == "congested") "forwarding" else status
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun PlatformSwitch(
@@ -1417,6 +1442,10 @@ private fun PlatformSwitch(
     saved: Boolean,
     /** The platform's state as a dot while live. */
     state: Color?,
+    /** The same in words, for a screen reader. */
+    stateText: String? = null,
+    /** Whether a screen reader says a change of it unasked. */
+    announce: Boolean = false,
     onToggle: () -> Unit,
     onEdit: () -> Unit,
     modifier: Modifier = Modifier,
@@ -1438,7 +1467,8 @@ private fun PlatformSwitch(
                 role = Role.Switch
                 toggleableState = ToggleableState(checked)
                 contentDescription = name
-                if (!saved) stateDescription = notAdded
+                if (!saved) stateDescription = notAdded else stateText?.let { stateDescription = it }
+                if (announce) liveRegion = LiveRegionMode.Polite
             }
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1796,6 +1826,7 @@ private fun PlatformsSheet(
                     checked = kind in on,
                     saved = kind in saved,
                     state = liveProfile?.let { outputLabel(snapshot.output(it.id)?.status, colors).second },
+                    stateText = liveProfile?.let { stringResource(outputLabel(spokenOutputStatus(snapshot.output(it.id)?.status), colors).first) },
                     onToggle = { onToggle(kind) },
                     onEdit = { onEdit(kind) },
                     modifier = Modifier.width(tileWidth),

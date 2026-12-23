@@ -158,6 +158,10 @@
 "instagram_step_prepare" = "每次直播，App 都會自行準備串流金鑰，不需要複製任何內容。";
 "instagram_step_signin" = "在 App 內的視窗中登入 Instagram，只需一次。";
 "instagram_waiting_video" = "Instagram 正在等待影片…";
+"interrupted_dismiss" = "暫時不要";
+"interrupted_message" = "你在 %1$@ 直播時，App 關閉了。要重新開始直播嗎？如果無人機畫面還沒恢復，App 會先等待畫面，再詢問標題。";
+"interrupted_resume" = "重新直播";
+"interrupted_title" = "直播已中斷";
 "ios_background_ended" = "iOS 在背景暫停了此 App，因此直播已結束。直播期間請保持此 App 開啟。";
 "ios_background_ended_title" = "直播已結束";
 "ios_background_warning_body" = "App 正在背景執行。請重新開啟它，讓直播繼續。";
@@ -331,6 +335,8 @@
 "stream_key_paste_here" = "貼在這裡";
 "stream_key_stored_encrypted" = "只會加密儲存在這支手機上。";
 "stream_time" = "直播時間 %1$@";
+"takeover_message" = "第二部裝置開始將畫面傳送到這支手機，並取代了第一部。如果不是你操作的，請使用這支手機的熱點，或只有你使用的 Wi‑Fi 網路。";
+"takeover_title" = "畫面已由另一部裝置接手";
 "technical_details" = "技術細節";
 "test_video_convert_failed" = "無法轉換這部影片。請改用其他影片。";
 "test_video_converting" = "正在將影片轉換成與 DJI Fly 串流相同的 720p…";

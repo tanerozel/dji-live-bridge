@@ -190,6 +190,12 @@
     </plurals>
     <string name="hero_drone_lost">Drohne getrennt</string>
     <string name="hero_drone_lost_subtitle">Der Stream bleibt offen; sobald sich DJI Fly wieder verbindet, geht es dort weiter, wo es aufgehört hat.</string>
+    <string name="takeover_title">Ein anderes Gerät hat übernommen</string>
+    <string name="takeover_message">Ein zweites Gerät hat begonnen, sein Bild an dieses Handy zu senden, und das erste ersetzt. Falls du das nicht warst, nutze den Hotspot dieses Handys oder ein WLAN, das nur du verwendest.</string>
+    <string name="interrupted_title">Dein Stream wurde unterbrochen</string>
+    <string name="interrupted_message">Die App wurde geschlossen, während du auf %1$s live warst. Wieder live gehen? Falls das Bild der Drohne noch fehlt, wartet die App darauf und fragt dann nach dem Titel.</string>
+    <string name="interrupted_resume">Wieder live gehen</string>
+    <string name="interrupted_dismiss">Jetzt nicht</string>
     <string name="hero_receiver_stopped">Empfänger gestoppt</string>
     <string name="stream_time">Stream-Dauer %1$s</string>
     <string name="not_connecting">Keine Verbindung?</string>

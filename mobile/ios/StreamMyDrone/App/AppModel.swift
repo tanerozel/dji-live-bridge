@@ -44,6 +44,10 @@ final class AppModel {
     var showGuide: Bool
     var editor: ProfileEditorRequest?
     var endLive: EndLiveRequest?
+    /// The platforms of a broadcast cut short by the app closing, while the app asks about it.
+    var interrupted: [String]?
+    /// Those platforms once the pilot chose to go on, until the drone's picture is back.
+    @ObservationIgnored private var resumeIds: [String]?
     var snackbar: SnackbarMessage?
     private(set) var theme: ThemeChoice
     private(set) var pictureFit: PictureFit
@@ -113,6 +117,7 @@ final class AppModel {
             LocalNetworkPermission.request()
             if !relay.state.isActive { relay.startReceiver() }
         }
+        offerInterruptedBroadcast()
         networkTask?.cancel()
         // Keeps the DJI Fly address current: the user usually leaves the app to join a Wi-Fi
         // network or turn the hotspot on and expects to see it when they come back.
@@ -159,6 +164,31 @@ final class AppModel {
         if !active && !picture.pictureInPicture { enteredBackground() }
     }
 
+    /// Another start after the app was closed in the middle of a broadcast: offer to go on with it.
+    private func offerInterruptedBroadcast() {
+        guard !relay.state.isLive, let open = preferences.openBroadcast else { return }
+        preferences.openBroadcast = nil
+        let ids = open.resumable(now: .now, saved: destinations.profiles.map(\.id))
+        if !ids.isEmpty { interrupted = ids }
+    }
+
+    /// Goes on with it once the drone's picture is there, which any broadcast needs.
+    func resumeInterrupted(_ ids: [String]) {
+        interrupted = nil
+        resumeIds = ids
+        resumeWhenReady()
+    }
+
+    private func resumeWhenReady() {
+        guard let ids = resumeIds else { return }
+        if relay.state.isLive {
+            resumeIds = nil
+        } else if phase.hasPicture && relay.state.testVideoName == nil {
+            resumeIds = nil
+            requestGoLive(ids.filter { id in destinations.profiles.contains { $0.id == id } })
+        }
+    }
+
     func finishGuide() {
         preferences.guideCompleted = true
         showGuide = false
@@ -181,6 +211,7 @@ final class AppModel {
             }
         }
         updateIdleTimer()
+        resumeWhenReady()
     }
 
     var showPicture: Bool { relay.state.isLive || showingPicture }
@@ -188,6 +219,21 @@ final class AppModel {
     /// The phone is a monitor while the picture shows; it should not go dark mid-flight.
     private func updateIdleTimer() {
         UIApplication.shared.isIdleTimerDisabled = active && (showPicture || relay.state.isLive)
+    }
+
+    /// The connect card shows and nothing asks for the pilot's attention: no drone picture, no
+    /// broadcast, no problem to read, no page or dialog of the app's own.
+    var screenFree: Bool {
+        !showGuide && editor == nil && endLive == nil && interrupted == nil && titleRequest == nil && !showPicture
+            && relay.state.notice == nil && relay.state.testVideoName == nil
+            && !instagram.visible && !instagram.preparing
+    }
+
+    /// Whether to ask for a store rating now, after a good broadcast; yes at most every 120 days.
+    func takeReviewMoment() -> Bool {
+        guard relay.takeReviewMoment(), ReviewMoment.mayAsk(askedAt: preferences.reviewAskedAt, now: .now) else { return false }
+        preferences.reviewAskedAt = .now
+        return true
     }
 
     func setCommentsShown(_ shown: Bool) {

@@ -158,6 +158,10 @@
 "instagram_step_prepare" = "For every broadcast the app prepares the stream key itself; there is nothing to copy.";
 "instagram_step_signin" = "Sign in to Instagram once, in a window inside the app.";
 "instagram_waiting_video" = "Instagram is waiting for video…";
+"interrupted_dismiss" = "Not now";
+"interrupted_message" = "The app closed while you were live on %1$@. Go live again? If the drone's picture isn't back yet, the app waits for it and then asks for the title.";
+"interrupted_resume" = "Go live again";
+"interrupted_title" = "Your broadcast was interrupted";
 "ios_background_ended" = "iOS paused the app in the background, so the stream ended. Keep the app open while you're live.";
 "ios_background_ended_title" = "The stream ended";
 "ios_background_warning_body" = "The app is in the background. Open it again to keep the broadcast going.";
@@ -331,6 +335,8 @@
 "stream_key_paste_here" = "Paste it here";
 "stream_key_stored_encrypted" = "Stored only on this phone, encrypted.";
 "stream_time" = "Stream time %1$@";
+"takeover_message" = "A second device started sending its picture to this phone and replaced the first one. If that wasn't you, use this phone's hotspot or a Wi-Fi network only you use.";
+"takeover_title" = "Another device took over";
 "technical_details" = "Technical details";
 "test_video_convert_failed" = "This video could not be converted. Try another video.";
 "test_video_converting" = "Converting the video to 720p, like DJI Fly's stream…";

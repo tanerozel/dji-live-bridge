@@ -237,6 +237,17 @@ Around the connect card or the picture, and while live:
 
 "End broadcast" ends only the broadcast: the drone stays connected, ready to go live again.
 
+After a broadcast that went well the app asks for a store rating with Google Play's own card
+(`ReviewMoment.kt`, the same rules in iOS's `ReviewMoment.swift`): a platform received the drone's own
+video for at least 3 minutes, the pilot ended it, the picture has been gone for 3 seconds and nothing
+else is open (never over the picture, the drone may still be flying), at most 30 minutes later and
+every 120 days. The store decides whether its card shows and never tells the app what came of it.
+
+While live, the app keeps the broadcast's profile ids on disk (`OpenBroadcast.kt`, the same on iOS).
+If the system closes the app, the next start within 30 minutes offers to go live again once the
+drone's picture is back. Off screen with no drone and no broadcast, the receiver closes after 30
+minutes (`IdleReceiver`); opening the app opens it again.
+
 The Rust core keeps a bounded tap of the ingest's video tags for it (about three
 seconds); when the viewer falls behind, the tap drops its queue and restarts from the latest codec
 header and the next keyframe, so the preview can never slow the relay. Each viewer has a session

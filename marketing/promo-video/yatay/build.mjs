@@ -1,19 +1,26 @@
 // Horizontal (1920x1080) YouTube tutorial: "drone live stream in 3 steps, phone only".
 //   node marketing/promo-video/yatay/build.mjs tr
+// Short Product Hunt cut (~40 s, reuses the 3-adim voice-over, 6 paragraphs):
+//   node marketing/promo-video/yatay/build.mjs en ph
+// In that cut the opening, "you're live" and end scenes show phones with the live stream and comments being typed
+// (live-layer.mjs + marketing/product-hunt/video-layer.html).
 // Needs: yatay/lang/<code>.json (texts, 9 VO paragraphs), out/yatay/<code>/vo.json + vo.mp3
 // (ElevenLabs with-timestamps), out/3-adim/common/{music.mp3,icon.png,logos}, raw recordings in
 // ~/Desktop/Stream Mydrone Video and the two DJI clips in ~/Downloads.
 // Text layers are headless-Chrome PNGs (Homebrew ffmpeg has no drawtext).
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const ROOT = path.resolve(HERE, '../../..');
 const code = process.argv[2] || 'tr';
 const L = JSON.parse(fs.readFileSync(path.join(HERE, 'lang', `${code}.json`), 'utf8'));
+const PH = process.argv[3] === 'ph';
+if (PH) Object.assign(L, L.ph);
 const OUT = path.join(ROOT, 'marketing/promo-video/out/yatay');
-const W = path.join(OUT, code);
+const W = path.join(OUT, PH ? `${code}-ph` : code);
+const VO_DIR = PH ? path.join(ROOT, 'marketing/promo-video/out/3-adim', code) : W;
 const TMP = path.join(W, 'tmp');
 fs.mkdirSync(TMP, { recursive: true });
 const COMMON = path.join(ROOT, 'marketing/promo-video/out/3-adim/common');
@@ -36,8 +43,8 @@ const SRC = {
 };
 
 // ---------- voice-over timing: one paragraph per section ----------
-const NSEC = 9;
-const vo = JSON.parse(fs.readFileSync(path.join(W, 'vo.json'), 'utf8'));
+const NSEC = PH ? 6 : 9;
+const vo = JSON.parse(fs.readFileSync(path.join(VO_DIR, 'vo.json'), 'utf8'));
 const al = vo.alignment;
 const chars = al.characters.join('');
 const VO_OFFSET = 0.4;
@@ -65,7 +72,7 @@ console.log('sections', bounds.map((x) => x.toFixed(2)).join(' '));
 // band: a 16:9 band of a vertical drone clip, full screen; phone: the drone clip inside a phone with the live UI
 const FOREST_BAND = [0, 1150, 2160, 1215];
 const ROAD_BAND = [0, 1250, 2160, 1215];
-const SHOTS = [
+const FULL_SHOTS = [
   { sec: 0, mode: 'band', src: 'forest', ss: 1.0, dur: 13.0, crop: FOREST_BAND, layer: 'hook' },
 
   { sec: 1, mode: 'band', src: 'road', ss: 0.5, dur: 14.0, crop: ROAD_BAND, blur: true, layer: 'needs' },
@@ -104,6 +111,18 @@ const SHOTS = [
 
   { sec: 8, mode: 'band', src: 'forest', ss: 22.0, dur: 13.0, crop: FOREST_BAND, layer: 'cta' },
 ];
+// Product Hunt cut: which full-length sections it keeps, and the shots (by source and start) dropped to fit
+const PH_SECTIONS = { 0: 0, 2: 1, 3: 2, 4: 3, 5: 4, 8: 5 };
+const PH_DROP = ['app@12', 'wifi@43.6', 'wifi@46.45', 'fly@0/182', 'app@155'];
+const PH_TRIM = { 'app@1.5': [1.5, 2.4], 'app@13.3': [13.3, 2.5], 'wifi@34': [37, 4], 'fly@2.6': [2.6, 2.6], 'app@140.3': [140.3, 2.3], 'app@150.4': [150.4, 2.2] };
+const shotKey = (x) => `${x.src}@${x.ss}${x.still && x.ann?.[0].box ? `/${x.ann[0].box[1]}` : ''}`;
+const SHOTS = PH
+  ? FULL_SHOTS.filter((x) => x.sec in PH_SECTIONS && !PH_DROP.includes(shotKey(x))).map((x) => {
+    const sec = PH_SECTIONS[x.sec];
+    const [ss, dur] = x.mode ? [x.ss, bounds[sec + 1] - bounds[sec]] : PH_TRIM[shotKey(x)] ?? [x.ss, x.dur];
+    return { ...x, sec, ss, dur, ...(x.mode && { mode: 'live' }) };
+  })
+  : FULL_SHOTS;
 
 // output timing: each section is shared by its shots in proportion to their source length
 for (let s = 0; s < NSEC; s++) {
@@ -242,7 +261,7 @@ const layers = {
     <img src="${ICON}" style="width:110px;height:110px;border-radius:26px;box-shadow:0 10px 34px rgba(0,0,0,.6)">
     <span style="font-size:56px;font-weight:900">Stream My Drone</span>
   </div>
-  <div style="font-size:124px;line-height:1.0;font-weight:900;letter-spacing:-2px">${accent(esc(L.hookTitle))}</div>
+  <div style="font-size:${PH ? 112 : 124}px;line-height:1.0;font-weight:900;letter-spacing:-2px">${accent(esc(L.hookTitle))}</div>
   <div style="margin:26px 0 36px;font-size:50px;font-weight:700">${esc(L.hookSub)}</div>
   ${pills(32, 'flex-start')}
 </div>`),
@@ -257,11 +276,11 @@ const layers = {
 </div>
 <div class="abs" style="left:0;right:0;top:830px">${pills(30)}</div>`),
   payoff: png('payoff', `${LEFT_SHADE}
-<div class="panel shadow" style="width:900px"><div style="font-size:104px;line-height:1.02;font-weight:900;letter-spacing:-1.5px;margin-bottom:44px">${accent(esc(L.payoff))}</div>${pills(30, 'flex-start')}</div>
-<div class="abs" style="left:${PHONE.x - 14}px;top:${PHONE.y - 14}px;width:${PHONE.w + 28}px;height:${PHONE.h + 28}px;border-radius:64px;border:14px solid #15171c;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 30px 80px rgba(0,0,0,.6)"></div>`),
+<div class="panel shadow" style="width:${PH ? 660 : 900}px"><div style="font-size:104px;line-height:1.02;font-weight:900;letter-spacing:-1.5px;margin-bottom:44px">${accent(esc(L.payoff))}</div>${pills(30, 'flex-start')}</div>
+${PH ? '' : `<div class="abs" style="left:${PHONE.x - 14}px;top:${PHONE.y - 14}px;width:${PHONE.w + 28}px;height:${PHONE.h + 28}px;border-radius:64px;border:14px solid #15171c;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 30px 80px rgba(0,0,0,.6)"></div>`}`),
   cta: png('cta', `
 <div class="abs" style="inset:0;background:rgba(0,0,0,.52)"></div>
-<div class="abs shadow" style="left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+<div class="abs shadow" style="left:0;right:${PH ? 600 : 0}px;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
   <div style="display:flex;align-items:center;gap:34px">
     <img src="${ICON}" style="width:200px;height:200px;border-radius:46px;box-shadow:0 18px 60px rgba(0,0,0,.6)">
     <div style="text-align:left"><div style="font-size:88px;font-weight:900;letter-spacing:-1px">Stream My Drone</div>
@@ -269,7 +288,7 @@ const layers = {
   </div>
   <div style="margin-top:46px">${pills(30)}</div>
   <div style="margin-top:50px;display:flex;gap:26px">${badge(0)}${badge(1)}</div>
-  <div style="margin-top:40px;font-size:38px;font-weight:700"><span style="color:${ORANGE}">▼</span> ${esc(L.ctaLinks)} · streammydrone.com</div>
+  <div style="margin-top:40px;font-size:38px;font-weight:700"><span style="color:${ORANGE}">▼</span> ${L.ctaLinks ? `${esc(L.ctaLinks)} · ` : ''}streammydrone.com</div>
 </div>`),
 };
 L.tips.forEach((_, k) => {
@@ -318,6 +337,15 @@ function mask(w, h, r = 34) {
 const DARK_BG = `scale=${VW}:${VH}:force_original_aspect_ratio=increase,crop=${VW}:${VH},scale=480:270,gblur=sigma=10,scale=${VW}:${VH},colorchannelmixer=rr=.36:gg=.36:bb=.36`;
 
 const ENC = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-an'];
+// ph cut: the animated phone layers, all scenes at once
+if (PH) {
+  await Promise.all(SHOTS.filter((x) => x.mode === 'live').map((x) => new Promise((ok, fail) => {
+    x.live = path.join(TMP, `live-${x.layer}.mov`);
+    spawn('node', [path.join(HERE, 'live-layer.mjs'), x.layer, String(x.frames), x.live], { stdio: 'inherit' })
+      .on('close', (c) => (c ? fail(new Error(`live layer ${x.layer}`)) : ok()));
+  })));
+  console.log('rendered live phone layers');
+}
 const segFiles = [];
 for (const [i, x] of SHOTS.entries()) {
   const seg = path.join(TMP, `seg${String(i).padStart(2, '0')}.mp4`);
@@ -339,6 +367,19 @@ for (const [i, x] of SHOTS.entries()) {
     const [cx, cy, cw, ch] = x.crop;
     args.push('-loop', '1', '-i', x.layerPng);
     fc = `${base},crop=${cw}:${ch}:${cx}:${cy},scale=${VW}:${VH}:flags=lanczos${x.blur ? ',scale=480:270,gblur=sigma=6,scale=1920:1080,colorchannelmixer=rr=.6:gg=.6:bb=.6' : ''}[f];[f][1:v]overlay=0:0:shortest=1,setsar=1[v]`;
+  } else if (x.mode === 'live') {
+    // the same drone clip behind everything and inside every phone screen, then the text, then the phones
+    const holes = JSON.parse(fs.readFileSync(`${x.live}.json`, 'utf8'));
+    const [cx, cy, cw, ch] = x.crop ?? FOREST_BAND;
+    args.push('-loop', '1', '-i', x.layerPng, '-i', x.live);
+    for (const h of holes) args.push('-loop', '1', '-i', mask(h.w, h.h, Math.round(h.w * 0.115)));
+    fc = `${base},split=${holes.length + 1}[bg]${holes.map((_, k) => `[s${k}]`).join('')};` +
+      `[bg]crop=${cw}:${ch}:${cx}:${cy},${x.layer === 'payoff' ? DARK_BG : `scale=${VW}:${VH}:flags=lanczos`}[b0];[b0][1:v]overlay=0:0:shortest=1[p0];`;
+    holes.forEach((h, k) => {
+      fc += `[s${k}]scale=${h.w}:${h.h}:force_original_aspect_ratio=increase:flags=lanczos,format=yuva444p,crop=${h.w}:${h.h}[h${k}];` +
+        `[${k + 3}:v]format=gray[m${k}];[h${k}][m${k}]alphamerge[g${k}];[p${k}][g${k}]overlay=${h.x}:${h.y}:shortest=1[p${k + 1}];`;
+    });
+    fc += `[p${holes.length}][2:v]overlay=0:0:eof_action=repeat,setsar=1[v]`;
   } else if (x.mode === 'phone') {
     args.push('-loop', '1', '-i', mask(PHONE.w, PHONE.h, 50), '-loop', '1', '-i', igFull, '-loop', '1', '-i', x.layerPng);
     fc = `${base},split[a][b];[a]crop=${FOREST_BAND[2]}:${FOREST_BAND[3]}:${FOREST_BAND[0]}:${FOREST_BAND[1]},${DARK_BG}[bg];` +
@@ -371,7 +412,7 @@ execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i',
 const voEnd = paras[NSEC - 1].e;
 const mix = path.join(TMP, 'mix.wav');
 const vd = Math.round(VO_OFFSET * 1000);
-execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(W, 'vo.mp3'), '-i', path.join(COMMON, 'music.mp3'), '-filter_complex',
+execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(VO_DIR, 'vo.mp3'), '-i', path.join(COMMON, 'music.mp3'), '-filter_complex',
   `[0:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${vd}|${vd},apad[vo];` +
   `[1:a]aresample=48000,aformat=channel_layouts=stereo,aloop=loop=-1:size=${48000 * 20},` +
   `volume='if(lt(t,${(voEnd + 0.1).toFixed(2)}),0.10,0.10+0.22*min(1,(t-${(voEnd + 0.1).toFixed(2)})/0.6))':eval=frame,` +
@@ -379,13 +420,13 @@ execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(W, 'vo.mp3'), '-i',
   `[vo][mus]amix=inputs=2:duration=longest:normalize=0,atrim=0:${END.toFixed(3)},loudnorm=I=-14:TP=-1.5:LRA=11[a]`,
   '-map', '[a]', '-ar', '48000', '-c:a', 'pcm_s16le', mix]);
 
-const final = path.join(OUT, `stream-my-drone-yatay-${code}.mp4`);
+const final = path.join(OUT, `stream-my-drone-yatay-${code}${PH ? '-ph' : ''}.mp4`);
 execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', videoOnly, '-i', mix, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
   '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', final]);
 
 // chapter start times for the YouTube description
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-const chapterSecs = [0, 1, 2, 3, 4, 6, 7, 8];
+const chapterSecs = PH ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 6, 7, 8];
 fs.writeFileSync(path.join(W, 'chapters.json'), JSON.stringify(chapterSecs.map((s) => ({ sec: s, t: mmss(s === 0 ? 0 : bounds[s]) }))));
 console.log('chapters', chapterSecs.map((s) => mmss(s === 0 ? 0 : bounds[s])).join(' '));
 console.log('done', final, END.toFixed(2) + 's');

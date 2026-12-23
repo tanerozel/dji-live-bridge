@@ -1,6 +1,9 @@
 # App Store listing - Turkish (tr)
 
-Last updated: 2026-10-02. Character counts are checked against App Store Connect's limits.
+Last updated: 2026-12-24. Character counts are checked against App Store Connect's limits.
+
+**Status:** not in App Store Connect. On 2026-12-23 the Turkish store still showed the English text, so this
+localization has to be added with the next version (1.6).
 Same content as [APP_STORE_LISTING_EN_US.md](APP_STORE_LISTING_EN_US.md); wording follows the Turkish
 Play Store listing (`mobile/android/PLAY_STORE_TRANSLATIONS.txt`, "siz" voice).
 
@@ -18,48 +21,57 @@ Stream My Drone
 ## Subtitle (30)
 
 ```text
-DJI Fly'ı canlı yayına taşı
+DJI ile bilgisayarsız yayın
 ```
 
 ## Promotional text (170)
 
 ```text
-Drone görüntünüzü DJI Fly'dan aynı anda birden fazla platforma yayınlayın: canlı önizleme, RTMPS ve otomatik yeniden bağlanma. Hesap, abonelik ve takip yok.
+DJI drone'unuzla yalnızca iPhone'dan yayın yapın: YouTube, Instagram ve Facebook'a bir kez giriş yapın, TikTok ya da RTMP ekleyin, birkaçına aynı anda yayınlayın.
 ```
 
 ## Description (4000)
 
 ```text
-Drone görüntünüzü DJI Fly'dan seçtiğiniz platformlara canlı yayınlayın.
+DJI drone'unuzla yalnızca iPhone'unuzu kullanarak canlı yayın yapın. Bilgisayar yok, kablo yok, arada bulut hizmeti yok.
 
-Stream My Drone, iPhone veya iPad'inizi yerel bir RTMP köprüsüne dönüştürür. Uyumlu bir DJI kumandasından Özel RTMP akışını alır, canlı önizleme gösterir ve aynı H.264/AAC akışını yeniden kodlamadan bir veya daha fazla RTMP ya da RTMPS hedefine iletir.
+DJI Fly, drone'un görüntüsünü Wi-Fi veya iPhone'unuzun erişim noktası üzerinden Stream My Drone'a gönderir. Uygulama görüntüyü önce size gösterir, sonra YouTube, Instagram, Facebook, TikTok, Twitch, Kick veya herhangi bir RTMP sunucusuna, aynı anda birkaçına birden gönderir.
 
 NASIL ÇALIŞIR?
-1. iPhone'u ve DJI kumandasını aynı güvenilir Wi-Fi ağına bağlayın veya iPhone'un Kişisel Erişim Noktası'nı kullanın.
-2. Uygulamanın gösterdiği RTMP adresini DJI Fly'a girin.
-3. Hedefin sunucu adresini ve yayın anahtarını ekleyin.
-4. Görüntüyü önizleyin, platformlarınızı açın ve Canlı yayını başlat düğmesine dokunun.
+1. DJI kumandasını iPhone'unuzun Kişisel Erişim Noktası'na bağlayın ya da ikisini aynı Wi-Fi ağına alın.
+2. Uygulamanın gösterdiği adresi DJI Fly'a yazın: Canlı Yayın Platformları → RTMP.
+3. YouTube, Instagram veya Facebook hesabınızı bağlayın ya da başka bir platform için yayın anahtarı ekleyin.
+4. Görüntüyü kontrol edin ve Canlı yayını başlat'a dokunun.
 
-TEMEL ÖZELLİKLER
-• Tek bir canlı akışı aynı anda birden fazla hedefe gönderme
-• Popüler canlı yayın platformları ve her türlü özel RTMP veya RTMPS sunucusu için hazır profiller
-• Sertifika ve ana bilgisayar adı doğrulamalı güvenli RTMPS
-• Çözünürlük, bit hızı, codec ve bağlantı bilgileri içeren canlı önizleme
-• Kısa ağ kesintilerinden sonra otomatik yeniden bağlanma; bu sırada drone'un son görüntüsü korunur
-• Uçuştan önce tüm yayın yolunu kontrol etmek için test videosu modu
-• Başka bir uygulama kullanırken Resim İçinde Resim ile yayına devam etme
-• 15 dilde arayüz
-• Açık, koyu, gece mavisi, kum ve sistem temaları
+KOPYALANACAK YAYIN ANAHTARI YOK
+YouTube, Instagram ve Facebook'a bir kez giriş yapın. Uygulama her yayını sizin başlığınız ve izleyici seçiminizle oluşturur, başlatır ve bitirir. TikTok, Twitch, Kick ve özel sunucular için sunucu adresini ve yayın anahtarını yapıştırın.
 
-GİZLİLİK VE GÜVENLİK
-Yayın anahtarları yalnızca bu cihazdaki iOS Anahtar Zinciri'nde saklanır. Hiçbir zaman eşzamanlanmaz, yedeklenmez, günlüklere yazılmaz ve bize gönderilmez. Stream My Drone'un hesabı veya kendi sunucusu yoktur ve hiçbir veri toplamaz: video iPhone'unuzdan doğrudan ayarladığınız hedeflere gider. RTMP şifreli değildir; platformunuz destekliyorsa RTMPS kullanın.
+SAHADA KULLANIM İÇİN
+• Aynı anda birden fazla platforma yayın
+• iPhone'un mikrofonuyla görüntünün üzerine konuşma
+• Herkese açılmadan önce önizleme
+• Kısa ağ kesintilerinden sonra otomatik yeniden bağlanma
+• Yükleme hızı veya Wi-Fi yetmediğinde uyarı
+• Başka bir uygulama kullanırken Resim İçinde Resim ile yayına devam
+• Drone olmadan her şeyi denemek için test videosu
+• Görüntü yeniden kodlanmadan, DJI Fly'dan geldiği gibi iletilir
+• Sertifika kontrollü güvenli RTMPS
+• 15 dil ve beş tema
 
-BİLMENİZ GEREKENLER
-• Drone ile kullanım için Özel RTMP yayını destekleyen uyumlu bir DJI kumandası veya uygulaması gerekir
-• Kimin canlı yayın yapabileceğine her platform kendisi karar verir; bazıları her yayın için yeni bir anahtar verir
-• Her etkin hedef ayrı yükleme bant genişliği kullanır
-• Kumanda ile iPhone arasındaki bağlantıda yalnızca güvenilir bir yerel ağ kullanın
-• Stream My Drone bir yayın köprüsüdür; uçuş kontrol uygulaması değildir
+TEK TELEFON MU, İKİ TELEFON MU?
+DJI RC 2 gibi ekranlı bir kumandayla tek iPhone yeter. DJI Fly telefonunuzda çalışıyorsa (RC-N1, RC-N2, RC-N3) Stream My Drone için ikinci bir telefon kullanın.
+
+GİZLİLİK
+Stream My Drone'un kendi hesabı ve sunucusu yoktur, veri toplamaz. Görüntü iPhone'unuzdan doğrudan seçtiğiniz platformlara gider. Anahtarlar ve girişler bu cihazdaki iOS Anahtar Zinciri'nde kalır.
+
+SATIN ALMADAN ÖNCE
+• DJI Fly uygulamasında Canlı Yayın Platformları altında RTMP sunan bir DJI drone ve kumanda gerekir
+• Kimin canlı yayın yapabileceğine her platform kendisi karar verir; TikTok yayın anahtarını yalnızca bazı hesaplara verir
+• Her platform için yaklaşık 6 Mbps yükleme hızı hesaplayın
+• RTMP şifreli değildir; kumanda ile iPhone arasında yalnızca güvendiğiniz bir Wi-Fi ağı kullanın
+• Bu bir yayın uygulamasıdır, uçuş kontrol uygulaması değildir
+
+Tek seferlik satın alma. Abonelik yok.
 
 Stream My Drone bağımsız bir üründür; DJI veya herhangi bir yayın platformuyla bağlantılı değildir ve bu kuruluşlar tarafından desteklenmez ya da sponsor olunmaz. DJI ve platform adları ilgili sahiplerinin ticari markalarıdır.
 ```
@@ -70,7 +82,7 @@ Comma-separated, no spaces after commas. No DJI or platform names (Guideline 2.3
 the app name ("Stream", "My", "Drone") are already indexed, so they are not repeated.
 
 ```text
-canlı yayın,rtmp,rtmps,yayın,çoklu yayın,dron,hava çekimi,kumanda,canlı,yayıncı,fpv,video,restream
+canlı,çoklu yayın,rtmp,rtmps,dron,hava çekimi,kumanda,yayıncı,fpv,kamera,restream,pilot,havadan
 ```
 
 ## URLs

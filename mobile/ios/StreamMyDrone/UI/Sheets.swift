@@ -24,7 +24,8 @@ struct PlatformsSheet: View {
                     kind: kind,
                     checked: on.contains(kind),
                     saved: saved.contains(kind),
-                    state: liveProfile.map { outputTone(snapshot.output($0.id)?.status, palette: .dark) }
+                    state: liveProfile.map { outputTone(snapshot.output($0.id)?.status, palette: .dark) },
+                    stateText: liveProfile.map { spokenOutputState(snapshot.output($0.id)?.status) }
                 )
             }
         }

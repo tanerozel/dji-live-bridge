@@ -84,6 +84,16 @@ struct PulsingDot: View {
     }
 }
 
+extension View {
+    /// VoiceOver says `text` whenever it changes, and with `atOnce` when the view appears: iOS
+    /// has no live regions, so a state the pilot is not touching would change in silence.
+    func announces(_ text: String?, atOnce: Bool = false) -> some View {
+        onChange(of: text, initial: atOnce) {
+            if let text, !text.isEmpty { AccessibilityNotification.Announcement(text).post() }
+        }
+    }
+}
+
 /// How long the broadcast has been live, ticking every second.
 struct LiveTimer: View {
     let since: TimeInterval

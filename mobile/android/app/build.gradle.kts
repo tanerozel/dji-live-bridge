@@ -175,6 +175,8 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.core:core-ktx:1.18.0")
     implementation("com.google.android.gms:play-services-auth:22.0.0")
+    // Google Play's rating card after a good broadcast (see ReviewMoment).
+    implementation("com.google.android.play:review:2.0.2")
     // Facebook's login page and broadcast pages open in a Custom Tab (no Facebook SDK).
     implementation("androidx.browser:browser:1.9.0")
     // Turns a heavy test video into what DJI Fly sends (see TestVideoConverter).

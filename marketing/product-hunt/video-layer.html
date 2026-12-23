@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- Transparent 1920x1080 layer of the Product Hunt video: ?scene=hook|payoff|cta, then draw(t) per frame. The phone
+     screens are left empty; ../promo-video/yatay/build.mjs puts the moving drone footage under them (see window.HOLES). -->
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../mobile/android/store-assets/promo-screenshots/source/fonts/inter.css">
+<style>*{box-sizing:border-box;margin:0;padding:0}html,body{width:1920px;height:1080px;overflow:hidden;background:transparent}</style>
+<script src="live-phone.js"></script></head><body><script>
+const S={
+ hook:[{x:1290,y:78,o:{platform:'instagram',w:420,text:1.2}}],
+ payoff:[{x:830,y:236,clip:'inset(-200px -4px -200px -200px)',o:{platform:'youtube',w:296,text:1.35,viewers:312}},{x:1524,y:236,clip:'inset(-200px -200px -200px 6px)',o:{platform:'facebook',w:296,text:1.35,viewers:97}},{x:1136,y:88,o:{platform:'instagram',w:376,text:1.25}}],
+ cta:[{x:1330,y:78,o:{platform:'tiktok',w:420,text:1.2,viewers:188}}],
+}[new URLSearchParams(location.search).get('scene')];
+window.HOLES=S.map(({x,y,o})=>({x,y,w:o.w,h:Math.round(2376*o.w/1080)}));
+const els=S.map(({x,y,clip})=>{const e=document.createElement('div');e.style.cssText=`left:${x}px;top:${y}px${clip?`;clip-path:${clip}`:''}`;document.body.append(e);return e});
+window.draw=t=>S.forEach(({o},i)=>LivePhone.phone(els[i],{...o,t}));
+draw(0);
+</script></body></html>

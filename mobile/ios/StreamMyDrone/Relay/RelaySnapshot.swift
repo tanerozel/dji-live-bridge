@@ -18,6 +18,8 @@ struct RelaySnapshot: Equatable {
     var longestStallMs: Int64 = 0
     /// Times DJI Fly started publishing again after its stream ended.
     var sourceReconnects: Int64 = 0
+    /// Times another device replaced the one that was sending the picture.
+    var sourceTakeovers: Int64 = 0
     /// Stalls and reconnects within the last minute.
     var recentInterruptions: Int64 = 0
     /// Video frames per second DJI Fly sends; 0 without video.
@@ -55,6 +57,7 @@ struct RelaySnapshot: Equatable {
             stalls: raw.stalls ?? 0,
             longestStallMs: raw.longestStallMs ?? 0,
             sourceReconnects: raw.sourceReconnects ?? 0,
+            sourceTakeovers: raw.sourceTakeovers ?? 0,
             recentInterruptions: raw.recentInterruptions ?? 0,
             inputFps: raw.inputFps ?? 0,
             videoPausedMs: raw.videoPausedMs ?? 0,
@@ -115,6 +118,7 @@ private struct RawSnapshot: Decodable {
     var stalls: Int64?
     var longestStallMs: Int64?
     var sourceReconnects: Int64?
+    var sourceTakeovers: Int64?
     var recentInterruptions: Int64?
     var inputFps: Double?
     var videoPausedMs: Int64?

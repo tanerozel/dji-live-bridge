@@ -158,6 +158,10 @@
 "instagram_step_prepare" = "Para cada emisión la app prepara la clave de transmisión por sí misma; no hay nada que copiar.";
 "instagram_step_signin" = "Inicia sesión en Instagram una sola vez, en una ventana dentro de la app.";
 "instagram_waiting_video" = "Instagram espera el vídeo…";
+"interrupted_dismiss" = "Ahora no";
+"interrupted_message" = "La app se cerró mientras transmitías en %1$@. ¿Quieres volver a transmitir? Si la imagen del dron aún no ha vuelto, la app la espera y luego te pide el título.";
+"interrupted_resume" = "Volver a transmitir";
+"interrupted_title" = "Tu transmisión se interrumpió";
 "ios_background_ended" = "iOS pausó la app en segundo plano, así que la transmisión terminó. Mantén la app abierta mientras transmites.";
 "ios_background_ended_title" = "La transmisión terminó";
 "ios_background_warning_body" = "La app está en segundo plano. Vuelve a abrirla para que la transmisión continúe.";
@@ -331,6 +335,8 @@
 "stream_key_paste_here" = "Pégala aquí";
 "stream_key_stored_encrypted" = "Se guarda cifrada solo en este teléfono.";
 "stream_time" = "Tiempo de transmisión %1$@";
+"takeover_message" = "Un segundo dispositivo empezó a enviar su imagen a este teléfono y sustituyó al primero. Si no fuiste tú, usa el punto de acceso de este teléfono o una red Wi-Fi que solo uses tú.";
+"takeover_title" = "Otro dispositivo tomó el control";
 "technical_details" = "Detalles técnicos";
 "test_video_convert_failed" = "No se pudo convertir este vídeo. Prueba con otro.";
 "test_video_converting" = "Convirtiendo el vídeo a 720p, como la transmisión de DJI Fly…";

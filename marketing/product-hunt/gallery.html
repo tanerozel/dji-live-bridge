@@ -1,0 +1,133 @@
+<!doctype html>
+<!-- Product Hunt gallery, 1270x760 per slide. Render: ./render.sh (opens this file with ?i=1..6) -->
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../mobile/android/store-assets/promo-screenshots/source/fonts/inter.css">
+<style>
+:root{--navy:#061B44;--cyan:#20D7F1;--white:#F8FBFF;--orange:#FF8A3D}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1270px;height:760px;overflow:hidden;background:var(--navy)}
+body{font-family:Inter,sans-serif;color:var(--white)}
+section{display:none;position:absolute;inset:0;overflow:hidden;
+ background:radial-gradient(800px 600px at 80% 90%,rgba(32,215,241,.20),transparent 70%),linear-gradient(150deg,#04122f,#061B44 55%,#0a2a63)}
+section.on{display:block}
+.brand{position:absolute;left:64px;top:48px;display:flex;align-items:center;gap:14px;font-size:24px;font-weight:700}
+.brand img{width:46px;height:46px;border-radius:12px}
+h1{font-size:68px;line-height:1.03;font-weight:800;letter-spacing:-.035em}
+h1 em{font-style:normal;color:var(--cyan)}
+.sub{margin-top:22px;font-size:27px;line-height:1.35;font-weight:500;color:rgba(248,251,255,.8);letter-spacing:-.01em}
+.copy{position:absolute;left:64px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
+.phone{position:absolute;padding:9px;border-radius:46px;background:linear-gradient(160deg,#3a4458,#0b0f17 45%,#1b2230);box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 30px 70px rgba(0,0,0,.55)}
+.phone .s{border-radius:38px;overflow:hidden}
+.phone img{display:block;width:100%}
+.plat{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.plat span{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 18px 0 8px;border-radius:25px;background:rgba(3,12,32,.72);border:1px solid rgba(255,255,255,.18);font-size:20px;font-weight:700}
+.tile{display:inline-flex;align-items:center;justify-content:center}
+.tile img{width:68%;height:68%;filter:brightness(0) invert(1)}
+.tile.kick img{filter:none}
+.head{position:absolute;left:0;right:0;top:48px;text-align:center}
+.head h1{font-size:56px}
+.stepcol{position:absolute;top:150px;width:360px;text-align:center}
+.num{display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--cyan);color:#04122f;font-size:23px;font-weight:800;align-items:center;justify-content:center}
+.stepcol b{display:block;margin-top:12px;font-size:25px;font-weight:700;letter-spacing:-.015em}
+.list{margin-top:30px;display:grid;gap:15px;font-size:25px;font-weight:600}
+.list div{display:flex;gap:14px;align-items:center}
+.list i{flex:none;width:30px;height:30px;border-radius:50%;background:rgba(32,215,241,.18);color:var(--cyan);font-style:normal;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.node{position:absolute;border-radius:28px;background:rgba(3,12,32,.66);border:1px solid rgba(255,255,255,.16);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:24px;font-weight:700}
+.node small{font-size:18px;font-weight:500;color:rgba(248,251,255,.7);line-height:1.3}
+.line{position:absolute;height:4px;background:linear-gradient(90deg,rgba(32,215,241,.35),var(--cyan));border-radius:2px}
+.line:after{content:"";position:absolute;right:-3px;top:-7px;border-left:14px solid var(--cyan);border-top:9px solid transparent;border-bottom:9px solid transparent}
+.chips{position:absolute;left:0;right:0;bottom:64px;display:flex;justify-content:center;gap:14px}
+.chips span{border:1px solid rgba(32,215,241,.45);background:rgba(32,215,241,.1);border-radius:26px;padding:12px 24px;font-size:23px;font-weight:700}
+.win{position:absolute;border-radius:16px;overflow:hidden;background:#f4f4f6;box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.2)}
+.bar{height:32px;background:#e4e4e8;display:flex;align-items:center;gap:8px;padding-left:14px}
+.bar u{width:12px;height:12px;border-radius:50%;background:#ff5f57}.bar u+u{background:#febc2e}.bar u+u+u{background:#28c840}
+.bgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:0}
+.note{position:absolute;right:28px;bottom:16px;font-size:13px;font-weight:500;color:rgba(248,251,255,.5)}
+.cap{position:absolute;text-align:center;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px}
+</style><script src="live-phone.js"></script></head><body>
+
+<section>
+ <img class="bgi" id="hero-bg" src="../promo-video/out/yatay/thumb-bg-astra-a.png">
+ <div class="shade" id="hero-screen" style="inset:auto;left:0;top:0;width:1080px;height:2376px;transform-origin:0 0;overflow:hidden;border-radius:96px;font-family:Inter"></div>
+ <div class="shade" style="background:linear-gradient(90deg,rgba(4,12,30,.93),rgba(4,12,30,.8) 38%,rgba(4,12,30,0) 66%)"></div>
+ <div class="brand"><img src="../../branding/streammydrone-play-store-512.png">Stream My Drone</div>
+ <div class="copy" style="width:620px"><h1 style="font-size:82px">Go live from<br>your <em>drone</em></h1>
+ <div class="sub" style="width:500px">Your phone takes the DJI Fly picture and sends it to several platforms at once. No computer, no cables.</div>
+ <div class="plat" style="width:480px" data-plat="youtube instagram facebook tiktok"></div></div>
+</section>
+
+<section>
+ <div class="head"><h1>Live in <em>three steps</em></h1></div>
+ <div class="stepcol" style="left:65px"><span class="num">1</span><b>Turn on your hotspot</b></div>
+ <div class="stepcol" style="left:455px"><span class="num">2</span><b>Type one address in DJI Fly</b></div>
+ <div class="stepcol" style="left:845px"><span class="num">3</span><b>Pick platforms, go live</b></div>
+ <div data-phone='{"screen":"hotspot","w":206}' style="left:142px;top:262px"></div>
+ <div data-phone='{"screen":"shot","raw":"connect-drone","w":206}' style="left:532px;top:262px"></div>
+ <div data-phone='{"screen":"pilot","img":"frames/forest-a.jpg","w":196}' style="left:826px;top:274px"></div>
+ <div data-phone='{"platform":"youtube","chat":"instagram","img":"frames/forest-a.jpg","w":206,"t":1.95,"text":1.35}' style="left:1012px;top:262px"></div>
+</section>
+
+<section>
+ <img class="bgi" src="frames/wide.jpg" style="filter:blur(14px) brightness(.42);transform:scale(1.06)">
+ <div class="shade" style="background:linear-gradient(90deg,rgba(4,18,47,.9),rgba(4,18,47,.35))"></div>
+ <div class="brand"><img src="../../branding/streammydrone-play-store-512.png">Stream My Drone</div>
+ <div class="copy" style="width:440px"><h1 style="font-size:58px">One drone feed,<br><em>many platforms</em></h1>
+ <div class="sub" style="font-size:25px">Stream to several destinations at the same time. If one drops, the others keep going.</div>
+ <div class="plat" style="width:420px" data-plat="youtube instagram facebook tiktok twitch kick custom"></div></div>
+ <div data-phone='{"platform":"youtube","img":"frames/forest-a.jpg","w":236,"t":5.2,"viewers":312,"text":1.3}' style="left:528px;top:150px"></div>
+ <div data-phone='{"platform":"facebook","img":"frames/forest-a.jpg","w":236,"t":4.3,"viewers":97,"text":1.3}' style="left:990px;top:150px"></div>
+ <div data-phone='{"platform":"instagram","img":"frames/forest-a.jpg","w":272,"t":1.95,"text":1.25}' style="left:742px;top:80px"></div>
+</section>
+
+<section>
+ <div class="brand"><img src="../../branding/streammydrone-play-store-512.png">Stream My Drone</div>
+ <div data-phone='{"screen":"pilot","img":"frames/road.jpg","w":262}' style="left:622px;top:96px"></div>
+ <div data-phone='{"platform":"youtube","chat":"voice","img":"frames/road.jpg","w":262,"t":1.95,"text":1.25,"viewers":126}' style="left:936px;top:96px"></div>
+ <div class="cap" style="left:622px;width:262px;top:42px">You</div><div class="cap" style="left:936px;width:262px;top:42px">Your viewers</div>
+ <div class="copy" style="width:540px"><h1>Talk while<br><em>you fly</em></h1>
+ <div class="sub" style="width:470px">Use your phone's mic as the sound of the broadcast.</div>
+ <div class="list" style="font-size:24px"><div><i>✓</i>Check the picture before you go live</div><div><i>✓</i>See resolution and bitrate live</div><div><i>✓</i>Reconnects after short network drops</div><div><i>✓</i>No drone at hand? Try a test video</div></div></div>
+</section>
+
+<section>
+ <div class="head" style="top:52px"><h1>Straight from your phone<br>to <em>your viewers</em></h1></div>
+ <div class="node" style="left:70px;top:330px;width:230px;height:220px"><svg width="76" height="62" viewBox="0 0 46 34" fill="none" stroke="#20D7F1" stroke-width="2.6"><rect x="2" y="9" width="42" height="22" rx="7"/><circle cx="13" cy="20" r="4"/><circle cx="33" cy="20" r="4"/><path d="M6 9V2M40 9V2"/></svg>DJI controller<small>DJI Fly, RTMP</small></div>
+ <div class="line" style="left:318px;top:438px;width:112px"></div>
+ <div data-phone='{"screen":"pilot","img":"frames/forest-b.jpg","w":196}' style="left:460px;top:222px"></div>
+ <div class="line" style="left:686px;top:438px;width:112px"></div>
+ <div data-phone='{"platform":"tiktok","img":"frames/forest-b.jpg","w":180,"t":5.1,"text":1.35,"viewers":188}' style="left:1040px;top:250px"></div>
+ <div data-phone='{"platform":"youtube","img":"frames/forest-b.jpg","w":196,"t":4.7,"text":1.35,"viewers":312}' style="left:834px;top:222px"></div>
+ <div class="chips" style="bottom:34px"><span>No cloud server of ours</span><span>No account with us</span><span>No subscription</span><span>No watermark</span></div>
+</section>
+
+<section>
+ <div class="brand"><img src="../../branding/streammydrone-play-store-512.png">Stream My Drone</div>
+ <div class="copy" style="width:470px"><h1 style="font-size:60px">On a computer?<br><em>Mac + Windows</em></h1>
+ <div class="sub">Open source, free download.</div>
+ <div class="list"><div><i>✓</i>Virtual camera for TikTok LIVE Studio, Zoom and OBS</div><div><i>✓</i>Vertical 9:16 layout</div><div><i>✓</i>Local recording</div></div></div>
+ <div class="win" style="left:548px;top:104px;width:600px;height:480px"><div class="bar"><u></u><u></u><u></u></div><div style="overflow:hidden;height:448px"><img src="frames/desktop-app.png" style="width:600px;margin-top:-31px;display:block"></div></div>
+ <div data-phone='{"platform":"tiktok","img":"frames/road.jpg","w":214,"t":5.1,"text":1.3,"viewers":188}' style="left:1008px;top:232px"></div>
+</section>
+
+<script>
+const {phone, viewer, settle, tile} = window.LivePhone;
+const NAME={youtube:'YouTube',instagram:'Instagram',facebook:'Facebook',tiktok:'TikTok',twitch:'Twitch',kick:'Kick',custom:'Any RTMP server'};
+document.querySelectorAll('[data-plat]').forEach(e=>e.innerHTML=e.dataset.plat.split(' ').map(n=>`<span>${tile(n,34)}${NAME[n]}</span>`).join(''));
+const sections=document.querySelectorAll('section'), i=+new URLSearchParams(location.search).get('i')||1;
+sections[i-1].classList.add('on');
+sections[i-1].querySelectorAll('[data-phone]').forEach(e=>phone(e,JSON.parse(e.dataset.phone)));
+sections[i-1].insertAdjacentHTML('beforeend','<div class="note">Viewer screens and comments are illustrative</div>');
+if(i===1){
+ // the photo is zoomed so the hand-held phone is large, and its screen (four corners in photo pixels) gets the live view
+ const Z=1.42, OX=1636-1262/Z, OY=400, bg=document.getElementById('hero-bg');
+ bg.style.cssText+=`;inset:auto;left:${-OX*Z}px;top:${-OY*Z}px;width:${1664*Z}px;height:${936*Z}px;object-fit:fill`;
+ const P=[[172,140],[835,138],[931,1652],[215,1663]].map(([x,y])=>[(1306.24+x/4-OX)*Z,(393.12+y/4-OY)*Z]);
+ const el=document.getElementById('hero-screen');
+ el.innerHTML=viewer({platform:'instagram',img:'frames/forest-a.jpg',t:1.95,text:1.3}); settle(el);
+ // homography from the 1080x2376 rectangle to P
+ const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=P,W=1080,H=2376,dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3,d=dx1*dy2-dx2*dy1;
+ const g=(dx3*dy2-dx2*dy3)/d,h=(dx1*dy3-dx3*dy1)/d,a=x1-x0+g*x1,b=x3-x0+h*x3,q=y1-y0+g*y1,e=y3-y0+h*y3;
+ el.style.transform=`matrix3d(${a/W},${q/W},0,${g/W},${b/H},${e/H},0,${h/H},0,0,1,0,${x0},${y0},0,1)`;
+}
+</script></body></html>

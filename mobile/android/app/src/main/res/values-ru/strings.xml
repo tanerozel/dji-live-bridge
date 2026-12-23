@@ -198,6 +198,12 @@
     </plurals>
     <string name="hero_drone_lost">Дрон отключился</string>
     <string name="hero_drone_lost_subtitle">Трансляция не прерывается: когда DJI Fly снова подключится, она продолжится с того же места.</string>
+    <string name="takeover_title">Подключилось другое устройство</string>
+    <string name="takeover_message">Второе устройство начало передавать изображение на этот телефон и заменило первое. Если это были не вы, используйте точку доступа этого телефона или сеть Wi-Fi, которой пользуетесь только вы.</string>
+    <string name="interrupted_title">Трансляция прервалась</string>
+    <string name="interrupted_message">Приложение закрылось во время трансляции: %1$s. Выйти в эфир снова? Если изображения с дрона ещё нет, приложение дождётся его, а затем спросит название.</string>
+    <string name="interrupted_resume">Снова в эфир</string>
+    <string name="interrupted_dismiss">Не сейчас</string>
     <string name="hero_receiver_stopped">Приёмник остановлен</string>
     <string name="stream_time">Время трансляции %1$s</string>
     <string name="not_connecting">Не подключается?</string>

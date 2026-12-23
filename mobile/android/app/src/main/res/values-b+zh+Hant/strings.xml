@@ -186,6 +186,12 @@
     </plurals>
     <string name="hero_drone_lost">無人機已中斷連線</string>
     <string name="hero_drone_lost_subtitle">直播仍保持開啟；DJI Fly 重新連線後，會從中斷處接續。</string>
+    <string name="takeover_title">畫面已由另一部裝置接手</string>
+    <string name="takeover_message">第二部裝置開始將畫面傳送到這支手機，並取代了第一部。如果不是你操作的，請使用這支手機的熱點，或只有你使用的 Wi‑Fi 網路。</string>
+    <string name="interrupted_title">直播已中斷</string>
+    <string name="interrupted_message">你在 %1$s 直播時，App 關閉了。要重新開始直播嗎？如果無人機畫面還沒恢復，App 會先等待畫面，再詢問標題。</string>
+    <string name="interrupted_resume">重新直播</string>
+    <string name="interrupted_dismiss">暫時不要</string>
     <string name="hero_receiver_stopped">接收器已停止</string>
     <string name="stream_time">直播時間 %1$s</string>
     <string name="not_connecting">無法連線？</string>

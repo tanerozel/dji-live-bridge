@@ -92,6 +92,11 @@ platform connection. So:
 - Not live, the receiver closes when the grace period ends and opens again when the app returns.
 - The screen stays on while the picture shows, as on Android.
 
+The App Store's rating question comes after a broadcast that went well, by the rules in
+`App/ReviewMoment.swift` (see the Android README). A development build always shows it, TestFlight
+never does, and Apple shows it at most three times a year. People who got the app with a promo code
+cannot rate it.
+
 The notification permission is asked for the first time the user goes live, only for that warning.
 
 ## Build

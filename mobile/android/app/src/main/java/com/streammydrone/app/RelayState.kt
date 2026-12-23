@@ -83,6 +83,8 @@ data class RelaySnapshot(
     val longestStallMs: Long = 0,
     /** Times DJI Fly started publishing again after its stream ended. */
     val sourceReconnects: Long = 0,
+    /** Times another device replaced the one that was sending the picture. */
+    val sourceTakeovers: Long = 0,
     /** Stalls and reconnects within the last minute. */
     val recentInterruptions: Long = 0,
     /** Video frames per second DJI Fly sends; 0 without video. */
@@ -120,6 +122,7 @@ data class RelaySnapshot(
                 stalls = value.optLong("stalls"),
                 longestStallMs = value.optLong("longestStallMs"),
                 sourceReconnects = value.optLong("sourceReconnects"),
+                sourceTakeovers = value.optLong("sourceTakeovers"),
                 recentInterruptions = value.optLong("recentInterruptions"),
                 inputFps = value.optDouble("inputFps", 0.0),
                 videoPausedMs = value.optLong("videoPausedMs"),
@@ -197,6 +200,12 @@ object RelayServiceState {
     var value by mutableStateOf(RelayServiceUiState())
         private set
 
+    /** The app is on screen; the receiver closes by itself only while it is not. */
+    @Volatile var appVisible = false
+
+    /** When a broadcast that went well has earned the question for a store rating. */
+    internal val review = ReviewMoment()
+
     fun showNotice(notice: RelayNotice) {
         value = value.copy(notice = notice)
     }
@@ -215,11 +224,17 @@ object RelayServiceState {
             snapshot.outputStatus in LIVE_OUTPUT_STATUSES -> SystemClock.elapsedRealtime()
             else -> null
         }
+        review.watched(
+            delivering = value.isLive && value.testVideoName == null && snapshot.status == "publishing" &&
+                snapshot.outputStatus in LIVE_OUTPUT_STATUSES,
+            now = SystemClock.elapsedRealtime(),
+        )
         value = value.copy(isActive = true, snapshot = snapshot, liveSinceElapsedMillis = liveSince)
     }
 
     /** Adds platforms to the broadcast; one already running keeps its timer. */
     fun goingLive(profileIds: List<String>) {
+        if (!value.isLive) review.started()
         val live = (value.liveProfileIds + profileIds).distinct()
         value = value.copy(liveProfileIds = live, notice = null)
     }
@@ -227,6 +242,7 @@ object RelayServiceState {
     /** Ends the broadcast on [profileIds], or everywhere when null. */
     fun notLive(profileIds: List<String>? = null, notice: RelayNotice? = null) {
         val live = profileIds?.let { ended -> value.liveProfileIds - ended.toSet() }.orEmpty()
+        if (live.isEmpty()) broadcastEnded(notice)
         value = value.copy(
             liveProfileIds = live,
             liveSinceElapsedMillis = value.liveSinceElapsedMillis.takeIf { live.isNotEmpty() },
@@ -247,6 +263,7 @@ object RelayServiceState {
     }
 
     fun stopped(snapshot: RelaySnapshot = RelaySnapshot()) {
+        broadcastEnded()
         value = RelayServiceUiState(isActive = false, snapshot = snapshot)
     }
 
@@ -256,6 +273,15 @@ object RelayServiceState {
             snapshot = RelaySnapshot(status = "error", error = message),
         )
     }
+
+    private fun broadcastEnded(notice: RelayNotice? = null) {
+        if (!value.isLive) return
+        val broken = value.snapshot.status == "error" || value.snapshot.outputStatus in BROKEN_OUTPUT_STATUSES
+        review.ended(well = notice == null && !broken, now = SystemClock.elapsedRealtime())
+    }
+
+    /** No platform was receiving the broadcast, and not because the drone had landed. */
+    private val BROKEN_OUTPUT_STATUSES = setOf("reconnecting", "error")
 }
 
 private fun JSONObject.optionalString(name: String): String? =

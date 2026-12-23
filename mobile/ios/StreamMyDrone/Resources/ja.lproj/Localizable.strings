@@ -158,6 +158,10 @@
 "instagram_step_prepare" = "配信のたびにアプリがストリームキーを自動で用意します。コピーは不要です。";
 "instagram_step_signin" = "アプリ内のウィンドウでInstagramに一度ログインします。";
 "instagram_waiting_video" = "Instagramが映像を待っています…";
+"interrupted_dismiss" = "後で";
+"interrupted_message" = "%1$@ で配信中にアプリが終了しました。もう一度配信を開始しますか？ドローンの映像がまだ戻っていない場合は、映像を待ってからタイトルを確認します。";
+"interrupted_resume" = "もう一度配信";
+"interrupted_title" = "配信が中断されました";
 "ios_background_ended" = "iOS がバックグラウンドでアプリを一時停止したため、配信は終了しました。配信中はアプリを開いたままにしてください。";
 "ios_background_ended_title" = "配信が終了しました";
 "ios_background_warning_body" = "アプリがバックグラウンドにあります。配信を続けるには、もう一度開いてください。";
@@ -331,6 +335,8 @@
 "stream_key_paste_here" = "ここに貼り付け";
 "stream_key_stored_encrypted" = "このスマートフォンにのみ、暗号化して保存されます。";
 "stream_time" = "配信時間 %1$@";
+"takeover_message" = "2 台目のデバイスがこのスマートフォンへ映像を送り始め、1 台目と入れ替わりました。心当たりがない場合は、このスマートフォンのテザリングか、自分だけが使う Wi-Fi を使ってください。";
+"takeover_title" = "別のデバイスに切り替わりました";
 "technical_details" = "技術的な詳細";
 "test_video_convert_failed" = "この動画を変換できませんでした。別の動画をお試しください。";
 "test_video_converting" = "動画を DJI Fly の配信と同じ 720p に変換中…";

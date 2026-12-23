@@ -27,7 +27,7 @@ enum DestinationKind: String, CaseIterable, Identifiable {
         switch self {
         case .youtube: "rtmps://a.rtmps.youtube.com/live2"
         case .facebook: "rtmps://live-api-s.facebook.com:443/rtmp"
-        case .twitch: "rtmp://live.twitch.tv/app"
+        case .twitch: "rtmps://live.twitch.tv/app"
         case .kick: "rtmps://fa723fc1b171.global-contribute.live-video.net:443/app"
         case .instagram, .tiktok, .custom: nil
         }
@@ -253,7 +253,8 @@ final class DestinationProfileStore: @unchecked Sendable {
             // Only shown, never needed to stream: an unreadable one is dropped, not the file.
             let twitch = $0.twitch.flatMap { (try? $0.validate()) == nil ? nil : $0 }
             let kick = $0.kick.flatMap { (try? $0.validate()) == nil ? nil : $0 }
-            return DestinationProfile(id: $0.id, name: $0.name, kind: .fromStorage($0.kind), serverUrl: $0.serverUrl,
+            let kind = DestinationKind.fromStorage($0.kind)
+            return DestinationProfile(id: $0.id, name: $0.name, kind: kind, serverUrl: currentServerUrl(kind, $0.serverUrl),
                                       youtube: $0.youtube, facebook: $0.facebook,
                                       twitch: $0.kind == DestinationKind.twitch.rawValue ? twitch : nil,
                                       kick: $0.kind == DestinationKind.kick.rawValue ? kick : nil)
@@ -392,6 +393,14 @@ func validateStreamKey(_ value: String) throws {
             CharacterSet.controlCharacters.contains(scalar) || scalar == "/" || scalar == "#"
     }
     if invalid { throw DestinationProfileError("error_stream_key") }
+}
+
+/// Twitch's address in the app until 1.5, before it sent to Twitch encrypted.
+private let oldTwitchServerUrl = "rtmp://live.twitch.tv/app"
+
+/// `stored`, or the encrypted address when it is the default an older version saved for Twitch.
+func currentServerUrl(_ kind: DestinationKind, _ stored: String) -> String {
+    kind == .twitch && sameServerUrl(stored, oldTwitchServerUrl) ? DestinationKind.twitch.defaultServerUrl ?? stored : stored
 }
 
 func sameServerUrl(_ first: String, _ second: String) -> Bool {

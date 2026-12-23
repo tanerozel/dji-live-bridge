@@ -206,6 +206,12 @@
     </plurals>
     <string name="hero_drone_lost">انقطع اتصال الدرون</string>
     <string name="hero_drone_lost_subtitle">البث ما زال مفتوحًا، وسيُستأنف من حيث توقف عند إعادة اتصال DJI Fly.</string>
+    <string name="takeover_title">تولّى جهاز آخر الإرسال</string>
+    <string name="takeover_message">بدأ جهاز ثانٍ بإرسال صورته إلى هذا الهاتف وحلّ محل الجهاز الأول. إذا لم تكن أنت من فعل ذلك، فاستخدم نقطة اتصال هذا الهاتف أو شبكة Wi-Fi لا يستخدمها غيرك.</string>
+    <string name="interrupted_title">انقطع بثك</string>
+    <string name="interrupted_message">أُغلق التطبيق أثناء بثك المباشر على %1$s. هل تريد البث من جديد؟ إذا لم تعد صورة الدرون بعد، فسينتظرها التطبيق ثم يطلب العنوان.</string>
+    <string name="interrupted_resume">ابدأ البث من جديد</string>
+    <string name="interrupted_dismiss">ليس الآن</string>
     <string name="hero_receiver_stopped">توقّف المستقبِل</string>
     <string name="stream_time">مدة البث %1$s</string>
     <string name="not_connecting">هل يتعذّر الاتصال؟</string>

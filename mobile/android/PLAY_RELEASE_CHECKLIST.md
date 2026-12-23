@@ -75,6 +75,27 @@ private keys, recovery codes, or other credentials to this file.
 - [ ] Complete a long RC 2 to phone to real RTMPS destination field test
 - [ ] Promote to production only after the release checks pass
 
+## Next update (after 1.5)
+
+- [x] Google Play's rating card after a good broadcast (`ReviewMoment.kt`): at least 3 minutes of the
+  drone's own video reached a platform, the pilot ended it, the picture is gone and no dialog is
+  open; at most every 120 days. Play decides whether the card shows; it never does in a build that
+  was not installed from Play. Store rules: no question before it and no button that opens it.
+- [ ] Data safety: Google lists "user-entered data (rating and free-text review)" for the In-App
+  Review library; check that the "other user-generated content" answer still covers it
+- [ ] See the card once from the internal testing track (an account that has not rated the app)
+
+- [x] An app closed in the middle of a broadcast offers to go live again (`OpenBroadcast.kt`)
+- [x] A notice when another device replaces the one sending the picture
+- [x] The receiver closes after 30 minutes with the app off screen, no drone and no broadcast
+- [x] Twitch over RTMPS, for profiles saved with the old default address too
+- [x] TalkBack says the state of every platform, and no longer the running time each second
+- [ ] A real Twitch broadcast over RTMPS from a phone
+- [ ] Screen off for 10 minutes while live, with the controller on the same Wi-Fi: Android 14 and newer
+  may ignore the Wi-Fi lock then, so look for stalls in the broadcast report
+- [ ] Two devices sending to the phone: the takeover notice shows
+- [ ] TalkBack and VoiceOver once through a broadcast
+
 ## 1.5 (versionCode 6) update - 2026-12-08
 
 - [x] librtmp2 answers DJI Fly's missing ping replies without closing it (no more reconnect

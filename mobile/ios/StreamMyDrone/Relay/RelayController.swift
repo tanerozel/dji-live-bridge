@@ -35,6 +35,8 @@ final class RelayController {
     /// too, so every platform of one broadcast is as far behind the drone (the setting applies
     /// from the next broadcast).
     @ObservationIgnored private var broadcastDelay = StreamDelay.default
+    /// When a broadcast that went well has earned the question for a store rating.
+    @ObservationIgnored private(set) var review = ReviewMoment()
     @ObservationIgnored private let profileStore: DestinationProfileStore
     @ObservationIgnored private let networkWatch = NetworkWatch()
 
@@ -112,6 +114,10 @@ final class RelayController {
      */
     @discardableResult
     func stop(notice: RelayNotice? = nil) -> Task<Void, Never> {
+        if state.isLive {
+            broadcastEnded(notice)
+            UiPreferences().openBroadcast = nil
+        }
         let attempts = liveAttempts
         liveAttempts.removeAll()
         liveFailures.removeAll()
@@ -161,11 +167,16 @@ final class RelayController {
                 }
                 guard let self, !Task.isCancelled else { return }
                 logInterruptions(previous, snapshot)
+                let takenOver = snapshot.sourceTakeovers > previous.sourceTakeovers
                 previous = snapshot
                 running(snapshot)
+                if takenOver && state.notice == nil {
+                    state.notice = RelayNotice(title: .tr("takeover_title"), message: .tr("takeover_message"))
+                }
                 // So a run iOS ended in the background still leaves its report.
                 if ContinuousClock.now - lastSaved >= BlackBox.saveInterval {
                     lastSaved = ContinuousClock.now
+                    if state.isLive { rememberBroadcast() }
                     commands.async { BlackBox.save() }
                 }
                 try? await Task.sleep(for: .milliseconds(500))
@@ -175,6 +186,11 @@ final class RelayController {
 
     private func running(_ snapshot: RelaySnapshot) {
         receiverListening = ["listening", "connected", "publishing"].contains(snapshot.status)
+        review.watched(
+            delivering: state.isLive && state.testVideoName == nil && snapshot.status == "publishing"
+                && liveOutputStatuses.contains(snapshot.outputStatus),
+            now: ProcessInfo.processInfo.systemUptime
+        )
         var next = state
         next.isActive = true
         next.snapshot = snapshot
@@ -219,9 +235,13 @@ final class RelayController {
         if !receiverStarted { startReceiver() }
         let added = profileIds.filter { !state.liveProfileIds.contains($0) }
         guard !added.isEmpty else { return }
-        if !state.isLive { broadcastDelay = UiPreferences().streamDelay }
+        if !state.isLive {
+            broadcastDelay = UiPreferences().streamDelay
+            review.started()
+        }
         let delay = broadcastDelay
         state.liveProfileIds += added
+        rememberBroadcast()
         state.notice = nil
         liveFailures.removeAll()
         for profileId in added {
@@ -269,7 +289,11 @@ final class RelayController {
         guard liveAttempts[profileId] == owner else { return }
         liveAttempts[profileId] = nil
         state.liveProfileIds.removeAll { $0 == profileId }
-        if !state.isLive { state.liveSince = nil }
+        rememberBroadcast()
+        if !state.isLive {
+            state.liveSince = nil
+            review.done()
+        }
         let kind = (try? profileStore.load().profiles.first { $0.id == profileId })?.kind
         liveFailures[profileId] = kind.map { .tr("named_error", .text($0.nameText), .text(error)) } ?? error
         state.notice = RelayNotice(title: .tr("go_live_failed"),
@@ -283,7 +307,9 @@ final class RelayController {
         var attempts: [String: UUID] = [:]
         for id in ended { attempts[id] = liveAttempts.removeValue(forKey: id) }
         state.liveProfileIds.removeAll(where: ended.contains)
+        rememberBroadcast()
         if !state.isLive {
+            broadcastEnded(notice)
             state.liveSince = nil
             // The broadcast is over: the phone stops listening too (the pilot turns it on again
             // for the next one), so it never records unseen between flights.
@@ -294,6 +320,23 @@ final class RelayController {
         let sent = queued { NativeRelay.endLive(outputId: stillLive ? profileId : nil) }
         // Told after the relay sent the seconds it still held, or those would be cut off.
         finishRemote(attempts, after: sent)
+    }
+
+    /// Notes on disk which platforms the broadcast is on, or that it is over (see OpenBroadcast).
+    private func rememberBroadcast() {
+        UiPreferences().openBroadcast = state.isLive ? OpenBroadcast(profileIds: state.liveProfileIds, seenAt: .now) : nil
+    }
+
+    /// A broadcast that iOS or an error cut short is no moment to ask for a rating.
+    private func broadcastEnded(_ notice: RelayNotice?) {
+        let broken = state.snapshot.status == "error" || ["reconnecting", "error"].contains(state.snapshot.outputStatus)
+        review.ended(well: notice == nil && !broken, now: ProcessInfo.processInfo.systemUptime)
+    }
+
+    /// Whether to ask for a store rating now; the answer is yes once per broadcast.
+    func takeReviewMoment() -> Bool {
+        defer { review.done() }
+        return review.isDue(now: ProcessInfo.processInfo.systemUptime)
     }
 
     /**

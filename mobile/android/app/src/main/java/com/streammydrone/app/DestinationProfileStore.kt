@@ -27,7 +27,7 @@ enum class DestinationKind(val storageValue: String, val brandName: String?, val
     INSTAGRAM("instagram", "Instagram", null),
     FACEBOOK("facebook", "Facebook", "rtmps://live-api-s.facebook.com:443/rtmp"),
     TIKTOK("tiktok", "TikTok", null),
-    TWITCH("twitch", "Twitch", "rtmp://live.twitch.tv/app"),
+    TWITCH("twitch", "Twitch", "rtmps://live.twitch.tv/app"),
     KICK("kick", "Kick", "rtmps://fa723fc1b171.global-contribute.live-video.net:443/app"),
     CUSTOM("custom", null, null);
 
@@ -191,12 +191,13 @@ class DestinationProfileStore(context: Context) {
             val profiles = buildList {
                 for (index in 0 until values.length()) {
                     val item = values.getJSONObject(index)
+                    val kind = DestinationKind.fromStorage(item.optString("kind"))
                     add(
                         StoredProfile(
                             id = item.getString("id"),
                             name = item.getString("name"),
-                            kind = DestinationKind.fromStorage(item.optString("kind")),
-                            serverUrl = item.getString("serverUrl"),
+                            kind = kind,
+                            serverUrl = currentServerUrl(kind, item.getString("serverUrl")),
                             youtube = item.optJSONObject("youtube")?.let(YouTubeConnection::fromJson),
                             facebook = item.optJSONObject("facebook")?.let(FacebookConnection::fromJson),
                             // Only shown, never needed to stream: an unreadable one is dropped, not the file.
@@ -284,6 +285,13 @@ class DestinationProfileStore(context: Context) {
 class DestinationProfileException(val text: UiText) : Exception() {
     constructor(@StringRes id: Int) : this(uiText(id))
 }
+
+/** Twitch's address in the app until 1.5, before it sent to Twitch encrypted. */
+private const val OLD_TWITCH_SERVER_URL = "rtmp://live.twitch.tv/app"
+
+/** [stored], or the encrypted address when it is the default an older version saved for Twitch. */
+internal fun currentServerUrl(kind: DestinationKind, stored: String): String =
+    if (kind == DestinationKind.TWITCH && sameServerUrl(stored, OLD_TWITCH_SERVER_URL)) kind.defaultServerUrl!! else stored
 
 private data class StoredProfiles(
     val profiles: List<StoredProfile> = emptyList(),

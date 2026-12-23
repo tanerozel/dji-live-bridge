@@ -194,6 +194,12 @@
     </plurals>
     <string name="hero_drone_lost">Drone desconectado</string>
     <string name="hero_drone_lost_subtitle">A transmissão continua aberta e retoma de onde parou quando o DJI Fly se reconectar.</string>
+    <string name="takeover_title">Outro dispositivo assumiu</string>
+    <string name="takeover_message">Um segundo dispositivo começou a enviar a imagem dele para este celular e substituiu o primeiro. Se não foi você, use o ponto de acesso deste celular ou uma rede Wi-Fi que só você usa.</string>
+    <string name="interrupted_title">Sua transmissão foi interrompida</string>
+    <string name="interrupted_message">O app fechou enquanto você transmitia ao vivo em %1$s. Transmitir de novo? Se a imagem do drone ainda não voltou, o app espera por ela e depois pede o título.</string>
+    <string name="interrupted_resume">Transmitir de novo</string>
+    <string name="interrupted_dismiss">Agora não</string>
     <string name="hero_receiver_stopped">Receptor parado</string>
     <string name="stream_time">Tempo de transmissão %1$s</string>
     <string name="not_connecting">Não está conectando?</string>

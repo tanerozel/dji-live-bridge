@@ -6,7 +6,9 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -57,6 +59,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
@@ -112,6 +115,9 @@ internal fun RelayScreen(
         mutableStateOf(initialProfiles.exceptionOrNull()?.let(::profileErrorText))
     }
     var titleProfiles by rememberSaveable { mutableStateOf<List<String>?>(null) }
+    // A broadcast cut short by the app closing: asked about, then waiting for the drone's picture.
+    var interruptedIds by rememberSaveable { mutableStateOf<List<String>?>(null) }
+    var resumeIds by rememberSaveable { mutableStateOf<List<String>?>(null) }
     var showEndLiveConfirmation by rememberSaveable { mutableStateOf(false) }
     // The platform whose broadcast the dialog ends, or null for all of them.
     var endLiveProfileId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -319,6 +325,37 @@ internal fun RelayScreen(
         } else titleProfiles = profileIds.toList()
     }
 
+    // Another start after the app was closed in the middle of a broadcast: offer to go on with it.
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            RelayServiceState.appVisible = true
+            try {
+                if (!RelayServiceState.value.isLive) {
+                    uiPreferences.openBroadcast?.let { open ->
+                        uiPreferences.openBroadcast = null
+                        interruptedIds = open.resumable(System.currentTimeMillis(), destinations.profiles.map { it.id })
+                            .takeIf { it.isNotEmpty() }
+                    }
+                }
+                awaitCancellation()
+            } finally {
+                RelayServiceState.appVisible = false
+            }
+        }
+    }
+
+    // Going on with it needs the drone's picture, like any broadcast; until then the choice waits.
+    val dronePicture = phase.hasPicture && serviceState.testVideoName == null
+    LaunchedEffect(resumeIds, dronePicture, serviceState.isLive) {
+        val ids = resumeIds ?: return@LaunchedEffect
+        if (serviceState.isLive) {
+            resumeIds = null
+        } else if (dronePicture) {
+            resumeIds = null
+            requestGoLive(ids.filter { id -> destinations.profiles.any { it.id == id } })
+        }
+    }
+
     /** Asks before ending; ending the last platform ends the whole broadcast. */
     fun confirmEndLive(profileId: String?) {
         endLiveProfileId = profileId?.takeIf { RelayServiceState.value.liveProfileIds.size > 1 }
@@ -374,6 +411,20 @@ internal fun RelayScreen(
         else -> BridgeScreen.Home
     }
     SideEffect { onDroneScreenChange(screen == BridgeScreen.Home) }
+
+    // Asks for a store rating after a good broadcast, once the drone's picture is gone and nothing
+    // else is open: every dialog, sheet and menu is a window of its own and takes the focus.
+    val activity = LocalActivity.current
+    val screenFree = screen == BridgeScreen.Home && LocalWindowInfo.current.isWindowFocused &&
+        !serviceState.isLive && !showingPicture && serviceState.testVideoName == null && serviceState.notice == null
+    LaunchedEffect(screenFree) {
+        val review = RelayServiceState.review
+        if (!screenFree || activity == null || !review.isDue(SystemClock.elapsedRealtime())) return@LaunchedEffect
+        delay(ReviewMoment.QUIET_MS)
+        review.done()
+        if (!ReviewMoment.mayAsk(uiPreferences.reviewAskedAt, System.currentTimeMillis())) return@LaunchedEffect
+        askForReview(activity) { uiPreferences.reviewAskedAt = System.currentTimeMillis() }
+    }
 
     Box(Modifier.fillMaxSize()) {
         InstagramProducerBackground(profileEditorViewModel.instagramProducer)
@@ -719,6 +770,28 @@ internal fun RelayScreen(
         LanguagePickerDialog(onDismiss = { showLanguagePicker = false })
     }
 
+    interruptedIds?.let { ids ->
+        val colors = BridgeTheme.colors
+        val platforms = destinations.profiles.filter { it.id in ids }.map { it.kind.displayName() }.distinct().joinToString(", ")
+        AlertDialog(
+            onDismissRequest = { interruptedIds = null },
+            containerColor = colors.card,
+            title = { Text(stringResource(R.string.interrupted_title)) },
+            text = { Text(stringResource(R.string.interrupted_message, platforms)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        interruptedIds = null
+                        resumeIds = ids
+                    },
+                ) { Text(stringResource(R.string.interrupted_resume)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { interruptedIds = null }) { Text(stringResource(R.string.interrupted_dismiss)) }
+            },
+        )
+    }
+
     if (showEndLiveConfirmation) {
         val colors = BridgeTheme.colors
         val ending = endLiveProfileId?.let { id -> destinations.profiles.firstOrNull { it.id == id } }
@@ -920,7 +993,7 @@ private fun ThemeSwatch(choice: ThemeChoice) {
     }
 }
 
-private val PreviewTwitch = DestinationProfile("2", "Twitch", DestinationKind.TWITCH, "rtmp://live.twitch.tv/app")
+private val PreviewTwitch = DestinationProfile("2", "Twitch", DestinationKind.TWITCH, "rtmps://live.twitch.tv/app")
 
 private val PreviewProfile = DestinationProfile(
     "1",

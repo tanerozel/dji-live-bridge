@@ -158,6 +158,10 @@
 "instagram_step_prepare" = "每次直播，应用都会自行准备串流密钥，无需复制任何内容。";
 "instagram_step_signin" = "在应用内的窗口中登录 Instagram，只需一次。";
 "instagram_waiting_video" = "Instagram 正在等待视频…";
+"interrupted_dismiss" = "暂时不要";
+"interrupted_message" = "你在 %1$@ 直播时应用关闭了。要重新开始直播吗？如果无人机画面还没有恢复，应用会先等待画面，然后询问标题。";
+"interrupted_resume" = "重新直播";
+"interrupted_title" = "直播已中断";
 "ios_background_ended" = "iOS 在后台暂停了此 App，因此直播已结束。直播期间请保持此 App 打开。";
 "ios_background_ended_title" = "直播已结束";
 "ios_background_warning_body" = "App 正在后台运行。请重新打开它，让直播继续。";
@@ -331,6 +335,8 @@
 "stream_key_paste_here" = "粘贴到这里";
 "stream_key_stored_encrypted" = "仅加密保存在这部手机上。";
 "stream_time" = "直播时长 %1$@";
+"takeover_message" = "第二台设备开始向这部手机发送画面，并取代了第一台。如果不是你操作的，请使用这部手机的热点，或只有你使用的 Wi-Fi 网络。";
+"takeover_title" = "画面已被另一台设备接管";
 "technical_details" = "技术详情";
 "test_video_convert_failed" = "无法转换此视频。请换一个视频试试。";
 "test_video_converting" = "正在将视频转换为 720p，与 DJI Fly 的推流一致…";

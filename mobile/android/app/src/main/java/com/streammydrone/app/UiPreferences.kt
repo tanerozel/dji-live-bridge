@@ -39,8 +39,20 @@ internal class UiPreferences(context: Context) {
         get() = preferences.getBoolean(KEY_LIVE_COMMENTS, true)
         set(value) = preferences.edit { putBoolean(KEY_LIVE_COMMENTS, value) }
 
+    /** When the store's rating card was last asked for (wall clock), or null when never. */
+    var reviewAskedAt: Long?
+        get() = preferences.getLong(KEY_REVIEW_ASKED, 0).takeIf { it > 0 }
+        set(value) = preferences.edit { putLong(KEY_REVIEW_ASKED, value ?: 0) }
+
+    /** The broadcast that is on, or that was when the app was closed; null after a normal end. */
+    var openBroadcast: OpenBroadcast?
+        get() = preferences.getString(KEY_OPEN_BROADCAST, null)?.let(OpenBroadcast::fromJson)
+        set(value) = preferences.edit { putString(KEY_OPEN_BROADCAST, value?.toJson()) }
+
     private companion object {
         const val FILE_NAME = "ui_preferences"
+        const val KEY_OPEN_BROADCAST = "open_broadcast"
+        const val KEY_REVIEW_ASKED = "review_asked_at"
         const val KEY_LIVE_COMMENTS = "live_comments_shown"
 
         // Bumped when the guide changes so everyone sees the new one once.

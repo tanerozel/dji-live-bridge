@@ -93,6 +93,8 @@ pub struct RelaySnapshot {
     pub longest_stall_ms: u64,
     /// Times DJI Fly reconnected since the receiver opened.
     pub source_reconnects: u64,
+    /// Times another device replaced the one that was sending, since the receiver opened.
+    pub source_takeovers: u64,
     /// Stalls and reconnects in the last minute, for the app's weak-link tip.
     pub recent_interruptions: u64,
     /// The phone's microphone replaces DJI Fly's audio.
@@ -151,6 +153,7 @@ impl RelaySnapshot {
             stalls: 0,
             longest_stall_ms: 0,
             source_reconnects: 0,
+            source_takeovers: 0,
             recent_interruptions: 0,
             phone_audio: false,
             phone_audio_frames: 0,
@@ -163,6 +166,8 @@ impl RelaySnapshot {
 
 /// A gap this long between two video frames of one source is a freeze the viewer notices.
 const STALL_THRESHOLD: Duration = Duration::from_millis(700);
+/// A new device is a takeover only when the one before it was sending this recently.
+const TAKEOVER_WINDOW: Duration = Duration::from_secs(2);
 /// Stalls and reconnects this recent count toward the app's weak-link tip.
 const RECENT_INTERRUPTION_WINDOW: Duration = Duration::from_secs(60);
 
@@ -1327,6 +1332,7 @@ fn run_server(bind_address: &str, stop: Arc<AtomicBool>) {
     let mut next_snapshot_at = Instant::now();
     let mut black_box = BlackBoxSampler::new(Instant::now());
     let mut fps = InputRate::new(Instant::now());
+    let mut takeovers = TakeoverWatch::default();
 
     while !stop.load(Ordering::Acquire) {
         if let Err(error) = server.poll(25) {
@@ -1363,6 +1369,17 @@ fn run_server(bind_address: &str, stop: Arc<AtomicBool>) {
         SOURCE_ACTIVE.store(source_is_publishing, Ordering::Relaxed);
 
         let now = Instant::now();
+        if let Some(connection) = publisher {
+            if takeovers.watch(
+                now,
+                connection.conn_id,
+                &connection.remote_addr,
+                connection.media_bytes_received,
+            ) {
+                // Never the addresses: the report is meant to be shared.
+                diagnostics::event("source_takeover", format!("#{}", takeovers.count));
+            }
+        }
         if now < next_snapshot_at {
             continue;
         }
@@ -1418,6 +1435,7 @@ fn run_server(bind_address: &str, stop: Arc<AtomicBool>) {
             phone_audio: phone_audio::is_on(),
             phone_audio_frames: phone_audio::frames_sent(),
             input_fps,
+            source_takeovers: takeovers.count,
             ..RelaySnapshot::stopped()
         };
         if let Ok(mut health) = ingest_health().lock() {
@@ -1448,6 +1466,57 @@ fn run_server(bind_address: &str, stop: Arc<AtomicBool>) {
     final_snapshot.remote_address = None;
     apply_output_state(&mut final_snapshot);
     set_snapshot(final_snapshot);
+}
+
+/// Notices another device replacing the one that sends the picture. DJI Fly reconnecting from the
+/// same device is no takeover, nor is the app's own test video, nor a device that comes after the
+/// first one stopped sending (it may be the same one with a new address).
+#[derive(Default)]
+struct TakeoverWatch {
+    count: u64,
+    last: Option<LastPublisher>,
+}
+
+struct LastPublisher {
+    conn_id: u64,
+    ip: String,
+    media_bytes: u64,
+    /// When its media last grew; until then the connection's start.
+    sent_at: Instant,
+}
+
+impl TakeoverWatch {
+    /// Called with the current publisher; true when it just took over from another device.
+    fn watch(&mut self, now: Instant, conn_id: u64, remote_addr: &str, media_bytes: u64) -> bool {
+        if let Some(last) = self.last.as_mut().filter(|last| last.conn_id == conn_id) {
+            if media_bytes != last.media_bytes {
+                last.media_bytes = media_bytes;
+                last.sent_at = now;
+            }
+            return false;
+        }
+        let address = remote_addr.parse::<std::net::SocketAddr>().ok();
+        let ip = address.map_or_else(|| remote_addr.to_owned(), |value| value.ip().to_string());
+        let local = |ip: &str| {
+            ip.parse::<std::net::IpAddr>()
+                .is_ok_and(|value| value.is_loopback())
+        };
+        let taken = self.last.as_ref().is_some_and(|last| {
+            last.media_bytes > 0
+                && last.ip != ip
+                && !local(&last.ip)
+                && !local(&ip)
+                && now.saturating_duration_since(last.sent_at) < TAKEOVER_WINDOW
+        });
+        self.last = Some(LastPublisher {
+            conn_id,
+            ip,
+            media_bytes,
+            sent_at: now,
+        });
+        self.count += u64::from(taken);
+        taken
+    }
 }
 
 /// The input's video frame rate, and whether its audio is still coming, from the frame counters.
@@ -3018,6 +3087,32 @@ mod tests {
             0
         );
         assert_eq!(health.stalls, 2);
+    }
+
+    #[test]
+    fn only_another_device_that_replaces_a_sending_one_is_a_takeover() {
+        let start = Instant::now();
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        let mut watch = TakeoverWatch::default();
+        assert!(!watch.watch(at(0), 1, "192.168.1.20:5000", 0));
+        assert!(!watch.watch(at(100), 1, "192.168.1.20:5000", 900));
+        // DJI Fly reconnecting from the same device, on another port.
+        assert!(!watch.watch(at(200), 2, "192.168.1.20:5001", 0));
+        assert!(!watch.watch(at(300), 2, "192.168.1.20:5001", 900));
+        // A second device while the first still sends.
+        assert!(watch.watch(at(400), 3, "192.168.1.30:6000", 0));
+        assert!(!watch.watch(at(500), 3, "192.168.1.30:6000", 900));
+        assert_eq!(watch.count, 1);
+        // The first one went quiet: a new address may be the same device on another network.
+        assert!(!watch.watch(at(5_000), 4, "10.0.0.5:7000", 0));
+        assert!(!watch.watch(at(5_100), 4, "10.0.0.5:7000", 900));
+        // The app's own test video, and the drone after it.
+        assert!(!watch.watch(at(5_200), 5, "127.0.0.1:7001", 0));
+        assert!(!watch.watch(at(5_300), 5, "127.0.0.1:7001", 900));
+        assert!(!watch.watch(at(5_400), 6, "10.0.0.5:7002", 0));
+        // A connection that never sent anything had nothing to take over.
+        assert!(!watch.watch(at(5_500), 7, "10.0.0.6:7003", 900));
+        assert_eq!(watch.count, 1);
     }
 
     #[test]

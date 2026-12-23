@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 import GoogleSignIn
 
@@ -22,6 +23,7 @@ struct RootView: View {
     @State private var model = AppModel()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var systemScheme
+    @Environment(\.requestReview) private var requestReview
 
     var body: some View {
         let localizer = Localizer.shared
@@ -45,6 +47,12 @@ struct RootView: View {
         } message: { _ in
             Text(endLiveMessage)
         }
+        .alert(tr("interrupted_title"), isPresented: interruptedShown, presenting: model.interrupted) { ids in
+            Button(tr("interrupted_resume")) { model.resumeInterrupted(ids) }
+            Button(tr("interrupted_dismiss"), role: .cancel) {}
+        } message: { ids in
+            Text(interruptedMessage(ids))
+        }
         .environment(model)
         // Strings are looked up as the views are built; a new language rebuilds them all.
         .id(localizer.effectiveLanguage.tag)
@@ -66,6 +74,28 @@ struct RootView: View {
         // Instagram's page and dialogs live in windows of their own (InstagramPresenter).
         .onChange(of: instagramPresentation, initial: true) { model.instagramPresenter.update(model) }
         .onChange(of: model.picture.pictureInPicture) { model.pictureInPictureChanged() }
+        .task(id: scenePhase == .active && model.screenFree) { await askForReview() }
+    }
+
+    /// Asks for a store rating after a good broadcast, once the screen has been free for a moment.
+    /// The App Store decides whether its question really shows, and never says what came of it.
+    private func askForReview() async {
+        guard scenePhase == .active, model.screenFree else { return }
+        var quietSince = ContinuousClock.now
+        while model.relay.review.isDue(now: ProcessInfo.processInfo.systemUptime) {
+            // A sheet of the drone screen, a menu or a share sheet is open.
+            if somethingPresented { quietSince = .now }
+            if ContinuousClock.now - quietSince >= .seconds(ReviewMoment.quiet) {
+                if model.takeReviewMoment() { requestReview() }
+                return
+            }
+            do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+        }
+    }
+
+    private var somethingPresented: Bool {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows).contains { $0.rootViewController?.presentedViewController != nil }
     }
 
     private var instagramPresentation: [Bool] {
@@ -74,6 +104,18 @@ struct RootView: View {
 
     private var endLiveShown: Binding<Bool> {
         Binding(get: { model.endLive != nil }, set: { if !$0 { model.endLive = nil } })
+    }
+
+    private var interruptedShown: Binding<Bool> {
+        Binding(get: { model.interrupted != nil }, set: { if !$0 { model.interrupted = nil } })
+    }
+
+    private func interruptedMessage(_ ids: [String]) -> String {
+        var names: [String] = []
+        for profile in model.destinations.profiles where ids.contains(profile.id) && !names.contains(profile.kind.displayName) {
+            names.append(profile.kind.displayName)
+        }
+        return tr("interrupted_message", names.joined(separator: ", "))
     }
 
     private var endingProfile: DestinationProfile? {

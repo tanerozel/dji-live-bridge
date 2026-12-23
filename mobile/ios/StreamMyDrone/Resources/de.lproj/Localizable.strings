@@ -158,6 +158,10 @@
 "instagram_step_prepare" = "Für jede Übertragung bereitet die App den Streamschlüssel selbst vor; du musst nichts kopieren.";
 "instagram_step_signin" = "Melde dich einmal bei Instagram an, in einem Fenster in der App.";
 "instagram_waiting_video" = "Instagram wartet auf Video…";
+"interrupted_dismiss" = "Jetzt nicht";
+"interrupted_message" = "Die App wurde geschlossen, während du auf %1$@ live warst. Wieder live gehen? Falls das Bild der Drohne noch fehlt, wartet die App darauf und fragt dann nach dem Titel.";
+"interrupted_resume" = "Wieder live gehen";
+"interrupted_title" = "Dein Stream wurde unterbrochen";
 "ios_background_ended" = "iOS hat die App im Hintergrund pausiert, deshalb wurde der Stream beendet. Lass die App geöffnet, solange du live bist.";
 "ios_background_ended_title" = "Der Stream wurde beendet";
 "ios_background_warning_body" = "Die App läuft im Hintergrund. Öffne sie wieder, damit der Stream weiterläuft.";
@@ -331,6 +335,8 @@
 "stream_key_paste_here" = "Hier einfügen";
 "stream_key_stored_encrypted" = "Wird verschlüsselt und nur auf diesem Handy gespeichert.";
 "stream_time" = "Stream-Dauer %1$@";
+"takeover_message" = "Ein zweites Gerät hat begonnen, sein Bild an dieses Handy zu senden, und das erste ersetzt. Falls du das nicht warst, nutze den Hotspot dieses Handys oder ein WLAN, das nur du verwendest.";
+"takeover_title" = "Ein anderes Gerät hat übernommen";
 "technical_details" = "Technische Details";
 "test_video_convert_failed" = "Dieses Video konnte nicht umgewandelt werden. Versuche es mit einem anderen Video.";
 "test_video_converting" = "Video wird in 720p umgewandelt, wie DJI Fly es sendet…";

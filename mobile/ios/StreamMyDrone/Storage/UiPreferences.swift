@@ -16,7 +16,21 @@ struct UiPreferences {
     private static let lastBroadcastTitleKey = "last_broadcast_title"
     private static let instagramAudienceKey = "instagram_audience"
     private static let streamDelayKey = "stream_delay"
+    private static let openBroadcastKey = "open_broadcast"
+    private static let reviewAskedAtKey = "review_asked_at"
     private static let liveCommentsShownKey = "live_comments_shown"
+
+    /// The broadcast that is on, or that was when the app was closed; nil after a normal end.
+    var openBroadcast: OpenBroadcast? {
+        get { defaults.data(forKey: Self.openBroadcastKey).flatMap { try? JSONDecoder().decode(OpenBroadcast.self, from: $0) } }
+        nonmutating set { defaults.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.openBroadcastKey) }
+    }
+
+    /// When the App Store's rating question was last asked for, or nil when never.
+    var reviewAskedAt: Date? {
+        get { defaults.object(forKey: Self.reviewAskedAtKey) as? Date }
+        nonmutating set { defaults.set(newValue, forKey: Self.reviewAskedAtKey) }
+    }
 
     var guideCompleted: Bool {
         get { defaults.bool(forKey: Self.guideCompletedKey) }

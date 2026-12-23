@@ -1,6 +1,10 @@
 # App Store listing - English (U.S.)
 
-Last updated: 2026-10-01. Character counts are checked against App Store Connect's limits.
+Last updated: 2026-12-24. Character counts are checked against App Store Connect's limits.
+
+**Status:** rewritten, not yet in App Store Connect. The live text (1.5) is still the October one and does
+not mention the YouTube, Instagram and Facebook sign-in or the phone microphone. The promotional text can be
+replaced today; subtitle, description and keywords go in with the next version (1.6).
 
 ## Name (30)
 
@@ -11,7 +15,7 @@ Stream My Drone
 ## Subtitle (30)
 
 ```text
-Take DJI Fly live on any RTMP
+DJI Fly live, no computer
 ```
 
 ## Promotional text (170)
@@ -19,42 +23,51 @@ Take DJI Fly live on any RTMP
 Can be changed at any time without a new version.
 
 ```text
-Send your drone's live picture from DJI Fly to several platforms at once, with a live preview, RTMPS and automatic reconnects. No account, no subscription, no tracking.
+Go live from your DJI drone with just your iPhone. Sign in to YouTube, Instagram and Facebook once, add TikTok or any RTMP server, and stream to several at once.
 ```
 
 ## Description (4000)
 
 ```text
-Stream your drone footage live, directly from DJI Fly to the platforms you choose.
+Go live from your DJI drone with just your iPhone. No computer, no cables, no cloud service in between.
 
-Stream My Drone turns your iPhone or iPad into a local RTMP bridge. It receives the Custom RTMP feed from a compatible DJI remote controller, shows a live preview, and forwards the same H.264/AAC stream to one or more RTMP or RTMPS destinations, without re-encoding it.
+DJI Fly sends the drone's picture to Stream My Drone over Wi-Fi or your iPhone's hotspot. The app shows it to you first, then sends it to YouTube, Instagram, Facebook, TikTok, Twitch, Kick or any RTMP server, several at once.
 
 HOW IT WORKS
-1. Connect your iPhone and the DJI remote controller to the same trusted Wi-Fi network, or use your iPhone's Personal Hotspot.
-2. Enter the RTMP address shown by the app in DJI Fly.
-3. Add your destination's server address and stream key.
-4. Preview the feed, switch on your platforms, and tap Go live.
+1. Connect the DJI controller to your iPhone's Personal Hotspot, or put both on the same Wi-Fi.
+2. Type the address the app shows into DJI Fly: Live Streaming Platforms → RTMP.
+3. Connect your YouTube, Instagram or Facebook account, or add a stream key for any other platform.
+4. Check the picture and tap Go live.
 
-KEY FEATURES
-• Send one live feed to several destinations at the same time
-• Ready-made profiles for popular live platforms and any custom RTMP or RTMPS server
-• Secure RTMPS with certificate and host name validation
-• Live preview with resolution, bitrate, codec and connection details
-• Automatic reconnection after short network interruptions, while the drone's last picture is held
-• Test-video mode to check the whole path before you fly
-• Keep broadcasting in Picture in Picture while you use another app
-• Available in 15 languages
-• Light, dark, midnight blue, sand and system themes
+NO STREAM KEY TO COPY
+Sign in to YouTube, Instagram and Facebook once. The app creates each broadcast with your title and audience, starts it and ends it. For TikTok, Twitch, Kick and custom servers, paste the server address and stream key.
 
-PRIVACY AND SECURITY
-Stream keys are kept in the iOS Keychain on this device only. They are never synced, backed up, logged or sent to us. Stream My Drone has no account and no server of its own, and collects no data: video goes from your iPhone directly to the destinations you set up. RTMP is unencrypted, so use RTMPS whenever your platform supports it.
+MADE FOR THE FIELD
+• Stream to several platforms at the same time
+• Talk over the picture with your iPhone's microphone
+• Preview before anything goes public
+• Automatic reconnection after short network drops
+• A warning when your upload or Wi-Fi can't keep up
+• Picture in Picture keeps the broadcast running while you use another app
+• Test-video mode to try the whole path without a drone
+• The picture is forwarded as DJI Fly sends it, without re-encoding
+• Secure RTMPS with certificate checks
+• 15 languages and five themes
 
-GOOD TO KNOW
-• Live drone use needs a compatible DJI remote controller or app with Custom RTMP publishing
-• Each platform decides who may go live, and some issue a new stream key for every broadcast
-• Every active destination uses its own upload bandwidth
-• Use only a trusted local network for the controller-to-iPhone connection
-• Stream My Drone is a streaming bridge, not a flight-control app
+ONE PHONE OR TWO?
+With a DJI RC 2 or another controller with a screen, one iPhone is enough. If DJI Fly runs on your phone (RC-N1, RC-N2, RC-N3), use a second phone for Stream My Drone.
+
+PRIVATE BY DESIGN
+Stream My Drone has no account and no server of its own, and collects no data. Video goes from your iPhone directly to the platforms you choose. Keys and sign-ins stay in the iOS Keychain on this device.
+
+BEFORE YOU BUY
+• You need a DJI drone and controller whose DJI Fly app offers RTMP under Live Streaming Platforms
+• Each platform decides who may go live; TikTok gives stream keys only to some accounts
+• Plan for about 6 Mbps of upload for each platform
+• RTMP is not encrypted, so use only a Wi-Fi network you trust between the controller and the iPhone
+• This is a streaming app, not a flight-control app
+
+One-time purchase. No subscription.
 
 Stream My Drone is an independent product and is not affiliated with, endorsed by or sponsored by DJI or any streaming platform. DJI and the platform names are trademarks of their respective owners.
 ```
@@ -65,22 +78,22 @@ Comma-separated, no spaces. App Review rejects other companies' or apps' names h
 (Guideline 2.3.7), so no DJI or platform names.
 
 ```text
-rtmp,rtmps,live,broadcast,multistream,restream,aerial,quadcopter,fpv,go live,streaming,video,remote
+rtmp,rtmps,multistream,restream,broadcast,aerial,quadcopter,fpv,go,camera,video,pilot,uav,streaming
 ```
 
 ## URLs and other fields
 
 | Field | Value |
 | --- | --- |
-| Support URL | `https://tanerozel.github.io/dji-live-bridge/` |
-| Marketing URL | (optional) `https://tanerozel.github.io/dji-live-bridge/` |
-| Privacy Policy URL (App Information) | `https://tanerozel.github.io/dji-live-bridge/privacy-policy.html` |
+| Support URL | `https://streammydrone.com/` |
+| Marketing URL | `https://streammydrone.com/` |
+| Privacy Policy URL (App Information) | `https://streammydrone.com/privacy-policy.html` |
 | Copyright | `2026 Taner Özel` |
 | Primary category | Photo & Video |
 | Secondary category | (optional) Utilities |
 | Age rating | Every questionnaire answer "None" / "No" → 4+ |
 | App Privacy | Data Not Collected |
-| Price | Paid, one-time: USD 4.99 (base country United States, other countries equalized by Apple) |
+| Price | Paid, one-time: USD 9.99, seen on the US store 2026-12-23 (base country United States, other countries equalized by Apple) |
 
 ## App Review information
 

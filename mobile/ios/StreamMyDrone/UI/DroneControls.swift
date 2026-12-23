@@ -319,6 +319,13 @@ private struct StatusLook {
     let headline: String?
     var caption: String?
     var liveSince: TimeInterval?
+    /// Video reaches a platform; the caption is then the bitrate or a slow upload.
+    var onAir = false
+
+    /// What VoiceOver says when the state changes: without the bitrate, which never rests.
+    var spoken: String {
+        [headline, onAir ? nil : caption].compactMap { $0 }.joined(separator: ", ")
+    }
 }
 
 /// How the screen names where the stream goes: one platform by name, several by their count.
@@ -354,7 +361,8 @@ private func statusLook(phase: BridgePhase, state: RelayUiState, target: LiveTar
             leading: congested ? .warning : .liveDot,
             headline: tr(confirmed ? "live_badge" : "status_forwarding"),
             caption: congested ? tr("status_congested") : formatBitrate(snapshot.bitrateKbps),
-            liveSince: liveSince
+            liveSince: liveSince,
+            onAir: true
         )
     case .preview, .connectingTarget:
         return StatusLook(tone: .busy, leading: .progress, headline: tr("status_connecting"), caption: target.label)
@@ -407,6 +415,7 @@ private struct StatusCard: View {
         .background(look.tone.tint.opacity(0.78), in: shape)
         .overlay(shape.strokeBorder(look.tone.accent.opacity(0.75), lineWidth: 1))
         .accessibilityElement(children: .combine)
+        .announces(look.spoken)
     }
 
     private func caption(_ text: String) -> some View {
@@ -517,6 +526,7 @@ private struct Snackbar: View {
         .padding(.vertical, 12)
         .background(DroneColors.sheet, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
         .accessibilityElement(children: .combine)
+        .announces(message.text.resolve(), atOnce: true)
     }
 }
 
@@ -550,6 +560,7 @@ private struct MessageBanner: View {
             .padding(.vertical, 8)
             .glass()
             .accessibilityElement(children: .combine)
+            .announces([content.title, content.message].compactMap { $0 }.joined(separator: ". "), atOnce: true)
         }
     }
 
@@ -840,6 +851,7 @@ private struct PlatformStatusRow: View {
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
             .accessibilityHint(openLabel)
+            .announces("\(kind.displayName): \(status)")
             if let onRetry {
                 Button(action: onRetry) {
                     Image(systemName: "arrow.clockwise").font(.body.weight(.semibold)).foregroundStyle(DroneColors.goLiveStart)
@@ -885,7 +897,8 @@ private struct StreamToCard: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Metrics.tileSpacing) {
                         ForEach(shown) { kind in
-                            PlatformSwitch(kind: kind, checked: on.contains(kind), saved: saved.contains(kind), state: liveState(kind))
+                            PlatformSwitch(kind: kind, checked: on.contains(kind), saved: saved.contains(kind), state: liveState(kind),
+                                           stateText: liveStateText(kind), announce: !hasStatusRow(kind))
                                 .frame(width: width)
                         }
                         if hidden { OtherPlatforms(onTap: onMore).frame(width: width) }
@@ -896,6 +909,19 @@ private struct StreamToCard: View {
         }
         .padding(10)
         .glass(radius: 18)
+    }
+
+    private func liveStateText(_ kind: DestinationKind) -> String? {
+        model.liveDestinations.first { $0.kind == kind }.map { profile in
+            spokenOutputState(model.relay.state.snapshot.output(profile.id)?.status)
+        }
+    }
+
+    /// The platforms with a row of their own that says their state (see AutomaticPlatforms).
+    private func hasStatusRow(_ kind: DestinationKind) -> Bool {
+        kind == .instagram || model.liveDestinations.contains {
+            $0.kind == kind && ($0.youtube != nil || $0.facebook != nil || $0.twitch != nil || $0.kick != nil)
+        }
     }
 
     private func liveState(_ kind: DestinationKind) -> Color? {
@@ -922,6 +948,10 @@ struct PlatformSwitch: View {
     let saved: Bool
     /// The platform's state as a dot while live.
     let state: Color?
+    /// The same in words, for VoiceOver.
+    var stateText: String?
+    /// Whether VoiceOver says a change of it unasked.
+    var announce = false
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Metrics.tileRadius, style: .continuous)
@@ -947,11 +977,12 @@ struct PlatformSwitch: View {
         .onLongPressGesture { if saved { model.editPlatform(kind) } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(kind.displayName)
-        .accessibilityValue(saved ? "" : tr("state_not_added"))
+        .accessibilityValue(saved ? stateText ?? "" : tr("state_not_added"))
         .accessibilityAddTraits(.isButton)
         .accessibilityAddTraits(checked ? .isSelected : [])
         .accessibilityAction { model.platformToggled(kind) }
         .accessibilityAction(named: tr("edit")) { if saved { model.editPlatform(kind) } }
+        .announces(announce ? stateText.map { "\(kind.displayName): \($0)" } : nil)
     }
 }
 
@@ -1076,6 +1107,12 @@ func outputTone(_ status: String?, palette: BridgePalette) -> Color {
     case "stopped", "error": palette.dangerText
     default: palette.faint
     }
+}
+
+/// The state for VoiceOver. A slow upload comes and goes many times a minute, too often to be
+/// spoken each time; when it lasts, the upload tip says so.
+func spokenOutputState(_ status: String?) -> String {
+    tr(status == "forwarding" || status == "congested" ? "status_forwarding" : outputLabelKey(status))
 }
 
 func outputLabelKey(_ status: String?) -> String {

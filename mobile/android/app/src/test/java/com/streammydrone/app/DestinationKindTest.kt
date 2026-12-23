@@ -13,6 +13,13 @@ class DestinationKindTest {
     }
 
     @Test
+    fun `a Twitch profile saved with the old default goes out encrypted`() {
+        assertEquals("rtmps://live.twitch.tv/app", currentServerUrl(DestinationKind.TWITCH, "rtmp://live.twitch.tv/app/"))
+        assertEquals("rtmp://live-fra.twitch.tv/app", currentServerUrl(DestinationKind.TWITCH, "rtmp://live-fra.twitch.tv/app"))
+        assertEquals("rtmp://live.twitch.tv/app", currentServerUrl(DestinationKind.CUSTOM, "rtmp://live.twitch.tv/app"))
+    }
+
+    @Test
     fun `platforms that hand out their own address have no default`() {
         assertNull(DestinationKind.INSTAGRAM.defaultServerUrl)
         assertNull(DestinationKind.TIKTOK.defaultServerUrl)
