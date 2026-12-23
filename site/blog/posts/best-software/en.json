@@ -24,7 +24,7 @@
           "head": ["Option", "Runs on", "Price", "Instagram and Facebook", "Several platforms at once", "Main catch"],
           "rows": [
             ["DJI Fly on its own", "The controller or the phone flying the drone", "Free", "No (plain RTMP only)", "No", "One destination, no preview"],
-            ["<strong>Stream My Drone</strong>", "Android, iPhone, Mac, Windows", "One-time purchase (desktop Pro $4.99)", "Yes, over RTMPS", "Yes", "A second device on the same network"],
+            ["<strong>Stream My Drone</strong>", "Android, iPhone, Mac, Windows", "One-time purchase (free on Mac and Windows)", "Yes, over RTMPS", "Yes", "A second device on the same network"],
             ["Restream, Castr (cloud)", "Their servers", "Free plan with limits, paid plans monthly", "Depends on the plan", "Yes", "Subscription; video passes through a third party"],
             ["OBS Studio", "Mac, Windows, Linux", "Free", "Yes", "Only with a plugin", "Needs a laptop and a separate RTMP server"],
             ["HDMI and a capture card or encoder box", "Extra hardware", "Hundreds of dollars", "Yes", "Depends on the device", "Only controllers with HDMI out"]
@@ -120,7 +120,7 @@
   ],
   "faq": [
     { "q": "What is the best app to live stream a DJI drone?", "a": "For most pilots, a receiver app such as Stream My Drone: it takes the DJI Fly stream on a phone or computer and sends it to YouTube, Instagram, Facebook, TikTok, Twitch and Kick at once, for a one-time price. A cloud service is better if you cannot bring a second device." },
-    { "q": "Is there free drone live streaming software?", "a": "DJI Fly’s built-in RTMP and OBS are free, and Restream has a free plan with its branding and 2 channels. Stream My Drone for Mac and Windows is free to download for preview, recording and AI Vision; going live needs Pro, a one-time $4.99." },
+    { "q": "Is there free drone live streaming software?", "a": "DJI Fly’s built-in RTMP and OBS are free, and Restream has a free plan with its branding and 2 channels. Stream My Drone for Mac and Windows is free; the Android and iPhone apps are a one-time purchase with no subscription." },
     { "q": "Can I live stream my drone to Instagram?", "a": "Not from DJI Fly alone, because Instagram accepts only RTMPS. Send DJI Fly’s stream to Stream My Drone, which forwards it to Instagram over RTMPS." },
     { "q": "Do I need a computer to live stream a drone?", "a": "No. Stream My Drone on an Android phone or iPhone receives the stream and sends it to your platforms. A computer adds vertical video and the virtual camera." },
     { "q": "Is Stream My Drone better than Restream?", "a": "For no subscription, no watermark, Instagram and vertical video, yes. Restream is better if you want no second device, have a weak upload, or need combined chat and analytics. You can also use both." },

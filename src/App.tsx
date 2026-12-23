@@ -41,6 +41,7 @@ import {
   upsertRtmpDestination,
 } from "./lib/backend";
 import { OpenProContext, useOpenPro, type ProReason } from "./lib/pro";
+import appIcon from "../branding/streammydrone-app-icon.svg";
 import { useBridgeStore } from "./store";
 import type {
   BridgeSnapshot,
@@ -195,9 +196,7 @@ function App() {
     <main className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 12 7.5 8M12 12l4.5-4M12 12l-4.5 4M12 12l4.5 4" /><circle cx="7.5" cy="8" r="2.4" /><circle cx="16.5" cy="8" r="2.4" /><circle cx="7.5" cy="16" r="2.4" /><circle cx="16.5" cy="16" r="2.4" /><rect x="10" y="10" width="4" height="4" rx="1.2" className="fill" /></svg>
-          </span>
+          <img className="brand-mark" src={appIcon} alt="" />
           <div>
             <h1>Stream My Drone</h1>
             <small>{snapshot.lanIpv4 ?? t("header.noLan")}</small>

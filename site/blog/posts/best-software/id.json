@@ -24,7 +24,7 @@
           "head": ["Pilihan", "Berjalan di", "Harga", "Instagram dan Facebook", "Beberapa platform sekaligus", "Kelemahan utama"],
           "rows": [
             ["DJI Fly saja", "Remote atau ponsel yang menerbangkan drone", "Gratis", "Tidak (hanya RTMP biasa)", "Tidak", "Satu tujuan, tanpa pratinjau"],
-            ["<strong>Stream My Drone</strong>", "Android, iPhone, Mac, Windows", "Sekali bayar (Pro desktop US$4,99)", "Ya, lewat RTMPS", "Ya", "Perangkat kedua di jaringan yang sama"],
+            ["<strong>Stream My Drone</strong>", "Android, iPhone, Mac, Windows", "Sekali beli (gratis di Mac dan Windows)", "Ya, lewat RTMPS", "Ya", "Perangkat kedua di jaringan yang sama"],
             ["Restream, Castr (cloud)", "Server mereka", "Paket gratis terbatas, paket berbayar bulanan", "Tergantung paket", "Ya", "Langganan; video lewat pihak ketiga"],
             ["OBS Studio", "Mac, Windows, Linux", "Gratis", "Ya", "Hanya dengan plugin", "Butuh laptop dan server RTMP terpisah"],
             ["HDMI dengan capture card atau encoder", "Perangkat tambahan", "Ratusan dolar", "Ya", "Tergantung perangkat", "Hanya remote dengan output HDMI"]
@@ -120,7 +120,7 @@
   ],
   "faq": [
     { "q": "Apa aplikasi terbaik untuk live streaming drone DJI?", "a": "Bagi sebagian besar pilot, aplikasi penerima seperti Stream My Drone: aplikasi ini menerima stream DJI Fly di ponsel atau komputer dan mengirimkannya sekaligus ke YouTube, Instagram, Facebook, TikTok, Twitch, dan Kick, dengan sekali bayar. Layanan cloud lebih baik jika Anda tidak bisa membawa perangkat kedua." },
-    { "q": "Adakah software live streaming drone yang gratis?", "a": "RTMP bawaan DJI Fly dan OBS gratis, dan Restream punya paket gratis dengan branding-nya dan 2 kanal. Stream My Drone untuk Mac dan Windows gratis diunduh untuk pratinjau, perekaman, dan AI Vision; untuk live diperlukan Pro, sekali bayar US$4,99." },
+    { "q": "Adakah software live streaming drone yang gratis?", "a": "RTMP bawaan DJI Fly dan OBS gratis, dan Restream punya paket gratis dengan branding-nya dan 2 kanal. Stream My Drone untuk Mac dan Windows gratis; aplikasi Android dan iPhone dibeli sekali tanpa langganan." },
     { "q": "Bisakah saya live Instagram dengan drone?", "a": "Tidak dengan DJI Fly saja, karena Instagram hanya menerima RTMPS. Kirim stream DJI Fly ke Stream My Drone, yang meneruskannya ke Instagram lewat RTMPS." },
     { "q": "Apakah perlu komputer untuk live streaming drone?", "a": "Tidak. Stream My Drone di ponsel Android atau iPhone menerima stream dan mengirimkannya ke platform Anda. Komputer menambahkan video vertikal dan kamera virtual." },
     { "q": "Apakah Stream My Drone lebih baik daripada Restream?", "a": "Untuk tanpa langganan, tanpa watermark, Instagram, dan video vertikal, ya. Restream lebih baik jika Anda tidak mau perangkat kedua, upload Anda lemah, atau Anda butuh chat dan analitik gabungan. Anda juga bisa memakai keduanya." },

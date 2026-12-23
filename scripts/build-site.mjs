@@ -136,12 +136,14 @@ const POSTS = POST_IDS.map((id) => ({
   ),
 }));
 
-// The images a post may show, with their real size so the layout does not jump.
+// The desktop screenshots, with their real size so the layout does not jump.
+// Made by scripts/build-site-desktop-shots.mjs, which prints the sizes.
 const IMAGES = {
-  "go-live.png": [1600, 1260],
-  "virtual-camera.png": [1600, 576],
-  "advanced.png": [1600, 1111],
+  "go-live.png": [1600, 1345],
+  "virtual-camera.png": [1600, 598],
+  "advanced.png": [1600, 1176],
 };
+const imageSize = (name) => `width="${IMAGES[name][0]}" height="${IMAGES[name][1]}"`;
 
 // The mobile app is what the blog sells: every blog page shows the localized
 // Play Store screenshots from site/img/app/<lang>/ (made by
@@ -219,12 +221,9 @@ function head(locale, content) {
     inLanguage: locale.hreflang,
     image: `${BASE}/img/go-live.png`,
     license: "https://opensource.org/licenses/MIT",
-    // Free to download; Pro is a one-time purchase (sold through Paddle).
+    // The desktop app is free while SALES_OPEN in src-tauri/src/license.rs is false.
     isAccessibleForFree: true,
-    offers: [
-      { "@type": "Offer", name: "Free download", price: "0", priceCurrency: "USD" },
-      { "@type": "Offer", name: "Stream My Drone Pro", price: "4.99", priceCurrency: "USD" },
-    ],
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     author: { "@type": "Person", name: "Taner Özel", url: "https://github.com/tanerozel" },
     publisher: { "@id": ORGANIZATION["@id"] },
     dateModified: siteUpdated(),
@@ -443,7 +442,7 @@ ${head(locale, content)}
       <a class="btn" href="${REPO}">${buttonIcon("github")}${content.hero.ctaSource}</a>
     </div>
     <p class="meta">${content.hero.meta}</p>
-    <div class="shot"><img src="${asset}img/go-live.png" alt="${escapeHtml(stripTags(content.hero.shotAlt))}" width="1600" height="1260" loading="lazy"></div>
+    <div class="shot"><img src="${asset}img/go-live.png" alt="${escapeHtml(stripTags(content.hero.shotAlt))}" ${imageSize("go-live.png")} loading="lazy"></div>
     <p class="caption">${content.hero.caption}</p>
   </div>
 </section>
@@ -479,7 +478,7 @@ ${head(locale, content)}
         </ul>
         <p class="note" style="margin-top:16px">${content.tiktok.note}</p>
       </div>
-      <div class="shot"><img src="${asset}img/virtual-camera.png" alt="${escapeHtml(stripTags(content.tiktok.shotAlt))}" width="1600" height="576" loading="lazy"></div>
+      <div class="shot"><img src="${asset}img/virtual-camera.png" alt="${escapeHtml(stripTags(content.tiktok.shotAlt))}" ${imageSize("virtual-camera.png")} loading="lazy"></div>
     </div>
   </div>
 </section>
@@ -488,7 +487,7 @@ ${head(locale, content)}
   <div class="wrap">
     <h2>${content.details.h2}</h2>
     <p class="sub">${content.details.sub}</p>
-    <div class="shot" style="margin-top:28px"><img src="${asset}img/advanced.png" alt="${escapeHtml(stripTags(content.details.shotAlt))}" width="1600" height="1111" loading="lazy"></div>
+    <div class="shot" style="margin-top:28px"><img src="${asset}img/advanced.png" alt="${escapeHtml(stripTags(content.details.shotAlt))}" ${imageSize("advanced.png")} loading="lazy"></div>
   </div>
 </section>
 
@@ -1127,7 +1126,7 @@ system's credential vault. Version ${version}. MIT licence; the bundled FFmpeg i
 without GPL components.
 
 Key facts:
-- Price: free to download; connecting the drone, the preview, recording and AI Vision are free. Stream My Drone Pro, a one-time USD 4.99 purchase (no subscription, 14-day refund), unlocks going live to platforms and the virtual camera. Sold through Paddle as Merchant of Record: ${BASE}/terms.html, ${BASE}/refund-policy.html.
+- Price: the Mac and Windows app is free, including going live to platforms and the virtual camera; no subscription.
 - Platforms: macOS 13 or newer (Apple Silicon and Intel, signed and notarized), Windows 10/11 (streaming, preview, recording, diagnostics and built-in virtual camera tested; unsigned installer).
 - Android: a separate paid app, "Stream My Drone" (Android 9 or newer, one-time purchase on Google Play), receives the DJI Fly stream on the phone and forwards it unchanged to several RTMP/RTMPS destinations; no virtual camera, no portrait conversion.
 - Output: 1080x1920 portrait, 30 fps, 6 Mbps CBR, H.264 High, 2-second keyframes; empty space filled with a blurred copy of the picture.

@@ -24,7 +24,7 @@
           "head": ["선택지", "실행 환경", "가격", "Instagram과 Facebook", "여러 플랫폼 동시 송출", "주요 단점"],
           "rows": [
             ["DJI Fly 단독", "조종기 또는 드론을 조종하는 휴대폰", "무료", "불가(일반 RTMP만)", "불가", "대상 하나, 미리보기 없음"],
-            ["<strong>Stream My Drone</strong>", "Android, iPhone, Mac, Windows", "한 번 구매(데스크톱 Pro 4.99달러)", "가능, RTMPS로 송출", "가능", "같은 네트워크의 두 번째 기기"],
+            ["<strong>Stream My Drone</strong>", "Android, iPhone, Mac, Windows", "한 번 구매(Mac·Windows는 무료)", "가능, RTMPS로 송출", "가능", "같은 네트워크의 두 번째 기기"],
             ["Restream, Castr(클라우드)", "해당 회사 서버", "제한 있는 무료 요금제, 유료는 월 단위", "요금제에 따라 다름", "가능", "구독; 영상이 제3자를 거침"],
             ["OBS Studio", "Mac, Windows, Linux", "무료", "가능", "플러그인 필요", "노트북과 별도 RTMP 서버 필요"],
             ["HDMI와 캡처 카드 또는 인코더", "추가 장비", "수백 달러", "가능", "장비에 따라 다름", "HDMI 출력이 있는 조종기만"]
@@ -120,7 +120,7 @@
   ],
   "faq": [
     { "q": "DJI 드론 라이브 스트리밍에 가장 좋은 앱은?", "a": "대부분의 조종사에게는 Stream My Drone 같은 수신 앱입니다. DJI Fly 스트림을 휴대폰이나 컴퓨터에서 받아 YouTube, Instagram, Facebook, TikTok, Twitch, Kick에 한 번 결제로 동시에 보냅니다. 두 번째 기기를 가져갈 수 없다면 클라우드 서비스가 낫습니다." },
-    { "q": "무료 드론 라이브 스트리밍 소프트웨어가 있나요?", "a": "DJI Fly 내장 RTMP와 OBS는 무료이고, Restream에는 브랜딩과 채널 2개가 붙은 무료 요금제가 있습니다. Mac과 Windows용 Stream My Drone은 미리보기, 녹화, AI Vision까지 무료로 내려받아 쓸 수 있고, 라이브 송출에는 한 번 결제 4.99달러의 Pro가 필요합니다." },
+    { "q": "무료 드론 라이브 스트리밍 소프트웨어가 있나요?", "a": "DJI Fly 내장 RTMP와 OBS는 무료이고, Restream에는 브랜딩과 채널 2개가 붙은 무료 요금제가 있습니다. Stream My Drone의 Mac·Windows 버전은 무료이고, Android·iPhone 앱은 구독 없는 1회 구매입니다." },
     { "q": "드론으로 Instagram 라이브를 할 수 있나요?", "a": "DJI Fly만으로는 안 됩니다. Instagram은 RTMPS만 받기 때문입니다. DJI Fly 스트림을 Stream My Drone으로 보내면 RTMPS로 Instagram에 전달합니다." },
     { "q": "드론 라이브 스트리밍에 컴퓨터가 필요한가요?", "a": "아니요. Android 휴대폰이나 iPhone의 Stream My Drone이 스트림을 받아 플랫폼으로 보냅니다. 컴퓨터를 쓰면 세로 영상과 가상 카메라가 추가됩니다." },
     { "q": "Stream My Drone이 Restream보다 낫나요?", "a": "구독과 워터마크 없이 Instagram과 세로 영상을 원한다면 그렇습니다. 두 번째 기기를 원하지 않거나, 업로드가 약하거나, 통합 채팅과 분석이 필요하다면 Restream이 낫습니다. 둘을 함께 쓸 수도 있습니다." },
