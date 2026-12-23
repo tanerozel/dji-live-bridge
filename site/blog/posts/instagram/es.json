@@ -1,23 +1,51 @@
 {
   "slug": "como-hacer-un-directo-en-instagram-con-un-dron-dji",
   "platform": "Instagram",
-  "title": "Cómo hacer un directo en Instagram con un dron DJI (paso a paso)",
-  "description": "Haz un directo en Instagram con tu dron DJI: consigue la URL y la clave de transmisión en instagram.com, envía el RTMP de DJI Fly a Stream My Drone y pulsa Iniciar directo.",
+  "title": "Cómo hacer un directo en Instagram con un dron DJI (2027, sin PC)",
+  "description": "Haz un directo en Instagram con tu dron DJI solo con el móvil: inicia sesión una vez, sin copiar claves. O desde un Mac o PC con la clave de instagram.com. Paso a paso.",
   "h1": "Cómo hacer un directo en Instagram con un dron DJI",
-  "lead": "Instagram Live acepta transmisiones desde software de streaming. Abre <strong>instagram.com → Crear (+) → Vídeo en directo</strong>, copia la URL y la clave de transmisión en Stream My Drone, envía la imagen del dron desde DJI Fly a la app, pulsa INICIAR TRANSMISIÓN y, por último, pulsa <strong>Iniciar directo</strong> en Instagram. Instagram da una clave nueva para cada emisión.",
+  "lead": "La forma más rápida solo necesita un móvil: la app <strong>Stream My Drone</strong> recibe la imagen de DJI Fly, inicias sesión en Instagram una vez y sales en directo <strong>sin copiar ninguna clave</strong>. También puedes hacerlo desde un ordenador: Instagram Live acepta transmisiones desde software de streaming. Abre <strong>instagram.com → Crear (+) → Vídeo en directo</strong>, copia la URL y la clave de transmisión en Stream My Drone, envía la imagen del dron desde DJI Fly a la app, pulsa INICIAR TRANSMISIÓN y, por último, pulsa <strong>Iniciar directo</strong> en Instagram. Instagram da una clave nueva para cada emisión.",
   "published": "2026-10-02",
-  "updated": "2026-10-02",
+  "updated": "2026-12-24",
   "summary": [
-    "La URL y la clave de transmisión de Instagram se obtienen en instagram.com desde un ordenador: Crear (+) → Vídeo en directo.",
-    "La clave es de un solo uso: actualízala antes de cada emisión con «Actualizar clave» en la tarjeta del destino.",
-    "Instagram espera vídeo vertical; la app envía 1080×1920, 30 fps, H.264 con fotogramas clave cada 2 segundos.",
-    "La emisión solo es pública después de pulsar Iniciar directo en el propio Instagram.",
+    "En el móvil: inicia sesión en Instagram una vez y la app prepara cada emisión, sin ordenador ni clave de transmisión.",
+    "En un ordenador: copia la URL y la clave de instagram.com (Crear (+) → Vídeo en directo). La clave sirve una sola vez y la emisión solo es pública cuando pulsas Iniciar directo allí.",
+    "La app de ordenador puede convertir la imagen a vertical 1080×1920; el móvil la envía tal como llega de DJI Fly.",
     "Puedes enviar la misma imagen a TikTok, YouTube o Facebook al mismo tiempo."
   ],
   "sections": [
     {
+      "id": "phone",
+      "h2": "En el móvil: sin ordenador y sin clave de transmisión",
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "Lleva la imagen del dron al móvil",
+              "d": "Conecta el mando al punto de acceso del móvil. En DJI Fly abre GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP y escribe la dirección que muestra la app."
+            },
+            {
+              "t": "Inicia sesión en Instagram una vez",
+              "d": "Toca <em>Conectar Instagram</em> e inicia sesión en una ventana dentro de la app."
+            },
+            {
+              "t": "Elige quién puede verlo",
+              "d": "Escribe un título y elige <em>Práctica</em> (solo tú, ideal para probar) o <em>Público</em>."
+            },
+            {
+              "t": "Toca Transmitir en directo",
+              "d": "La app prepara la emisión de Instagram, la inicia y la termina cuando acabas."
+            }
+          ]
+        },
+        {
+          "note": "Con un DJI RC 2 u otro mando con pantalla basta un móvil; con un RC-N1, RC-N2 o RC-N3 recibe un segundo móvil. Más detalles: <a href=\"../como-transmitir-en-directo-un-dron-desde-el-movil/\">transmitir un dron desde el móvil</a>."
+        }
+      ]
+    },
+    {
       "id": "requirements",
-      "h2": "Qué necesitas",
+      "h2": "En un ordenador: qué necesitas",
       "blocks": [
         { "list": [
           "Un dron DJI cuya app DJI Fly ofrezca RTMP en Live Streaming Platforms.",
@@ -72,7 +100,7 @@
     }
   ],
   "faq": [
-    { "q": "¿Puedo hacer un directo en Instagram con un dron DJI?", "a": "Sí. DJI Fly envía RTMP a Stream My Drone en tu ordenador, y la app lo reenvía a Instagram con la URL y la clave de transmisión de instagram.com." },
+    { "q": "¿Puedo hacer un directo en Instagram con un dron DJI?", "a": "Sí. En el móvil, Stream My Drone recibe la transmisión de DJI Fly e inicia el directo de Instagram tras iniciar sesión una vez. En un ordenador, la reenvía con la URL y la clave de instagram.com." },
     { "q": "¿Por qué Instagram pide una clave de transmisión nueva cada vez?", "a": "Instagram genera una clave nueva para cada vídeo en directo. Actualízala en la app con Actualizar clave antes de cada emisión." },
     { "q": "¿Puedo transmitir a Instagram y TikTok a la vez?", "a": "Sí. Activa ambos destinos; la imagen se codifica una vez y se envía a cada uno. Los dos esperan vídeo vertical, así que un mismo ajuste sirve para ambos." },
     { "q": "¿Necesito OBS?", "a": "No. Stream My Drone envía la transmisión directamente a Instagram; OBS es opcional." },

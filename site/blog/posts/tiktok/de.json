@@ -1,14 +1,14 @@
 {
   "slug": "mit-dji-drohne-auf-tiktok-live-gehen",
   "platform": "TikTok",
-  "title": "Mit der DJI-Drohne auf TikTok live gehen (Anleitung 2026)",
+  "title": "Mit der DJI-Drohne auf TikTok live gehen (Anleitung 2027)",
   "description": "Streamen Sie Ihre DJI-Drohne aus DJI Fly live auf TikTok: mit einem TikTok-Stream-Schlüssel oder ohne über TikTok LIVE Studio und eine virtuelle Kamera. Einstellungen und Lösungen.",
   "h1": "So gehen Sie mit einer DJI-Drohne auf TikTok live",
-  "lead": "DJI Fly kann nicht selbst auf TikTok streamen, aber RTMP an einen Computer senden. Stream My Drone empfängt diesen Stream und bringt ihn auf zwei Wegen zu TikTok: <strong>direkt mit Server-URL und Stream-Schlüssel von TikTok</strong>, falls Ihr Konto einen hat, oder <strong>über TikTok LIVE Studio</strong>, wo die Drohne als Kamera erscheint und kein Stream-Schlüssel nötig ist.",
+  "lead": "Mit einem TikTok-Stream-Schlüssel reicht Ihr Handy; ohne Schlüssel brauchen Sie einen Computer. DJI Fly kann nicht selbst auf TikTok streamen, aber RTMP an einen Computer senden. Stream My Drone empfängt diesen Stream und bringt ihn auf zwei Wegen zu TikTok: <strong>direkt mit Server-URL und Stream-Schlüssel von TikTok</strong>, falls Ihr Konto einen hat, oder <strong>über TikTok LIVE Studio</strong>, wo die Drohne als Kamera erscheint und kein Stream-Schlüssel nötig ist.",
   "published": "2026-10-02",
-  "updated": "2026-10-21",
+  "updated": "2026-12-24",
   "summary": [
-    "Sie brauchen eine DJI-Drohne, deren DJI Fly unter Live Streaming Platforms RTMP anbietet, und einen Mac oder Windows-PC im selben WLAN oder Hotspot wie die Fernsteuerung.",
+    "Sie brauchen eine DJI-Drohne, deren DJI Fly unter Live Streaming Platforms RTMP anbietet, und entweder ein Handy (mit TikTok-Stream-Schlüssel) oder einen Mac oder Windows-PC im selben WLAN oder Hotspot wie die Fernsteuerung.",
     "Mit Stream-Schlüssel: Fügen Sie in Stream My Drone ein TikTok-Ziel hinzu und drücken Sie LIVE STARTEN.",
     "Ohne Stream-Schlüssel: Wählen Sie in TikTok LIVE Studio „Stream My Drone Camera“ als Kameraquelle und gehen Sie dort live.",
     "TikTok erwartet Hochformat; die App sendet 1080×1920 mit 30 fps und füllt leere Flächen mit einer unscharfen Kopie des Bildes.",
@@ -16,8 +16,17 @@
   ],
   "sections": [
     {
+      "id": "phone",
+      "h2": "Nur mit dem Handy? Ja, wenn Sie einen Schlüssel haben",
+      "blocks": [
+        {
+          "p": "Gibt TikTok Ihrem Konto eine Server-URL und einen Stream-Schlüssel, brauchen Sie keinen Computer: Fügen Sie beides einmal in die Handy-App Stream My Drone ein, tippen Sie die angezeigte Adresse in den RTMP-Bildschirm von DJI Fly und dann auf <em>Live gehen</em>. Ohne Schlüssel nehmen Sie TikTok LIVE Studio am Computer (Methode B). Das Handy sendet das Bild so, wie DJI Fly es liefert; nutzen Sie daher den Hochformatmodus von DJI Fly, falls Ihre Drohne ihn hat. Einrichtung: <a href=\"../drohne-vom-handy-live-streamen/\">Drohne vom Handy live streamen</a>."
+        }
+      ]
+    },
+    {
       "id": "requirements",
-      "h2": "Was Sie brauchen",
+      "h2": "Am Computer: Was Sie brauchen",
       "blocks": [
         { "list": [
           "Eine DJI-Drohne mit Fernsteuerung, bei der DJI Fly unter <em>Live Streaming Platforms</em> die Option <strong>RTMP</strong> zeigt. Hat Ihre DJI-Fly-Version sie, funktioniert die Drohne – die App spricht nie direkt mit der Drohne.",
@@ -105,7 +114,7 @@
     { "q": "Kann ich ohne Stream-Schlüssel mit einer DJI-Drohne auf TikTok live gehen?", "a": "Ja. Nutzen Sie TikTok LIVE Studio und wählen Sie Stream My Drone Camera als Kameraquelle. In LIVE Studio melden Sie sich mit Ihrem eigenen Konto an, daher sind weder Server-URL noch Stream-Schlüssel nötig." },
     { "q": "Warum habe ich keinen TikTok-Stream-Schlüssel?", "a": "TikTok vergibt RTMP-Stream-Schlüssel nur an manche Konten, und die Regeln unterscheiden sich je nach Region und ändern sich mit der Zeit. Ohne Schlüssel ist TikTok LIVE Studio die Alternative." },
     { "q": "Kann ich gleichzeitig auf TikTok und Instagram streamen?", "a": "Ja, mit Stream-Schlüsseln für beide. Stream My Drone kodiert das Bild einmal und sendet es an jedes aktivierte Ziel; fällt ein Ziel aus, laufen die anderen weiter." },
-    { "q": "Meldet sich Stream My Drone bei meinem TikTok-Konto an?", "a": "Nein. Die App meldet sich nie bei einer Plattform an und drückt nie für Sie auf Go Live; sie sendet nur Video an die Adresse, die Sie angeben, oder stellt LIVE Studio eine Kamera bereit." },
+    { "q": "Meldet sich Stream My Drone bei meinem TikTok-Konto an?", "a": "Nein. Die App meldet sich nicht bei TikTok an und drückt dort nicht für Sie auf Go Live; sie sendet nur Video an die Adresse, die Sie angeben, oder stellt LIVE Studio eine Kamera bereit." },
     { "q": "Ist Stream My Drone kostenlos?", "a": "Stream My Drone für Mac und Windows ist gratis; die Apps für Android und iPhone sind ein Einmalkauf ohne Abo. Die App ist quelloffen unter der MIT-Lizenz und steht in keiner Verbindung zu DJI oder TikTok." }
   ]
 }

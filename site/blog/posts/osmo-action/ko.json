@@ -1,12 +1,12 @@
 {
   "slug": "osmo-action-live-stream",
   "platform": "Osmo Action",
-  "title": "Osmo Action 5 Pro·6·4로 Instagram·TikTok 라이브 방송하기",
+  "title": "DJI Osmo Action 5 Pro·6·4로 Instagram·TikTok 라이브 방송하기",
   "description": "Stream My Drone으로 DJI Osmo Action 6, 5 Pro, 4, 3을 DJI Mimo의 RTMP로 Instagram, TikTok, YouTube, Twitch에 동시에 라이브 방송하세요. 설정 방법과 추천 설정.",
   "h1": "Osmo Action 카메라로 Instagram과 TikTok에 라이브 방송하는 방법",
-  "lead": "Osmo Action 카메라는 헬멧, 핸들바, 자동차, 삼각대 어디에서든 <strong>DJI Mimo에서 RTMP로</strong> 최대 1080p로 방송합니다. DJI Mimo만으로는 Facebook, YouTube, RTMP 주소로만 보낼 수 있습니다. 그 RTMP 스트림을 컴퓨터의 <strong>Stream My Drone</strong>으로 보내면 같은 화면이 <strong>Instagram, TikTok, YouTube, Twitch, Kick</strong>에 동시에 나갑니다.",
+  "lead": "네, DJI Osmo Action 4, 5 Pro, 6으로 라이브 방송을 할 수 있습니다. Osmo Action 카메라는 헬멧, 핸들바, 자동차, 삼각대 어디에서든 <strong>DJI Mimo에서 RTMP로</strong> 최대 1080p로 방송합니다. DJI Mimo만으로는 Facebook, YouTube, RTMP 주소로만 보낼 수 있습니다. 그 RTMP 스트림을 컴퓨터의 <strong>Stream My Drone</strong>으로 보내면 같은 화면이 <strong>Instagram, TikTok, YouTube, Twitch, Kick</strong>에 동시에 나갑니다.",
   "published": "2026-10-03",
-  "updated": "2026-10-03",
+  "updated": "2026-12-24",
   "summary": [
     "Osmo Action 6, 5 Pro, 4, 3은 DJI Mimo(1.2.20 이상)에서 480p, 720p, 1080p, 최대 6 Mbps로 RTMP 방송을 합니다.",
     "카메라가 직접 Wi-Fi 네트워크에 연결합니다. 컴퓨터와 같은 네트워크나 두 기기가 함께 쓰는 핫스팟에 연결하세요.",
@@ -75,6 +75,7 @@
     { "q": "Osmo Action 5 Pro로 Instagram 라이브를 할 수 있나요?", "a": "DJI Mimo만으로는 안 됩니다. RTMP로 Stream My Drone에 송출하면 앱이 RTMPS로 Instagram에 전달합니다." },
     { "q": "RTMP 라이브 방송을 지원하는 Osmo Action 카메라는 무엇인가요?", "a": "DJI에 따르면 Osmo Action 6, 5 Pro, 4, 3, DJI Action 2, 1세대 Osmo Action(최대 720p)입니다." },
     { "q": "Osmo Action으로 Twitch와 YouTube에 동시에 방송할 수 있나요?", "a": "네. Stream My Drone에 두 방송 대상을 추가하고 방송 시작을 누르세요." },
-    { "q": "카메라와 컴퓨터는 얼마나 떨어져 있어도 되나요?", "a": "Wi-Fi가 닿는 만큼입니다. 카메라가 그 네트워크로 컴퓨터에 송출하므로 범위 안에 두거나 핫스팟을 들고 다니세요." }
+    { "q": "카메라와 컴퓨터는 얼마나 떨어져 있어도 되나요?", "a": "Wi-Fi가 닿는 만큼입니다. 카메라가 그 네트워크로 컴퓨터에 송출하므로 범위 안에 두거나 핫스팟을 들고 다니세요." },
+    { "q": "Osmo Action 6이나 4는 RTSP를 지원하나요?", "a": "DJI Mimo의 라이브 방송 옵션은 Facebook, YouTube, RTMP이며 RTSP는 없습니다. DJI Mimo에서 RTMP를 고르고 Stream My Drone에 표시된 주소를 입력하세요." }
   ]
 }

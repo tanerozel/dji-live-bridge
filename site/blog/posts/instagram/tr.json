@@ -1,23 +1,51 @@
 {
   "slug": "drone-ile-instagram-canli-yayin-nasil-yapilir",
   "platform": "Instagram",
-  "title": "Drone ile Instagram'da canlı yayın nasıl yapılır? (Adım adım)",
-  "description": "Drone ile Instagram'da canlı yayın: instagram.com'dan yayın URL'si ve anahtarını alın, DJI Fly'ın RTMP yayınını Stream My Drone ile gönderin, Go live'a basın.",
+  "title": "Drone ile Instagram'da canlı yayın nasıl yapılır? (2027, bilgisayarsız)",
+  "description": "DJI drone ile Instagram'da yalnızca telefonla canlı yayın: bir kez giriş yapın, yayın anahtarı kopyalamayın. Ya da instagram.com anahtarıyla Mac veya PC'den. Adım adım.",
   "h1": "Drone ile Instagram'da canlı yayın nasıl yapılır?",
-  "lead": "Instagram Live, yayın yazılımlarından gelen yayınları kabul eder. <strong>instagram.com → Oluştur (+) → Canlı video</strong> yolunu açın, yayın URL'sini ve yayın anahtarını Stream My Drone'a kopyalayın, drone'un görüntüsünü DJI Fly'dan uygulamaya gönderin, YAYINI BAŞLAT'a basın ve son olarak Instagram'da <strong>Go live</strong>'a basın. Instagram her yayın için yeni bir anahtar verir.",
+  "lead": "En hızlı yol yalnızca bir telefon ister: <strong>Stream My Drone</strong> uygulaması görüntüyü DJI Fly'dan alır, siz Instagram'a bir kez giriş yapıp yayını başlatırsınız ve <strong>yayın anahtarı kopyalamazsınız</strong>. Aynısını bilgisayardan da yapabilirsiniz: Instagram Live, yayın yazılımlarından gelen yayınları kabul eder. <strong>instagram.com → Oluştur (+) → Canlı video</strong> yolunu açın, yayın URL'sini ve yayın anahtarını Stream My Drone'a kopyalayın, drone'un görüntüsünü DJI Fly'dan uygulamaya gönderin, YAYINI BAŞLAT'a basın ve son olarak Instagram'da <strong>Go live</strong>'a basın. Instagram her yayın için yeni bir anahtar verir.",
   "published": "2026-10-02",
-  "updated": "2026-10-02",
+  "updated": "2026-12-24",
   "summary": [
-    "Instagram'ın yayın URL'si ve anahtarı bilgisayarda instagram.com'dan alınır: Oluştur (+) → Canlı video.",
-    "Anahtar tek kullanımlıktır: her yayından önce hedef kartındaki “Anahtarı güncelle” ile yenileyin.",
-    "Instagram dikey video bekler; uygulama 1080×1920, 30 fps, 2 saniyelik anahtar karelerle H.264 gönderir.",
-    "Yayın, ancak Instagram'ın kendisinde Go live'a bastığınızda herkese açık olur.",
+    "Telefonda: Instagram'a bir kez giriş yapın, uygulama her yayını kendisi hazırlasın; bilgisayar ve yayın anahtarı gerekmez.",
+    "Bilgisayarda: yayın URL'sini ve anahtarını instagram.com'dan kopyalayın (Oluştur (+) → Canlı video). Anahtar bir kez çalışır ve yayın ancak orada Go live'a bastığınızda herkese açılır.",
+    "Bilgisayar uygulaması görüntüyü dikey 1080×1920'ye çevirebilir; telefon ise DJI Fly'dan geldiği gibi gönderir.",
     "Aynı görüntüyü aynı anda TikTok, YouTube veya Facebook'a da gönderebilirsiniz."
   ],
   "sections": [
     {
+      "id": "phone",
+      "h2": "Telefonda: bilgisayar yok, yayın anahtarı yok",
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "Drone'un görüntüsünü telefona getirin",
+              "d": "Kumandayı telefonun hotspot'una bağlayın. DJI Fly'da GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP yolunu açın ve uygulamanın gösterdiği adresi yazın."
+            },
+            {
+              "t": "Instagram'a bir kez giriş yapın",
+              "d": "<em>Instagram’ı bağla</em>'ya dokunun ve uygulamanın içindeki pencerede giriş yapın."
+            },
+            {
+              "t": "Kimlerin izleyeceğini seçin",
+              "d": "Bir başlık yazın ve <em>Alıştırma</em> (yalnızca siz görürsünüz, deneme için ideal) ya da <em>Herkese açık</em> seçeneğini işaretleyin."
+            },
+            {
+              "t": "“Canlı yayını başlat” düğmesine dokunun",
+              "d": "Uygulama Instagram yayınını hazırlar, başlatır ve siz bitirdiğinizde sonlandırır."
+            }
+          ]
+        },
+        {
+          "note": "DJI RC 2 gibi ekranlı bir kumandayla tek telefon yeter; RC-N1, RC-N2 veya RC-N3 ile görüntüyü ikinci bir telefon alır. Ayrıntılar: <a href=\"../telefondan-drone-canli-yayini-nasil-yapilir/\">telefondan drone ile canlı yayın</a>."
+        }
+      ]
+    },
+    {
       "id": "requirements",
-      "h2": "Neye ihtiyacınız var?",
+      "h2": "Bilgisayarda: neye ihtiyacınız var?",
       "blocks": [
         {
           "list": [
@@ -119,7 +147,7 @@
   "faq": [
     {
       "q": "DJI drone ile Instagram'da canlı yayın yapabilir miyim?",
-      "a": "Evet. DJI Fly, RTMP yayınını bilgisayarınızdaki Stream My Drone'a gönderir; uygulama da instagram.com'dan aldığınız yayın URL'si ve anahtarıyla bu yayını Instagram'a iletir."
+      "a": "Evet. Telefonda Stream My Drone, DJI Fly'ın yayınını alır ve bir kez giriş yaptıktan sonra Instagram yayınını başlatır. Bilgisayarda ise yayını instagram.com'dan aldığınız URL ve anahtarla iletir."
     },
     {
       "q": "Instagram neden her seferinde yeni bir yayın anahtarı istiyor?",

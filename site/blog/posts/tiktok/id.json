@@ -1,14 +1,14 @@
 {
   "slug": "cara-live-tiktok-dengan-drone-dji",
   "platform": "TikTok",
-  "title": "Cara live TikTok dengan drone DJI (panduan 2026)",
+  "title": "Cara live TikTok dengan drone DJI (panduan 2027)",
   "description": "Siaran langsung drone DJI di TikTok dari DJI Fly: dengan stream key TikTok, atau tanpa stream key lewat TikTok LIVE Studio dan kamera virtual. Pengaturan dan solusi masalah.",
   "h1": "Cara live di TikTok dengan drone DJI",
-  "lead": "DJI Fly tidak bisa streaming ke TikTok sendiri, tetapi bisa mengirim RTMP ke komputer. Stream My Drone menerima siaran itu dan meneruskannya ke TikTok dengan salah satu dari dua cara: <strong>langsung dengan URL server dan stream key TikTok</strong>, jika akun Anda memilikinya, atau <strong>lewat TikTok LIVE Studio</strong>, tempat drone muncul sebagai kamera dan stream key tidak diperlukan.",
+  "lead": "Dengan stream key TikTok, HP saja cukup; tanpa key, Anda perlu komputer. DJI Fly tidak bisa streaming ke TikTok sendiri, tetapi bisa mengirim RTMP ke komputer. Stream My Drone menerima siaran itu dan meneruskannya ke TikTok dengan salah satu dari dua cara: <strong>langsung dengan URL server dan stream key TikTok</strong>, jika akun Anda memilikinya, atau <strong>lewat TikTok LIVE Studio</strong>, tempat drone muncul sebagai kamera dan stream key tidak diperlukan.",
   "published": "2026-10-02",
-  "updated": "2026-10-21",
+  "updated": "2026-12-24",
   "summary": [
-    "Anda memerlukan drone DJI yang aplikasi DJI Fly-nya menyediakan RTMP di bawah Live Streaming Platforms, serta Mac atau PC Windows di Wi-Fi atau hotspot yang sama dengan remote.",
+    "Anda memerlukan drone DJI yang aplikasi DJI Fly-nya menyediakan RTMP di bawah Live Streaming Platforms, serta HP (dengan stream key TikTok) atau Mac atau PC Windows di Wi-Fi atau hotspot yang sama dengan remote.",
     "Dengan stream key: tambahkan tujuan TikTok di Stream My Drone lalu tekan MULAI SIARAN.",
     "Tanpa stream key: pilih “Stream My Drone Camera” sebagai sumber kamera di TikTok LIVE Studio dan mulai live dari sana.",
     "TikTok mengharapkan video vertikal; aplikasi mengirim 1080×1920 pada 30 fps dan mengisi ruang kosong dengan salinan gambar yang diburamkan.",
@@ -16,8 +16,17 @@
   ],
   "sections": [
     {
+      "id": "phone",
+      "h2": "Hanya dengan HP? Bisa, jika punya stream key",
+      "blocks": [
+        {
+          "p": "Jika TikTok memberi akun Anda URL server dan stream key, komputer tidak diperlukan: tempel keduanya sekali di aplikasi HP Stream My Drone, ketik alamat yang ditampilkan di layar RTMP DJI Fly, lalu ketuk <em>Mulai siaran</em>. Tanpa key, gunakan TikTok LIVE Studio di komputer (Cara B). HP mengirim gambar apa adanya dari DJI Fly, jadi pakai mode vertikal DJI Fly jika drone Anda memilikinya. Panduan: <a href=\"../cara-live-streaming-drone-dari-hp/\">live streaming drone dari HP</a>."
+        }
+      ]
+    },
+    {
       "id": "requirements",
-      "h2": "Yang Anda butuhkan",
+      "h2": "Di komputer: yang Anda perlukan",
       "blocks": [
         { "list": [
           "Drone dan remote DJI yang DJI Fly-nya menampilkan <strong>RTMP</strong> di bawah <em>Live Streaming Platforms</em>. Jika versi DJI Fly Anda memilikinya, drone Anda bisa dipakai — aplikasi tidak pernah berkomunikasi langsung dengan drone.",
@@ -105,7 +114,7 @@
     { "q": "Bisakah saya live di TikTok dari drone DJI tanpa stream key?", "a": "Bisa. Gunakan TikTok LIVE Studio dan pilih Stream My Drone Camera sebagai sumber kameranya. Anda masuk ke LIVE Studio dengan akun Anda sendiri, jadi URL server atau stream key tidak diperlukan." },
     { "q": "Kenapa saya tidak punya stream key TikTok?", "a": "TikTok hanya memberikan stream key RTMP kepada sebagian akun, dan aturannya berbeda di tiap wilayah serta berubah dari waktu ke waktu. TikTok LIVE Studio adalah alternatifnya jika Anda tidak memilikinya." },
     { "q": "Bisakah saya siaran ke TikTok dan Instagram sekaligus?", "a": "Bisa, dengan stream key untuk keduanya. Stream My Drone mengenkode gambar sekali lalu mengirimkannya ke setiap tujuan yang aktif; satu tujuan yang gagal tidak menghentikan yang lain." },
-    { "q": "Apakah Stream My Drone masuk ke akun TikTok saya?", "a": "Tidak. Aplikasi ini tidak pernah masuk ke platform dan tidak pernah menekan Go Live untuk Anda; ia hanya mengirim video ke alamat yang Anda berikan, atau menyediakan kamera untuk LIVE Studio." },
+    { "q": "Apakah Stream My Drone masuk ke akun TikTok saya?", "a": "Tidak. Aplikasi ini tidak masuk ke TikTok dan tidak menekan Go Live untuk Anda; aplikasi hanya mengirim video ke alamat yang Anda berikan, atau menyediakan kamera untuk LIVE Studio." },
     { "q": "Apakah Stream My Drone gratis?", "a": "Stream My Drone untuk Mac dan Windows gratis; aplikasi Android dan iPhone dibeli sekali tanpa langganan. Aplikasi ini bersumber terbuka di bawah lisensi MIT dan tidak berafiliasi dengan DJI atau TikTok." }
   ]
 }

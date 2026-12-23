@@ -1,12 +1,12 @@
 {
   "slug": "osmo-action-live-stream",
   "platform": "Osmo Action",
-  "title": "Osmo Action 5 Pro、6、4 直播到 Instagram 與 TikTok",
+  "title": "DJI Osmo Action 5 Pro、6、4 直播到 Instagram 與 TikTok",
   "description": "用 Stream My Drone，把 DJI Osmo Action 6、5 Pro、4 或 3 從 DJI Mimo 以 RTMP 同時直播到 Instagram、TikTok、YouTube 和 Twitch。設定步驟與建議參數。",
   "h1": "Osmo Action 運動相機如何直播到 Instagram 和 TikTok",
-  "lead": "Osmo Action 運動相機能<strong>從 DJI Mimo 透過 RTMP</strong> 直播，最高 1080p，不論裝在安全帽、龍頭、車上還是腳架上。單靠 DJI Mimo 只能直播到 Facebook、YouTube 或某個 RTMP 位址；把這路 RTMP 串流送到電腦上的 <strong>Stream My Drone</strong>，同一個畫面就能同時送往 <strong>Instagram、TikTok、YouTube、Twitch 或 Kick</strong>。",
+  "lead": "可以，DJI Osmo Action 4、5 Pro 和 6 都能直播。Osmo Action 運動相機能<strong>從 DJI Mimo 透過 RTMP</strong> 直播，最高 1080p，不論裝在安全帽、龍頭、車上還是腳架上。單靠 DJI Mimo 只能直播到 Facebook、YouTube 或某個 RTMP 位址；把這路 RTMP 串流送到電腦上的 <strong>Stream My Drone</strong>，同一個畫面就能同時送往 <strong>Instagram、TikTok、YouTube、Twitch 或 Kick</strong>。",
   "published": "2026-10-03",
-  "updated": "2026-10-03",
+  "updated": "2026-12-24",
   "summary": [
     "Osmo Action 6、5 Pro、4 和 3 可從 DJI Mimo（1.2.20 或更新版本）以 480p、720p 或 1080p、最高 6 Mbps 進行 RTMP 串流。",
     "相機會自己連上 Wi-Fi 網路；請讓它和電腦在同一個網路，或連上兩者共用的熱點。",
@@ -75,6 +75,7 @@
     { "q": "Osmo Action 5 Pro 可以直播到 Instagram 嗎？", "a": "只靠 DJI Mimo 不行。透過 RTMP 串流到 Stream My Drone，它就會以 RTMPS 把畫面轉送到 Instagram。" },
     { "q": "哪些 Osmo Action 相機支援 RTMP 直播？", "a": "根據 DJI：Osmo Action 6、5 Pro、4 和 3，DJI Action 2，以及第一代 Osmo Action（最高 720p）。" },
     { "q": "可以同時把 Osmo Action 直播到 Twitch 和 YouTube 嗎？", "a": "可以。在 Stream My Drone 中加入兩個目的地，然後按下「開始直播」。" },
-    { "q": "相機可以離電腦多遠？", "a": "Wi-Fi 能到多遠就能多遠。相機透過該網路串流到電腦，所以請待在訊號範圍內，或隨身帶著熱點。" }
+    { "q": "相機可以離電腦多遠？", "a": "Wi-Fi 能到多遠就能多遠。相機透過該網路串流到電腦，所以請待在訊號範圍內，或隨身帶著熱點。" },
+    { "q": "Osmo Action 6 或 4 支援 RTSP 嗎？", "a": "DJI Mimo 的直播選項是 Facebook、YouTube 和 RTMP，不包括 RTSP。請在 DJI Mimo 選擇 RTMP，並輸入 Stream My Drone 顯示的位址。" }
   ]
 }

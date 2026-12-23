@@ -1,23 +1,51 @@
 {
   "slug": "cara-live-instagram-dengan-drone-dji",
   "platform": "Instagram",
-  "title": "Cara live Instagram dengan drone DJI (langkah demi langkah)",
-  "description": "Cara live Instagram dari drone DJI: ambil URL stream dan kunci di instagram.com, kirim aliran RTMP DJI Fly lewat Stream My Drone, lalu tekan Go live.",
+  "title": "Cara live Instagram dengan drone DJI (2027, tanpa komputer)",
+  "description": "Live Instagram dari drone DJI cukup dengan HP: masuk sekali, tanpa menyalin stream key. Atau pakai Mac atau PC dengan key dari instagram.com. Langkah demi langkah.",
   "h1": "Cara siaran langsung di Instagram dengan drone DJI",
-  "lead": "Instagram Live menerima siaran dari software streaming. Buka <strong>instagram.com → Buat (+) → Video live</strong>, salin URL stream dan stream key ke Stream My Drone, kirim gambar drone dari DJI Fly ke aplikasi, tekan MULAI SIARAN, lalu terakhir tekan <strong>Go live</strong> di Instagram. Instagram memberi kunci baru untuk setiap siaran.",
+  "lead": "Cara tercepat hanya butuh HP: aplikasi <strong>Stream My Drone</strong> menerima gambar dari DJI Fly, Anda masuk ke Instagram sekali lalu mulai live <strong>tanpa menyalin stream key</strong>. Bisa juga dari komputer: Instagram Live menerima siaran dari software streaming. Buka <strong>instagram.com → Buat (+) → Video live</strong>, salin URL stream dan stream key ke Stream My Drone, kirim gambar drone dari DJI Fly ke aplikasi, tekan MULAI SIARAN, lalu terakhir tekan <strong>Go live</strong> di Instagram. Instagram memberi kunci baru untuk setiap siaran.",
   "published": "2026-10-02",
-  "updated": "2026-10-02",
+  "updated": "2026-12-24",
   "summary": [
-    "URL stream dan kunci Instagram didapat dari instagram.com di komputer: Buat (+) → Video live.",
-    "Kuncinya sekali pakai: perbarui sebelum setiap siaran dengan “Perbarui kunci” di kartu tujuan.",
-    "Instagram mengharapkan video vertikal; aplikasi mengirim 1080×1920, 30 fps, H.264 dengan keyframe tiap 2 detik.",
-    "Siaran baru menjadi publik setelah Anda menekan Go live di Instagram sendiri.",
+    "Di HP: masuk ke Instagram sekali, lalu aplikasi menyiapkan setiap siaran, tanpa komputer dan tanpa stream key.",
+    "Di komputer: salin URL stream dan key dari instagram.com (Buat (+) → Video live). Key hanya berlaku sekali, dan siaran baru publik setelah Anda menekan Go live di sana.",
+    "Aplikasi komputer bisa membuat gambar vertikal 1080×1920; HP mengirimnya apa adanya dari DJI Fly.",
     "Anda bisa mengirim gambar yang sama ke TikTok, YouTube, atau Facebook secara bersamaan."
   ],
   "sections": [
     {
+      "id": "phone",
+      "h2": "Di HP: tanpa komputer, tanpa stream key",
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "Kirim gambar drone ke HP",
+              "d": "Sambungkan remote ke hotspot HP. Di DJI Fly buka GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP dan ketik alamat yang ditampilkan aplikasi."
+            },
+            {
+              "t": "Masuk ke Instagram sekali",
+              "d": "Ketuk <em>Hubungkan Instagram</em> dan masuk lewat jendela di dalam aplikasi."
+            },
+            {
+              "t": "Pilih siapa yang boleh menonton",
+              "d": "Ketik judul dan pilih <em>Latihan</em> (hanya Anda, cocok untuk uji coba) atau <em>Publik</em>."
+            },
+            {
+              "t": "Ketuk Mulai siaran",
+              "d": "Aplikasi menyiapkan siaran Instagram, memulainya, dan mengakhirinya saat Anda selesai."
+            }
+          ]
+        },
+        {
+          "note": "Dengan DJI RC 2 atau remote berlayar lain, satu HP cukup; dengan RC-N1, RC-N2, atau RC-N3, HP kedua yang menerima. Selengkapnya: <a href=\"../cara-live-streaming-drone-dari-hp/\">live streaming drone dari HP</a>."
+        }
+      ]
+    },
+    {
       "id": "requirements",
-      "h2": "Yang Anda butuhkan",
+      "h2": "Di komputer: yang Anda perlukan",
       "blocks": [
         { "list": [
           "Drone DJI yang aplikasi DJI Fly-nya menyediakan RTMP di bawah Live Streaming Platforms.",
@@ -72,7 +100,7 @@
     }
   ],
   "faq": [
-    { "q": "Bisakah saya live di Instagram dari drone DJI?", "a": "Bisa. DJI Fly mengirim RTMP ke Stream My Drone di komputer Anda, lalu aplikasi meneruskannya ke Instagram dengan URL stream dan kunci dari instagram.com." },
+    { "q": "Bisakah saya live di Instagram dari drone DJI?", "a": "Ya. Di HP, Stream My Drone menerima siaran DJI Fly dan memulai live Instagram setelah Anda masuk sekali. Di komputer, aplikasi meneruskannya dengan URL dan key dari instagram.com." },
     { "q": "Kenapa Instagram meminta stream key baru setiap kali?", "a": "Instagram menerbitkan kunci baru untuk setiap video live. Perbarui di aplikasi dengan Perbarui kunci sebelum setiap siaran." },
     { "q": "Bisakah saya siaran ke Instagram dan TikTok sekaligus?", "a": "Bisa. Aktifkan kedua tujuan; gambar dienkode sekali lalu dikirim ke masing-masing. Keduanya mengharapkan video vertikal, jadi satu pengaturan cocok untuk keduanya." },
     { "q": "Apakah saya perlu OBS?", "a": "Tidak. Stream My Drone mengirim siaran langsung ke Instagram; OBS bersifat opsional." },

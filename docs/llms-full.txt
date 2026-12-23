@@ -2004,10 +2004,10 @@ Not supported for livestreaming in DJI Mimo: the Osmo Mobile and DJI OM phone gi
 
 **Is it free?** Stream My Drone for Mac and Windows is free; the Android and iPhone apps are a one-time purchase with no subscription. It is open source and is not affiliated with DJI.
 
-## How to live stream an Osmo Pocket 3 to Instagram and TikTok
-Source: https://streammydrone.com/blog/osmo-pocket-3-live-stream/ (updated 2026-10-03)
+## How to live stream a DJI Osmo Pocket 3 to TikTok and Instagram
+Source: https://streammydrone.com/blog/osmo-pocket-3-live-stream/ (updated 2026-12-24)
 
-The Osmo Pocket 3 streams over RTMP from DJI Mimo at up to 1080p. On its own, DJI Mimo reaches Facebook, YouTube or an RTMP address. Send that RTMP stream to Stream My Drone on your computer and the Pocket 3 goes live on Instagram and TikTok too — several platforms at once — or becomes a wireless webcam for Zoom, OBS and TikTok LIVE Studio.
+Yes, the DJI Osmo Pocket 3 can live stream to TikTok and Instagram, with one extra step. The Osmo Pocket 3 streams over RTMP from DJI Mimo at up to 1080p. On its own, DJI Mimo reaches Facebook, YouTube or an RTMP address. Send that RTMP stream to Stream My Drone on your computer and the Pocket 3 goes live on Instagram and TikTok too — several platforms at once — or becomes a wireless webcam for Zoom, OBS and TikTok LIVE Studio.
 
 - In DJI Mimo (1.2.20 or later), the Pocket 3 streams RTMP at 480p, 720p or 1080p, 30 fps, up to 6 Mbps.
 - The Pocket 3 joins a Wi-Fi network itself; put it on the same network as the computer running Stream My Drone.
@@ -2052,10 +2052,10 @@ The full list of DJI cameras that can do this is in the Osmo cameras guide.
 
 **Can I use the Pocket 3 as a wireless webcam?** Yes. With the stream arriving in Stream My Drone, start the virtual camera and choose Stream My Drone Camera in your video app.
 
-## How to live stream an Osmo Action camera to Instagram and TikTok
-Source: https://streammydrone.com/blog/osmo-action-live-stream/ (updated 2026-10-03)
+## How to live stream with a DJI Osmo Action 4, 5 Pro or 6
+Source: https://streammydrone.com/blog/osmo-action-live-stream/ (updated 2026-12-24)
 
-Osmo Action cameras stream over RTMP from DJI Mimo at up to 1080p — from a helmet, a handlebar, a car or a tripod. DJI Mimo alone reaches Facebook, YouTube or an RTMP address; send that RTMP stream to Stream My Drone on a computer and the same picture goes to Instagram, TikTok, YouTube, Twitch or Kick at once.
+Yes, you can live stream with a DJI Osmo Action 4, 5 Pro or 6. Osmo Action cameras stream over RTMP from DJI Mimo at up to 1080p — from a helmet, a handlebar, a car or a tripod. DJI Mimo alone reaches Facebook, YouTube or an RTMP address; send that RTMP stream to Stream My Drone on a computer and the same picture goes to Instagram, TikTok, YouTube, Twitch or Kick at once.
 
 - Osmo Action 6, 5 Pro, 4 and 3 stream RTMP from DJI Mimo (1.2.20 or later) at 480p, 720p or 1080p, up to 6 Mbps.
 - The camera joins a Wi-Fi network itself; put it on the same network as the computer, or on a hotspot both share.
@@ -2100,18 +2100,23 @@ The camera sends its stream over Wi-Fi to the computer, so it has to stay within
 
 **How far can the camera be from the computer?** As far as the Wi-Fi reaches. The camera streams to the computer over that network, so keep it within range or carry a hotspot.
 
+**Does the Osmo Action 6 or 4 support RTSP?** DJI Mimo's livestream options are Facebook, YouTube and RTMP; RTSP is not one of them. Choose RTMP in DJI Mimo and enter the address Stream My Drone shows.
+
 ## How to go live on TikTok with a DJI drone
-Source: https://streammydrone.com/blog/how-to-go-live-on-tiktok-with-a-dji-drone/ (updated 2026-10-21)
+Source: https://streammydrone.com/blog/how-to-go-live-on-tiktok-with-a-dji-drone/ (updated 2026-12-24)
 
-DJI Fly cannot stream to TikTok by itself, but it can send RTMP to a computer. Stream My Drone receives that stream and gets it to TikTok in one of two ways: directly with a TikTok server URL and stream key, if your account has one, or through TikTok LIVE Studio, where the drone appears as a camera and no stream key is needed.
+With a TikTok stream key your phone is enough; without one you need a computer. DJI Fly cannot stream to TikTok by itself, but it can send RTMP to a computer. Stream My Drone receives that stream and gets it to TikTok in one of two ways: directly with a TikTok server URL and stream key, if your account has one, or through TikTok LIVE Studio, where the drone appears as a camera and no stream key is needed.
 
-- You need a DJI drone whose DJI Fly app offers RTMP under Live Streaming Platforms, and a Mac or Windows PC on the same Wi-Fi or hotspot as the controller.
+- You need a DJI drone whose DJI Fly app offers RTMP under Live Streaming Platforms, and either a phone (with a TikTok stream key) or a Mac or Windows PC on the same Wi-Fi or hotspot as the controller.
 - With a stream key: add a TikTok destination in Stream My Drone and press START LIVE.
 - Without a stream key: select “Stream My Drone Camera” as a camera source in TikTok LIVE Studio and go live from there.
 - TikTok expects vertical video; the app sends 1080×1920 at 30 fps and fills the empty space with a blurred copy of the picture.
 - TikTok decides who may go LIVE and who gets a stream key; the requirements depend on your account and region.
 
-### What you need
+### Only a phone? It works if you have a stream key
+If TikTok gives your account a server URL and stream key, you do not need a computer: paste both once into the Stream My Drone phone app, type the address it shows into DJI Fly's RTMP screen and tap Go live. Without a key, use TikTok LIVE Studio on a computer (Method B). The phone sends the picture as DJI Fly delivers it, so use DJI Fly's vertical mode if your drone has it. Setup: live streaming a drone from your phone.
+
+### On a computer: what you need
 - A DJI drone and controller where DJI Fly shows RTMP under Live Streaming Platforms. If your DJI Fly version has it, the drone works — the app never talks to the drone itself.
 - A Mac (macOS 13 or newer, Apple Silicon or Intel) or a Windows 10/11 PC with Stream My Drone installed.
 - The controller and the computer on the same Wi-Fi network, or both on your phone's hotspot.
@@ -2164,22 +2169,28 @@ The app uses these values automatically; you only choose the orientation and fra
 
 **Can I stream to TikTok and Instagram at the same time?** Yes, with stream keys for both. Stream My Drone encodes the picture once and sends it to every enabled destination; one failing destination does not stop the others.
 
-**Does Stream My Drone sign in to my TikTok account?** No. It never signs in to a platform and never presses Go Live for you; it only sends video to the address you give it, or provides a camera to LIVE Studio.
+**Does Stream My Drone sign in to my TikTok account?** No. It does not sign in to TikTok and does not press Go Live there for you; it only sends video to the address you give it, or provides a camera to LIVE Studio.
 
 **Is Stream My Drone free?** Stream My Drone for Mac and Windows is free; the Android and iPhone apps are a one-time purchase with no subscription. It is open source under the MIT licence and is not affiliated with DJI or TikTok.
 
 ## How to go live on Instagram with a DJI drone
-Source: https://streammydrone.com/blog/how-to-go-live-on-instagram-with-a-dji-drone/ (updated 2026-10-02)
+Source: https://streammydrone.com/blog/how-to-go-live-on-instagram-with-a-dji-drone/ (updated 2026-12-24)
 
-Instagram Live accepts streams from streaming software. Open instagram.com → Create (+) → Live video, copy the stream URL and stream key into Stream My Drone, send the drone's picture from DJI Fly to the app, press START LIVE, and finally press Go live on Instagram. Instagram gives a new key for every broadcast.
+The quickest way needs only a phone: the Stream My Drone app receives the picture from DJI Fly, you sign in to Instagram once and tap Go live, with no stream key to copy. You can also do it from a computer: Instagram Live accepts streams from streaming software. Open instagram.com → Create (+) → Live video, copy the stream URL and stream key into Stream My Drone, send the drone's picture from DJI Fly to the app, press START LIVE, and finally press Go live on Instagram. Instagram gives a new key for every broadcast.
 
-- Instagram's stream URL and key come from instagram.com on a computer: Create (+) → Live video.
-- The key is single-use: update it before every broadcast with “Update key” on the destination card.
-- Instagram expects vertical video; the app sends 1080×1920, 30 fps, H.264 with 2-second keyframes.
-- The broadcast is public only after you press Go live on Instagram itself.
+- On a phone: sign in to Instagram once and the app prepares every broadcast, with no computer and no stream key.
+- On a computer: copy the stream URL and key from instagram.com (Create (+) → Live video). The key works once, and the broadcast is public only after you press Go live there.
+- The computer app can turn the picture into vertical 1080×1920; the phone sends it as DJI Fly delivers it.
 - You can send the same picture to TikTok, YouTube or Facebook at the same time.
 
-### What you need
+### On your phone: no computer, no stream key
+1. **Bring the drone's picture to the phone** Connect the controller to the phone's hotspot. In DJI Fly open GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP and type the address the app shows.
+2. **Sign in to Instagram once** Tap Connect Instagram and sign in, in a window inside the app.
+3. **Choose who can watch** Type a title and pick Practice (only you, good for a test) or Public.
+4. **Tap Go live** The app prepares the Instagram broadcast, starts it and ends it when you finish.
+With a DJI RC 2 or another screen controller one phone is enough; with an RC-N1, RC-N2 or RC-N3 a second phone receives. Details: live streaming a drone from your phone.
+
+### On a computer: what you need
 - A DJI drone whose DJI Fly app offers RTMP under Live Streaming Platforms.
 - Stream My Drone on a Mac or Windows PC, on the same Wi-Fi or hotspot as the controller.
 - An Instagram account that shows Live video under Create on instagram.com. If it does not, Instagram has not given that account the option yet.
@@ -2209,7 +2220,7 @@ The drone films in landscape. Whole picture keeps the full frame and fills the s
 - No Live video under Create: the account does not have the option on the web yet; this is decided by Instagram.
 
 ### FAQ
-**Can I go live on Instagram from a DJI drone?** Yes. DJI Fly sends RTMP to Stream My Drone on your computer, and the app forwards it to Instagram with the stream URL and key from instagram.com.
+**Can I go live on Instagram from a DJI drone?** Yes. On a phone, Stream My Drone receives DJI Fly's stream and starts the Instagram Live after you sign in once. On a computer, it forwards the stream with the URL and key from instagram.com.
 
 **Why does Instagram ask for a new stream key every time?** Instagram issues a fresh key for each live video. Update it in the app with Update key before every broadcast.
 

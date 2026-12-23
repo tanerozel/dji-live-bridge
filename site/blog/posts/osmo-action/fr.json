@@ -1,12 +1,12 @@
 {
   "slug": "osmo-action-diffusion-en-direct",
   "platform": "Osmo Action",
-  "title": "Osmo Action 5 Pro, 6 et 4 en direct sur Instagram et TikTok",
+  "title": "DJI Osmo Action 5 Pro, 6 et 4 en direct sur Instagram et TikTok",
   "description": "Diffusez une DJI Osmo Action 6, 5 Pro, 4 ou 3 en direct en RTMP depuis DJI Mimo vers Instagram, TikTok, YouTube et Twitch à la fois avec Stream My Drone. Configuration et réglages.",
   "h1": "Comment diffuser une caméra Osmo Action en direct sur Instagram et TikTok",
-  "lead": "Les caméras Osmo Action diffusent en <strong>RTMP depuis DJI Mimo</strong> jusqu'en 1080p, depuis un casque, un guidon, une voiture ou un trépied. Seul, DJI Mimo rejoint Facebook, YouTube ou une adresse RTMP ; envoyez ce flux RTMP vers <strong>Stream My Drone</strong> sur un ordinateur, et la même image part vers <strong>Instagram, TikTok, YouTube, Twitch ou Kick</strong> à la fois.",
+  "lead": "Oui, vous pouvez diffuser en direct avec une DJI Osmo Action 4, 5 Pro ou 6. Les caméras Osmo Action diffusent en <strong>RTMP depuis DJI Mimo</strong> jusqu'en 1080p, depuis un casque, un guidon, une voiture ou un trépied. Seul, DJI Mimo rejoint Facebook, YouTube ou une adresse RTMP ; envoyez ce flux RTMP vers <strong>Stream My Drone</strong> sur un ordinateur, et la même image part vers <strong>Instagram, TikTok, YouTube, Twitch ou Kick</strong> à la fois.",
   "published": "2026-10-03",
-  "updated": "2026-10-03",
+  "updated": "2026-12-24",
   "summary": [
     "Les Osmo Action 6, 5 Pro, 4 et 3 diffusent en RTMP depuis DJI Mimo (1.2.20 ou plus récent) en 480p, 720p ou 1080p, jusqu'à 6 Mbit/s.",
     "La caméra se connecte elle-même à un réseau Wi-Fi ; mettez-la sur le même réseau que l'ordinateur, ou sur un partage de connexion commun aux deux.",
@@ -75,6 +75,7 @@
     { "q": "L'Osmo Action 5 Pro peut-elle diffuser en direct sur Instagram ?", "a": "Pas avec DJI Mimo seul. Diffusez vers Stream My Drone en RTMP, et il transmet l'image à Instagram en RTMPS." },
     { "q": "Quelles caméras Osmo Action prennent en charge le direct RTMP ?", "a": "Selon DJI : Osmo Action 6, 5 Pro, 4 et 3, DJI Action 2 et la première Osmo Action (720p au maximum)." },
     { "q": "Puis-je diffuser une Osmo Action sur Twitch et YouTube en même temps ?", "a": "Oui. Ajoutez les deux destinations dans Stream My Drone et appuyez sur DÉMARRER LE DIRECT." },
-    { "q": "À quelle distance la caméra peut-elle être de l'ordinateur ?", "a": "Aussi loin que porte le Wi-Fi. La caméra diffuse vers l'ordinateur via ce réseau ; gardez-la donc à portée ou emportez un partage de connexion." }
+    { "q": "À quelle distance la caméra peut-elle être de l'ordinateur ?", "a": "Aussi loin que porte le Wi-Fi. La caméra diffuse vers l'ordinateur via ce réseau ; gardez-la donc à portée ou emportez un partage de connexion." },
+    { "q": "L'Osmo Action 6 ou 4 prend-elle en charge le RTSP ?", "a": "Les options de direct de DJI Mimo sont Facebook, YouTube et RTMP ; le RTSP n'en fait pas partie. Choisissez RTMP dans DJI Mimo et saisissez l'adresse affichée par Stream My Drone." }
   ]
 }

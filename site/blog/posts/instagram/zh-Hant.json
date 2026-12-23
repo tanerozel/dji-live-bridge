@@ -1,23 +1,51 @@
 {
   "slug": "how-to-go-live-on-instagram-with-a-dji-drone",
   "platform": "Instagram",
-  "title": "如何用 DJI 空拍機開 Instagram 直播（逐步教學）",
-  "description": "用 DJI 空拍機開 Instagram 直播：在 instagram.com 取得串流網址和金鑰，透過 Stream My Drone 轉送 DJI Fly 的 RTMP 串流，最後按下開始直播。",
+  "title": "如何用 DJI 空拍機開 Instagram 直播（2027 年版，不用電腦）",
+  "description": "只用手機就能把 DJI 空拍機畫面直播到 Instagram：登入一次，不必複製串流金鑰。也可以在 Mac 或 Windows 電腦上使用 instagram.com 提供的串流網址和金鑰。本文逐步說明兩種方法，包括遙控器連線、建議設定和常見問題的解決方式，還能同時直播到 TikTok、YouTube 和 Facebook。",
   "h1": "如何用 DJI 空拍機開 Instagram 直播",
-  "lead": "Instagram 直播接受來自直播軟體的串流。開啟 <strong>instagram.com →「建立」（+）→「直播視訊」</strong>，把串流網址和串流金鑰複製到 Stream My Drone，從 DJI Fly 把空拍畫面送到 App，按下「開始直播」，最後在 Instagram 上按下<strong>開始直播</strong>。Instagram 每場直播都會給一組新的金鑰。",
+  "lead": "最快的方法只需要一支手機：<strong>Stream My Drone</strong> App 接收 DJI Fly 的畫面，你登入一次 Instagram 就能開播，<strong>不必複製串流金鑰</strong>。也可以用電腦：Instagram 直播接受來自直播軟體的串流。開啟 <strong>instagram.com →「建立」（+）→「直播視訊」</strong>，把串流網址和串流金鑰複製到 Stream My Drone，從 DJI Fly 把空拍畫面送到 App，按下「開始直播」，最後在 Instagram 上按下<strong>開始直播</strong>。Instagram 每場直播都會給一組新的金鑰。",
   "published": "2026-10-02",
-  "updated": "2026-10-02",
+  "updated": "2026-12-24",
   "summary": [
-    "Instagram 的串流網址和金鑰要在電腦上的 instagram.com 取得：「建立」（+）→「直播視訊」。",
-    "金鑰只能用一次：每場直播前，請在目的地卡片上用「更新金鑰」換新。",
-    "Instagram 需要直向影片；App 會送出 1080×1920、30 fps、H.264、2 秒關鍵影格。",
-    "直到你在 Instagram 上按下開始直播，直播才會公開。",
+    "用手機：登入一次 Instagram，App 就會替你準備每場直播，不需要電腦，也不需要串流金鑰。",
+    "用電腦：從 instagram.com 複製串流網址和金鑰（「建立」（+）→「直播視訊」）。金鑰只能用一次，在那裡按下開始直播之後才會公開。",
+    "電腦版可以把畫面轉成直式 1080×1920；手機則原樣送出 DJI Fly 傳來的畫面。",
     "同一個畫面可以同時送到 TikTok、YouTube 或 Facebook。"
   ],
   "sections": [
     {
+      "id": "phone",
+      "h2": "用手機直播：不需要電腦，也不需要串流金鑰",
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "把空拍畫面傳到手機",
+              "d": "讓遙控器連上手機熱點。在 DJI Fly 開啟 GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP，輸入 App 顯示的位址。"
+            },
+            {
+              "t": "登入一次 Instagram",
+              "d": "點<em>連接 Instagram</em>，在 App 內的視窗登入。"
+            },
+            {
+              "t": "選擇誰可以觀看",
+              "d": "輸入標題，選擇<em>練習</em>（只有自己看得到，適合測試）或<em>公開</em>。"
+            },
+            {
+              "t": "點「開始直播」",
+              "d": "App 會準備並開始 Instagram 直播，並在你結束時關閉直播。"
+            }
+          ]
+        },
+        {
+          "note": "使用 DJI RC 2 等有螢幕的遙控器時，一支手機就夠；使用 RC-N1、RC-N2 或 RC-N3 時，需要第二支手機接收。詳情請見<a href=\"../how-to-live-stream-a-drone-from-your-phone/\">用手機直播空拍機</a>。"
+        }
+      ]
+    },
+    {
       "id": "requirements",
-      "h2": "需要準備什麼",
+      "h2": "用電腦直播：你需要什麼",
       "blocks": [
         { "list": [
           "一台 DJI Fly App 在 Live Streaming Platforms 底下提供 RTMP 的 DJI 空拍機。",
@@ -72,7 +100,7 @@
     }
   ],
   "faq": [
-    { "q": "可以用 DJI 空拍機開 Instagram 直播嗎？", "a": "可以。DJI Fly 把 RTMP 送到你電腦上的 Stream My Drone，App 再用 instagram.com 提供的串流網址和金鑰轉送到 Instagram。" },
+    { "q": "可以用 DJI 空拍機開 Instagram 直播嗎？", "a": "可以。在手機上，Stream My Drone 接收 DJI Fly 的串流，登入一次後即可開始 Instagram 直播。在電腦上，它用 instagram.com 的串流網址和金鑰轉送。" },
     { "q": "為什麼 Instagram 每次都要新的串流金鑰？", "a": "Instagram 會為每場直播產生新的金鑰。每次直播前，請在 App 中用「更新金鑰」換新。" },
     { "q": "可以同時直播到 Instagram 和 TikTok 嗎？", "a": "可以。啟用兩個目的地；畫面只編碼一次，再分別送出。兩者都需要直向影片，所以同一組設定就適用。" },
     { "q": "需要 OBS 嗎？", "a": "不需要。Stream My Drone 會直接把串流送到 Instagram；OBS 是選用的。" },

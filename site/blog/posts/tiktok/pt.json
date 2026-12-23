@@ -1,14 +1,14 @@
 {
   "slug": "como-fazer-live-no-tiktok-com-drone-dji",
   "platform": "TikTok",
-  "title": "Como fazer live no TikTok com drone DJI (guia 2026)",
+  "title": "Como fazer live no TikTok com drone DJI (guia 2027)",
   "description": "Faça live no TikTok com seu drone DJI pelo DJI Fly: com chave de transmissão do TikTok, ou sem ela pelo TikTok LIVE Studio e uma câmera virtual. Configurações e soluções.",
   "h1": "Como fazer live no TikTok com um drone DJI",
-  "lead": "O DJI Fly não consegue transmitir para o TikTok sozinho, mas consegue enviar RTMP para um computador. O Stream My Drone recebe essa transmissão e a leva ao TikTok de duas formas: <strong>direto, com a URL do servidor e a chave de transmissão do TikTok</strong>, se a sua conta tiver uma, ou <strong>pelo TikTok LIVE Studio</strong>, onde o drone aparece como uma câmera e nenhuma chave de transmissão é necessária.",
+  "lead": "Com uma chave de transmissão do TikTok, o celular basta; sem ela, você precisa de um computador. O DJI Fly não consegue transmitir para o TikTok sozinho, mas consegue enviar RTMP para um computador. O Stream My Drone recebe essa transmissão e a leva ao TikTok de duas formas: <strong>direto, com a URL do servidor e a chave de transmissão do TikTok</strong>, se a sua conta tiver uma, ou <strong>pelo TikTok LIVE Studio</strong>, onde o drone aparece como uma câmera e nenhuma chave de transmissão é necessária.",
   "published": "2026-10-02",
-  "updated": "2026-10-21",
+  "updated": "2026-12-24",
   "summary": [
-    "Você precisa de um drone DJI cujo app DJI Fly ofereça RTMP em Live Streaming Platforms e de um Mac ou PC com Windows no mesmo Wi-Fi ou ponto de acesso do controle.",
+    "Você precisa de um drone DJI cujo app DJI Fly ofereça RTMP em Live Streaming Platforms e de um celular (com chave de transmissão do TikTok) ou de um Mac ou PC com Windows no mesmo Wi-Fi ou ponto de acesso do controle.",
     "Com chave de transmissão: adicione um destino TikTok no Stream My Drone e pressione INICIAR TRANSMISSÃO.",
     "Sem chave de transmissão: selecione “Stream My Drone Camera” como fonte de câmera no TikTok LIVE Studio e entre ao vivo por lá.",
     "O TikTok espera vídeo vertical; o app envia 1080×1920 a 30 fps e preenche o espaço vazio com uma cópia desfocada da imagem.",
@@ -16,8 +16,17 @@
   ],
   "sections": [
     {
+      "id": "phone",
+      "h2": "Só com o celular? Dá, se você tiver a chave",
+      "blocks": [
+        {
+          "p": "Se o TikTok dá à sua conta uma URL do servidor e uma chave, você não precisa de computador: cole as duas uma vez no app Stream My Drone para celular, digite o endereço que ele mostra na tela RTMP do DJI Fly e toque em <em>Transmitir ao vivo</em>. Sem chave, use o TikTok LIVE Studio em um computador (método B). O celular envia a imagem como ela chega do DJI Fly, então use o modo vertical do DJI Fly se o seu drone tiver. Configuração: <a href=\"../como-fazer-live-com-drone-pelo-celular/\">fazer live com drone pelo celular</a>."
+        }
+      ]
+    },
+    {
       "id": "requirements",
-      "h2": "O que você precisa",
+      "h2": "No computador: o que você precisa",
       "blocks": [
         { "list": [
           "Um drone e um controle DJI em que o DJI Fly mostre <strong>RTMP</strong> em <em>Live Streaming Platforms</em>. Se a sua versão do DJI Fly tiver essa opção, o drone funciona — o app nunca conversa com o drone em si.",
@@ -105,7 +114,7 @@
     { "q": "Posso fazer live no TikTok com drone DJI sem chave de transmissão?", "a": "Sim. Use o TikTok LIVE Studio e escolha Stream My Drone Camera como fonte de câmera. Você entra no LIVE Studio com a sua própria conta, então não precisa de URL de servidor nem de chave de transmissão." },
     { "q": "Por que eu não tenho chave de transmissão no TikTok?", "a": "O TikTok só libera chaves RTMP para algumas contas, e as regras variam por região e mudam com o tempo. O TikTok LIVE Studio é a alternativa quando você não tem uma." },
     { "q": "Posso transmitir no TikTok e no Instagram ao mesmo tempo?", "a": "Sim, com chaves de transmissão para os dois. O Stream My Drone codifica a imagem uma vez e a envia para todos os destinos ativos; um destino que falha não derruba os outros." },
-    { "q": "O Stream My Drone entra na minha conta do TikTok?", "a": "Não. Ele nunca entra em nenhuma plataforma e nunca inicia a live por você; ele só envia vídeo para o endereço que você informar ou fornece uma câmera ao LIVE Studio." },
+    { "q": "O Stream My Drone entra na minha conta do TikTok?", "a": "Não. Ele não entra no TikTok nem toca em Go Live por você; só envia o vídeo para o endereço que você informar ou fornece uma câmera ao LIVE Studio." },
     { "q": "O Stream My Drone é gratuito?", "a": "O Stream My Drone para Mac e Windows é grátis; os apps de Android e iPhone são compra única, sem assinatura. É de código aberto sob a licença MIT e não tem vínculo com DJI ou TikTok." }
   ]
 }

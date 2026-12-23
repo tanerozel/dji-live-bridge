@@ -1,23 +1,51 @@
 {
   "slug": "how-to-go-live-on-instagram-with-a-dji-drone",
   "platform": "Instagram",
-  "title": "如何用 DJI 无人机在 Instagram 直播（分步教程）",
-  "description": "用 DJI 无人机在 Instagram 开直播：在 instagram.com 获取推流地址和密钥，通过 Stream My Drone 转发 DJI Fly 的 RTMP 推流，最后点击 Go live。",
+  "title": "如何用 DJI 无人机在 Instagram 直播（2027 年版，无需电脑）",
+  "description": "只用手机就能把 DJI 无人机画面直播到 Instagram：登录一次，无需复制推流密钥。也可以在 Mac 或 Windows 电脑上使用 instagram.com 提供的推流地址和密钥。本文分步讲解两种方法，包括遥控器连接、推荐设置和常见问题的解决办法，还能同时直播到 TikTok、YouTube 和 Facebook。",
   "h1": "如何用 DJI 无人机在 Instagram 直播",
-  "lead": "Instagram Live 可以接收来自推流软件的直播。打开 <strong>instagram.com → Create (+) → Live video</strong>，把推流地址和推流密钥复制到 Stream My Drone，从 DJI Fly 把无人机画面发送到应用，按“开始直播”，最后在 Instagram 上点击 <strong>Go live</strong>。Instagram 每场直播都会给出新的密钥。",
+  "lead": "最快的方法只需要一部手机：<strong>Stream My Drone</strong> 应用接收 DJI Fly 的画面，你登录一次 Instagram 就能开播，<strong>无需复制推流密钥</strong>。也可以用电脑：Instagram Live 可以接收来自推流软件的直播。打开 <strong>instagram.com → Create (+) → Live video</strong>，把推流地址和推流密钥复制到 Stream My Drone，从 DJI Fly 把无人机画面发送到应用，按“开始直播”，最后在 Instagram 上点击 <strong>Go live</strong>。Instagram 每场直播都会给出新的密钥。",
   "published": "2026-10-02",
-  "updated": "2026-10-02",
+  "updated": "2026-12-24",
   "summary": [
-    "Instagram 的推流地址和密钥要在电脑上的 instagram.com 获取：Create (+) → Live video。",
-    "密钥只能用一次：每次直播前，在推流目标卡片上用“更新密钥”更新它。",
-    "Instagram 需要竖屏视频；应用以 1080×1920、30 fps、H.264、2 秒关键帧发送。",
-    "只有在 Instagram 上点击 Go live 后，直播才会公开。",
+    "用手机：登录一次 Instagram，应用就会为你准备每场直播，不需要电脑，也不需要推流密钥。",
+    "用电脑：从 instagram.com 复制推流地址和密钥（Create (+) → Live video）。密钥只能用一次，在那里点击 Go live 之后直播才会公开。",
+    "电脑版可以把画面转成竖屏 1080×1920；手机则原样发送 DJI Fly 传来的画面。",
     "你可以把同一画面同时发送到 TikTok、YouTube 或 Facebook。"
   ],
   "sections": [
     {
+      "id": "phone",
+      "h2": "用手机直播：不需要电脑，也不需要推流密钥",
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "把无人机画面传到手机",
+              "d": "让遥控器连接手机热点。在 DJI Fly 中打开 GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP，输入应用显示的地址。"
+            },
+            {
+              "t": "登录一次 Instagram",
+              "d": "点<em>连接 Instagram</em>，在应用内的窗口中登录。"
+            },
+            {
+              "t": "选择谁能观看",
+              "d": "输入标题，选择<em>练习</em>（仅自己可见，适合测试）或<em>公开</em>。"
+            },
+            {
+              "t": "点“开始直播”",
+              "d": "应用会准备并开始 Instagram 直播，并在你结束时关闭直播。"
+            }
+          ]
+        },
+        {
+          "note": "使用 DJI RC 2 等带屏遥控器时，一部手机就够；使用 RC-N1、RC-N2 或 RC-N3 时，需要第二部手机接收。详情见<a href=\"../how-to-live-stream-a-drone-from-your-phone/\">用手机给无人机直播</a>。"
+        }
+      ]
+    },
+    {
       "id": "requirements",
-      "h2": "准备工作",
+      "h2": "用电脑直播：你需要什么",
       "blocks": [
         { "list": [
           "一台 DJI Fly 在 Live Streaming Platforms 下提供 RTMP 的 DJI 无人机。",
@@ -72,7 +100,7 @@
     }
   ],
   "faq": [
-    { "q": "能用 DJI 无人机在 Instagram 直播吗？", "a": "能。DJI Fly 把 RTMP 发送到你电脑上的 Stream My Drone，应用再用 instagram.com 提供的推流地址和密钥把它转发到 Instagram。" },
+    { "q": "能用 DJI 无人机在 Instagram 直播吗？", "a": "可以。在手机上，Stream My Drone 接收 DJI Fly 的推流，登录一次后即可开始 Instagram 直播。在电脑上，它用 instagram.com 的推流地址和密钥转发。" },
     { "q": "为什么 Instagram 每次都要新的推流密钥？", "a": "Instagram 会为每场直播生成新的密钥。每次直播前，请在应用中用“更新密钥”更新它。" },
     { "q": "能同时直播到 Instagram 和 TikTok 吗？", "a": "能。启用这两个推流目标；画面只编码一次，再分别发送。两者都需要竖屏视频，一个设置就能同时满足。" },
     { "q": "需要 OBS 吗？", "a": "不需要。Stream My Drone 会直接把推流发送到 Instagram；OBS 是可选的。" },

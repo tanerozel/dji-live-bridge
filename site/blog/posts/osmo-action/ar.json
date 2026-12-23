@@ -1,12 +1,12 @@
 {
   "slug": "osmo-action-live-stream",
   "platform": "Osmo Action",
-  "title": "بث مباشر من Osmo Action 5 Pro و6 و4 إلى Instagram و TikTok",
+  "title": "بث مباشر من DJI Osmo Action 5 Pro و6 و4 إلى Instagram و TikTok",
   "description": "بث مباشر من DJI Osmo Action 6 أو 5 Pro أو 4 أو 3 عبر RTMP من DJI Mimo إلى Instagram و TikTok و YouTube و Twitch في آن واحد مع Stream My Drone: الإعداد والإعدادات.",
   "h1": "كيف تبث مباشرةً من كاميرا Osmo Action إلى Instagram و TikTok",
-  "lead": "تبث كاميرات Osmo Action عبر <strong>RTMP من DJI Mimo</strong> بدقة تصل إلى 1080p — من خوذة أو مقود دراجة أو سيارة أو حامل ثلاثي. وبمفرده، يصل DJI Mimo إلى Facebook أو YouTube أو عنوان RTMP؛ أرسل بث RTMP هذا إلى <strong>Stream My Drone</strong> على حاسوب، فتذهب الصورة نفسها إلى <strong>Instagram و TikTok و YouTube و Twitch و Kick</strong> في آن واحد.",
+  "lead": "نعم، يمكنك البث المباشر بكاميرا DJI Osmo Action 4 أو 5 Pro أو 6. تبث كاميرات Osmo Action عبر <strong>RTMP من DJI Mimo</strong> بدقة تصل إلى 1080p — من خوذة أو مقود دراجة أو سيارة أو حامل ثلاثي. وبمفرده، يصل DJI Mimo إلى Facebook أو YouTube أو عنوان RTMP؛ أرسل بث RTMP هذا إلى <strong>Stream My Drone</strong> على حاسوب، فتذهب الصورة نفسها إلى <strong>Instagram و TikTok و YouTube و Twitch و Kick</strong> في آن واحد.",
   "published": "2026-10-03",
-  "updated": "2026-10-03",
+  "updated": "2026-12-24",
   "summary": [
     "تبث Osmo Action 6 و5 Pro و4 و3 عبر RTMP من DJI Mimo (الإصدار 1.2.20 أو أحدث) بدقة 480p أو 720p أو 1080p، وحتى 6 ميغابت/ثانية.",
     "تنضم الكاميرا بنفسها إلى شبكة Wi-Fi؛ فضعها على شبكة الحاسوب نفسها، أو على نقطة اتصال يتشاركها الجهازان.",
@@ -75,6 +75,7 @@
     { "q": "هل تستطيع Osmo Action 5 Pro البث المباشر إلى Instagram؟", "a": "ليس من DJI Mimo وحده. ابثّ إلى Stream My Drone عبر RTMP فيعيد إرسال الصورة إلى Instagram عبر RTMPS." },
     { "q": "أي كاميرات Osmo Action تدعم البث المباشر عبر RTMP؟", "a": "بحسب DJI: Osmo Action 6 و5 Pro و4 و3، و DJI Action 2، و Osmo Action الأولى (بدقة 720p كحد أقصى)." },
     { "q": "هل يمكنني البث من Osmo Action إلى Twitch و YouTube في الوقت نفسه؟", "a": "نعم. أضف الوجهتين في Stream My Drone واضغط «ابدأ البث»." },
-    { "q": "إلى أي مدى يمكن أن تبتعد الكاميرا عن الحاسوب؟", "a": "بقدر ما تصل شبكة Wi-Fi. فالكاميرا تبث إلى الحاسوب عبر تلك الشبكة، لذا أبقِها ضمن المدى أو احمل نقطة اتصال معك." }
+    { "q": "إلى أي مدى يمكن أن تبتعد الكاميرا عن الحاسوب؟", "a": "بقدر ما تصل شبكة Wi-Fi. فالكاميرا تبث إلى الحاسوب عبر تلك الشبكة، لذا أبقِها ضمن المدى أو احمل نقطة اتصال معك." },
+    { "q": "هل تدعم Osmo Action 6 أو 4 بروتوكول RTSP؟", "a": "خيارات البث في DJI Mimo هي Facebook و YouTube و RTMP، وليس RTSP من بينها. اختر RTMP في DJI Mimo وأدخل العنوان الذي يعرضه Stream My Drone." }
   ]
 }

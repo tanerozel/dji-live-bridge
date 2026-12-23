@@ -1,14 +1,14 @@
 {
   "slug": "drone-ile-tiktok-canli-yayin-nasil-yapilir",
   "platform": "TikTok",
-  "title": "Drone ile TikTok'ta canlı yayın nasıl yapılır? (2026 DJI rehberi)",
+  "title": "Drone ile TikTok'ta canlı yayın nasıl yapılır? (2027 DJI rehberi)",
   "description": "Drone ile TikTok'ta canlı yayın: DJI Fly'dan TikTok yayın anahtarıyla ya da anahtarsız, TikTok LIVE Studio ve sanal kamerayla. Ayarlar ve çözümler.",
   "h1": "DJI drone ile TikTok'ta canlı yayın nasıl yapılır",
-  "lead": "DJI Fly tek başına TikTok'a yayın yapamaz, ama bir bilgisayara RTMP gönderebilir. Stream My Drone bu yayını alır ve TikTok'a iki yoldan biriyle ulaştırır: hesabınızda varsa <strong>doğrudan TikTok sunucu URL'si ve yayın anahtarıyla</strong> ya da drone'un bir kamera olarak göründüğü ve yayın anahtarı gerekmeyen <strong>TikTok LIVE Studio üzerinden</strong>.",
+  "lead": "TikTok yayın anahtarınız varsa telefonunuz yeter; yoksa bilgisayar gerekir. DJI Fly tek başına TikTok'a yayın yapamaz, ama bir bilgisayara RTMP gönderebilir. Stream My Drone bu yayını alır ve TikTok'a iki yoldan biriyle ulaştırır: hesabınızda varsa <strong>doğrudan TikTok sunucu URL'si ve yayın anahtarıyla</strong> ya da drone'un bir kamera olarak göründüğü ve yayın anahtarı gerekmeyen <strong>TikTok LIVE Studio üzerinden</strong>.",
   "published": "2026-10-02",
-  "updated": "2026-10-21",
+  "updated": "2026-12-24",
   "summary": [
-    "DJI Fly uygulamasında Canlı Yayın Platformları altında RTMP sunan bir DJI drone'a ve kumandayla aynı Wi-Fi ağında ya da hotspot'ta olan bir Mac veya Windows PC'ye ihtiyacınız var.",
+    "DJI Fly'ında Canlı Yayın Platformları altında RTMP sunan bir DJI drone ile kumandayla aynı Wi-Fi ağında ya da hotspot'ta bir telefon (TikTok yayın anahtarı varsa) veya bir Mac ya da Windows PC gerekir.",
     "Yayın anahtarıyla: Stream My Drone'da bir TikTok hedefi ekleyin ve YAYINI BAŞLAT'a basın.",
     "Yayın anahtarı olmadan: TikTok LIVE Studio'da kamera kaynağı olarak “Stream My Drone Camera”yı seçin ve yayını oradan başlatın.",
     "TikTok dikey video bekler; uygulama 30 fps'de 1080×1920 gönderir ve boş alanı görüntünün bulanık bir kopyasıyla doldurur.",
@@ -16,8 +16,17 @@
   ],
   "sections": [
     {
+      "id": "phone",
+      "h2": "Yalnızca telefonla mı? Yayın anahtarınız varsa olur",
+      "blocks": [
+        {
+          "p": "TikTok hesabınıza sunucu URL'si ve yayın anahtarı veriyorsa bilgisayara ihtiyacınız yok: ikisini Stream My Drone telefon uygulamasına bir kez yapıştırın, uygulamanın gösterdiği adresi DJI Fly'ın RTMP ekranına yazın ve <em>Canlı yayını başlat</em> düğmesine dokunun. Anahtarınız yoksa bilgisayarda TikTok LIVE Studio'yu kullanın (B yöntemi). Telefon görüntüyü DJI Fly'dan geldiği gibi gönderir; drone'unuzda varsa DJI Fly'ın dikey modunu kullanın. Kurulum: <a href=\"../telefondan-drone-canli-yayini-nasil-yapilir/\">telefondan drone ile canlı yayın</a>."
+        }
+      ]
+    },
+    {
       "id": "requirements",
-      "h2": "Neye ihtiyacınız var",
+      "h2": "Bilgisayarda: neye ihtiyacınız var?",
       "blocks": [
         { "list": [
           "DJI Fly'ın <em>Canlı Yayın Platformları</em> altında <strong>RTMP</strong> gösterdiği bir DJI drone ve kumanda. DJI Fly sürümünüzde bu seçenek varsa drone'unuz çalışır; uygulama drone'un kendisiyle hiç konuşmaz.",
@@ -105,7 +114,7 @@
     { "q": "DJI drone ile yayın anahtarı olmadan TikTok'ta canlı yayın yapabilir miyim?", "a": "Evet. TikTok LIVE Studio'yu kullanın ve kamera kaynağı olarak Stream My Drone Camera'yı seçin. LIVE Studio'ya kendi hesabınızla giriş yaptığınız için sunucu URL'si ya da yayın anahtarı gerekmez." },
     { "q": "Neden TikTok yayın anahtarım yok?", "a": "TikTok RTMP yayın anahtarlarını yalnızca bazı hesaplara verir; kurallar bölgeye göre değişir ve zamanla güncellenir. Anahtarınız yoksa alternatif TikTok LIVE Studio'dur." },
     { "q": "Aynı anda hem TikTok'ta hem Instagram'da yayın yapabilir miyim?", "a": "Evet, ikisi için de yayın anahtarınız varsa. Stream My Drone görüntüyü bir kez kodlar ve etkin olan her hedefe gönderir; bir hedefin başarısız olması diğerlerini durdurmaz." },
-    { "q": "Stream My Drone TikTok hesabıma giriş yapar mı?", "a": "Hayır. Hiçbir platforma giriş yapmaz ve sizin yerinize asla Go Live'a basmaz; yalnızca videoyu verdiğiniz adrese gönderir ya da LIVE Studio'ya bir kamera sağlar." },
+    { "q": "Stream My Drone TikTok hesabıma giriş yapar mı?", "a": "Hayır. TikTok'a giriş yapmaz ve orada sizin yerinize Go Live'a basmaz; yalnızca videoyu verdiğiniz adrese gönderir ya da LIVE Studio'ya bir kamera sağlar." },
     { "q": "Stream My Drone ücretsiz mi?", "a": "Stream My Drone'un Mac ve Windows sürümü ücretsiz; Android ve iPhone uygulamaları abonelik olmadan tek seferlik satın alınır. MIT lisansıyla açık kaynaktır ve DJI veya TikTok ile bağlantısı yoktur." }
   ]
 }

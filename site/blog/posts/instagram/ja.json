@@ -1,23 +1,51 @@
 {
   "slug": "how-to-go-live-on-instagram-with-a-dji-drone",
   "platform": "Instagram",
-  "title": "DJI ドローンで Instagram ライブ配信する方法（手順つき）",
-  "description": "DJI ドローンで Instagram ライブを始める方法。instagram.com でストリーム URL とキーを取得し、DJI Fly の RTMP 配信を Stream My Drone 経由で送って、Go live を押します。",
+  "title": "DJI ドローンで Instagram ライブ配信する方法（2027年版・パソコン不要）",
+  "description": "DJI ドローンの映像をスマホだけで Instagram ライブ配信する方法。ログインは一度だけ、ストリームキーのコピーは不要です。instagram.com のキーを使う Mac・Windows での手順も順番に解説し、よくあるトラブルの対処法も紹介します。",
   "h1": "DJI ドローンで Instagram ライブ配信する方法",
-  "lead": "Instagram ライブは配信ソフトからの映像を受け付けます。<strong>instagram.com →「作成（+）」→「ライブ動画」</strong>を開き、ストリーム URL とストリームキーを Stream My Drone にコピーします。DJI Fly からドローンの映像をアプリに送って「配信を開始」を押し、最後に Instagram で <strong>Go live</strong> を押します。Instagram は配信のたびに新しいキーを発行します。",
+  "lead": "いちばん早い方法に必要なのはスマホだけです。<strong>Stream My Drone</strong> アプリが DJI Fly の映像を受け取り、Instagram に一度ログインすれば、<strong>ストリームキーをコピーせずに</strong>配信を始められます。パソコンからも配信できます。Instagram ライブは配信ソフトからの映像を受け付けます。<strong>instagram.com →「作成（+）」→「ライブ動画」</strong>を開き、ストリーム URL とストリームキーを Stream My Drone にコピーします。DJI Fly からドローンの映像をアプリに送って「配信を開始」を押し、最後に Instagram で <strong>Go live</strong> を押します。Instagram は配信のたびに新しいキーを発行します。",
   "published": "2026-10-02",
-  "updated": "2026-10-02",
+  "updated": "2026-12-24",
   "summary": [
-    "Instagram のストリーム URL とキーは、パソコンの instagram.com で取得します：「作成（+）」→「ライブ動画」。",
-    "キーは使い捨てです。配信のたびに、配信先のカードの「キーを更新」で新しくしてください。",
-    "Instagram は縦型の映像を前提にしています。アプリは 1080×1920、30 fps、キーフレーム 2 秒の H.264 で送ります。",
-    "配信が公開されるのは、Instagram 側で Go live を押してからです。",
+    "スマホなら：Instagram に一度ログインすれば、アプリが毎回の配信を準備します。パソコンもストリームキーも不要です。",
+    "パソコンなら：instagram.com でストリーム URL とキーをコピーします（「作成（+）」→「ライブ動画」）。キーは 1 回限りで、そこで Go live を押すまで配信は公開されません。",
+    "パソコン版アプリは映像を縦向き 1080×1920 に変換できます。スマホは DJI Fly から届いた映像をそのまま送ります。",
     "同じ映像を TikTok、YouTube、Facebook へ同時に送ることもできます。"
   ],
   "sections": [
     {
+      "id": "phone",
+      "h2": "スマホで配信：パソコンもストリームキーも不要",
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "ドローンの映像をスマホに送る",
+              "d": "送信機をスマホのテザリングにつなぎます。DJI Fly で GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP を開き、アプリに表示されたアドレスを入力します。"
+            },
+            {
+              "t": "Instagram に一度ログインする",
+              "d": "<em>Instagramを接続</em>をタップし、アプリ内の画面でログインします。"
+            },
+            {
+              "t": "公開範囲を選ぶ",
+              "d": "タイトルを入力し、<em>練習</em>（自分だけに表示、テスト向き）または<em>公開</em>を選びます。"
+            },
+            {
+              "t": "「配信を開始」をタップする",
+              "d": "アプリが Instagram の配信を準備して開始し、終わるときは配信を終了します。"
+            }
+          ]
+        },
+        {
+          "note": "DJI RC 2 などの画面付き送信機ならスマホ 1 台で足ります。RC-N1、RC-N2、RC-N3 では 2 台目のスマホで受信します。詳しくは<a href=\"../how-to-live-stream-a-drone-from-your-phone/\">スマホからドローンをライブ配信する方法</a>をご覧ください。"
+        }
+      ]
+    },
+    {
       "id": "requirements",
-      "h2": "必要なもの",
+      "h2": "パソコンの場合：必要なもの",
       "blocks": [
         { "list": [
           "DJI Fly の Live Streaming Platforms に RTMP がある DJI ドローン。",
@@ -72,7 +100,7 @@
     }
   ],
   "faq": [
-    { "q": "DJI ドローンで Instagram ライブはできますか？", "a": "はい。DJI Fly がパソコンの Stream My Drone へ RTMP を送り、アプリが instagram.com で取得したストリーム URL とキーを使って Instagram へ転送します。" },
+    { "q": "DJI ドローンで Instagram ライブはできますか？", "a": "できます。スマホでは、Stream My Drone が DJI Fly の配信を受け取り、一度ログインすれば Instagram ライブを開始します。パソコンでは、instagram.com の URL とキーを使って転送します。" },
     { "q": "なぜ Instagram は毎回新しいストリームキーを求めるのですか？", "a": "Instagram はライブ動画ごとに新しいキーを発行するからです。配信のたびに、アプリの「キーを更新」でキーを新しくしてください。" },
     { "q": "Instagram と TikTok に同時に配信できますか？", "a": "はい。両方の配信先を有効にしてください。映像は一度だけエンコードされ、それぞれに送られます。どちらも縦型の映像を前提にしているので、1 つの設定で両方に合います。" },
     { "q": "OBS は必要ですか？", "a": "いいえ。Stream My Drone が Instagram へ直接配信します。OBS は任意です。" },

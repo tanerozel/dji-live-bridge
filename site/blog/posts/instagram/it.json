@@ -1,23 +1,51 @@
 {
   "slug": "come-andare-in-diretta-su-instagram-con-un-drone-dji",
   "platform": "Instagram",
-  "title": "Come andare in diretta su Instagram con un drone DJI (passo passo)",
-  "description": "Diretta su Instagram da un drone DJI: prendi URL e chiave di streaming su instagram.com, manda il flusso RTMP di DJI Fly tramite Stream My Drone e premi «Vai in diretta».",
+  "title": "Come andare in diretta su Instagram con un drone DJI (2027, senza PC)",
+  "description": "Vai in diretta su Instagram con un drone DJI usando solo il telefono: accedi una volta, nessuna chiave da copiare. O da Mac e PC con la chiave di instagram.com. Passo passo.",
   "h1": "Come andare in diretta su Instagram con un drone DJI",
-  "lead": "Instagram Live accetta flussi dai software di streaming. Apri <strong>instagram.com → Crea (+) → Video in diretta</strong>, copia l'URL e la chiave di streaming in Stream My Drone, manda l'immagine del drone da DJI Fly all'app, premi AVVIA DIRETTA e infine premi <strong>«Vai in diretta»</strong> su Instagram. Instagram dà una chiave nuova per ogni diretta.",
+  "lead": "Il modo più rapido richiede solo un telefono: l'app <strong>Stream My Drone</strong> riceve l'immagine da DJI Fly, accedi a Instagram una volta e vai in diretta <strong>senza copiare nessuna chiave</strong>. Puoi farlo anche da un computer: Instagram Live accetta flussi dai software di streaming. Apri <strong>instagram.com → Crea (+) → Video in diretta</strong>, copia l'URL e la chiave di streaming in Stream My Drone, manda l'immagine del drone da DJI Fly all'app, premi AVVIA DIRETTA e infine premi <strong>«Vai in diretta»</strong> su Instagram. Instagram dà una chiave nuova per ogni diretta.",
   "published": "2026-10-02",
-  "updated": "2026-10-02",
+  "updated": "2026-12-24",
   "summary": [
-    "L'URL e la chiave di streaming di Instagram si prendono da instagram.com su un computer: Crea (+) → Video in diretta.",
-    "La chiave vale una sola volta: aggiornala prima di ogni diretta con «Aggiorna chiave» sulla scheda della destinazione.",
-    "Instagram si aspetta un video verticale; l'app invia 1080×1920, 30 fps, H.264 con fotogrammi chiave ogni 2 secondi.",
-    "La diretta diventa pubblica solo dopo che premi «Vai in diretta» su Instagram.",
+    "Sul telefono: accedi a Instagram una volta e l'app prepara ogni diretta, senza computer e senza chiave di streaming.",
+    "Su un computer: copia l'URL e la chiave da instagram.com (Crea (+) → Video in diretta). La chiave vale una sola volta e la diretta è pubblica solo dopo aver premuto «Vai in diretta» lì.",
+    "L'app per computer può rendere l'immagine verticale, 1080×1920; il telefono la invia così come arriva da DJI Fly.",
     "Puoi mandare la stessa immagine anche su TikTok, YouTube o Facebook nello stesso momento."
   ],
   "sections": [
     {
+      "id": "phone",
+      "h2": "Sul telefono: senza computer e senza chiave di streaming",
+      "blocks": [
+        {
+          "steps": [
+            {
+              "t": "Porta l'immagine del drone sul telefono",
+              "d": "Collega il radiocomando all'hotspot del telefono. In DJI Fly apri GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP e scrivi l'indirizzo mostrato dall'app."
+            },
+            {
+              "t": "Accedi a Instagram una volta",
+              "d": "Tocca <em>Collega Instagram</em> e accedi in una finestra dentro l'app."
+            },
+            {
+              "t": "Scegli chi può guardare",
+              "d": "Scrivi un titolo e scegli <em>Prova</em> (solo tu, ideale per una prova) o <em>Pubblico</em>."
+            },
+            {
+              "t": "Tocca Vai in diretta",
+              "d": "L'app prepara la diretta Instagram, la avvia e la chiude quando hai finito."
+            }
+          ]
+        },
+        {
+          "note": "Con un DJI RC 2 o un altro radiocomando con schermo basta un telefono; con RC-N1, RC-N2 o RC-N3 riceve un secondo telefono. Dettagli: <a href=\"../come-fare-una-diretta-con-il-drone-dallo-smartphone/\">diretta con il drone dallo smartphone</a>."
+        }
+      ]
+    },
+    {
       "id": "requirements",
-      "h2": "Che cosa ti serve",
+      "h2": "Su un computer: cosa ti serve",
       "blocks": [
         { "list": [
           "Un drone DJI la cui app DJI Fly offra RTMP sotto Live Streaming Platforms.",
@@ -72,7 +100,7 @@
     }
   ],
   "faq": [
-    { "q": "Posso andare in diretta su Instagram da un drone DJI?", "a": "Sì. DJI Fly invia RTMP a Stream My Drone sul tuo computer, e l'app lo inoltra a Instagram con l'URL e la chiave di streaming presi da instagram.com." },
+    { "q": "Posso andare in diretta su Instagram da un drone DJI?", "a": "Sì. Sul telefono, Stream My Drone riceve il flusso di DJI Fly e avvia la diretta Instagram dopo un solo accesso. Su un computer lo inoltra con l'URL e la chiave di instagram.com." },
     { "q": "Perché Instagram chiede ogni volta una chiave di streaming nuova?", "a": "Instagram genera una chiave nuova per ogni video in diretta. Aggiornala nell'app con Aggiorna chiave prima di ogni diretta." },
     { "q": "Posso trasmettere su Instagram e TikTok contemporaneamente?", "a": "Sì. Attiva entrambe le destinazioni; l'immagine viene codificata una volta e inviata a ciascuna. Tutte e due si aspettano un video verticale, quindi una sola impostazione va bene per entrambe." },
     { "q": "Serve OBS?", "a": "No. Stream My Drone invia il flusso direttamente a Instagram; OBS è facoltativo." },

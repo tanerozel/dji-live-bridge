@@ -1,14 +1,14 @@
 {
   "slug": "how-to-go-live-on-tiktok-with-a-dji-drone",
   "platform": "TikTok",
-  "title": "DJI 드론으로 TikTok 라이브 방송하는 방법 (2026 가이드)",
+  "title": "DJI 드론으로 TikTok 라이브 방송하는 방법 (2027 가이드)",
   "description": "DJI Fly로 DJI 드론을 TikTok에 생중계하는 방법. TikTok 스트림 키로 하거나, 키 없이 TikTok LIVE Studio와 가상 카메라로 하세요. 설정과 문제 해결까지.",
   "h1": "DJI 드론으로 TikTok 라이브 방송하는 방법",
-  "lead": "DJI Fly는 혼자서는 TikTok에 방송할 수 없지만, 컴퓨터로 RTMP를 보낼 수는 있습니다. Stream My Drone이 그 스트림을 받아 두 가지 방법 중 하나로 TikTok에 보냅니다. 계정에 스트림 키가 있다면 <strong>TikTok 서버 URL과 스트림 키로 직접</strong>, 없다면 드론이 카메라로 나타나 스트림 키가 필요 없는 <strong>TikTok LIVE Studio를 통해서</strong>입니다.",
+  "lead": "TikTok 스트림 키가 있으면 휴대폰만으로 충분하고, 없으면 컴퓨터가 필요합니다. DJI Fly는 혼자서는 TikTok에 방송할 수 없지만, 컴퓨터로 RTMP를 보낼 수는 있습니다. Stream My Drone이 그 스트림을 받아 두 가지 방법 중 하나로 TikTok에 보냅니다. 계정에 스트림 키가 있다면 <strong>TikTok 서버 URL과 스트림 키로 직접</strong>, 없다면 드론이 카메라로 나타나 스트림 키가 필요 없는 <strong>TikTok LIVE Studio를 통해서</strong>입니다.",
   "published": "2026-10-02",
-  "updated": "2026-10-21",
+  "updated": "2026-12-24",
   "summary": [
-    "DJI Fly의 Live Streaming Platforms에 RTMP가 있는 DJI 드론, 그리고 조종기와 같은 Wi-Fi나 핫스팟에 연결된 Mac 또는 Windows PC가 필요합니다.",
+    "DJI Fly의 Live Streaming Platforms에 RTMP가 있는 DJI 드론, 그리고 조종기와 같은 Wi-Fi나 핫스팟에 연결된 휴대폰(TikTok 스트림 키가 있을 때) 또는 Mac이나 Windows PC가 필요합니다.",
     "스트림 키가 있다면: Stream My Drone에 TikTok 방송 대상을 추가하고 방송 시작을 누르세요.",
     "스트림 키가 없다면: TikTok LIVE Studio에서 카메라 소스로 “Stream My Drone Camera”를 고르고 그곳에서 방송하세요.",
     "TikTok은 세로 영상을 기대합니다. 앱은 1080×1920, 30 fps로 보내며 빈 공간을 화면을 흐리게 복제해 채웁니다.",
@@ -16,8 +16,17 @@
   ],
   "sections": [
     {
+      "id": "phone",
+      "h2": "휴대폰만으로? 스트림 키가 있으면 됩니다",
+      "blocks": [
+        {
+          "p": "TikTok이 계정에 서버 URL과 스트림 키를 준다면 컴퓨터가 필요 없습니다. 두 값을 Stream My Drone 휴대폰 앱에 한 번 붙여 넣고, 앱에 표시된 주소를 DJI Fly의 RTMP 화면에 입력한 뒤 <em>방송 시작</em>을 누르세요. 키가 없다면 컴퓨터에서 TikTok LIVE Studio를 쓰세요(방법 B). 휴대폰은 DJI Fly에서 받은 화면을 그대로 보내므로, 드론이 지원하면 DJI Fly의 세로 모드를 쓰세요. 설정 방법: <a href=\"../how-to-live-stream-a-drone-from-your-phone/\">휴대폰으로 드론 라이브 방송하기</a>."
+        }
+      ]
+    },
+    {
       "id": "requirements",
-      "h2": "준비물",
+      "h2": "컴퓨터로 할 때 필요한 것",
       "blocks": [
         { "list": [
           "DJI Fly의 <em>Live Streaming Platforms</em> 아래에 <strong>RTMP</strong>가 보이는 DJI 드론과 조종기. 사용 중인 DJI Fly 버전에 이 옵션이 있으면 드론은 작동합니다. 앱은 드론과 직접 통신하지 않습니다.",
@@ -105,7 +114,7 @@
     { "q": "스트림 키 없이 DJI 드론으로 TikTok 라이브를 할 수 있나요?", "a": "네. TikTok LIVE Studio에서 카메라 소스로 Stream My Drone Camera를 고르세요. LIVE Studio에는 본인 계정으로 로그인하므로 서버 URL이나 스트림 키가 필요 없습니다." },
     { "q": "왜 저에게는 TikTok 스트림 키가 없나요?", "a": "TikTok은 일부 계정에만 RTMP 스트림 키를 주며, 규칙은 지역마다 다르고 수시로 바뀝니다. 키가 없다면 TikTok LIVE Studio가 대안입니다." },
     { "q": "TikTok과 Instagram에 동시에 방송할 수 있나요?", "a": "네, 두 곳의 스트림 키가 있으면 됩니다. Stream My Drone은 영상을 한 번 인코딩해 활성화된 모든 방송 대상으로 보내며, 한 대상이 실패해도 나머지는 멈추지 않습니다." },
-    { "q": "Stream My Drone이 제 TikTok 계정에 로그인하나요?", "a": "아니요. 어떤 플랫폼에도 로그인하지 않고, 대신 Go Live를 누르지도 않습니다. 사용자가 준 주소로 영상을 보내거나 LIVE Studio에 카메라를 제공할 뿐입니다." },
+    { "q": "Stream My Drone이 제 TikTok 계정에 로그인하나요?", "a": "아니요. TikTok에 로그인하지 않고 대신 Go Live를 누르지도 않습니다. 알려 준 주소로 영상을 보내거나 LIVE Studio에 카메라를 제공할 뿐입니다." },
     { "q": "Stream My Drone은 무료인가요?", "a": "Stream My Drone의 Mac·Windows 버전은 무료이고, Android·iPhone 앱은 구독 없는 1회 구매입니다. MIT 라이선스의 오픈 소스이며 DJI, TikTok와(과) 제휴 관계가 없습니다." }
   ]
 }
