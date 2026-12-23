@@ -53,11 +53,11 @@
         { "steps": [
           { "t": "Instala la app en el sitio correcto", "d": "En un Mac, arrastra <a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">Stream My Drone</a> a la carpeta Aplicaciones; macOS solo permite una extensión de cámara desde ahí. En Windows, el instalador registra la cámara." },
           { "t": "Envía la imagen del dron al ordenador", "d": "En DJI Fly, abre GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP y pega la dirección que aparece en la pestaña Transmitir de la app. El control remoto y el ordenador deben estar en la misma red wifi o en el mismo punto de acceso. Los detalles están en <a href=\"../dji-fly-rtmp-configuracion-transmision-en-directo/\">la guía RTMP de DJI Fly</a>." },
-          { "t": "Activa la cámara una vez", "d": "En la pestaña TikTok LIVE Studio, pulsa <em>Activar cámara virtual — una sola vez</em>. macOS pide aprobación una vez, en Ajustes del Sistema → General → Ítems de inicio y extensiones → Extensiones de cámara." },
+          { "t": "Activa la cámara una vez", "d": "En la pestaña «Cámara virtual», pulsa <em>Activar cámara virtual — una sola vez</em>. macOS pide aprobación una vez, en Ajustes del Sistema → General → Ítems de inicio y extensiones → Extensiones de cámara." },
           { "t": "Inicia la cámara", "d": "Cuando la tarjeta indique <em>Lista para iniciar</em>, pulsa <em>Iniciar cámara virtual</em>." },
           { "t": "Elígela en tu app", "d": "En TikTok LIVE Studio, OBS, Zoom, Meet o Teams, abre el menú de cámara y elige <strong>Stream My Drone Camera</strong>. Elige también ahí tu micrófono." }
         ] },
-        { "img": "virtual-camera.png", "alt": "La pestaña TikTok LIVE Studio de Stream My Drone, donde se activa e inicia la cámara virtual." },
+        { "img": "virtual-camera.png", "alt": "La pestaña «Cámara virtual» de Stream My Drone, donde se activa e inicia la cámara virtual." },
         { "note": "¿No tienes el dron a mano? <em>Probar con un archivo de vídeo</em>, en la pestaña Transmitir, envía un clip grabado por el mismo camino, así que puedes configurar la cámara en tu app antes del vuelo." }
       ]
     },

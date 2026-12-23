@@ -53,11 +53,11 @@
         { "steps": [
           { "t": "アプリを正しい場所にインストール", "d": "Mac では <a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">Stream My Drone</a> をアプリケーションフォルダにドラッグします。macOS がカメラ機能拡張を許可するのはそこからだけです。Windows ではインストーラーがカメラを登録します。" },
           { "t": "ドローンの映像をパソコンへ送る", "d": "DJI Fly で GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP を開き、アプリの「配信」タブに表示されたアドレスを貼り付けます。送信機とパソコンは同じ Wi-Fi かテザリングにつなぐ必要があります。詳しくは <a href=\"../dji-fly-rtmp-live-streaming-setup/\">DJI Fly の RTMP ガイド</a>をご覧ください。" },
-          { "t": "カメラを一度だけ有効にする", "d": "TikTok LIVE Studio タブで<em>仮想カメラを有効にする — 初回のみ</em>を押します。macOS が一度だけ、システム設定 → 一般 → ログイン項目と機能拡張 → カメラ機能拡張 で承認を求めます。" },
+          { "t": "カメラを一度だけ有効にする", "d": "「仮想カメラ」タブで<em>仮想カメラを有効にする — 初回のみ</em>を押します。macOS が一度だけ、システム設定 → 一般 → ログイン項目と機能拡張 → カメラ機能拡張 で承認を求めます。" },
           { "t": "カメラを開始する", "d": "カードに<em>開始できます</em>と表示されたら、<em>仮想カメラを開始</em>を押します。" },
           { "t": "アプリでカメラを選ぶ", "d": "TikTok LIVE Studio、OBS、Zoom、Meet、Teams でカメラのメニューを開き、<strong>Stream My Drone Camera</strong> を選びます。マイクもそこで選んでください。" }
         ] },
-        { "img": "virtual-camera.png", "alt": "仮想カメラを有効にして開始する、Stream My Drone の TikTok LIVE Studio タブ。" },
+        { "img": "virtual-camera.png", "alt": "仮想カメラを有効にして開始する、Stream My Drone の「仮想カメラ」タブ。" },
         { "note": "近くにドローンがない？ 「配信」タブの<em>動画ファイルで試す</em>を使うと、録画したクリップが同じ経路で送られるので、飛行前にアプリ側でカメラを設定しておけます。" }
       ]
     },

@@ -53,11 +53,11 @@
         { "steps": [
           { "t": "Install the app in the right place", "d": "On a Mac, drag <a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">Stream My Drone</a> into the Applications folder; macOS only allows a camera extension from there. On Windows, the installer registers the camera." },
           { "t": "Send the drone's picture to the computer", "d": "In DJI Fly open GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP and paste the address shown on the app's Go live tab. The controller and the computer must be on the same Wi-Fi or hotspot. The details are in <a href=\"../dji-fly-rtmp-live-streaming-setup/\">the DJI Fly RTMP guide</a>." },
-          { "t": "Enable the camera once", "d": "In the TikTok LIVE Studio tab press <em>Enable Virtual Camera — One Time</em>. macOS asks for approval once, under System Settings → General → Login Items &amp; Extensions → Camera Extensions." },
+          { "t": "Enable the camera once", "d": "In the Virtual camera tab press <em>Enable Virtual Camera — One Time</em>. macOS asks for approval once, under System Settings → General → Login Items &amp; Extensions → Camera Extensions." },
           { "t": "Start the camera", "d": "When the card reads <em>Ready to start</em>, press <em>Start Virtual Camera</em>." },
           { "t": "Choose it in your app", "d": "In TikTok LIVE Studio, OBS, Zoom, Meet or Teams, open the camera menu and pick <strong>Stream My Drone Camera</strong>. Choose your microphone there as well." }
         ] },
-        { "img": "virtual-camera.png", "alt": "The TikTok LIVE Studio tab of Stream My Drone, where the virtual camera is enabled and started." },
+        { "img": "virtual-camera.png", "alt": "The Virtual camera tab of Stream My Drone, where the virtual camera is enabled and started." },
         { "note": "No drone nearby? <em>Try with a video file</em> on the Go live tab sends a recorded clip along the same path, so you can set up the camera in your app before the flight." }
       ]
     },

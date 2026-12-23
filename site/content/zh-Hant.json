@@ -1,9 +1,9 @@
 {
   "meta": {
     "title": "Stream My Drone — 空拍機直播到 Instagram 與 TikTok",
-    "description": "接收 DJI Fly 送出的 RTMP 串流，同時直播到 Instagram、TikTok 和任何 RTMP 目的地；也能變成 TikTok LIVE Studio 的虛擬攝影機，不必串流金鑰。Mac 和 Windows 版免費。",
+    "description": "用 Android 手機或 iPhone 把 DJI 空拍機畫面同時直播到 YouTube、Instagram、Facebook、TikTok、Twitch 和 Kick。不需電腦，不需線材，也不用自己架設伺服器：手機接收 DJI Fly 的串流並直接轉送。Mac 和 Windows 版應用程式免費。",
     "ogTitle": "Stream My Drone",
-    "ogDescription": "把 DJI 空拍機畫面同時直播到 Instagram、TikTok 和任何 RTMP 目的地。開源，已簽章並公證。Mac 和 Windows 版免費。",
+    "ogDescription": "用 Android 手機或 iPhone 把 DJI 空拍機畫面同時直播到 YouTube、Instagram、Facebook、TikTok、Twitch 和 Kick。不需電腦，不需線材，也不用自己架設伺服器：手機接收 DJI Fly 的串流並直接轉送。Mac 和 Windows 版應用程式免費。",
     "keywords": "DJI 空拍機直播, DJI Fly RTMP 直播, 空拍機直播 Instagram, 空拍機 TikTok 直播, 虛擬攝影機, TikTok LIVE Studio 直播, RTMP 轉推, 多平台同時直播"
   },
   "nav": {
@@ -14,11 +14,12 @@
     "tiktok": "TikTok",
     "faq": "常見問題",
     "blog": "部落格",
-    "skip": "跳到內容"
+    "skip": "跳到內容",
+    "menu": "選單"
   },
   "hero": {
     "pill": "免費 · 已由 Apple 簽章並公證",
-    "h1": "把 DJI 空拍機畫面直播到 Instagram、TikTok、YouTube、Facebook 與自訂 RTMP 目的地",
+    "h1": "用手機直播 DJI 空拍機畫面",
     "lead": "Stream My Drone 接收電腦上 DJI Fly 傳來的 RTMP 串流，同時送往多個平台；也可以把它變成 TikTok LIVE Studio 的虛擬攝影機，在那裡不需要串流金鑰。",
     "ctaMac": "下載 macOS 版",
     "ctaWin": "Windows",
@@ -99,18 +100,17 @@
     ]
   },
   "android": {
-    "h2": "用 Android 應用程式直接從手機直播",
-    "sub": "現場沒有電腦？Stream My Drone 是 Android 版本：手機接收 DJI Fly 的串流，並直接傳送到你的各個平台。",
+    "h2": "Android 與 iPhone 應用程式",
+    "sub": "手機接收 DJI Fly 的串流，並直接傳送到你的各個平台，現場不需要電腦。",
     "items": [
       "同時串流到多個平台：Instagram、TikTok、YouTube、Facebook、Twitch、Kick 以及任何自訂 RTMP 或 RTMPS 伺服器。",
       "開播前即可即時預覽無人機畫面，並顯示解析度、位元率和連線資訊。",
-      "網路短暫中斷後目標會自動重新連線；切換到其他應用程式時直播仍會持續。",
-      "透過同一個 Wi-Fi 或手機本身的熱點即可使用。串流金鑰使用 Android Keystore 加密。"
+      "網路短暫中斷後目標會自動重新連線；切換到其他應用程式時直播仍會持續。在 iPhone 上需使用子母畫面。",
+      "透過同一個 Wi-Fi 或手機本身的熱點即可使用。串流金鑰加密儲存在手機上。"
     ],
-    "note": "在 Google Play 一次購買，無需訂閱。需要 Android 9 或更新版本。手機會依 DJI Fly 傳送的原樣轉發畫面，因此虛擬攝影機和 1080×1920 直式轉換仍是桌面版功能。",
+    "note": "在 Google Play 或 App Store 一次購買，無需訂閱。需要 Android 9 或 iOS 17 以上版本。手機會依 DJI Fly 傳送的原樣轉發畫面，因此虛擬攝影機和 1080×1920 直式轉換仍是桌面版功能。",
     "cta": "在 Google Play 上取得",
     "shotAlt": "Android 手機上的 Stream My Drone 正在直播到 Instagram，顯示無人機畫面、位元率和平台開關。",
-    "iosNote": "Stream My Drone 的 iOS 版本現已在 App Store 上架。",
     "ctaIos": "在 App Store 下載"
   },
   "tiktok": {
@@ -123,7 +123,7 @@
       "在 TikTok LIVE Studio 中按下 Go Live。"
     ],
     "note": "這台攝影機刻意只傳送影像：讓 TikTok 自己處理音訊，避免聲音重疊。",
-    "shotAlt": "TikTok LIVE Studio 分頁，有「啟動虛擬攝影機」按鈕與逐步說明。"
+    "shotAlt": "「虛擬攝影機」分頁，有「啟動虛擬攝影機」按鈕與逐步說明。"
   },
   "details": {
     "h2": "更多細節",
@@ -170,7 +170,7 @@
       },
       {
         "q": "在 Windows 上可以用嗎？",
-        "a": "支援 Windows 10/11。直播、預覽、錄影、診斷和內建虛擬攝影機功能均已測試。安裝程式會為 TikTok LIVE Studio、OBS 和 Zoom 註冊一個「Stream My Drone Camera」裝置。安裝程式沒有程式碼簽章，因此 Windows SmartScreen 可能會顯示警告。"
+        "a": "支援 Windows 10/11。直播、預覽、錄影、診斷和虛擬攝影機皆已包含。安裝程式會為 TikTok LIVE Studio、OBS 和 Zoom 註冊一個「Stream My Drone Camera」裝置。安裝程式沒有程式碼簽章，因此 Windows SmartScreen 可能會顯示警告。"
       },
       {
         "q": "它能辨識並清點動物嗎？",

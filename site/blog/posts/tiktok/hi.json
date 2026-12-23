@@ -60,13 +60,13 @@
       "blocks": [
         { "p": "TikTok LIVE Studio, TikTok का अपना डेस्कटॉप ऐप है। आप उसमें अपने TikTok अकाउंट से लॉग इन करते हैं, इसलिए उसे RTMP पहुँच नहीं चाहिए — उसे बस एक कैमरा चाहिए। Stream My Drone <strong>Stream My Drone Camera</strong> नाम का कैमरा देता है।" },
         { "steps": [
-          { "t": "वर्चुअल कैमरा चालू करें", "d": "TikTok LIVE Studio टैब में <em>Enable Virtual Camera</em> दबाएँ। Mac पर ऐप Applications फ़ोल्डर में होना चाहिए, और macOS एक बार System Settings → General → Login Items &amp; Extensions → Camera Extensions में अनुमति माँगता है।" },
+          { "t": "वर्चुअल कैमरा चालू करें", "d": "“वर्चुअल कैमरा” टैब में <em>Enable Virtual Camera</em> दबाएँ। Mac पर ऐप Applications फ़ोल्डर में होना चाहिए, और macOS एक बार System Settings → General → Login Items &amp; Extensions → Camera Extensions में अनुमति माँगता है।" },
           { "t": "कैमरा शुरू करें", "d": "जब कार्ड पर <em>Ready to start</em> दिखे, तो <em>Start Virtual Camera</em> दबाएँ।" },
           { "t": "LIVE Studio में कैमरा जोड़ें", "d": "एक Camera सोर्स जोड़ें और <strong>Stream My Drone Camera</strong> चुनें।" },
           { "t": "आवाज़ सेट करें", "d": "उस सोर्स का ऑडियो कैप्चर <em>None</em> पर सेट करें और LIVE Studio में एक माइक्रोफ़ोन चुनें। कैमरा सिर्फ़ वीडियो देता है, इसलिए दोहरा ऑडियो कभी नहीं होता।" },
           { "t": "लाइव जाएँ", "d": "TikTok LIVE Studio में Go Live दबाएँ। लाइव जाने का फ़ैसला हमेशा आपके हाथ में रहता है।" }
         ] },
-        { "img": "virtual-camera.png", "alt": "Stream My Drone का TikTok LIVE Studio टैब, जिसमें Start Virtual Camera बटन है।" },
+        { "img": "virtual-camera.png", "alt": "Stream My Drone का “वर्चुअल कैमरा” टैब, जिसमें Start Virtual Camera बटन है।" },
         { "note": "Windows के बिल्ट-इन वर्चुअल कैमरे का TikTok LIVE Studio के साथ परीक्षण किया गया है। वीडियो सोर्स के रूप में “Stream My Drone Camera” चुनें। OBS सीन वाले प्रसारण के लिए वैकल्पिक OBS एकीकरण भी उपलब्ध है।" }
       ]
     },

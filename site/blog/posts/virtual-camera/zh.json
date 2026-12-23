@@ -53,11 +53,11 @@
         { "steps": [
           { "t": "把应用安装到正确位置", "d": "在 Mac 上，把 <a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">Stream My Drone</a> 拖进“应用程序”文件夹；macOS 只允许从那里加载摄像头扩展。在 Windows 上，安装程序会注册摄像头。" },
           { "t": "把无人机画面发到电脑", "d": "在 DJI Fly 中打开 GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP，粘贴应用“开始直播”标签页上显示的地址。遥控器和电脑必须连在同一个 Wi-Fi 或热点上。详细步骤见 <a href=\"../dji-fly-rtmp-live-streaming-setup/\">DJI Fly RTMP 指南</a>。" },
-          { "t": "启用一次摄像头", "d": "在 TikTok LIVE Studio 标签页中按<em>启用虚拟摄像头 — 仅需一次</em>。macOS 会请求一次批准，位置在“系统设置 → 通用 → 登录项与扩展 → 相机扩展”。" },
+          { "t": "启用一次摄像头", "d": "在“虚拟摄像头”标签页中按<em>启用虚拟摄像头 — 仅需一次</em>。macOS 会请求一次批准，位置在“系统设置 → 通用 → 登录项与扩展 → 相机扩展”。" },
           { "t": "启动摄像头", "d": "当卡片显示<em>可以启动</em>时，按<em>启动虚拟摄像头</em>。" },
           { "t": "在你的应用中选择它", "d": "在 TikTok LIVE Studio、OBS、Zoom、Meet 或 Teams 中打开摄像头菜单，选择 <strong>Stream My Drone Camera</strong>。麦克风也在那里选择。" }
         ] },
-        { "img": "virtual-camera.png", "alt": "Stream My Drone 的 TikTok LIVE Studio 标签页，可在此启用并启动虚拟摄像头。" },
+        { "img": "virtual-camera.png", "alt": "Stream My Drone 的“虚拟摄像头”标签页，可在此启用并启动虚拟摄像头。" },
         { "note": "身边没有无人机？“开始直播”标签页上的<em>用视频文件测试</em>会让一段录好的视频走同样的路径，你可以在起飞前就在应用里设置好摄像头。" }
       ]
     },

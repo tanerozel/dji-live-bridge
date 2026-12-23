@@ -60,13 +60,13 @@
       "blocks": [
         { "p": "TikTok LIVE Studio est l'application de bureau de TikTok. Vous vous y connectez avec votre compte TikTok ; elle n'a donc pas besoin de l'accès RTMP, seulement d'une caméra. Stream My Drone en fournit une, appelée <strong>Stream My Drone Camera</strong>." },
         { "steps": [
-          { "t": "Activez la caméra virtuelle", "d": "Dans l'onglet TikTok LIVE Studio, appuyez sur <em>Activer la caméra virtuelle</em>. Sur Mac, l'application doit être dans le dossier Applications, et macOS demande une autorisation une seule fois dans Réglages Système → Général → Ouverture et extensions → Extensions de caméra." },
+          { "t": "Activez la caméra virtuelle", "d": "Dans l'onglet « Caméra virtuelle », appuyez sur <em>Activer la caméra virtuelle</em>. Sur Mac, l'application doit être dans le dossier Applications, et macOS demande une autorisation une seule fois dans Réglages Système → Général → Ouverture et extensions → Extensions de caméra." },
           { "t": "Démarrez la caméra", "d": "Quand la carte indique <em>Prête à démarrer</em>, appuyez sur <em>Démarrer la caméra virtuelle</em>." },
           { "t": "Ajoutez la caméra dans LIVE Studio", "d": "Ajoutez une source Caméra et choisissez <strong>Stream My Drone Camera</strong>." },
           { "t": "Réglez le son", "d": "Réglez la capture audio de cette source sur <em>Aucune</em> et choisissez un seul microphone dans LIVE Studio. La caméra ne transporte que la vidéo, vous n'aurez donc jamais le son en double." },
           { "t": "Passez en live", "d": "Appuyez sur « Passer en LIVE » dans TikTok LIVE Studio. Le lancement du direct reste toujours entre vos mains." }
         ] },
-        { "img": "virtual-camera.png", "alt": "L'onglet TikTok LIVE Studio de Stream My Drone avec le bouton Démarrer la caméra virtuelle." },
+        { "img": "virtual-camera.png", "alt": "L'onglet « Caméra virtuelle » de Stream My Drone avec le bouton Démarrer la caméra virtuelle." },
         { "note": "La caméra virtuelle intégrée sous Windows a été testée avec TikTok LIVE Studio. Sélectionnez « Stream My Drone Camera » comme source vidéo. L'intégration OBS facultative est aussi disponible pour les diffusions qui utilisent des scènes OBS." }
       ]
     },

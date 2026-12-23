@@ -1,9 +1,9 @@
 {
   "meta": {
     "title": "Stream My Drone — ドローン映像を Instagram と TikTok へ配信",
-    "description": "DJI Fly の RTMP 配信を受け取り、Instagram、TikTok、任意の RTMP 配信先へ同時に送るアプリ。TikTok LIVE Studio 用の仮想カメラにもなり、ストリームキーは不要。macOS と Windows 対応。Mac・Windows 版は無料。",
+    "description": "Android スマホや iPhone から、DJI ドローンの映像を YouTube、Instagram、Facebook、TikTok、Twitch、Kick へ同時にライブ配信。パソコンもケーブルも不要で、複数の配信先へまとめて送れます。Mac・Windows 版のアプリは無料です。",
     "ogTitle": "Stream My Drone",
-    "ogDescription": "DJI ドローンの映像を Instagram、TikTok、任意の RTMP 配信先へ同時にライブ配信。オープンソース、署名と公証済み。Mac・Windows 版は無料。",
+    "ogDescription": "Android スマホや iPhone から、DJI ドローンの映像を YouTube、Instagram、Facebook、TikTok、Twitch、Kick へ同時にライブ配信。パソコンもケーブルも不要で、複数の配信先へまとめて送れます。Mac・Windows 版のアプリは無料です。",
     "keywords": "DJI ドローン ライブ配信, DJI Fly RTMP 配信, ドローン Instagram ライブ, ドローン TikTok ライブ, 仮想カメラ, TikTok LIVE Studio 配信, RTMP 同時配信, ドローン 配信 アプリ"
   },
   "nav": {
@@ -14,11 +14,12 @@
     "tiktok": "TikTok",
     "faq": "よくある質問",
     "blog": "ブログ",
-    "skip": "本文へ移動"
+    "skip": "本文へ移動",
+    "menu": "メニュー"
   },
   "hero": {
     "pill": "無料 · Apple による署名と公証済み",
-    "h1": "DJI ドローンの映像を Instagram、TikTok、YouTube、Facebook、カスタム RTMP 配信先へライブ配信",
+    "h1": "DJI ドローンの映像をスマホからライブ配信",
     "lead": "Stream My Drone は、パソコン上の DJI Fly から届く RTMP 配信を受け取り、複数のプラットフォームへ同時に送ります。TikTok LIVE Studio 用の仮想カメラにすることもでき、そちらではストリームキーが要りません。",
     "ctaMac": "macOS 版をダウンロード",
     "ctaWin": "Windows",
@@ -99,18 +100,17 @@
     ]
   },
   "android": {
-    "h2": "Android アプリでスマホから直接配信",
-    "sub": "現場にパソコンがない？ Stream My Drone は Android 版です。スマホが DJI Fly からの配信を受け取り、そのまま各プラットフォームへ送ります。",
+    "h2": "Android・iPhone アプリ",
+    "sub": "スマホが DJI Fly からの配信を受け取り、そのまま各プラットフォームへ送ります。現場にパソコンは要りません。",
     "items": [
       "複数のプラットフォームへ同時配信：Instagram、TikTok、YouTube、Facebook、Twitch、Kick、任意のカスタム RTMP / RTMPS サーバー。",
       "配信を始める前に、解像度・ビットレート・接続情報付きでドローン映像をライブプレビュー。",
-      "短いネットワーク切断のあとは配信先が自動で再接続し、別のアプリを使っている間も配信は続きます。",
-      "同じ Wi-Fi でも、スマホ自身のテザリングでも使えます。ストリームキーは Android Keystore で暗号化されます。"
+      "短いネットワーク切断のあとは配信先が自動で再接続し、別のアプリを使っている間も配信は続きます。iPhone ではピクチャ・イン・ピクチャで続きます。",
+      "同じ Wi-Fi でも、スマホ自身のテザリングでも使えます。ストリームキーはスマホ内で暗号化して保存されます。"
     ],
-    "note": "Google Play での買い切り、サブスクリプションなし。Android 9 以降。スマホは DJI Fly が送る映像をそのまま転送するため、仮想カメラと縦型 1080×1920 への変換はデスクトップ版の機能です。",
+    "note": "Google Play または App Store での買い切り、サブスクリプションなし。Android 9 以降、iOS 17 以降。スマホは DJI Fly が送る映像をそのまま転送するため、仮想カメラと縦型 1080×1920 への変換はデスクトップ版の機能です。",
     "cta": "Google Play で手に入れよう",
     "shotAlt": "Android スマホの Stream My Drone で Instagram にライブ配信中。ドローン映像、ビットレート、プラットフォームのスイッチが表示されています。",
-    "iosNote": "Stream My DroneのiOS版もApp Storeで配信中です。",
     "ctaIos": "App Storeからダウンロード"
   },
   "tiktok": {
@@ -123,7 +123,7 @@
       "TikTok LIVE Studio で Go Live を押します。"
     ],
     "note": "このカメラが映像だけを運ぶのは意図的です。音声の扱いを TikTok 側に任せ、音が二重になるのを避けます。",
-    "shotAlt": "「仮想カメラを開始」ボタンと手順が並んだ TikTok LIVE Studio タブ。"
+    "shotAlt": "「仮想カメラを開始」ボタンと手順が並んだ「仮想カメラ」タブ。"
   },
   "details": {
     "h2": "細かいところ",
@@ -170,7 +170,7 @@
       },
       {
         "q": "Windows でも動きますか？",
-        "a": "はい。Windows 10/11 に対応しています。配信、プレビュー、録画、診断、内蔵の仮想カメラはすべてテスト済みです。インストーラーは TikTok LIVE Studio、OBS、Zoom 向けに「Stream My Drone Camera」デバイスを登録します。インストーラーにはコード署名がないため、Windows SmartScreen が警告を表示する場合があります。"
+        "a": "はい。Windows 10/11 に対応しています。配信、プレビュー、録画、診断、仮想カメラをすべて備えています。インストーラーは TikTok LIVE Studio、OBS、Zoom 向けに「Stream My Drone Camera」デバイスを登録します。インストーラーにはコード署名がないため、Windows SmartScreen が警告を表示する場合があります。"
       },
       {
         "q": "動物を検出して数えられますか？",

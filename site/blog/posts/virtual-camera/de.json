@@ -53,11 +53,11 @@
         { "steps": [
           { "t": "App am richtigen Ort installieren", "d": "Ziehen Sie <a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">Stream My Drone</a> auf dem Mac in den Ordner „Programme“; macOS erlaubt eine Kameraerweiterung nur von dort. Unter Windows registriert das Installationsprogramm die Kamera." },
           { "t": "Drohnenbild an den Computer senden", "d": "Öffnen Sie in DJI Fly GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP und fügen Sie die Adresse ein, die im Tab „Live gehen“ der App steht. Fernsteuerung und Computer müssen im selben WLAN oder Hotspot sein. Die Einzelheiten stehen in <a href=\"../dji-fly-rtmp-livestream-einrichten/\">der Anleitung zu DJI Fly RTMP</a>." },
-          { "t": "Kamera einmalig aktivieren", "d": "Drücken Sie im Tab TikTok LIVE Studio auf <em>Virtuelle Kamera aktivieren — einmalig</em>. macOS fragt einmal nach Ihrer Zustimmung, unter Systemeinstellungen → Allgemein → Anmeldeobjekte &amp; Erweiterungen → Kameraerweiterungen." },
+          { "t": "Kamera einmalig aktivieren", "d": "Drücken Sie im Tab „Virtuelle Kamera“ auf <em>Virtuelle Kamera aktivieren — einmalig</em>. macOS fragt einmal nach Ihrer Zustimmung, unter Systemeinstellungen → Allgemein → Anmeldeobjekte &amp; Erweiterungen → Kameraerweiterungen." },
           { "t": "Kamera starten", "d": "Wenn die Karte <em>Startbereit</em> anzeigt, drücken Sie <em>Virtuelle Kamera starten</em>." },
           { "t": "In Ihrer App auswählen", "d": "Öffnen Sie in TikTok LIVE Studio, OBS, Zoom, Meet oder Teams das Kameramenü und wählen Sie <strong>Stream My Drone Camera</strong>. Wählen Sie dort auch Ihr Mikrofon." }
         ] },
-        { "img": "virtual-camera.png", "alt": "Der Tab TikTok LIVE Studio von Stream My Drone, in dem die virtuelle Kamera aktiviert und gestartet wird." },
+        { "img": "virtual-camera.png", "alt": "Der Tab „Virtuelle Kamera“ von Stream My Drone, in dem die virtuelle Kamera aktiviert und gestartet wird." },
         { "note": "Keine Drohne zur Hand? <em>Mit einer Videodatei testen</em> im Tab „Live gehen“ schickt einen aufgezeichneten Clip über denselben Weg, sodass Sie die Kamera in Ihrer App schon vor dem Flug einrichten können." }
       ]
     },

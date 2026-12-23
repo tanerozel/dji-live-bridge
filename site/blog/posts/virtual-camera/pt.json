@@ -53,11 +53,11 @@
         { "steps": [
           { "t": "Instale o app no lugar certo", "d": "No Mac, arraste o <a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">Stream My Drone</a> para a pasta Aplicativos; o macOS só permite uma extensão de câmera a partir dali. No Windows, o instalador registra a câmera." },
           { "t": "Envie a imagem do drone para o computador", "d": "No DJI Fly, abra GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP e cole o endereço mostrado na aba Transmitir do app. O controle e o computador precisam estar no mesmo Wi-Fi ou ponto de acesso. Os detalhes estão no <a href=\"../dji-fly-rtmp-configuracao-transmissao-ao-vivo/\">guia RTMP do DJI Fly</a>." },
-          { "t": "Ative a câmera uma vez", "d": "Na aba TikTok LIVE Studio, pressione <em>Ativar câmera virtual — uma única vez</em>. O macOS pede aprovação uma vez, em Ajustes do Sistema → Geral → Itens de Início e Extensões → Extensões de Câmera." },
+          { "t": "Ative a câmera uma vez", "d": "Na aba “Câmera virtual”, pressione <em>Ativar câmera virtual — uma única vez</em>. O macOS pede aprovação uma vez, em Ajustes do Sistema → Geral → Itens de Início e Extensões → Extensões de Câmera." },
           { "t": "Inicie a câmera", "d": "Quando o cartão mostrar <em>Pronta para iniciar</em>, pressione <em>Iniciar câmera virtual</em>." },
           { "t": "Escolha a câmera no seu app", "d": "No TikTok LIVE Studio, OBS, Zoom, Meet ou Teams, abra o menu de câmera e escolha <strong>Stream My Drone Camera</strong>. Escolha o seu microfone ali também." }
         ] },
-        { "img": "virtual-camera.png", "alt": "A aba TikTok LIVE Studio do Stream My Drone, onde a câmera virtual é ativada e iniciada." },
+        { "img": "virtual-camera.png", "alt": "A aba “Câmera virtual” do Stream My Drone, onde a câmera virtual é ativada e iniciada." },
         { "note": "Sem drone por perto? <em>Testar com um arquivo de vídeo</em>, na aba Transmitir, envia um vídeo gravado pelo mesmo caminho, para você configurar a câmera no seu app antes do voo." }
       ]
     },

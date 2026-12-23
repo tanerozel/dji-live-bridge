@@ -60,13 +60,13 @@
       "blocks": [
         { "p": "TikTok LIVE Studio は TikTok 公式のデスクトップアプリです。TikTok アカウントでログインするので RTMP の利用権限は要らず、必要なのはカメラだけです。Stream My Drone が <strong>Stream My Drone Camera</strong> というカメラを用意します。" },
         { "steps": [
-          { "t": "仮想カメラを有効にする", "d": "TikTok LIVE Studio タブで<em>仮想カメラを有効にする</em>を押します。Mac ではアプリをアプリケーションフォルダに入れておく必要があり、macOS が一度だけ、システム設定 → 一般 → ログイン項目と機能拡張 → カメラ機能拡張 で承認を求めます。" },
+          { "t": "仮想カメラを有効にする", "d": "「仮想カメラ」タブで<em>仮想カメラを有効にする</em>を押します。Mac ではアプリをアプリケーションフォルダに入れておく必要があり、macOS が一度だけ、システム設定 → 一般 → ログイン項目と機能拡張 → カメラ機能拡張 で承認を求めます。" },
           { "t": "カメラを開始する", "d": "カードに<em>開始できます</em>と表示されたら、<em>仮想カメラを開始</em>を押します。" },
           { "t": "LIVE Studio にカメラを追加", "d": "カメラのソースを追加し、<strong>Stream My Drone Camera</strong> を選びます。" },
           { "t": "音声を設定する", "d": "そのソースの音声取り込みを<em>なし</em>にして、LIVE Studio でマイクを 1 つ選びます。このカメラは映像だけを運ぶので、音が二重になることはありません。" },
           { "t": "配信を始める", "d": "TikTok LIVE Studio で Go Live を押します。配信を始める操作は、いつもあなた自身の手に残ります。" }
         ] },
-        { "img": "virtual-camera.png", "alt": "「仮想カメラを開始」ボタンがある Stream My Drone の TikTok LIVE Studio タブ。" },
+        { "img": "virtual-camera.png", "alt": "「仮想カメラを開始」ボタンがある Stream My Drone の「仮想カメラ」タブ。" },
         { "note": "Windows の内蔵仮想カメラは TikTok LIVE Studio でテスト済みです。映像ソースとして「Stream My Drone Camera」を選んでください。OBS のシーンを使う配信向けに、任意の OBS 連携もあります。" }
       ]
     },

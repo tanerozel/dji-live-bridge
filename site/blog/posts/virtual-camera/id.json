@@ -53,11 +53,11 @@
         { "steps": [
           { "t": "Pasang aplikasi di tempat yang tepat", "d": "Di Mac, seret <a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">Stream My Drone</a> ke folder Applications; macOS hanya mengizinkan ekstensi kamera dari sana. Di Windows, pemasang mendaftarkan kameranya." },
           { "t": "Kirim gambar drone ke komputer", "d": "Di DJI Fly, buka GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP dan tempel alamat yang ditampilkan di tab Siaran aplikasi. Remote dan komputer harus berada di Wi-Fi atau hotspot yang sama. Detailnya ada di <a href=\"../pengaturan-live-streaming-rtmp-dji-fly/\">panduan RTMP DJI Fly</a>." },
-          { "t": "Aktifkan kamera sekali", "d": "Di tab TikTok LIVE Studio, tekan <em>Aktifkan kamera virtual — sekali saja</em>. macOS meminta persetujuan satu kali, di System Settings → General → Login Items &amp; Extensions → Camera Extensions." },
+          { "t": "Aktifkan kamera sekali", "d": "Di tab “Kamera virtual”, tekan <em>Aktifkan kamera virtual — sekali saja</em>. macOS meminta persetujuan satu kali, di System Settings → General → Login Items &amp; Extensions → Camera Extensions." },
           { "t": "Mulai kamera", "d": "Saat kartu menunjukkan <em>Siap dimulai</em>, tekan <em>Mulai kamera virtual</em>." },
           { "t": "Pilih kamera di aplikasi Anda", "d": "Di TikTok LIVE Studio, OBS, Zoom, Meet, atau Teams, buka menu kamera dan pilih <strong>Stream My Drone Camera</strong>. Pilih juga mikrofon Anda di sana." }
         ] },
-        { "img": "virtual-camera.png", "alt": "Tab TikTok LIVE Studio di Stream My Drone, tempat kamera virtual diaktifkan dan dimulai." },
+        { "img": "virtual-camera.png", "alt": "Tab “Kamera virtual” di Stream My Drone, tempat kamera virtual diaktifkan dan dimulai." },
         { "note": "Tidak ada drone di dekat Anda? <em>Coba dengan berkas video</em> di tab Siaran mengirim klip rekaman melalui jalur yang sama, jadi Anda bisa menyiapkan kamera di aplikasi sebelum terbang." }
       ]
     },

@@ -60,13 +60,13 @@
       "blocks": [
         { "p": "TikTok LIVE Studio es la app de escritorio de TikTok. Inicias sesión con tu cuenta de TikTok, así que no necesita acceso RTMP: solo necesita una cámara. Stream My Drone ofrece una llamada <strong>Stream My Drone Camera</strong>." },
         { "steps": [
-          { "t": "Activa la cámara virtual", "d": "En la pestaña TikTok LIVE Studio, pulsa <em>Activar cámara virtual</em>. En un Mac, la app debe estar en la carpeta Aplicaciones, y macOS pide aprobación una vez en Ajustes del Sistema → General → Ítems de inicio y extensiones → Extensiones de cámara." },
+          { "t": "Activa la cámara virtual", "d": "En la pestaña «Cámara virtual», pulsa <em>Activar cámara virtual</em>. En un Mac, la app debe estar en la carpeta Aplicaciones, y macOS pide aprobación una vez en Ajustes del Sistema → General → Ítems de inicio y extensiones → Extensiones de cámara." },
           { "t": "Inicia la cámara", "d": "Cuando la tarjeta indique <em>Lista para iniciar</em>, pulsa <em>Iniciar cámara virtual</em>." },
           { "t": "Añade la cámara en LIVE Studio", "d": "Añade una fuente de cámara y elige <strong>Stream My Drone Camera</strong>." },
           { "t": "Configura el sonido", "d": "Pon la captura de audio de esa fuente en <em>Ninguno</em> y elige un solo micrófono en LIVE Studio. La cámara solo lleva vídeo, así que nunca tendrás el audio duplicado." },
           { "t": "Sal en directo", "d": "Pulsa Go Live en TikTok LIVE Studio. Salir en directo siempre queda en tus manos." }
         ] },
-        { "img": "virtual-camera.png", "alt": "La pestaña TikTok LIVE Studio de Stream My Drone con el botón Iniciar cámara virtual." },
+        { "img": "virtual-camera.png", "alt": "La pestaña «Cámara virtual» de Stream My Drone con el botón Iniciar cámara virtual." },
         { "note": "La cámara virtual integrada de Windows se ha probado con TikTok LIVE Studio. Selecciona «Stream My Drone Camera» como fuente de vídeo. La integración opcional con OBS también está disponible para emisiones con escenas de OBS." }
       ]
     },

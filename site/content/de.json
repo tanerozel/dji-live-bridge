@@ -1,9 +1,9 @@
 {
   "meta": {
     "title": "Stream My Drone — Drohne live auf Instagram und TikTok",
-    "description": "App, die den RTMP-Stream aus DJI Fly an Instagram, TikTok und jedes RTMP-Ziel sendet — oder als virtuelle Kamera für TikTok LIVE Studio. Die App für Mac und Windows ist kostenlos.",
+    "description": "Streamen Sie Ihre DJI-Drohne mit Android-Handy oder iPhone live auf YouTube, Instagram, Facebook, TikTok, Twitch und Kick gleichzeitig. Die App für Mac und Windows ist kostenlos.",
     "ogTitle": "Stream My Drone",
-    "ogDescription": "Gehen Sie mit Ihrer DJI-Drohne gleichzeitig auf Instagram, TikTok und jedem RTMP-Ziel live. Quelloffen, signiert und notarisiert. Die App für Mac und Windows ist kostenlos.",
+    "ogDescription": "Streamen Sie Ihre DJI-Drohne mit Android-Handy oder iPhone live auf YouTube, Instagram, Facebook, TikTok, Twitch und Kick gleichzeitig. Die App für Mac und Windows ist kostenlos.",
     "keywords": "DJI Drohne live streamen, DJI Fly RTMP, Drohne Instagram Live, Drohne TikTok Live, virtuelle Kamera, TikTok LIVE Studio, RTMP Restream, Drohnen Livestream Software"
   },
   "nav": {
@@ -14,11 +14,12 @@
     "tiktok": "TikTok",
     "faq": "FAQ",
     "blog": "Blog",
-    "skip": "Zum Inhalt springen"
+    "skip": "Zum Inhalt springen",
+    "menu": "Menü"
   },
   "hero": {
     "pill": "Kostenlos · Von Apple signiert und notarisiert",
-    "h1": "Mit Ihrer DJI-Drohne live auf Instagram, TikTok, YouTube, Facebook und eigenen RTMP-Zielen",
+    "h1": "Streamen Sie Ihre DJI-Drohne live vom Handy",
     "lead": "Stream My Drone übernimmt den RTMP-Stream von DJI Fly auf Ihrem Computer und sendet ihn an mehrere Plattformen gleichzeitig — oder macht daraus eine virtuelle Kamera für TikTok LIVE Studio, wo kein Stream-Schlüssel nötig ist.",
     "ctaMac": "Für macOS herunterladen",
     "ctaWin": "Windows",
@@ -99,18 +100,17 @@
     ]
   },
   "android": {
-    "h2": "Mit der Android-App direkt vom Smartphone streamen",
-    "sub": "Kein Computer vor Ort? Stream My Drone ist die Android-Version: Dein Smartphone empfängt den Stream aus DJI Fly und schickt ihn direkt an deine Plattformen.",
+    "h2": "Die App für Android und iPhone",
+    "sub": "Ihr Smartphone empfängt den Stream aus DJI Fly und schickt ihn direkt an Ihre Plattformen. Vor Ort brauchen Sie keinen Computer.",
     "items": [
       "Mehrere Plattformen gleichzeitig: Instagram, TikTok, YouTube, Facebook, Twitch, Kick und jeder eigene RTMP- oder RTMPS-Server.",
       "Eine Live-Vorschau des Drohnenbilds mit Auflösung, Bitrate und Verbindungsdetails, bevor du live gehst.",
-      "Ein Ziel verbindet sich nach einem kurzen Netzabbruch von selbst neu, und die Übertragung läuft weiter, während du eine andere App nutzt.",
-      "Funktioniert im selben WLAN oder über den Hotspot des Smartphones. Stream-Schlüssel werden mit dem Android Keystore verschlüsselt."
+      "Ein Ziel verbindet sich nach einem kurzen Netzabbruch von selbst neu, und die Übertragung läuft weiter, während du eine andere App nutzt. Auf dem iPhone geht das mit Bild-in-Bild.",
+      "Funktioniert im selben WLAN oder über den Hotspot des Smartphones. Stream-Schlüssel werden auf dem Smartphone verschlüsselt gespeichert."
     ],
-    "note": "Einmalkauf bei Google Play, kein Abo. Android 9 oder neuer. Das Smartphone leitet das Bild so weiter, wie DJI Fly es sendet; die virtuelle Kamera und die Hochformat-Umwandlung auf 1080×1920 bleiben Funktionen der Desktop-App.",
+    "note": "Einmalkauf bei Google Play oder im App Store, kein Abo. Android 9 oder iOS 17 und neuer. Das Smartphone leitet das Bild so weiter, wie DJI Fly es sendet; die virtuelle Kamera und die Hochformat-Umwandlung auf 1080×1920 bleiben Funktionen der Desktop-App.",
     "cta": "Jetzt bei Google Play",
     "shotAlt": "Stream My Drone auf einem Android-Smartphone, live auf Instagram, mit Drohnenbild, Bitrate und Plattform-Schaltern.",
-    "iosNote": "Stream My Drone ist auch für iOS im App Store erhältlich.",
     "ctaIos": "Im App Store laden"
   },
   "tiktok": {
@@ -123,7 +123,7 @@
       "Drücken Sie in TikTok LIVE Studio auf Go Live."
     ],
     "note": "Die Kamera überträgt absichtlich nur Video: So bleibt die Tonverarbeitung bei TikTok und doppelter Ton wird vermieden.",
-    "shotAlt": "Der Tab TikTok LIVE Studio mit der Taste „Virtuelle Kamera starten“ und der Schritt-für-Schritt-Anleitung."
+    "shotAlt": "Der Tab „Virtuelle Kamera“ mit der Taste „Virtuelle Kamera starten“ und der Schritt-für-Schritt-Anleitung."
   },
   "details": {
     "h2": "Für die Details",
@@ -170,7 +170,7 @@
       },
       {
         "q": "Funktioniert es unter Windows?",
-        "a": "Ja. Windows 10/11 wird unterstützt. Streaming, Vorschau, Aufnahme, Diagnose und die integrierte virtuelle Kamera wurden vollständig getestet. Das Installationsprogramm registriert ein Gerät namens „Stream My Drone Camera“ für TikTok LIVE Studio, OBS und Zoom. Das Installationsprogramm ist nicht mit einer Codesignatur versehen, daher kann Windows SmartScreen eine Warnung anzeigen."
+        "a": "Ja. Windows 10/11 wird unterstützt. Streaming, Vorschau, Aufnahme, Diagnose und die virtuelle Kamera sind enthalten. Das Installationsprogramm registriert ein Gerät namens „Stream My Drone Camera“ für TikTok LIVE Studio, OBS und Zoom. Das Installationsprogramm ist nicht mit einer Codesignatur versehen, daher kann Windows SmartScreen eine Warnung anzeigen."
       },
       {
         "q": "Kann die App Tiere erkennen und zählen?",

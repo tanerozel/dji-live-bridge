@@ -60,13 +60,13 @@
       "blocks": [
         { "p": "TikTok LIVE Studio is TikTok's own desktop app. You sign in with your TikTok account, so it does not need RTMP access — it only needs a camera. Stream My Drone provides one called <strong>Stream My Drone Camera</strong>." },
         { "steps": [
-          { "t": "Enable the virtual camera", "d": "In the TikTok LIVE Studio tab press <em>Enable Virtual Camera</em>. On a Mac the app must be in the Applications folder, and macOS asks once for approval under System Settings → General → Login Items &amp; Extensions → Camera Extensions." },
+          { "t": "Enable the virtual camera", "d": "In the Virtual camera tab press <em>Enable Virtual Camera</em>. On a Mac the app must be in the Applications folder, and macOS asks once for approval under System Settings → General → Login Items &amp; Extensions → Camera Extensions." },
           { "t": "Start the camera", "d": "When the card reads <em>Ready to start</em>, press <em>Start Virtual Camera</em>." },
           { "t": "Add the camera in LIVE Studio", "d": "Add a Camera source and pick <strong>Stream My Drone Camera</strong>." },
           { "t": "Set up the sound", "d": "Set that source's audio capture to <em>None</em> and choose one microphone in LIVE Studio. The camera carries video only, so you never get double audio." },
           { "t": "Go live", "d": "Press Go Live in TikTok LIVE Studio. Going live always stays in your hands." }
         ] },
-        { "img": "virtual-camera.png", "alt": "The TikTok LIVE Studio tab of Stream My Drone with the Start Virtual Camera button." },
+        { "img": "virtual-camera.png", "alt": "The Virtual camera tab of Stream My Drone with the Start Virtual Camera button." },
         { "note": "The built-in Windows virtual camera has been tested with TikTok LIVE Studio. Select “Stream My Drone Camera” as the video source. The optional OBS integration is also available for broadcasts using OBS scenes." }
       ]
     },

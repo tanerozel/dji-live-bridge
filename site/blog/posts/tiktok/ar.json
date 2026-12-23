@@ -60,13 +60,13 @@
       "blocks": [
         { "p": "‏TikTok LIVE Studio هو تطبيق TikTok الخاص للحاسوب. تسجّل الدخول فيه بحساب TikTok، لذا لا يحتاج إلى صلاحية RTMP — بل يحتاج إلى كاميرا فقط. ويوفّر Stream My Drone كاميرا اسمها <strong>Stream My Drone Camera</strong>." },
         { "steps": [
-          { "t": "فعّل الكاميرا الافتراضية", "d": "في تبويب TikTok LIVE Studio اضغط <em>تفعيل الكاميرا الافتراضية</em>. على Mac يجب أن يكون التطبيق في مجلد التطبيقات، ويطلب macOS الموافقة مرة واحدة من System Settings → General → Login Items &amp; Extensions → Camera Extensions." },
+          { "t": "فعّل الكاميرا الافتراضية", "d": "في تبويب «الكاميرا الافتراضية» اضغط <em>تفعيل الكاميرا الافتراضية</em>. على Mac يجب أن يكون التطبيق في مجلد التطبيقات، ويطلب macOS الموافقة مرة واحدة من System Settings → General → Login Items &amp; Extensions → Camera Extensions." },
           { "t": "شغّل الكاميرا", "d": "عندما تظهر على البطاقة عبارة <em>جاهزة للتشغيل</em>، اضغط <em>تشغيل الكاميرا الافتراضية</em>." },
           { "t": "أضف الكاميرا في LIVE Studio", "d": "أضف مصدر كاميرا (Camera) واختر <strong>Stream My Drone Camera</strong>." },
           { "t": "اضبط الصوت", "d": "اضبط التقاط الصوت لذلك المصدر على <em>None</em> واختر ميكروفونًا واحدًا في LIVE Studio. الكاميرا تنقل الفيديو فقط، فلا تحصل أبدًا على صوت مزدوج." },
           { "t": "ابدأ البث", "d": "اضغط Go Live في TikTok LIVE Studio. فبدء البث يبقى دائمًا بيدك." }
         ] },
-        { "img": "virtual-camera.png", "alt": "تبويب TikTok LIVE Studio في Stream My Drone مع زر «تشغيل الكاميرا الافتراضية»." },
+        { "img": "virtual-camera.png", "alt": "تبويب «الكاميرا الافتراضية» في Stream My Drone مع زر «تشغيل الكاميرا الافتراضية»." },
         { "note": "جُرّبت الكاميرا الافتراضية المدمجة في Windows مع TikTok LIVE Studio. اختر «Stream My Drone Camera» مصدرًا للفيديو. ويتوفر أيضًا التكامل الاختياري مع OBS للبث الذي يستخدم مشاهد OBS." }
       ]
     },

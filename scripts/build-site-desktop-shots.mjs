@@ -2,12 +2,12 @@
 // makes docs/img/icon.png. The screenshots are the app's own interface (src/), opened in headless
 // Chrome with sample data in place of the Rust side, so no drone, stream key or account is needed.
 //
-// Run: node scripts/build-site-desktop-shots.mjs   (needs npm install and Google Chrome)
+// Run: node scripts/build-site-desktop-shots.mjs   (needs npm install, Google Chrome and cwebp: brew install webp)
 // Then put the sizes it prints into IMAGES in the site generator and run npm run check:site.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawn } from "node:child_process";
+import { spawn, execFileSync } from "node:child_process";
 import { createServer } from "vite";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -138,6 +138,8 @@ try {
     await sleep(400);
     const height = await run(`Math.ceil(Math.max(...[...document.querySelectorAll("${cards}")].map((card) => card.getBoundingClientRect().bottom + scrollY)) + 13)`);
     await save(name, WIDTH, height, 1.25);
+    // The pages show this smaller copy.
+    execFileSync("cwebp", ["-quiet", "-q", "86", "-m", "6", path.join(OUT, name), "-o", path.join(OUT, name.replace(".png", ".webp"))]);
     await size(WIDTH, 900, 1.25);
   }
 

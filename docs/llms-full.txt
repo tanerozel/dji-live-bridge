@@ -1,6 +1,6 @@
 # Stream My Drone — stream your DJI drone to Instagram and TikTok
 
-Stream your DJI drone to Instagram, TikTok and any RTMP destination at once, or use it as a virtual camera in TikTok LIVE Studio. The Mac and Windows app is free.
+Live stream your DJI drone from an Android phone or iPhone to YouTube, Instagram, Facebook, TikTok, Twitch and Kick at once. The Mac and Windows app is free.
 
 ## What it does
 Everything runs on your own computer. The drone feed never goes through anyone else's server.
@@ -20,15 +20,14 @@ DJI Fly sends RTMP to your computer; the computer does the rest.
 2. **Choose where to stream** Add Instagram, TikTok or any RTMP server with the server URL and stream key from that platform. Keys are stored in the system vault.
 3. **Press START LIVE** The button unlocks when the local server is running, drone video is arriving and a destination is selected. You then see the elapsed time, each destination's state and the data sent.
 
-## Stream from your phone with the Android app
-No computer at the field? Stream My Drone is the Android version: your phone receives the stream from DJI Fly and sends it straight to your platforms.
+## The Android and iPhone app
+Your phone receives the stream from DJI Fly and sends it straight to your platforms, so you do not need a computer at the field.
 - Several platforms at once: Instagram, TikTok, YouTube, Facebook, Twitch, Kick and any custom RTMP or RTMPS server.
 - A live preview of the drone picture with resolution, bitrate and connection details before you go live.
-- A destination reconnects on its own after a short network drop, and the broadcast keeps running while you use another app.
-- Works over the same Wi-Fi or the phone's own hotspot. Stream keys are encrypted with Android Keystore.
-A one-time purchase on Google Play, no subscription. Android 9 or newer. The phone forwards the picture as DJI Fly sends it, so the virtual camera and the vertical 1080×1920 conversion remain desktop features.
+- A destination reconnects on its own after a short network drop, and the broadcast keeps running while you use another app. On iPhone this works with Picture in Picture.
+- Works over the same Wi-Fi or the phone's own hotspot. Stream keys are encrypted on the phone.
+A one-time purchase on Google Play or the App Store, no subscription. Android 9 or iOS 17 and newer. The phone forwards the picture as DJI Fly sends it, so the virtual camera and the vertical 1080×1920 conversion remain desktop features.
 Google Play: https://play.google.com/store/apps/details?id=com.streammydrone.app
-Stream My Drone is also available for iOS on the App Store.
 App Store: https://apps.apple.com/us/app/stream-my-drone/id6818233095
 
 ## TikTok without a stream key
@@ -45,6 +44,27 @@ The camera carries video only, on purpose: it keeps TikTok's own audio handling 
 3. **Go live** The macOS app is signed and notarized by Apple, so it opens without warnings.
 
 ## Questions
+### Can I live stream a drone with only a phone?
+Yes. With a DJI RC 2 or another screen controller, run Stream My Drone on your phone and connect the controller to its hotspot; the phone uploads over 4G or 5G. No computer is needed.
+
+### Do I need two phones?
+Only with a phone controller (RC-N1, RC-N2, RC-N3) or DJI Goggles 3, because DJI Fly already runs on your phone. Then a second phone, even an older one, receives and streams.
+
+### Do I need a stream key to go live on YouTube, Instagram or Facebook?
+No. Connect each account with a sign-in and the app creates the broadcast every time you go live. TikTok, Twitch, Kick and custom servers still use a stream URL and key.
+
+### Can I stream my drone to Instagram and YouTube at the same time from my phone?
+Yes. Switch on both platforms and tap Go live; each gets its own connection. Plan about 6 Mbps of upload for each platform.
+
+### How much mobile data does a drone live stream use?
+About 1–2.5 GB per hour for each platform, depending on the bitrate DJI Fly sends. Two platforms use twice as much, so check your data plan before a long stream.
+
+### Can I talk on the stream from my phone?
+Yes. Turn on the phone microphone next to Go live and your voice replaces the drone’s audio on every platform.
+
+### Is the phone app a subscription?
+No. Stream My Drone for Android and iPhone is a one-time purchase in Google Play or the App Store, with no subscription and no account on our side.
+
 ### Which drones work?
 Any drone whose DJI Fly version offers RTMP under Live Streaming Platforms. The app receives a normal RTMP stream, so it does not talk to the drone itself. On the RC 2, DJI Fly may refuse to start streaming unless a microphone is connected to the controller.
 
@@ -58,7 +78,7 @@ No. OBS is optional and only useful if you want its scenes, filters or recording
 Yes. Every release ships two downloads: one for Apple Silicon and one for Intel, both signed and notarized, each with its own bundled FFmpeg. Pick the file that matches your Mac.
 
 ### Does it work on Windows?
-Yes. Windows 10/11 is supported. Streaming, preview, recording, diagnostics and the built-in virtual camera have all been tested. The installer registers a “Stream My Drone Camera” device for TikTok LIVE Studio, OBS and Zoom. The installer is not code-signed, so Windows SmartScreen may show a warning.
+Yes. Windows 10/11 is supported. Streaming, preview, recording, diagnostics and the virtual camera are all included. The installer registers a “Stream My Drone Camera” device for TikTok LIVE Studio, OBS and Zoom. The installer is not code-signed, so Windows SmartScreen may show a warning.
 
 ### Can it detect and count animals?
 Yes. Turn on AI Vision on the Go live tab: each animal gets a labelled box on the stream and the virtual camera, and a counter keeps track. Everything runs on your computer. Goats, donkeys and poultry need a Mac; on Windows it recognises sheep, cows, horses, dogs, cats, birds and bears.
@@ -1787,7 +1807,7 @@ The camera shows the drone's picture as long as Stream My Drone is open and DJI 
 ### How to turn your drone into a webcam
 1. **Install the app in the right place** On a Mac, drag Stream My Drone into the Applications folder; macOS only allows a camera extension from there. On Windows, the installer registers the camera.
 2. **Send the drone's picture to the computer** In DJI Fly open GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP and paste the address shown on the app's Go live tab. The controller and the computer must be on the same Wi-Fi or hotspot. The details are in the DJI Fly RTMP guide.
-3. **Enable the camera once** In the TikTok LIVE Studio tab press Enable Virtual Camera — One Time. macOS asks for approval once, under System Settings → General → Login Items &amp; Extensions → Camera Extensions.
+3. **Enable the camera once** In the Virtual camera tab press Enable Virtual Camera — One Time. macOS asks for approval once, under System Settings → General → Login Items &amp; Extensions → Camera Extensions.
 4. **Start the camera** When the card reads Ready to start, press Start Virtual Camera.
 5. **Choose it in your app** In TikTok LIVE Studio, OBS, Zoom, Meet or Teams, open the camera menu and pick Stream My Drone Camera. Choose your microphone there as well.
 No drone nearby? Try with a video file on the Go live tab sends a recorded clip along the same path, so you can set up the camera in your app before the flight.
@@ -2113,7 +2133,7 @@ Use this method if TikTok shows you a server URL and stream key. Not every accou
 
 ### Method B: TikTok LIVE Studio without a stream key
 TikTok LIVE Studio is TikTok's own desktop app. You sign in with your TikTok account, so it does not need RTMP access — it only needs a camera. Stream My Drone provides one called Stream My Drone Camera.
-1. **Enable the virtual camera** In the TikTok LIVE Studio tab press Enable Virtual Camera. On a Mac the app must be in the Applications folder, and macOS asks once for approval under System Settings → General → Login Items &amp; Extensions → Camera Extensions.
+1. **Enable the virtual camera** In the Virtual camera tab press Enable Virtual Camera. On a Mac the app must be in the Applications folder, and macOS asks once for approval under System Settings → General → Login Items &amp; Extensions → Camera Extensions.
 2. **Start the camera** When the card reads Ready to start, press Start Virtual Camera.
 3. **Add the camera in LIVE Studio** Add a Camera source and pick Stream My Drone Camera.
 4. **Set up the sound** Set that source's audio capture to None and choose one microphone in LIVE Studio. The camera carries video only, so you never get double audio.

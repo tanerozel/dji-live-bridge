@@ -1,9 +1,9 @@
 {
   "meta": {
     "title": "Stream My Drone — 드론 영상을 Instagram과 TikTok으로 방송",
-    "description": "DJI Fly의 RTMP 스트림을 받아 Instagram, TikTok, 모든 RTMP 대상으로 동시에 내보내는 앱. TikTok LIVE Studio용 가상 카메라로도 쓸 수 있습니다. Mac·Windows 앱은 무료입니다.",
+    "description": "Android 휴대폰이나 iPhone으로 DJI 드론 영상을 YouTube, Instagram, Facebook, TikTok, Twitch, Kick에 동시에 라이브 방송하세요. 컴퓨터도 케이블도 필요 없습니다. Mac·Windows 앱은 무료입니다.",
     "ogTitle": "Stream My Drone",
-    "ogDescription": "DJI 드론 영상을 Instagram, TikTok, 모든 RTMP 대상으로 동시에 방송하세요. 오픈 소스이며 서명과 공증을 마쳤습니다. Mac·Windows 앱은 무료입니다.",
+    "ogDescription": "Android 휴대폰이나 iPhone으로 DJI 드론 영상을 YouTube, Instagram, Facebook, TikTok, Twitch, Kick에 동시에 라이브 방송하세요. 컴퓨터도 케이블도 필요 없습니다. Mac·Windows 앱은 무료입니다.",
     "keywords": "DJI 드론 라이브 방송, DJI Fly RTMP 송출, 드론 Instagram 라이브, 드론 TikTok 라이브, 가상 카메라, TikTok LIVE Studio 방송, RTMP 동시 송출, 드론 방송 프로그램"
   },
   "nav": {
@@ -14,11 +14,12 @@
     "tiktok": "TikTok",
     "faq": "자주 묻는 질문",
     "blog": "블로그",
-    "skip": "본문으로 건너뛰기"
+    "skip": "본문으로 건너뛰기",
+    "menu": "메뉴"
   },
   "hero": {
     "pill": "무료 · Apple 서명 및 공증 완료",
-    "h1": "DJI 드론 영상을 Instagram, TikTok, YouTube, Facebook과 사용자 지정 RTMP 대상으로 방송하세요",
+    "h1": "휴대폰으로 DJI 드론 영상을 라이브 방송하세요",
     "lead": "Stream My Drone은 컴퓨터의 DJI Fly에서 오는 RTMP 스트림을 받아 여러 플랫폼으로 동시에 보냅니다. TikTok LIVE Studio용 가상 카메라로 바꿀 수도 있으며, 그쪽에서는 스트림 키가 필요 없습니다.",
     "ctaMac": "macOS용 다운로드",
     "ctaWin": "Windows",
@@ -99,18 +100,17 @@
     ]
   },
   "android": {
-    "h2": "Android 앱으로 휴대폰에서 바로 방송",
-    "sub": "현장에 컴퓨터가 없나요? Stream My Drone은 Android 버전입니다. 휴대폰이 DJI Fly의 스트림을 받아 여러 플랫폼으로 바로 보냅니다.",
+    "h2": "Android 및 iPhone 앱",
+    "sub": "휴대폰이 DJI Fly의 스트림을 받아 여러 플랫폼으로 바로 보내므로 현장에 컴퓨터가 필요 없습니다.",
     "items": [
       "여러 플랫폼에 동시 송출: Instagram, TikTok, YouTube, Facebook, Twitch, Kick 및 모든 사용자 지정 RTMP·RTMPS 서버.",
       "방송을 시작하기 전에 해상도, 비트레이트, 연결 정보와 함께 드론 화면을 실시간 미리보기.",
-      "짧은 네트워크 끊김 뒤에는 송출 대상이 알아서 다시 연결되고, 다른 앱을 쓰는 동안에도 방송이 계속됩니다.",
-      "같은 Wi-Fi나 휴대폰 자체 핫스팟으로 사용할 수 있습니다. 스트림 키는 Android Keystore로 암호화됩니다."
+      "짧은 네트워크 끊김 뒤에는 송출 대상이 알아서 다시 연결되고, 다른 앱을 쓰는 동안에도 방송이 계속됩니다. iPhone에서는 화면 속 화면(PiP)으로 계속됩니다.",
+      "같은 Wi-Fi나 휴대폰 자체 핫스팟으로 사용할 수 있습니다. 스트림 키는 휴대폰에 암호화되어 저장됩니다."
     ],
-    "note": "Google Play에서 한 번 구매, 구독 없음. Android 9 이상. 휴대폰은 DJI Fly가 보낸 화면을 그대로 전달하므로 가상 카메라와 세로 1080×1920 변환은 데스크톱 앱 기능입니다.",
+    "note": "Google Play 또는 App Store에서 한 번 구매, 구독 없음. Android 9 이상, iOS 17 이상. 휴대폰은 DJI Fly가 보낸 화면을 그대로 전달하므로 가상 카메라와 세로 1080×1920 변환은 데스크톱 앱 기능입니다.",
     "cta": "Google Play에서 다운로드",
     "shotAlt": "Android 휴대폰의 Stream My Drone이 Instagram으로 라이브 중이며, 드론 화면, 비트레이트, 플랫폼 스위치가 보입니다.",
-    "iosNote": "Stream My Drone의 iOS 버전도 App Store에서 이용할 수 있습니다.",
     "ctaIos": "App Store에서 다운로드"
   },
   "tiktok": {
@@ -123,7 +123,7 @@
       "TikTok LIVE Studio에서 Go Live를 누르세요."
     ],
     "note": "이 카메라가 영상만 보내는 것은 의도한 것입니다. 오디오 처리는 TikTok에 맡겨 소리가 겹치는 일을 막습니다.",
-    "shotAlt": "'가상 카메라 시작' 버튼과 단계별 안내가 있는 TikTok LIVE Studio 탭."
+    "shotAlt": "'가상 카메라 시작' 버튼과 단계별 안내가 있는 ‘가상 카메라’ 탭."
   },
   "details": {
     "h2": "더 자세한 부분",
@@ -170,7 +170,7 @@
       },
       {
         "q": "Windows에서도 되나요?",
-        "a": "네. Windows 10/11을 지원합니다. 송출, 미리보기, 녹화, 진단, 내장 가상 카메라 기능은 모두 테스트되었습니다. 설치 프로그램은 TikTok LIVE Studio, OBS, Zoom에서 사용할 수 있는 “Stream My Drone Camera” 장치를 등록합니다. 설치 프로그램에 코드 서명이 없어 Windows SmartScreen 경고가 표시될 수 있습니다."
+        "a": "네. Windows 10/11을 지원합니다. 송출, 미리보기, 녹화, 진단, 가상 카메라가 모두 포함되어 있습니다. 설치 프로그램은 TikTok LIVE Studio, OBS, Zoom에서 사용할 수 있는 “Stream My Drone Camera” 장치를 등록합니다. 설치 프로그램에 코드 서명이 없어 Windows SmartScreen 경고가 표시될 수 있습니다."
       },
       {
         "q": "동물을 감지하고 셀 수 있나요?",

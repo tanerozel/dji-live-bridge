@@ -60,13 +60,13 @@
       "blocks": [
         { "p": "TikTok LIVE Studio 是 TikTok 官方的桌面应用。你用自己的 TikTok 账号登录，因此它不需要 RTMP 权限——只需要一个摄像头。Stream My Drone 就提供一个，名为 <strong>Stream My Drone Camera</strong>。" },
         { "steps": [
-          { "t": "启用虚拟摄像头", "d": "在 TikTok LIVE Studio 标签页中按<em>启用虚拟摄像头</em>。在 Mac 上，应用必须放在“应用程序”文件夹中，macOS 会请求一次批准，位置在“系统设置 → 通用 → 登录项与扩展 → 相机扩展”。" },
+          { "t": "启用虚拟摄像头", "d": "在“虚拟摄像头”标签页中按<em>启用虚拟摄像头</em>。在 Mac 上，应用必须放在“应用程序”文件夹中，macOS 会请求一次批准，位置在“系统设置 → 通用 → 登录项与扩展 → 相机扩展”。" },
           { "t": "启动摄像头", "d": "当卡片显示<em>可以启动</em>时，按<em>启动虚拟摄像头</em>。" },
           { "t": "在 LIVE Studio 中添加摄像头", "d": "添加一个摄像头源，选择 <strong>Stream My Drone Camera</strong>。" },
           { "t": "设置声音", "d": "把该视频源的音频采集设为<em>无</em>，并在 LIVE Studio 中只选择一个麦克风。这个摄像头只传画面，所以你永远不会听到重复的声音。" },
           { "t": "开始直播", "d": "在 TikTok LIVE Studio 中按 Go Live。开播始终由你自己掌控。" }
         ] },
-        { "img": "virtual-camera.png", "alt": "Stream My Drone 的 TikTok LIVE Studio 标签页，带有“启动虚拟摄像头”按钮。" },
+        { "img": "virtual-camera.png", "alt": "Stream My Drone 的“虚拟摄像头”标签页，带有“启动虚拟摄像头”按钮。" },
         { "note": "Windows 内置虚拟摄像头已在 TikTok LIVE Studio 中测试过。选择“Stream My Drone Camera”作为视频源。使用 OBS 场景直播时，也可以使用可选的 OBS 集成。" }
       ]
     },

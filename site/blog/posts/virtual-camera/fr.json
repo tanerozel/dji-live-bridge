@@ -53,11 +53,11 @@
         { "steps": [
           { "t": "Installez l'application au bon endroit", "d": "Sur Mac, faites glisser <a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">Stream My Drone</a> dans le dossier Applications ; macOS n'autorise une extension de caméra que depuis cet emplacement. Sous Windows, le programme d'installation enregistre la caméra." },
           { "t": "Envoyez l'image du drone vers l'ordinateur", "d": "Dans DJI Fly, ouvrez GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP et collez l'adresse affichée dans l'onglet Direct de l'application. La radiocommande et l'ordinateur doivent être sur le même Wi-Fi ou partage de connexion. Les détails sont dans <a href=\"../dji-fly-rtmp-reglages-diffusion-en-direct/\">le guide RTMP de DJI Fly</a>." },
-          { "t": "Activez la caméra une fois", "d": "Dans l'onglet TikTok LIVE Studio, appuyez sur <em>Activer la caméra virtuelle — une seule fois</em>. macOS demande une autorisation une seule fois, dans Réglages Système → Général → Ouverture et extensions → Extensions de caméra." },
+          { "t": "Activez la caméra une fois", "d": "Dans l'onglet « Caméra virtuelle », appuyez sur <em>Activer la caméra virtuelle — une seule fois</em>. macOS demande une autorisation une seule fois, dans Réglages Système → Général → Ouverture et extensions → Extensions de caméra." },
           { "t": "Démarrez la caméra", "d": "Quand la carte indique <em>Prête à démarrer</em>, appuyez sur <em>Démarrer la caméra virtuelle</em>." },
           { "t": "Choisissez-la dans votre application", "d": "Dans TikTok LIVE Studio, OBS, Zoom, Meet ou Teams, ouvrez le menu caméra et choisissez <strong>Stream My Drone Camera</strong>. Choisissez aussi votre microphone à cet endroit." }
         ] },
-        { "img": "virtual-camera.png", "alt": "L'onglet TikTok LIVE Studio de Stream My Drone, où la caméra virtuelle est activée puis démarrée." },
+        { "img": "virtual-camera.png", "alt": "L'onglet « Caméra virtuelle » de Stream My Drone, où la caméra virtuelle est activée puis démarrée." },
         { "note": "Pas de drone sous la main ? <em>Essayer avec un fichier vidéo</em> dans l'onglet Direct envoie un clip enregistré par le même chemin, pour configurer la caméra dans votre application avant le vol." }
       ]
     },

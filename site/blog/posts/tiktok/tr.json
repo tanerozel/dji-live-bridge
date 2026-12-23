@@ -60,13 +60,13 @@
       "blocks": [
         { "p": "TikTok LIVE Studio, TikTok'un kendi masaüstü uygulamasıdır. TikTok hesabınızla giriş yaptığınız için RTMP erişimine ihtiyaç duymaz; yalnızca bir kamera ister. Stream My Drone bunun için <strong>Stream My Drone Camera</strong> adlı bir kamera sağlar." },
         { "steps": [
-          { "t": "Sanal kamerayı etkinleştirin", "d": "TikTok LIVE Studio sekmesinde <em>Sanal Kamerayı Etkinleştir</em>'e basın. Mac'te uygulamanın Uygulamalar klasöründe olması gerekir ve macOS bir kez Sistem Ayarları → Genel → Giriş Öğeleri ve Uzantılar → Kamera Uzantıları altında onay ister." },
+          { "t": "Sanal kamerayı etkinleştirin", "d": "“Sanal kamera” sekmesinde <em>Sanal Kamerayı Etkinleştir</em>'e basın. Mac'te uygulamanın Uygulamalar klasöründe olması gerekir ve macOS bir kez Sistem Ayarları → Genel → Giriş Öğeleri ve Uzantılar → Kamera Uzantıları altında onay ister." },
           { "t": "Kamerayı başlatın", "d": "Kartta <em>Başlatmaya hazır</em> yazdığında <em>Sanal kamerayı başlat</em>'a basın." },
           { "t": "Kamerayı LIVE Studio'ya ekleyin", "d": "Bir Camera kaynağı ekleyin ve <strong>Stream My Drone Camera</strong>'yı seçin." },
           { "t": "Sesi ayarlayın", "d": "Bu kaynağın ses yakalama ayarını (Audio capture) <em>None</em> yapın ve LIVE Studio'da tek bir mikrofon seçin. Kamera yalnızca görüntü taşır; böylece ses asla iki kez gelmez." },
           { "t": "Yayına başlayın", "d": "TikTok LIVE Studio'da Go Live'a basın. Yayını başlatma kararı her zaman sizde kalır." }
         ] },
-        { "img": "virtual-camera.png", "alt": "Stream My Drone'un TikTok LIVE Studio sekmesi ve Sanal kamerayı başlat düğmesi." },
+        { "img": "virtual-camera.png", "alt": "Stream My Drone'un “Sanal kamera” sekmesi ve Sanal kamerayı başlat düğmesi." },
         { "note": "Windows yerleşik sanal kamerası TikTok LIVE Studio ile test edildi. Görüntü kaynağı olarak “Stream My Drone Camera” seçin. OBS sahneleriyle yayın yapmak için isteğe bağlı OBS entegrasyonu da kullanılabilir." }
       ]
     },

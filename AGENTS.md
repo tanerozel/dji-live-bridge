@@ -98,6 +98,9 @@ production and virtual-camera FFmpegs read as an extra input (`ffmpeg::video_fil
   same shape as `en.json` (same sections, blocks and steps) and its own slug. Posts are in all 15 site
   languages; a new post needs a file per language. Slugs are translated for Latin-script languages and stay
   English for ar, hi, ja, ko, ru, zh and zh-Hant. A post must link to other posts by the slug of its own language.
+- The download buttons link to the files of one release. After a desktop release is published, raise
+  `DESKTOP_RELEASE` in the generator and rebuild; never before, or the buttons lead nowhere.
+- The home page's phone steps and phone questions are read from the `phone-live-stream` post.
 - CI (`.github/workflows/site.yml`) rebuilds the site and fails if the committed `docs/` differs.
 
 ## Checks before finishing a change

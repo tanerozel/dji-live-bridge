@@ -60,13 +60,13 @@
       "blocks": [
         { "p": "TikTok LIVE Studio adalah aplikasi desktop resmi TikTok. Anda masuk dengan akun TikTok, jadi tidak perlu akses RTMP — cukup sebuah kamera. Stream My Drone menyediakan kamera bernama <strong>Stream My Drone Camera</strong>." },
         { "steps": [
-          { "t": "Aktifkan kamera virtual", "d": "Di tab TikTok LIVE Studio, tekan <em>Aktifkan kamera virtual</em>. Di Mac, aplikasi harus berada di folder Applications, dan macOS meminta persetujuan sekali di System Settings → General → Login Items &amp; Extensions → Camera Extensions." },
+          { "t": "Aktifkan kamera virtual", "d": "Di tab “Kamera virtual”, tekan <em>Aktifkan kamera virtual</em>. Di Mac, aplikasi harus berada di folder Applications, dan macOS meminta persetujuan sekali di System Settings → General → Login Items &amp; Extensions → Camera Extensions." },
           { "t": "Mulai kamera", "d": "Saat kartu menunjukkan <em>Siap dimulai</em>, tekan <em>Mulai kamera virtual</em>." },
           { "t": "Tambahkan kamera di LIVE Studio", "d": "Tambahkan sumber Camera dan pilih <strong>Stream My Drone Camera</strong>." },
           { "t": "Atur suaranya", "d": "Atur audio capture sumber itu ke <em>None</em> dan pilih satu mikrofon di LIVE Studio. Kamera hanya membawa video, jadi audio tidak pernah terdengar ganda." },
           { "t": "Mulai live", "d": "Tekan Go Live di TikTok LIVE Studio. Keputusan untuk mulai live selalu ada di tangan Anda." }
         ] },
-        { "img": "virtual-camera.png", "alt": "Tab TikTok LIVE Studio di Stream My Drone dengan tombol Mulai kamera virtual." },
+        { "img": "virtual-camera.png", "alt": "Tab “Kamera virtual” di Stream My Drone dengan tombol Mulai kamera virtual." },
         { "note": "Kamera virtual bawaan di Windows sudah diuji dengan TikTok LIVE Studio. Pilih “Stream My Drone Camera” sebagai sumber video. Integrasi OBS opsional juga tersedia untuk siaran yang memakai scene OBS." }
       ]
     },

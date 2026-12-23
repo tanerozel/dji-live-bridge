@@ -53,11 +53,11 @@
         { "steps": [
           { "t": "Uygulamayı doğru yere kurun", "d": "Mac'te <a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">Stream My Drone</a>'i Uygulamalar klasörüne sürükleyin; macOS kamera uzantısına yalnızca oradan izin verir. Windows'ta kamerayı yükleyici kaydeder." },
           { "t": "Drone görüntüsünü bilgisayara gönderin", "d": "DJI Fly'da GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP yolunu açın ve uygulamanın Canlı yayın sekmesinde gösterdiği adresi yapıştırın. Kumanda ile bilgisayar aynı Wi-Fi ağında veya hotspot'ta olmalı. Ayrıntılar <a href=\"../dji-fly-rtmp-canli-yayin-ayarlari/\">DJI Fly RTMP rehberinde</a>." },
-          { "t": "Kamerayı bir kez etkinleştirin", "d": "TikTok LIVE Studio sekmesinde <em>Sanal Kamerayı Etkinleştir — Bir Kez</em> düğmesine basın. macOS bir kez onay ister: Sistem Ayarları → Genel → Giriş Öğeleri ve Uzantılar → Kamera Uzantıları." },
+          { "t": "Kamerayı bir kez etkinleştirin", "d": "“Sanal kamera” sekmesinde <em>Sanal Kamerayı Etkinleştir — Bir Kez</em> düğmesine basın. macOS bir kez onay ister: Sistem Ayarları → Genel → Giriş Öğeleri ve Uzantılar → Kamera Uzantıları." },
           { "t": "Kamerayı başlatın", "d": "Kartta <em>Başlatmaya hazır</em> yazdığında <em>Sanal kamerayı başlat</em> düğmesine basın." },
           { "t": "Uygulamanızda seçin", "d": "TikTok LIVE Studio, OBS, Zoom, Meet veya Teams'te kamera menüsünü açın ve <strong>Stream My Drone Camera</strong>'yı seçin. Mikrofonunuzu da orada seçin." }
         ] },
-        { "img": "virtual-camera.png", "alt": "Stream My Drone'un sanal kameranın etkinleştirilip başlatıldığı TikTok LIVE Studio sekmesi." },
+        { "img": "virtual-camera.png", "alt": "Stream My Drone'un sanal kameranın etkinleştirilip başlatıldığı “Sanal kamera” sekmesi." },
         { "note": "Yakında drone yok mu? Canlı yayın sekmesindeki <em>Bir video dosyasıyla dene</em>, kaydedilmiş bir klibi aynı yoldan gönderir; böylece uçuştan önce kamerayı uygulamanızda ayarlayabilirsiniz." }
       ]
     },

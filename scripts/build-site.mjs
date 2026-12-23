@@ -19,6 +19,15 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = "https://streammydrone.com";
 const REPO = "https://github.com/tanerozel/dji-live-bridge";
 const RELEASES = `${REPO}/releases/latest`;
+// The newest PUBLISHED desktop release: the download buttons link to its files, so raise it only
+// once the release is out (package.json moves ahead of it while a release is being made).
+const DESKTOP_RELEASE = "0.2.9";
+const releaseFile = (name) => `${REPO}/releases/download/v${DESKTOP_RELEASE}/${name}`;
+const DOWNLOADS = {
+  macArm: releaseFile(`Stream-My-Drone_${DESKTOP_RELEASE}_aarch64.dmg`),
+  macIntel: releaseFile(`Stream-My-Drone_${DESKTOP_RELEASE}_x86_64.dmg`),
+  windows: releaseFile(`Stream.My.Drone_${DESKTOP_RELEASE}_x64-setup.exe`),
+};
 // The mobile apps, published on their own as "Stream My Drone".
 const PLAY = "https://play.google.com/store/apps/details?id=com.streammydrone.app";
 const APP_STORE = "https://apps.apple.com/us/app/stream-my-drone/id6818233095";
@@ -87,7 +96,6 @@ const LOCALES = [
   { code: "it", dir: "ltr", name: "Italiano", hreflang: "it", og: "it_IT" },
 ];
 
-const version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
 const css = readFileSync(join(root, "site/styles.css"), "utf8");
 
 const urlFor = (code) => (code === "en" ? `${BASE}/` : `${BASE}/${code}/`);
@@ -107,6 +115,7 @@ const BUTTON_ICONS = {
   github: '<path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.64 1.22 3.28.93.1-.73.39-1.22.72-1.5-2.5-.28-5.13-1.25-5.13-5.57 0-1.23.44-2.23 1.16-3.01-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.09 1.15A10.77 10.77 0 0 1 12 6.16c.96 0 1.92.13 2.82.38 2.14-1.45 3.08-1.15 3.08-1.15.61 1.55.23 2.7.11 2.98.72.78 1.16 1.78 1.16 3.01 0 4.33-2.64 5.29-5.15 5.57.41.35.76 1.03.76 2.08v3.1c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/>',
   download: '<path d="M11 2h2v11l4-4 1.4 1.4L12 16.8l-6.4-6.4L7 9l4 4ZM3 16h2v4h14v-4h2v6H3Z"/>',
   globe: '<g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></g>',
+  monitor: '<path d="M3 3h18a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-7v2h3v2H7v-2h3v-2H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 2v11h16V5Z"/>',
   phone: '<path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Zm0 3v15h10V4Zm4 16v1.5h2V20Z"/>',
 };
 const buttonIcon = (name) =>
@@ -137,12 +146,14 @@ const POSTS = POST_IDS.map((id) => ({
 }));
 
 // The desktop screenshots, with their real size so the layout does not jump.
-// Made by scripts/build-site-desktop-shots.mjs, which prints the sizes.
+// Made by scripts/build-site-desktop-shots.mjs, which prints the sizes; the pages show the
+// smaller .webp copy it makes of each.
 const IMAGES = {
   "go-live.png": [1600, 1345],
   "virtual-camera.png": [1600, 598],
   "advanced.png": [1600, 1176],
 };
+const webp = (name) => name.replace(".png", ".webp");
 const imageSize = (name) => `width="${IMAGES[name][0]}" height="${IMAGES[name][1]}"`;
 
 // The mobile app is what the blog sells: every blog page shows the localized
@@ -182,6 +193,11 @@ const MIC_POST = "rc2-microphone";
 const END_SHOTS = ["multistream", "live", "reconnect", "mic", "preview", "connect", "youtube", "instagram"];
 
 const hasBlog = (code) => BLOG.some(({ locale }) => locale.code === code);
+// The home page's phone steps and phone questions are the ones of this guide, so each language
+// has them once.
+const phoneGuide = (code) => POSTS.find((post) => post.id === "phone-live-stream").byLang[code];
+const phoneSteps = (code) => phoneGuide(code).sections[0].blocks.find((block) => block.steps).steps;
+const homeFaq = (code, content) => [...phoneGuide(code).faq, ...content.faq.items];
 const blogUrl = (code) => (code === "en" ? `${BASE}/blog/` : `${BASE}/${code}/blog/`);
 const blogDir = (code) => (code === "en" ? "docs/blog" : `docs/${code}/blog`);
 // A language without a blog links to the English one.
@@ -212,10 +228,10 @@ function head(locale, content) {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: "Stream My Drone",
-    description: stripTags(content.meta.description),
+    description: stripTags(content.hero.lead),
     applicationCategory: "MultimediaApplication",
     operatingSystem: "macOS 13 or newer, Windows 10/11",
-    softwareVersion: version,
+    softwareVersion: DESKTOP_RELEASE,
     url,
     downloadUrl: RELEASES,
     inLanguage: locale.hreflang,
@@ -275,7 +291,7 @@ function head(locale, content) {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     inLanguage: locale.hreflang,
-    mainEntity: content.faq.items.map((item) => ({
+    mainEntity: homeFaq(locale.code, content).map((item) => ({
       "@type": "Question",
       name: stripTags(item.q),
       acceptedAnswer: { "@type": "Answer", text: stripTags(item.a) },
@@ -341,6 +357,28 @@ function languageMenu(locale, links = LOCALES.map((other) => ({ locale: other, h
       </details>`;
 }
 
+// The header's links on a small screen, where they do not fit beside the language menu.
+function navMenu(label, links) {
+  return `<details class="langmenu navmenu">
+        <summary aria-label="${escapeHtml(label)}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <div class="sheet">${links}</div>
+      </details>`;
+}
+
+const PHONES = "Android · iPhone";
+const COMPUTERS = "macOS · Windows";
+const eyebrow = (icon, text) => `<p class="eyebrow">${buttonIcon(icon)}${text}</p>`;
+const stepList = (steps) =>
+  steps.map((step) => `<li><div><strong>${step.t}</strong><span>${step.d}</span></div></li>`).join("\n      ");
+const faqList = (items) =>
+  items.map((item) => `<details><summary>${item.q}</summary><p>${item.a}</p></details>`).join("\n      ");
+
+function desktopDownloads(content) {
+  return `<a class="btn primary" href="${DOWNLOADS.macArm}" data-download="mac-arm">${buttonIcon("apple")}macOS · Apple Silicon</a>
+      <a class="btn" href="${DOWNLOADS.macIntel}" data-download="mac-intel">${buttonIcon("apple")}macOS · Intel</a>
+      <a class="btn" href="${DOWNLOADS.windows}" data-download="windows">${buttonIcon("windows")}${content.hero.ctaWin}</a>`;
+}
+
 function page(locale, content) {
   const asset = assetPrefix(locale.code);
   const menu = languageMenu({ ...locale, nav: content.nav.language });
@@ -348,17 +386,14 @@ function page(locale, content) {
   const cards = content.features.cards
     .map((card) => `<div class="card"><h3>${card.h}</h3><p>${card.p}</p></div>`)
     .join("\n      ");
-  const howSteps = content.how.steps
-    .map((step) => `<li><div><strong>${step.t}</strong><span>${step.d}</span></div></li>`)
-    .join("\n      ");
   const androidItems = content.android.items.map((item) => `<li>${item}</li>`).join("\n          ");
   const tiktokItems = content.tiktok.items.map((item) => `<li>${item}</li>`).join("\n          ");
-  const installSteps = content.install.steps
-    .map((step) => `<li><div><strong>${step.t}</strong><span>${step.d}</span></div></li>`)
-    .join("\n      ");
-  const faqItems = content.faq.items
-    .map((item) => `<details><summary>${item.q}</summary><p>${item.a}</p></details>`)
-    .join("\n      ");
+  const navLinks = `<a href="#android">${PHONES}</a>
+      <a href="#desktop">${COMPUTERS}</a>
+      <a href="#features">${content.nav.features}</a>
+      <a href="#tiktok">${content.nav.tiktok}</a>
+      <a href="#faq">${content.nav.faq}</a>
+      <a href="${blogHomeFor(locale.code)}">${content.nav.blog}</a>`;
   const langLinks = LOCALES.map(
     (other) =>
       `<a href="${urlFor(other.code)}" hreflang="${other.hreflang}" lang="${other.hreflang}"${
@@ -379,13 +414,9 @@ ${head(locale, content)}
   <div class="wrap bar">
     <a class="brand" href="${urlFor(locale.code)}"><img src="${asset}img/icon.png" alt="" width="30" height="30">Stream My Drone</a>
     <nav>
-      <a href="#android">${content.nav.android}</a>
-      <a href="#desktop">macOS · Windows</a>
-      <a href="#features">${content.nav.features}</a>
-      <a href="#tiktok">${content.nav.tiktok}</a>
-      <a href="#faq">${content.nav.faq}</a>
-      <a href="${blogHomeFor(locale.code)}">${content.nav.blog}</a>
+      ${navLinks}
       ${menu}
+      ${navMenu(content.nav.menu, navLinks)}
       <a class="btn small primary" href="#app">${buttonIcon("phone")}${blogLabels(locale.code).download}</a>
     </nav>
   </div>
@@ -414,19 +445,23 @@ ${head(locale, content)}
           ${androidItems}
         </ul>
         <p class="note" style="margin-top:16px">${content.android.note}</p>
-        <div class="cta" style="justify-content:flex-start;margin-top:22px">
-          <a class="btn primary" href="${PLAY}" data-store="play">${buttonIcon("play")}${content.android.cta}</a>
-        </div>
-        <p class="note" style="margin-top:22px">${content.android.iosNote}</p>
-        <div class="cta" style="justify-content:flex-start;margin-top:12px">
-          <a class="btn" href="${APP_STORE}" data-store="ios">${buttonIcon("apple")}${content.android.ctaIos}</a>
-        </div>
+        ${storeButtons(locale.code, "primary")}
       </div>
       <div class="shot phone"><img src="${asset}img/app/${locale.code}/multistream.webp" alt="${escapeHtml(blogLabels(locale.code).app.shots.multistream)}" width="${APP_SHOT_SIZE[0]}" height="${APP_SHOT_SIZE[1]}" loading="lazy"></div>
     </div>
     <div class="gallery-row home-gallery">${["connect", "youtube", "instagram", "reconnect"]
       .map((name) => appShot(locale.code, blogLabels(locale.code), asset, name))
       .join("")}</div>
+  </div>
+</section>
+
+<section id="phone-setup">
+  <div class="wrap">
+    ${eyebrow("phone", PHONES)}
+    <h2>${content.how.h2}</h2>
+    <ol class="steps">
+      ${stepList(phoneSteps(locale.code))}
+    </ol>
   </div>
 </section>
 
@@ -437,18 +472,18 @@ ${head(locale, content)}
     <p class="lead">${content.hero.lead}</p>
     <p class="note pricing">${content.desktop.pricing}</p>
     <div class="cta">
-      <a class="btn primary" href="${RELEASES}">${buttonIcon("apple")}${content.hero.ctaMac}</a>
-      <a class="btn" href="${RELEASES}">${buttonIcon("windows")}${content.hero.ctaWin}</a>
+      ${desktopDownloads(content)}
       <a class="btn" href="${REPO}">${buttonIcon("github")}${content.hero.ctaSource}</a>
     </div>
     <p class="meta">${content.hero.meta}</p>
-    <div class="shot"><img src="${asset}img/go-live.png" alt="${escapeHtml(stripTags(content.hero.shotAlt))}" ${imageSize("go-live.png")} loading="lazy"></div>
+    <div class="shot"><img src="${asset}img/go-live.webp" alt="${escapeHtml(stripTags(content.hero.shotAlt))}" ${imageSize("go-live.png")} loading="lazy"></div>
     <p class="caption">${content.hero.caption}</p>
   </div>
 </section>
 
 <section id="features">
   <div class="wrap">
+    ${eyebrow("monitor", COMPUTERS)}
     <h2>${content.features.h2}</h2>
     <p class="sub">${content.features.sub}</p>
     <div class="grid">
@@ -459,16 +494,18 @@ ${head(locale, content)}
 
 <section id="how">
   <div class="wrap">
+    ${eyebrow("monitor", COMPUTERS)}
     <h2>${content.how.h2}</h2>
     <p class="sub">${content.how.sub}</p>
     <ol class="steps">
-      ${howSteps}
+      ${stepList(content.how.steps)}
     </ol>
   </div>
 </section>
 
 <section id="tiktok">
   <div class="wrap">
+    ${eyebrow("monitor", COMPUTERS)}
     <h2>${content.tiktok.h2}</h2>
     <p class="sub">${content.tiktok.sub}</p>
     <div class="split">
@@ -478,27 +515,29 @@ ${head(locale, content)}
         </ul>
         <p class="note" style="margin-top:16px">${content.tiktok.note}</p>
       </div>
-      <div class="shot"><img src="${asset}img/virtual-camera.png" alt="${escapeHtml(stripTags(content.tiktok.shotAlt))}" ${imageSize("virtual-camera.png")} loading="lazy"></div>
+      <div class="shot"><img src="${asset}img/virtual-camera.webp" alt="${escapeHtml(stripTags(content.tiktok.shotAlt))}" ${imageSize("virtual-camera.png")} loading="lazy"></div>
     </div>
   </div>
 </section>
 
 <section>
   <div class="wrap">
+    ${eyebrow("monitor", COMPUTERS)}
     <h2>${content.details.h2}</h2>
     <p class="sub">${content.details.sub}</p>
-    <div class="shot" style="margin-top:28px"><img src="${asset}img/advanced.png" alt="${escapeHtml(stripTags(content.details.shotAlt))}" ${imageSize("advanced.png")} loading="lazy"></div>
+    <div class="shot" style="margin-top:28px"><img src="${asset}img/advanced.webp" alt="${escapeHtml(stripTags(content.details.shotAlt))}" ${imageSize("advanced.png")} loading="lazy"></div>
   </div>
 </section>
 
 <section id="install">
   <div class="wrap">
+    ${eyebrow("monitor", COMPUTERS)}
     <h2>${content.install.h2}</h2>
     <ol class="steps">
-      ${installSteps}
+      ${stepList(content.install.steps)}
     </ol>
     <div class="cta" style="justify-content:flex-start;margin-top:26px">
-      <a class="btn primary" href="${RELEASES}">${buttonIcon("download")}${content.install.cta}</a>
+      ${desktopDownloads(content)}
     </div>
     <h3 style="margin-top:34px;font-size:16px">${content.install.langsTitle}</h3>
     <div class="langs">
@@ -510,8 +549,13 @@ ${head(locale, content)}
 <section id="faq">
   <div class="wrap">
     <h2>${content.faq.h2}</h2>
+    <h3 class="faq-group">${buttonIcon("phone")}${PHONES}</h3>
     <div class="faq">
-      ${faqItems}
+      ${faqList(phoneGuide(locale.code).faq)}
+    </div>
+    <h3 class="faq-group">${buttonIcon("monitor")}${COMPUTERS}</h3>
+    <div class="faq">
+      ${faqList(content.faq.items)}
     </div>
   </div>
 </section>
@@ -558,7 +602,9 @@ function footer(content) {
 
 const author = { "@type": "Person", name: "Taner Özel", url: "https://github.com/tanerozel" };
 
-// The home page's list of guides, in the languages that have a blog.
+// The home page's list of guides, in the languages that have a blog: a few cards, and links to
+// all the others (so a crawler still finds them from here).
+const HOME_GUIDES = 6;
 function guidesSection(locale) {
   const blog = BLOG.find((entry) => entry.locale.code === locale.code);
   if (!blog) return "";
@@ -566,8 +612,16 @@ function guidesSection(locale) {
   <div class="wrap">
     <h2>${blog.labels.guides.h2}</h2>
     <p class="sub">${blog.labels.guides.sub}</p>
-    ${postCards(locale.code, POSTS)}
-    <p style="margin-top:22px"><a href="${blogUrl(locale.code)}">${blog.labels.guides.all} →</a></p>
+    ${postCards(locale.code, POSTS.slice(0, HOME_GUIDES))}
+    <details class="more-guides">
+      <summary>${blog.labels.guides.all} (${POSTS.length})</summary>
+      <ul>${POSTS.slice(HOME_GUIDES)
+        .map((post) => post.byLang[locale.code])
+        .filter(Boolean)
+        .map((post) => `<li><a href="${postUrl(locale.code, post)}">${post.h1}</a></li>`)
+        .join("")}</ul>
+      <p><a href="${blogUrl(locale.code)}">${blog.labels.guides.all} →</a></p>
+    </details>
   </div>
 </section>
 `;
@@ -631,15 +685,17 @@ ${css}</style>`;
 
 function blogHeader(locale, labels, menuLinks, asset) {
   const menu = languageMenu({ ...locale, nav: labels.language }, menuLinks);
+  const navLinks = `<a href="${urlFor(locale.code)}">${labels.home}</a>
+      <a href="${blogUrl(locale.code)}">${labels.blog}</a>`;
   return `<a class="skip" href="#main">${labels.skip}</a>
 
 <header>
   <div class="wrap bar">
     <a class="brand" href="${urlFor(locale.code)}"><img src="${asset}img/icon.png" alt="" width="30" height="30">Stream My Drone</a>
     <nav>
-      <a href="${urlFor(locale.code)}">${labels.home}</a>
-      <a href="${blogUrl(locale.code)}">${labels.blog}</a>
+      ${navLinks}
       ${menu}
+      ${navMenu(homeContent[locale.code].nav.menu, navLinks)}
       <a class="btn small primary" href="#app">${buttonIcon("phone")}${labels.download}</a>
     </nav>
   </div>
@@ -670,14 +726,16 @@ function storeButtons(code, style = "store") {
 // The setup video as a poster that links to YouTube. The page script swaps it
 // for a youtube-nocookie player on click, so nothing loads from YouTube until
 // someone asks for the video, and without JavaScript the link still works.
-function videoFrame(code, asset, label, alt, priority) {
+function videoFrame(code, asset, label, alt, priority, cover = `video/${code}`) {
   const video = setupVideo(code);
-  return `<div class="video-frame"><a class="video" href="https://www.youtube.com/shorts/${video.id}" data-video="${video.id}" data-title="${escapeHtml(video.title)}"><img src="${asset}img/video/${code}.webp" alt="${escapeHtml(alt)}" width="${APP_SHOT_SIZE[0]}" height="${APP_SHOT_SIZE[1]}"${priority ? ' fetchpriority="high"' : ' loading="lazy"'}><span class="video-play"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5v14l11-7Z"/></svg>${label}</span></a></div>`;
+  return `<div class="video-frame"><a class="video" href="https://www.youtube.com/shorts/${video.id}" data-video="${video.id}" data-title="${escapeHtml(video.title)}"><img src="${asset}img/${cover}.webp" alt="${escapeHtml(alt)}" width="${APP_SHOT_SIZE[0]}" height="${APP_SHOT_SIZE[1]}"${priority ? ' fetchpriority="high"' : ' loading="lazy"'}><span class="video-play"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5v14l11-7Z"/></svg>${label}</span></a></div>`;
 }
 
 function heroMedia(locale, content, asset) {
   if (setupVideo(locale.code)) {
-    return `<div class="hero-media">${videoFrame(locale.code, asset, content.hero.videoPlay, content.hero.posterAlt, true)}</div>`;
+    // The cover is the app itself in the page's language; the frame from the video shows it in another one.
+    const alt = blogLabels(locale.code).app.shots.live;
+    return `<div class="hero-media">${videoFrame(locale.code, asset, content.hero.videoPlay, alt, true, `app/${locale.code}/live`)}</div>`;
   }
   const [width, height] = APP_SHOT_SIZE;
   return `<div class="hero-media"><img class="hero-shot" src="${asset}img/app/${locale.code}/live.webp" alt="${escapeHtml(blogLabels(locale.code).app.shots.live)}" width="${width}" height="${height}" fetchpriority="high"></div>`;
@@ -750,6 +808,8 @@ var h={play:${JSON.stringify(PLAY)},ios:${JSON.stringify(APP_STORE)}};
 var ev=function(n,p){if(window.gtag)gtag("event",n,p)};
 if(s){document.querySelectorAll('a[data-store="auto"]').forEach(function(a){a.href=h[s]});document.documentElement.classList.add("on-"+s)}
 document.querySelectorAll("a[data-store]").forEach(function(a){a.addEventListener("click",function(){ev("store_click",{store:a.href.indexOf("apple.com")>0?"ios":a.href.indexOf("google.com")>0?"play":"page"})})});
+document.querySelectorAll("a[data-download]").forEach(function(a){a.addEventListener("click",function(){ev("desktop_download",{file:a.dataset.download})})});
+document.addEventListener("click",function(e){document.querySelectorAll("details.langmenu[open]").forEach(function(d){if(!d.contains(e.target)||e.target.closest(".sheet a"))d.open=false})});
 document.querySelectorAll("a.video[data-video]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+a.dataset.video+"?autoplay=1&playsinline=1&rel=0";f.title=a.dataset.title;f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;a.replaceWith(f);ev("setup_video_play",{video_id:a.dataset.video})})});
 })();</script>`;
 
@@ -804,7 +864,7 @@ function renderBlock(block, asset, code) {
   }
   if (block.img) {
     const [width, height] = IMAGES[block.img];
-    return `<div class="shot"><img src="${asset}img/${block.img}" alt="${escapeHtml(stripTags(block.alt))}" width="${width}" height="${height}" loading="lazy"></div>`;
+    return `<div class="shot"><img src="${asset}img/${webp(block.img)}" alt="${escapeHtml(stripTags(block.alt))}" width="${width}" height="${height}" loading="lazy"></div>`;
   }
   throw new Error(`unknown blog block: ${JSON.stringify(block).slice(0, 80)}`);
 }
@@ -1115,20 +1175,20 @@ Allow: /
 function llms(content) {
   return `# Stream My Drone
 
-> An open-source desktop app (macOS and Windows) that receives the RTMP stream DJI Fly sends
-> from a DJI drone and restreams it to Instagram, TikTok and any other RTMP destination at the same
-> time, or exposes it as a virtual camera named "Stream My Drone Camera" for TikTok LIVE Studio,
-> OBS and Zoom.
+> Apps for Android, iPhone, macOS and Windows that receive the RTMP stream DJI Fly sends from a DJI
+> drone and restream it to YouTube, Instagram, Facebook, TikTok, Twitch, Kick and any other RTMP
+> destination at the same time. The phone apps need no computer. The open-source desktop app can also
+> show the drone as a virtual camera named "Stream My Drone Camera" for TikTok LIVE Studio, OBS and Zoom.
 
-Everything runs locally: the drone video never passes through a third-party server. FFmpeg and the
+About the desktop app: everything runs locally: the drone video never passes through a third-party server. FFmpeg and the
 media server are bundled, so nothing else has to be installed. Stream keys are kept in the operating
-system's credential vault. Version ${version}. MIT licence; the bundled FFmpeg is LGPL, built
+system's credential vault. Version ${DESKTOP_RELEASE}. MIT licence; the bundled FFmpeg is LGPL, built
 without GPL components.
 
 Key facts:
 - Price: the Mac and Windows app is free, including going live to platforms and the virtual camera; no subscription.
-- Platforms: macOS 13 or newer (Apple Silicon and Intel, signed and notarized), Windows 10/11 (streaming, preview, recording, diagnostics and built-in virtual camera tested; unsigned installer).
-- Android: a separate paid app, "Stream My Drone" (Android 9 or newer, one-time purchase on Google Play), receives the DJI Fly stream on the phone and forwards it unchanged to several RTMP/RTMPS destinations; no virtual camera, no portrait conversion.
+- Platforms: macOS 13 or newer (Apple Silicon and Intel, signed and notarized), Windows 10/11 (unsigned installer).
+- Phones: separate paid apps, "Stream My Drone" for Android 9 or newer (Google Play) and iOS 17 or newer (App Store), each a one-time purchase, receive the DJI Fly stream on the phone and forward it unchanged to several RTMP/RTMPS destinations; no virtual camera, no portrait conversion.
 - Output: 1080x1920 portrait, 30 fps, 6 Mbps CBR, H.264 High, 2-second keyframes; empty space filled with a blurred copy of the picture.
 - Input: whatever DJI Fly sends over RTMP, often 720p from the controller.
 - Also receives DJI Osmo cameras (Osmo Action, Osmo Pocket, Osmo 360) that stream RTMP from the DJI Mimo app.
@@ -1212,7 +1272,6 @@ function llmsFull(content) {
     ...content.android.items.map((item) => `- ${line(item)}`),
     line(content.android.note),
     `Google Play: ${PLAY}`,
-    line(content.android.iosNote),
     `App Store: ${APP_STORE}`,
     "",
     `## ${line(content.tiktok.h2)}`,
@@ -1224,7 +1283,7 @@ function llmsFull(content) {
     ...content.install.steps.map((step, index) => `${index + 1}. **${line(step.t)}** ${line(step.d)}`),
     "",
     `## ${line(content.faq.h2)}`,
-    ...content.faq.items.flatMap((item) => [`### ${line(item.q)}`, line(item.a), ""]),
+    ...homeFaq("en", content).flatMap((item) => [`### ${line(item.q)}`, line(item.a), ""]),
     ...POSTS.flatMap((post) => postText(post.byLang.en)),
     `---`,
     `Taner Özel — ${line(content.footer.role)} · ${REPO}`,
@@ -1232,6 +1291,39 @@ function llmsFull(content) {
     "",
   ];
   return parts.join("\n");
+}
+
+// GitHub Pages serves this for every unknown address, at any depth, so every link is absolute.
+function notFoundPage() {
+  const guides = POSTS.slice(0, HOME_GUIDES)
+    .map((post) => `<li><a href="${postUrl("en", post.byLang.en)}">${post.byLang.en.h1}</a></li>`)
+    .join("");
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+${analytics()}
+<title>Page not found — Stream My Drone</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="${BASE}/img/icon.png">
+<style>
+${css}</style>
+</head>
+<body>
+<main class="wrap article">
+<a class="brand" href="${BASE}/"><img src="${BASE}/img/icon.png" alt="" width="30" height="30">Stream My Drone</a>
+<h1>This page does not exist</h1>
+<p class="answer">The address may be mistyped, or the page has moved. These pages do exist:</p>
+<div class="cta" style="justify-content:flex-start"><a class="btn primary" href="${BASE}/">Home page</a><a class="btn" href="${BASE}/blog/">All guides</a></div>
+<h2>Popular guides</h2>
+<ul class="plain">${guides}</ul>
+<h2>Languages</h2>
+<div class="langs">${LOCALES.map((locale) => `<a href="${urlFor(locale.code)}" hreflang="${locale.hreflang}" lang="${locale.hreflang}">${locale.name}</a>`).join("")}</div>
+</main>
+</body>
+</html>
+`;
 }
 
 // --- build --------------------------------------------------------------
@@ -1343,6 +1435,7 @@ for (const { locale, labels } of BLOG) {
 for (const page of ["privacy-policy.html", "terms.html", "refund-policy.html", "kick-callback.html"]) {
   writeFileSync(join(root, "docs", page), readFileSync(join(root, "site", page), "utf8"));
 }
+writeFileSync(join(root, "docs/404.html"), notFoundPage());
 writeFileSync(join(root, "docs/CNAME"), "streammydrone.com\n");
 writeFileSync(join(root, "docs/.nojekyll"), "");
 writeFileSync(join(root, "docs/sitemap.xml"), sitemap());

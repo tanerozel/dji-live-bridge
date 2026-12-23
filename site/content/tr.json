@@ -1,9 +1,9 @@
 {
   "meta": {
     "title": "Drone ile sosyal medyada canlı yayın — Stream My Drone",
-    "description": "DJI drone ile Instagram, TikTok, YouTube ve Facebook'ta aynı anda canlı yayın yapın. DJI Fly RTMP yayınını alan uygulama; TikTok LIVE Studio için sanal kamera. Mac ve Windows uygulaması ücretsiz.",
+    "description": "DJI drone'unuzdan Android telefon veya iPhone ile YouTube, Instagram, Facebook, TikTok, Twitch ve Kick'te aynı anda canlı yayın yapın. Mac ve Windows uygulaması ücretsiz.",
     "ogTitle": "Stream My Drone",
-    "ogDescription": "DJI drone'unuzdan Instagram, TikTok ve istediğiniz RTMP hedefine aynı anda canlı yayın yapın. Açık kaynak, imzalı ve Apple onaylı. Mac ve Windows uygulaması ücretsiz.",
+    "ogDescription": "DJI drone'unuzdan Android telefon veya iPhone ile YouTube, Instagram, Facebook, TikTok, Twitch ve Kick'te aynı anda canlı yayın yapın. Mac ve Windows uygulaması ücretsiz.",
     "keywords": "drone ile canlı yayın, drone ile sosyal medyada canlı yayın, DJI Fly RTMP ayarı, drone ile Instagram canlı yayın, drone ile TikTok canlı yayın, drone ile YouTube canlı yayın, sanal kamera, TikTok LIVE Studio"
   },
   "nav": {
@@ -14,11 +14,12 @@
     "tiktok": "TikTok",
     "faq": "SSS",
     "blog": "Blog",
-    "skip": "İçeriğe geç"
+    "skip": "İçeriğe geç",
+    "menu": "Menü"
   },
   "hero": {
     "pill": "Ücretsiz · Apple tarafından imzalı ve onaylı",
-    "h1": "DJI drone’unuzdan Instagram, TikTok, YouTube, Facebook ve özel RTMP hedeflerine canlı yayın yapın",
+    "h1": "DJI drone’unuzdan telefonla canlı yayın yapın",
     "lead": "DJI Fly'daki RTMP yayınını bilgisayarınıza gönderin; Stream My Drone onu Instagram, TikTok, YouTube, Facebook ve diğer platformlara aynı anda iletir. TikTok için yayın anahtarı gerekmeyen sanal kamera da var.",
     "ctaMac": "macOS için indir",
     "ctaWin": "Windows",
@@ -99,18 +100,17 @@
     ]
   },
   "android": {
-    "h2": "Android uygulamasıyla telefondan yayın yapın",
-    "sub": "Sahada bilgisayar yok mu? Stream My Drone, uygulamanın Android sürümü: telefonunuz DJI Fly'ın yayınını alır ve doğrudan platformlarınıza gönderir.",
+    "h2": "Android ve iPhone uygulaması",
+    "sub": "Telefonunuz DJI Fly'ın yayınını alır ve doğrudan platformlarınıza gönderir; sahada bilgisayara ihtiyacınız olmaz.",
     "items": [
       "Aynı anda birden çok platform: Instagram, TikTok, YouTube, Facebook, Twitch, Kick ve dilediğiniz RTMP veya RTMPS sunucusu.",
       "Yayına çıkmadan önce drone görüntüsünün canlı önizlemesi; çözünürlük, bit hızı ve bağlantı bilgileriyle.",
-      "Kısa bir ağ kesintisinden sonra hedef kendi kendine yeniden bağlanır; başka bir uygulamaya geçtiğinizde yayın devam eder.",
-      "Aynı Wi-Fi ağında ya da telefonun kendi hotspot'u üzerinden çalışır. Yayın anahtarları Android Keystore ile şifrelenir."
+      "Kısa bir ağ kesintisinden sonra hedef kendi kendine yeniden bağlanır; başka bir uygulamaya geçtiğinizde yayın devam eder. iPhone'da bu, küçük pencere (Picture in Picture) ile çalışır.",
+      "Aynı Wi-Fi ağında ya da telefonun kendi hotspot'u üzerinden çalışır. Yayın anahtarları telefonda şifreli saklanır."
     ],
-    "note": "Google Play'de tek seferlik satın alma, abonelik yok. Android 9 veya üzeri. Telefon görüntüyü DJI Fly'ın gönderdiği gibi iletir; sanal kamera ve dikey 1080×1920 dönüştürme masaüstü uygulamasına özeldir.",
+    "note": "Google Play veya App Store'da tek seferlik satın alma, abonelik yok. Android 9 veya iOS 17 ve üzeri. Telefon görüntüyü DJI Fly'ın gönderdiği gibi iletir; sanal kamera ve dikey 1080×1920 dönüştürme masaüstü uygulamasına özeldir.",
     "cta": "Google Play'den indirin",
     "shotAlt": "Android telefonda Stream My Drone, Instagram'a canlı yayında: drone görüntüsü, bit hızı ve platform anahtarları.",
-    "iosNote": "Stream My Drone’un iOS sürümü de App Store’da yayında.",
     "ctaIos": "App Store’dan indirin"
   },
   "tiktok": {
@@ -123,7 +123,7 @@
       "TikTok LIVE Studio'da Go Live'a basın."
     ],
     "note": "Kamera bilerek yalnızca görüntü taşır: böylece sesi TikTok'un kendi işleyişi yönetir ve çift ses oluşmaz.",
-    "shotAlt": "Sanal kamerayı başlat düğmesi ve adım adım yönergelerle TikTok LIVE Studio sekmesi."
+    "shotAlt": "Sanal kamerayı başlat düğmesi ve adım adım yönergelerle “Sanal kamera” sekmesi."
   },
   "details": {
     "h2": "Ayrıntıya girmek isteyenlere",
@@ -170,7 +170,7 @@
       },
       {
         "q": "Windows'ta çalışır mı?",
-        "a": "Evet. Windows 10/11 desteklenir. Canlı yayın, önizleme, kayıt, tanılama ve yerleşik sanal kamera özelliklerinin tamamı test edildi. Kurulum dosyası TikTok LIVE Studio, OBS ve Zoom için bir “Stream My Drone Camera” aygıtı kaydeder. Kurulum dosyası kod imzalı olmadığı için Windows SmartScreen uyarı gösterebilir."
+        "a": "Evet. Windows 10/11 desteklenir. Canlı yayın, önizleme, kayıt, tanılama ve sanal kamera uygulamanın içindedir. Kurulum dosyası TikTok LIVE Studio, OBS ve Zoom için bir “Stream My Drone Camera” aygıtı kaydeder. Kurulum dosyası kod imzalı olmadığı için Windows SmartScreen uyarı gösterebilir."
       },
       {
         "q": "Hayvanları tespit edip sayabilir mi?",

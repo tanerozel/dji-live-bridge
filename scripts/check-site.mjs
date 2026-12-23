@@ -116,7 +116,10 @@ for (const locale of LOCALES) {
   for (const [, body] of blocks) {
     try {
       const data = JSON.parse(body);
-      const questions = readJson(`site/content/${locale.code}.json`).faq.items.length;
+      // The phone questions come from the phone guide, the computer ones from the page's own texts.
+      const questions =
+        readJson(`site/blog/posts/phone-live-stream/${locale.code}.json`).faq.length +
+        readJson(`site/content/${locale.code}.json`).faq.items.length;
       if (data["@type"] === "FAQPage" && data.mainEntity.length !== questions) {
         fail(where, `FAQ structured data has ${data.mainEntity.length} questions, expected ${questions}`);
       }
@@ -275,6 +278,8 @@ const cnameFile = join(root, "docs/CNAME");
 if (!existsSync(cnameFile) || readFileSync(cnameFile, "utf8").trim() !== "streammydrone.com") {
   fail("CNAME", "GitHub Pages custom domain must be streammydrone.com");
 }
+
+if (!existsSync(join(root, "docs/404.html"))) fail("404.html", "missing");
 
 // Site-wide files.
 const sitemapFile = join(root, "docs/sitemap.xml");

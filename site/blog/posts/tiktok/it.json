@@ -60,13 +60,13 @@
       "blocks": [
         { "p": "TikTok LIVE Studio è l'app desktop di TikTok. Accedi con il tuo account TikTok, quindi non serve l'accesso RTMP: le basta una fotocamera. Stream My Drone ne fornisce una chiamata <strong>Stream My Drone Camera</strong>." },
         { "steps": [
-          { "t": "Attiva la fotocamera virtuale", "d": "Nella scheda TikTok LIVE Studio premi <em>Attiva la fotocamera virtuale</em>. Su Mac l'app deve stare nella cartella Applicazioni, e macOS chiede l'autorizzazione una volta sola in Impostazioni di Sistema → Generali → Elementi di login ed estensioni → Estensioni fotocamera." },
+          { "t": "Attiva la fotocamera virtuale", "d": "Nella scheda «Videocamera virtuale» premi <em>Attiva la fotocamera virtuale</em>. Su Mac l'app deve stare nella cartella Applicazioni, e macOS chiede l'autorizzazione una volta sola in Impostazioni di Sistema → Generali → Elementi di login ed estensioni → Estensioni fotocamera." },
           { "t": "Avvia la fotocamera", "d": "Quando la scheda indica <em>Pronta all'avvio</em>, premi <em>Avvia fotocamera virtuale</em>." },
           { "t": "Aggiungi la fotocamera in LIVE Studio", "d": "Aggiungi una sorgente Fotocamera e scegli <strong>Stream My Drone Camera</strong>." },
           { "t": "Configura l'audio", "d": "Imposta l'acquisizione audio di quella sorgente su <em>Nessuna</em> e scegli un solo microfono in LIVE Studio. La fotocamera porta solo il video, quindi non avrai mai l'audio doppio." },
           { "t": "Vai in diretta", "d": "Premi Go Live in TikTok LIVE Studio. La decisione di andare in diretta resta sempre a te." }
         ] },
-        { "img": "virtual-camera.png", "alt": "La scheda TikTok LIVE Studio di Stream My Drone con il pulsante Avvia fotocamera virtuale." },
+        { "img": "virtual-camera.png", "alt": "La scheda «Videocamera virtuale» di Stream My Drone con il pulsante Avvia fotocamera virtuale." },
         { "note": "La fotocamera virtuale integrata di Windows è stata provata con TikTok LIVE Studio. Seleziona «Stream My Drone Camera» come sorgente video. Per le dirette con le scene di OBS è disponibile anche l'integrazione facoltativa con OBS." }
       ]
     },

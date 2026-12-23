@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-2HCY063P0W"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-2HCY063P0W');
+</script>
+<title>Page not found — Stream My Drone</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="https://streammydrone.com/img/icon.png">
+<style>
+
+:root{
+  color-scheme:light;
+  --bg:#f5f5f7; --surface:#fff; --surface-2:#f2f2f5; --border:#e3e3e8; --border-strong:#d2d2d7;
+  --text:#1d1d1f; --muted:#6e6e73; --faint:#8e8e93;
+  --accent:#0a84ff; --accent-hover:#0071e3; --accent-soft:#eaf3ff;
+  --green:#34c759; --green-text:#1f8a3b; --green-soft:#eaf8ee;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --bg:#161618; --surface:#1f1f22; --surface-2:#27272b; --border:#2e2e33; --border-strong:#3e3e45;
+    --text:#f2f2f5; --muted:#a1a1a8; --faint:#76767e;
+    --accent:#0a84ff; --accent-hover:#339aff; --accent-soft:rgba(10,132,255,.16);
+    --green:#30d158; --green-text:#5ee08a; --green-soft:rgba(48,209,88,.15);
+    --shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,ui-sans-serif,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.55}
+h1,h2,h3,p{margin:0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.92em;background:var(--surface-2);
+  padding:2px 6px;border-radius:6px}
+.wrap{width:min(1080px,100%);margin:0 auto;padding:0 20px}
+
+header{position:sticky;top:0;z-index:10;backdrop-filter:saturate(180%) blur(14px);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--border)}
+.bar{display:flex;align-items:center;gap:14px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--text)}
+.brand img{width:30px;height:30px;border-radius:8px}
+nav{margin-left:auto;display:flex;align-items:center;gap:20px;font-size:14px}
+nav a{color:var(--muted)}
+nav a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;
+  padding:11px 20px;font-size:15px;font-weight:600;border:1px solid var(--border-strong);
+  background:var(--surface);color:var(--text);cursor:pointer;text-decoration:none}
+.btn:hover{text-decoration:none;background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.small{padding:7px 14px;font-size:14px}
+.btn-icon{flex-shrink:0;fill:currentColor}
+
+.hero{padding:72px 0 40px;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;
+  background:var(--green-soft);color:var(--green-text);font-size:13px;font-weight:600}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+h1{margin:18px auto 0;max-width:15ch;font-size:clamp(30px,5vw,52px);line-height:1.1;letter-spacing:-.02em}
+.lead{margin:18px auto 0;max-width:640px;font-size:clamp(16px,2vw,19px);color:var(--muted)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
+.meta{margin-top:14px;font-size:13px;color:var(--faint)}
+.shot{margin:44px auto 0;border:1px solid var(--border);border-radius:16px;overflow:hidden;
+  box-shadow:var(--shadow);background:var(--surface)}
+.shot img{display:block;width:100%;height:auto}
+.caption{margin-top:12px;font-size:13px;color:var(--faint);text-align:center}
+
+section{padding:56px 0;border-top:1px solid var(--border)}
+h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.01em}
+.sub{margin-top:10px;color:var(--muted);max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:30px}
+.card{padding:20px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+.card h3{font-size:16px;margin-bottom:8px}
+.card p{color:var(--muted);font-size:14.5px}
+.steps{counter-reset:step;display:grid;gap:14px;margin-top:30px;padding:0;list-style:none}
+.steps li{counter-increment:step;display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:start;
+  padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.steps li::before{content:counter(step);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:15px}
+.steps li>div>strong{display:block;margin-bottom:3px}
+.steps span{color:var(--muted);font-size:14.5px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;margin-top:30px}
+.split .shot{margin:0}
+.split.top{align-items:start}
+.split .shot.phone{width:min(280px,100%);border-radius:28px;justify-self:center}
+ul.plain{margin:16px 0 0;padding-left:20px;color:var(--muted);font-size:15px}
+ul.plain li{margin:7px 0}
+.faq{display:grid;gap:12px;margin-top:26px}
+.faq details{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:16px 18px}
+.faq details[open]{background:var(--surface)}
+.faq summary{cursor:pointer;font-weight:600;font-size:15.5px}
+.faq details p{margin-top:10px;color:var(--muted);font-size:14.5px}
+.langs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.lang{padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);
+  font-size:13.5px;color:var(--muted)}
+footer{padding:44px 0 60px;border-top:1px solid var(--border);color:var(--muted);font-size:14px}
+.foot-links{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0 20px}
+.note{font-size:13px;color:var(--faint)}
+@media (max-width:820px){.split{grid-template-columns:1fr}header nav>a:not(.btn){display:none}}
+/* Which app a section is about: the phone apps or the computer app. */
+.eyebrow,.faq-group{display:flex;align-items:center;gap:7px;color:var(--accent);font-size:13.5px;font-weight:600}
+.eyebrow{margin-bottom:8px}
+.eyebrow .btn-icon,.faq-group .btn-icon{width:16px;height:16px}
+.faq-group{margin:28px 0 0;font-size:15px}
+.faq-group+.faq{margin-top:12px}
+.more-guides{margin-top:18px;padding:16px 18px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.more-guides summary{cursor:pointer;font-weight:600;font-size:15.5px}
+.more-guides ul{columns:2;column-gap:32px;margin:14px 0;padding-inline-start:18px;font-size:14.5px}
+.more-guides li{margin:0 0 9px;break-inside:avoid}
+@media (max-width:720px){.more-guides ul{columns:1}}
+
+/* Language menu: a crawlable list of links, collapsed on small screens. */
+.langmenu{position:relative;display:inline-flex;flex-direction:column;align-self:center}
+.langmenu>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  padding:7px 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);
+  color:var(--text);font-size:14px;font-weight:600}
+.langmenu>summary::-webkit-details-marker{display:none}
+.langmenu[open]>summary{background:var(--surface-2)}
+.langmenu:not([open]) .sheet{display:none}
+.langmenu .sheet{position:absolute;right:0;top:calc(100% + 8px);z-index:20;display:grid;
+  grid-template-columns:repeat(2,minmax(150px,1fr));gap:2px;padding:8px;border:1px solid var(--border);
+  border-radius:12px;background:var(--surface);box-shadow:var(--shadow);max-height:60vh;overflow:auto}
+.langmenu .sheet a{padding:8px 10px;border-radius:8px;color:var(--text);font-size:14px;white-space:nowrap}
+.langmenu .sheet a:hover{background:var(--surface-2);text-decoration:none}
+.langmenu .sheet a[aria-current=true]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.langs a{padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);
+  font-size:13.5px;color:var(--muted)}
+.langs a:hover{color:var(--text);text-decoration:none}
+.langs a[aria-current=true]{border-color:var(--accent);color:var(--accent)}
+/* Hidden until focused. Pushing it off-screen with a negative offset would
+   widen the page by that offset in right-to-left languages, so it is clipped
+   in place instead. */
+.skip{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap}
+.skip:focus{position:fixed;width:auto;height:auto;margin:0;clip-path:none;
+  inset-inline-start:20px;top:10px;z-index:30;padding:10px 14px;background:var(--surface);
+  color:var(--text);border:1px solid var(--border-strong);border-radius:10px}
+[dir=rtl] .steps li{grid-template-columns:34px 1fr}
+[dir=rtl] .langmenu .sheet{right:auto;left:0}
+[dir=rtl] ul.plain{padding-left:0;padding-right:20px}
+
+/* Below ~520px the header runs out of room: the brand, the language menu and
+   the GitHub button together force the page wider than the screen, which cuts
+   every section off on the right. The language name and the GitHub button go
+   (the hero repeats that link anyway); the globe stays as the affordance. */
+@media (max-width:520px){
+  .bar{gap:10px}
+  .langname{display:none}
+  .langmenu>summary{padding:7px 11px;font-size:16px}
+  header nav>.btn.small{display:none}
+  .langmenu .sheet{grid-template-columns:1fr;min-width:190px}
+}
+
+/* The page links as a menu of their own where the header has no room for them. After the
+   .langmenu rules, which it shares, so that it stays hidden on a wide screen. */
+.navmenu{display:none}
+@media (max-width:820px){
+  .navmenu{display:inline-flex}
+  .navmenu .sheet{grid-template-columns:1fr}
+}
+
+/* Blog. Articles keep a reading width; the header and footer stay site-wide. */
+.article,.blog-index{padding-top:36px;padding-bottom:64px}
+.article{max-width:760px}
+.article h1,.blog-index h1{margin:14px 0 0;max-width:none;font-size:clamp(28px,4.4vw,42px)}
+.blog-index .lead{margin:16px 0 0}
+.article h2{margin-top:44px;scroll-margin-top:80px}
+.article>p,.article .callout{margin-top:14px;font-size:16.5px}
+.article .steps{margin-top:18px}
+.article .shot{margin:22px 0 0}
+.article ul.plain{font-size:16px}
+.crumbs{display:flex;flex-wrap:wrap;gap:8px;font-size:13.5px;color:var(--faint)}
+.crumbs a{color:var(--muted)}
+.byline{margin-top:12px;font-size:14px;color:var(--faint)}
+.byline a{color:var(--muted)}
+.answer{margin-top:20px;font-size:18px;line-height:1.6}
+.keyfacts{margin-top:26px;padding:18px 20px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.keyfacts h2{margin:0;font-size:16px}
+.keyfacts ul{margin:10px 0 0;padding-inline-start:20px;color:var(--muted);font-size:15px}
+.keyfacts li{margin:6px 0}
+.crumbs,.toc{margin-left:0}
+.toc{display:block;margin-top:22px;font-size:14.5px}
+.toc ol{margin:8px 0 0;padding-inline-start:20px;color:var(--muted)}
+.toc li{margin:4px 0}
+.callout{padding:14px 16px;border-inline-start:3px solid var(--accent);border-radius:8px;background:var(--accent-soft)}
+.table{margin-top:18px;overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.table table{width:100%;border-collapse:collapse;font-size:14.5px}
+.table th,.table td{padding:10px 14px;text-align:start;vertical-align:top;border-bottom:1px solid var(--border)}
+.table tr:last-child th,.table tr:last-child td{border-bottom:0}
+.table thead th{background:var(--surface-2);font-size:13px;color:var(--muted)}
+.table code{word-break:break-all}
+.article .faq{margin-top:18px}
+.cta-box{margin-top:44px;padding:24px;border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+.cta-box h2{margin:0}
+.cta-box p{margin-top:8px;color:var(--muted)}
+.cta-box .cta{justify-content:flex-start;margin-top:18px}
+.post-card{display:block;color:var(--text)}
+.post-card:hover{text-decoration:none;border-color:var(--accent)}
+.post-card h3{color:var(--text)}
+
+/* The mobile app on blog pages: a promo near the top, a screenshot gallery in
+   the middle, a closing box and, on a phone, a bar fixed to the bottom. The
+   promo keeps the dark navy of the store screenshots in both colour schemes. */
+.promo,.promo-end{--promo-text:#fff;--promo-muted:rgba(235,242,255,.78);--promo-accent:#22d3ee;
+  display:grid;grid-template-columns:1fr 220px;gap:28px;align-items:center;margin-top:28px;padding:28px;
+  border:0;border-radius:20px;color:var(--promo-text);overflow:hidden;
+  background:radial-gradient(120% 140% at 100% 0%,#173a7a 0%,rgba(23,58,122,0) 55%),linear-gradient(160deg,#0b1631 0%,#0f2350 100%);
+  box-shadow:0 12px 32px rgba(11,22,49,.25)}
+.promo h2,.article .promo h2,.promo-end h2{margin:12px 0 0;color:var(--promo-text);font-size:clamp(22px,3vw,28px);line-height:1.2}
+.promo p,.promo-end p{color:var(--promo-muted)}
+.promo-text>p{margin-top:10px;font-size:16px}
+.promo-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+  background:rgba(34,211,238,.14);color:var(--promo-accent);font-size:13px;font-weight:600;letter-spacing:.02em}
+.promo-badge .btn-icon{width:15px;height:15px}
+.promo-points{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px}
+.promo-points li{position:relative;padding-inline-start:26px}
+.promo-points li::before{content:"";position:absolute;inset-inline-start:0;top:3px;width:17px;height:17px;border-radius:50%;
+  background:var(--promo-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%230b1631' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round' d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat}
+.store-buttons{justify-content:flex-start;margin-top:22px;gap:10px}
+.btn.store{background:#fff;border-color:#fff;color:#0b1631;font-weight:600}
+.btn.store:hover{background:#e8eef9}
+.on-ios .store-buttons [data-store=ios]{order:-1}
+.promo-price{margin-top:12px;font-size:13.5px;font-weight:600;color:var(--promo-accent)!important}
+.promo-phones{display:flex;justify-content:center;align-items:center}
+.promo-phones img{display:block;width:100%;max-width:220px;height:auto;border-radius:22px;
+  box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+.promo.fan{grid-template-columns:1fr 1.05fr}
+.promo.fan .promo-phones img{width:33%;max-width:190px}
+.promo.fan .promo-phones img:nth-child(1){transform:translateX(18%) rotate(-7deg) scale(.88)}
+.promo.fan .promo-phones img:nth-child(2){position:relative;z-index:1}
+.promo.fan .promo-phones img:nth-child(3){transform:translateX(-18%) rotate(7deg) scale(.88)}
+[dir=rtl] .promo.fan .promo-phones{flex-direction:row-reverse}
+.blog-index .promo{margin-top:30px}
+.promo-end{margin-top:44px}
+.promo-end .promo-text>p{margin-top:10px}
+.promo-more{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:14px}
+.promo-more a{color:var(--promo-muted)}
+.promo-more a:hover{color:#fff}
+
+.gallery{margin-top:30px;padding:22px 0 4px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.gallery-h{display:grid;gap:4px}
+.gallery-h strong{font-size:19px}
+.gallery-h span{color:var(--muted);font-size:15px}
+.gallery-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.gallery-row img{display:block;width:100%;height:auto;border-radius:16px;background:#0b1631;box-shadow:var(--shadow)}
+.gallery .store-buttons{margin:18px 0 18px}
+.gallery .btn.store{border-color:var(--border-strong)}
+
+.appbar{display:none}
+@media (max-width:720px){
+  .promo,.promo-end,.promo.fan{grid-template-columns:1fr;padding:22px 20px;gap:22px}
+  .promo .promo-phones img,.promo-end .promo-phones img{max-width:200px}
+  .promo.fan .promo-phones img{width:36%;max-width:none}
+  .store-buttons .btn{flex:1 1 200px}
+  .gallery-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-inline:-20px;padding:0 20px 8px;scroll-padding-inline:20px;scrollbar-width:none}
+  .gallery-row::-webkit-scrollbar{display:none}
+  .gallery-row img{flex:0 0 auto;width:46%;min-width:0;scroll-snap-align:start}
+  .appbar{position:fixed;inset-inline:0;bottom:0;z-index:30;display:flex;align-items:center;gap:12px;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(11,22,49,.94);color:#fff;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 -6px 20px rgba(0,0,0,.2)}
+  .appbar img{width:40px;height:40px;border-radius:10px}
+  .appbar p{display:grid;flex:1;min-width:0;line-height:1.25}
+  .appbar strong{font-size:14.5px}
+  .appbar span{font-size:12.5px;color:rgba(235,242,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .appbar .btn{flex-shrink:0;white-space:nowrap}
+  body:has(.appbar){padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+}
+@media (min-width:721px){
+  .article .promo,.article .promo-end{grid-template-columns:1fr 170px;gap:24px}
+  .store-buttons .btn{padding:9px 14px;font-size:14.5px}
+}
+/* A long URL in a step must wrap instead of widening the page on a phone. */
+.steps li>div{min-width:0}
+.steps code{overflow-wrap:anywhere}
+
+/* Home page: the phone app first (text beside the setup video), the computer
+   app as its own section further down. */
+.hero-app{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center;
+  padding:56px 20px 48px;text-align:start}
+.hero-app h1{margin:18px 0 0;max-width:17ch}
+.hero-app .lead{margin:18px 0 0}
+.hero-app .store-buttons{margin-top:26px}
+.hero-app .store-buttons .btn{padding:13px 22px;font-size:16px}
+.hero-app .meta a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.hero-app .meta a:hover{color:var(--text)}
+.hero-media{display:flex;justify-content:center}
+.hero-shot{display:block;width:min(320px,100%);height:auto;border-radius:28px;box-shadow:0 24px 50px rgba(11,22,49,.35)}
+.video-frame{position:relative;width:min(320px,100%);aspect-ratio:9/16;border-radius:30px;overflow:hidden;
+  background:#0b1631;border:7px solid #0b0b0d;box-shadow:0 24px 50px rgba(11,22,49,.35),0 0 0 1px rgba(255,255,255,.06)}
+.promo .video-frame{width:100%;max-width:220px;border-width:5px;border-radius:24px}
+.video-frame .video,.video-frame iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0}
+.video-frame .video img{display:block;width:100%;height:100%;object-fit:cover}
+.video-play{position:absolute;inset-inline:12px;bottom:14px;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 14px;border-radius:999px;background:rgba(255,255,255,.95);color:#0b1631;font-size:14.5px;font-weight:700;
+  box-shadow:0 8px 20px rgba(0,0,0,.3);transition:transform .15s}
+.video-play svg{flex-shrink:0;width:22px;height:22px;padding:4px;border-radius:50%;background:#ff0033;color:#fff}
+.video:hover .video-play{transform:scale(1.03)}
+.video:hover{text-decoration:none}
+.home-gallery{margin-top:28px}
+.desktop-hero{padding:0 20px;text-align:center}
+.desktop-hero h2{margin:16px auto 0;max-width:22ch}
+.desktop-hero .pricing{max-width:600px;margin:14px auto 0;font-size:14.5px;line-height:1.55;color:var(--muted,var(--faint))}
+.desktop-hero .shot{margin-top:36px}
+@media (max-width:820px){
+  .hero-app{grid-template-columns:1fr;gap:32px;padding:36px 20px 40px}
+  .hero-app .store-buttons .btn{flex:1 1 200px}
+  .video-frame,.hero-shot{width:min(280px,82%)}
+}
+.post-video{margin:24px 0 0;display:grid;justify-items:center;gap:10px}
+.post-video .video-frame{width:min(300px,80%)}
+.post-video figcaption{font-size:14px;color:var(--muted);text-align:center;max-width:46ch}
+.mic-callout{margin-top:18px;font-size:15.5px}
+/* Home page cover: the button sits on the drone picture, clear of the app's own controls. */
+.hero-media .video-play{inset:auto;left:50%;top:52%;width:max-content;max-width:86%;transform:translate(-50%,-50%)}
+.hero-media .video:hover .video-play{transform:translate(-50%,-50%) scale(1.03)}
+/* In the narrow promo frame the label would wrap: a round play button only
+   (the text stays for screen readers). */
+.promo .video-play{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;padding:0;
+  border-radius:50%;background:#ff0033;font-size:0;gap:0}
+.promo .video:hover .video-play{transform:translate(-50%,-50%) scale(1.06)}
+.promo .video-play svg{width:30px;height:30px;padding:0;background:none}
+</style>
+</head>
+<body>
+<main class="wrap article">
+<a class="brand" href="https://streammydrone.com/"><img src="https://streammydrone.com/img/icon.png" alt="" width="30" height="30">Stream My Drone</a>
+<h1>This page does not exist</h1>
+<p class="answer">The address may be mistyped, or the page has moved. These pages do exist:</p>
+<div class="cta" style="justify-content:flex-start"><a class="btn primary" href="https://streammydrone.com/">Home page</a><a class="btn" href="https://streammydrone.com/blog/">All guides</a></div>
+<h2>Popular guides</h2>
+<ul class="plain"><li><a href="https://streammydrone.com/blog/how-to-live-stream-a-drone-from-your-phone/">How to live stream a drone from your phone (2027 guide, no computer)</a></li><li><a href="https://streammydrone.com/blog/best-drone-live-streaming-software/">What is the best drone live streaming software?</a></li><li><a href="https://streammydrone.com/blog/drone-live-streaming-phone-or-computer/">Drone live streaming: should a phone or a computer receive the stream?</a></li><li><a href="https://streammydrone.com/blog/how-to-live-stream-from-a-drone/">How to live stream from a drone (step by step, 2026)</a></li><li><a href="https://streammydrone.com/blog/dji-fly-livestream-error-fix/">DJI Fly “Livestream error”: the causes and how to fix each one</a></li><li><a href="https://streammydrone.com/blog/dji-drone-live-stream-720p-quality/">Why is my DJI drone live stream only 720p or blurry?</a></li></ul>
+<h2>Languages</h2>
+<div class="langs"><a href="https://streammydrone.com/" hreflang="en" lang="en">English</a><a href="https://streammydrone.com/tr/" hreflang="tr" lang="tr">Türkçe</a><a href="https://streammydrone.com/es/" hreflang="es" lang="es">Español</a><a href="https://streammydrone.com/zh/" hreflang="zh-Hans" lang="zh-Hans">中文（简体）</a><a href="https://streammydrone.com/zh-Hant/" hreflang="zh-Hant" lang="zh-Hant">中文（繁體）</a><a href="https://streammydrone.com/ar/" hreflang="ar" lang="ar">العربية</a><a href="https://streammydrone.com/hi/" hreflang="hi" lang="hi">हिन्दी</a><a href="https://streammydrone.com/pt/" hreflang="pt" lang="pt">Português</a><a href="https://streammydrone.com/ru/" hreflang="ru" lang="ru">Русский</a><a href="https://streammydrone.com/fr/" hreflang="fr" lang="fr">Français</a><a href="https://streammydrone.com/de/" hreflang="de" lang="de">Deutsch</a><a href="https://streammydrone.com/ja/" hreflang="ja" lang="ja">日本語</a><a href="https://streammydrone.com/ko/" hreflang="ko" lang="ko">한국어</a><a href="https://streammydrone.com/id/" hreflang="id" lang="id">Bahasa Indonesia</a><a href="https://streammydrone.com/it/" hreflang="it" lang="it">Italiano</a></div>
+</main>
+</body>
+</html>

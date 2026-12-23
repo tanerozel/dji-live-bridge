@@ -148,6 +148,17 @@ footer{padding:44px 0 60px;border-top:1px solid var(--border);color:var(--muted)
 .foot-links{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0 20px}
 .note{font-size:13px;color:var(--faint)}
 @media (max-width:820px){.split{grid-template-columns:1fr}header nav>a:not(.btn){display:none}}
+/* Which app a section is about: the phone apps or the computer app. */
+.eyebrow,.faq-group{display:flex;align-items:center;gap:7px;color:var(--accent);font-size:13.5px;font-weight:600}
+.eyebrow{margin-bottom:8px}
+.eyebrow .btn-icon,.faq-group .btn-icon{width:16px;height:16px}
+.faq-group{margin:28px 0 0;font-size:15px}
+.faq-group+.faq{margin-top:12px}
+.more-guides{margin-top:18px;padding:16px 18px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.more-guides summary{cursor:pointer;font-weight:600;font-size:15.5px}
+.more-guides ul{columns:2;column-gap:32px;margin:14px 0;padding-inline-start:18px;font-size:14.5px}
+.more-guides li{margin:0 0 9px;break-inside:avoid}
+@media (max-width:720px){.more-guides ul{columns:1}}
 
 /* Language menu: a crawlable list of links, collapsed on small screens. */
 .langmenu{position:relative;display:inline-flex;flex-direction:column;align-self:center}
@@ -189,6 +200,14 @@ footer{padding:44px 0 60px;border-top:1px solid var(--border);color:var(--muted)
   .langmenu>summary{padding:7px 11px;font-size:16px}
   header nav>.btn.small{display:none}
   .langmenu .sheet{grid-template-columns:1fr;min-width:190px}
+}
+
+/* The page links as a menu of their own where the header has no room for them. After the
+   .langmenu rules, which it shares, so that it stays hidden on a wide screen. */
+.navmenu{display:none}
+@media (max-width:820px){
+  .navmenu{display:inline-flex}
+  .navmenu .sheet{grid-template-columns:1fr}
 }
 
 /* Blog. Articles keep a reading width; the header and footer stay site-wide. */
@@ -342,6 +361,9 @@ footer{padding:44px 0 60px;border-top:1px solid var(--border);color:var(--muted)
 .post-video .video-frame{width:min(300px,80%)}
 .post-video figcaption{font-size:14px;color:var(--muted);text-align:center;max-width:46ch}
 .mic-callout{margin-top:18px;font-size:15.5px}
+/* Home page cover: the button sits on the drone picture, clear of the app's own controls. */
+.hero-media .video-play{inset:auto;left:50%;top:52%;width:max-content;max-width:86%;transform:translate(-50%,-50%)}
+.hero-media .video:hover .video-play{transform:translate(-50%,-50%) scale(1.03)}
 /* In the narrow promo frame the label would wrap: a round play button only
    (the text stays for screen readers). */
 .promo .video-play{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;padding:0;
@@ -363,6 +385,11 @@ footer{padding:44px 0 60px;border-top:1px solid var(--border);color:var(--muted)
       <details class="langmenu">
         <summary aria-label="Idioma"><span aria-hidden="true">🌐</span><span class="langname">Português</span></summary>
         <div class="sheet"><a href="https://streammydrone.com/blog/dji-mini-5-pro-live-stream/" hreflang="en" lang="en">English</a><a href="https://streammydrone.com/tr/blog/dji-mini-5-pro-canli-yayin/" hreflang="tr" lang="tr">Türkçe</a><a href="https://streammydrone.com/es/blog/dji-mini-5-pro-transmision-en-directo/" hreflang="es" lang="es">Español</a><a href="https://streammydrone.com/zh/blog/dji-mini-5-pro-live-stream/" hreflang="zh-Hans" lang="zh-Hans">中文（简体）</a><a href="https://streammydrone.com/zh-Hant/blog/dji-mini-5-pro-live-stream/" hreflang="zh-Hant" lang="zh-Hant">中文（繁體）</a><a href="https://streammydrone.com/ar/blog/dji-mini-5-pro-live-stream/" hreflang="ar" lang="ar">العربية</a><a href="https://streammydrone.com/hi/blog/dji-mini-5-pro-live-stream/" hreflang="hi" lang="hi">हिन्दी</a><a href="https://streammydrone.com/pt/blog/dji-mini-5-pro-transmissao-ao-vivo/" hreflang="pt" lang="pt" aria-current="true">Português</a><a href="https://streammydrone.com/ru/blog/dji-mini-5-pro-live-stream/" hreflang="ru" lang="ru">Русский</a><a href="https://streammydrone.com/fr/blog/dji-mini-5-pro-diffusion-en-direct/" hreflang="fr" lang="fr">Français</a><a href="https://streammydrone.com/de/blog/dji-mini-5-pro-livestream/" hreflang="de" lang="de">Deutsch</a><a href="https://streammydrone.com/ja/blog/dji-mini-5-pro-live-stream/" hreflang="ja" lang="ja">日本語</a><a href="https://streammydrone.com/ko/blog/dji-mini-5-pro-live-stream/" hreflang="ko" lang="ko">한국어</a><a href="https://streammydrone.com/id/blog/live-streaming-dji-mini-5-pro/" hreflang="id" lang="id">Bahasa Indonesia</a><a href="https://streammydrone.com/it/blog/dji-mini-5-pro-diretta-streaming/" hreflang="it" lang="it">Italiano</a></div>
+      </details>
+      <details class="langmenu navmenu">
+        <summary aria-label="Menu"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <div class="sheet"><a href="https://streammydrone.com/pt/">Início</a>
+      <a href="https://streammydrone.com/pt/blog/">Blog</a></div>
       </details>
       <a class="btn small primary" href="#app"><svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Zm0 3v15h10V4Zm4 16v1.5h2V20Z"/></svg>Baixar o app</a>
     </nav>
@@ -413,7 +440,7 @@ footer{padding:44px 0 60px;border-top:1px solid var(--border);color:var(--muted)
 <h2 id="computer-setup">Mini 5 Pro com RC-N3 ou uma produção no computador</h2>
 <p>Com o RC-N3, deixe o DJI Fly aberto no celular preso ao controle. Instale o <a href="https://github.com/tanerozel/dji-live-bridge/releases/latest">Stream My Drone</a> em um Mac ou PC com Windows e conecte esse computador e o celular do DJI Fly à mesma rede local. O RC 2 também pode usar esse caminho pelo computador.</p>
 <ol class="steps"><li><div><strong>Encontre o endereço RTMP do computador</strong><span>Abra o Stream My Drone e copie o endereço em Conecte seu drone. Um endereço como <code>rtmp://192.168.1.20:1935/drone</code> é só um exemplo; use o que o seu app mostrar.</span></div></li><li><div><strong>Envie o DJI Fly para esse endereço</strong><span>Digite-o nas configurações RTMP do DJI Fly e inicie a transmissão. Permita conexões de entrada na sua rede privada se o firewall do computador perguntar. Confira a prévia antes de adicionar um destino.</span></div></li><li><div><strong>Defina a saída e a plataforma</strong><span>Escolha horizontal para uma transmissão tradicional no YouTube ou no Facebook, ou saída vertical para uma conta que usa formato retrato. Adicione a URL do servidor e a chave atuais do destino, inicie a saída e confira a live na plataforma.</span></div></li></ol>
-<div class="shot"><img src="../../../img/go-live.png" alt="Stream My Drone no computador mostrando o endereço RTMP local para o DJI Fly, os destinos das plataformas e o botão para iniciar a live." width="1600" height="1345" loading="lazy"></div>
+<div class="shot"><img src="../../../img/go-live.webp" alt="Stream My Drone no computador mostrando o endereço RTMP local para o DJI Fly, os destinos das plataformas e o botão para iniciar a live." width="1600" height="1345" loading="lazy"></div>
 
 <h2 id="platforms">Em qual plataforma você quer aparecer?</h2>
 <div class="table"><table><thead><tr><th scope="col">Plataforma</th><th scope="col">O que preparar</th><th scope="col">Guia detalhado</th></tr></thead><tbody><tr><th scope="row">YouTube</th><td>Uma conta com transmissão ao vivo ativada e uma transmissão preparada</td><td><a href="../como-transmitir-drone-dji-no-youtube/">Configuração do YouTube</a></td></tr><tr><th scope="row">Instagram</th><td>Acesso ao Live Producer e credenciais RTMPS atuais</td><td><a href="../como-fazer-live-no-instagram-com-drone-dji/">Configuração do Instagram</a></td></tr><tr><th scope="row">Facebook</th><td>Uma transmissão ao vivo com sua URL de servidor e chave</td><td><a href="../como-fazer-live-no-facebook-com-drone-dji/">Configuração do Facebook</a></td></tr><tr><th scope="row">TikTok</th><td>Acesso RTMP na sua conta ou um computador com acesso ao LIVE Studio</td><td><a href="../como-fazer-live-no-tiktok-com-drone-dji/">Configuração do TikTok</a></td></tr></tbody></table></div>
@@ -529,6 +556,8 @@ var h={play:"https://play.google.com/store/apps/details?id=com.streammydrone.app
 var ev=function(n,p){if(window.gtag)gtag("event",n,p)};
 if(s){document.querySelectorAll('a[data-store="auto"]').forEach(function(a){a.href=h[s]});document.documentElement.classList.add("on-"+s)}
 document.querySelectorAll("a[data-store]").forEach(function(a){a.addEventListener("click",function(){ev("store_click",{store:a.href.indexOf("apple.com")>0?"ios":a.href.indexOf("google.com")>0?"play":"page"})})});
+document.querySelectorAll("a[data-download]").forEach(function(a){a.addEventListener("click",function(){ev("desktop_download",{file:a.dataset.download})})});
+document.addEventListener("click",function(e){document.querySelectorAll("details.langmenu[open]").forEach(function(d){if(!d.contains(e.target)||e.target.closest(".sheet a"))d.open=false})});
 document.querySelectorAll("a.video[data-video]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+a.dataset.video+"?autoplay=1&playsinline=1&rel=0";f.title=a.dataset.title;f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";f.allowFullscreen=true;a.replaceWith(f);ev("setup_video_play",{video_id:a.dataset.video})})});
 })();</script>
 

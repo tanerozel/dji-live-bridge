@@ -90,6 +90,17 @@ footer{padding:44px 0 60px;border-top:1px solid var(--border);color:var(--muted)
 .foot-links{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0 20px}
 .note{font-size:13px;color:var(--faint)}
 @media (max-width:820px){.split{grid-template-columns:1fr}header nav>a:not(.btn){display:none}}
+/* Which app a section is about: the phone apps or the computer app. */
+.eyebrow,.faq-group{display:flex;align-items:center;gap:7px;color:var(--accent);font-size:13.5px;font-weight:600}
+.eyebrow{margin-bottom:8px}
+.eyebrow .btn-icon,.faq-group .btn-icon{width:16px;height:16px}
+.faq-group{margin:28px 0 0;font-size:15px}
+.faq-group+.faq{margin-top:12px}
+.more-guides{margin-top:18px;padding:16px 18px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.more-guides summary{cursor:pointer;font-weight:600;font-size:15.5px}
+.more-guides ul{columns:2;column-gap:32px;margin:14px 0;padding-inline-start:18px;font-size:14.5px}
+.more-guides li{margin:0 0 9px;break-inside:avoid}
+@media (max-width:720px){.more-guides ul{columns:1}}
 
 /* Language menu: a crawlable list of links, collapsed on small screens. */
 .langmenu{position:relative;display:inline-flex;flex-direction:column;align-self:center}
@@ -131,6 +142,14 @@ footer{padding:44px 0 60px;border-top:1px solid var(--border);color:var(--muted)
   .langmenu>summary{padding:7px 11px;font-size:16px}
   header nav>.btn.small{display:none}
   .langmenu .sheet{grid-template-columns:1fr;min-width:190px}
+}
+
+/* The page links as a menu of their own where the header has no room for them. After the
+   .langmenu rules, which it shares, so that it stays hidden on a wide screen. */
+.navmenu{display:none}
+@media (max-width:820px){
+  .navmenu{display:inline-flex}
+  .navmenu .sheet{grid-template-columns:1fr}
 }
 
 /* Blog. Articles keep a reading width; the header and footer stay site-wide. */
@@ -284,6 +303,9 @@ footer{padding:44px 0 60px;border-top:1px solid var(--border);color:var(--muted)
 .post-video .video-frame{width:min(300px,80%)}
 .post-video figcaption{font-size:14px;color:var(--muted);text-align:center;max-width:46ch}
 .mic-callout{margin-top:18px;font-size:15.5px}
+/* Home page cover: the button sits on the drone picture, clear of the app's own controls. */
+.hero-media .video-play{inset:auto;left:50%;top:52%;width:max-content;max-width:86%;transform:translate(-50%,-50%)}
+.hero-media .video:hover .video-play{transform:translate(-50%,-50%) scale(1.03)}
 /* In the narrow promo frame the label would wrap: a round play button only
    (the text stays for screen readers). */
 .promo .video-play{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;padding:0;
