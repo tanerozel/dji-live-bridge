@@ -209,7 +209,7 @@
     <string name="takeover_title">تولّى جهاز آخر الإرسال</string>
     <string name="takeover_message">بدأ جهاز ثانٍ بإرسال صورته إلى هذا الهاتف وحلّ محل الجهاز الأول. إذا لم تكن أنت من فعل ذلك، فاستخدم نقطة اتصال هذا الهاتف أو شبكة Wi-Fi لا يستخدمها غيرك.</string>
     <string name="interrupted_title">انقطع بثك</string>
-    <string name="interrupted_message">أُغلق التطبيق أثناء بثك المباشر على %1$s. هل تريد البث من جديد؟ إذا لم تعد صورة الدرون بعد، فسينتظرها التطبيق ثم يطلب العنوان.</string>
+    <string name="interrupted_message">أُغلق التطبيق أثناء بثك المباشر على %1$s. هل تريد البث من جديد؟ إذا لم تعد صورة الدرون بعد، فسينتظرها التطبيق ثم يسألك قبل بدء البث.</string>
     <string name="interrupted_resume">ابدأ البث من جديد</string>
     <string name="interrupted_dismiss">ليس الآن</string>
     <string name="hero_receiver_stopped">توقّف المستقبِل</string>
@@ -287,6 +287,14 @@
     <string name="stream_delay_steady">3 ثوانٍ – الأكثر ثباتًا (مستحسن)</string>
     <string name="stream_delay_balanced">ثانيتان</string>
     <string name="stream_delay_low">ثانية واحدة – الأقرب إلى المباشر</string>
+    <string name="record_broadcast">حفظ الفيديو على الهاتف</string>
+    <string name="record_low_space">مساحة الهاتف على وشك النفاد. قد يتوقف التسجيل مبكرًا.</string>
+    <string name="record_chip">جارٍ التسجيل</string>
+    <string name="record_saved_title">تم حفظ التسجيل</string>
+    <string name="record_saved_message">فيديو بثك موجود الآن ضمن مقاطع الفيديو على هذا الهاتف.</string>
+    <string name="record_stopped_title">توقف التسجيل</string>
+    <string name="record_storage_message">مساحة الهاتف على وشك النفاد. تم الاحتفاظ بالفيديو حتى هذه اللحظة، وبثك مستمر.</string>
+    <string name="record_failed_message">تعذّرت متابعة التسجيل. لا يؤثر ذلك في بثك.</string>
     <string name="report_empty">لم يُسجَّل شيء بعد: يمتلئ التقرير أثناء وصول صورة الدرون.</string>
     <string name="ok">حسنًا</string>
     <string name="go_live">ابدأ البث المباشر</string>
@@ -335,6 +343,8 @@
     <string name="weak_link_tip_weak_wifi">إشارة Wi-Fi في هذا الهاتف ضعيفة (‎%1$d dBm). اقترب من الراوتر، أو شغّل نقطة الاتصال في هذا الهاتف واربط وحدة التحكم بها.</string>
     <string name="wifi_roaming_title">شبكة Wi-Fi في هذا الهاتف تبدّل النطاق باستمرار</string>
     <string name="wifi_roaming_tip">ينتقل الهاتف بين ‎2.4 و‎5 GHz، وقد يجمّد كل انتقال الصورة للحظة. شغّل نقطة الاتصال في هذا الهاتف واربط وحدة التحكم بها، أو امنح شبكة ‎5 GHz في الراوتر اسمًا مستقلًا.</string>
+    <string name="power_saver_title">وضع توفير البطارية مفعّل</string>
+    <string name="power_saver_tip">قد تتجمد الصورة. من الأفضل إيقافه أثناء البث المباشر.</string>
 
     <!-- YouTube account connection (Android). -->
     <string name="youtube_connect">ربط حساب YouTube</string>
@@ -419,7 +429,7 @@
     <string name="broadcast_title">عنوان البث</string>
     <string name="broadcast_title_error">أدخل عنوانًا من 1 إلى 100 حرف دون &lt; أو &gt;.</string>
     <string name="broadcast_title_clear">مسح العنوان</string>
-    <string name="broadcast_title_manual">يُطبق العنوان على حسابات YouTube وInstagram المتصلة. اضبط عناوين الوجهات الأخرى على منصاتها.</string>
+    <string name="broadcast_title_not_used">لا يُستخدم العنوان في: %s</string>
     <string name="broadcast_title_instagram_error">يتجاوز العنوان حد حقل Instagram. ارجع واختر عنوانًا أقصر.</string>
     <string name="instagram_audience">جمهور Instagram</string>
     <string name="instagram_audience_practice">تدريب</string>

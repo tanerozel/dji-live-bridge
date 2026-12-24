@@ -13,10 +13,21 @@ enum Metrics {
     static let tileIcon: CGFloat = 30
     static let visibleTiles: CGFloat = 4
     static let tileSpacing: CGFloat = 6
-    static let minTileWidth: CGFloat = 62
+    /// Five of these fit a 360-point wide phone: the four big platforms and the one for the others.
+    static let minTileWidth: CGFloat = 56
     static let squareAction: CGFloat = 52
     static let squareActionMaxWidth: CGFloat = 76
     static let landscapeActionsWidth: CGFloat = 320
+}
+
+/// How wide a platform tile is in a row of `available` points: all `count` of them when they fit,
+/// else so that the row ends in half a tile, which shows that there is more to scroll to.
+func platformTileWidth(available: CGFloat, count: Int) -> CGFloat {
+    let spacing = Metrics.tileSpacing
+    let fitting = Int((available + spacing) / (Metrics.minTileWidth + spacing))
+    if count <= fitting { return (available - spacing * CGFloat(count - 1)) / CGFloat(count) }
+    let whole = CGFloat(max(fitting - 1, 1))
+    return max((available - spacing * whole) / (whole + 0.5), 0)
 }
 
 extension View {

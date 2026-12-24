@@ -1,5 +1,5 @@
 use jni::objects::{JByteArray, JClass, JString};
-use jni::sys::{jbyteArray, jint, jlong, jstring};
+use jni::sys::{jboolean, jbyteArray, jint, jlong, jstring};
 use jni::JNIEnv;
 use librtmp2::client::Client;
 use librtmp2::server::Server;
@@ -17,8 +17,10 @@ use std::time::{Duration, Instant};
 mod apple_trust;
 mod diagnostics;
 pub mod ffi;
+mod mp4;
 pub mod phone_audio;
 mod preview;
+pub mod recording;
 
 const DEFAULT_BIND_ADDRESS: &str = "0.0.0.0:1935";
 const EXPECTED_APP: &str = "drone";
@@ -42,6 +44,17 @@ const CONGESTION_SECONDS: f64 = 1.5;
 const MIN_CONGESTION_BYTES: usize = 512 * 1024;
 /// A platform connection whose unsent output has not shrunk for this long is treated as dead.
 const OUTPUT_STALL_TIMEOUT: Duration = Duration::from_secs(10);
+/// The same, for a connection made before the phone's network changed: it is probably bound to
+/// a link that is gone, and the pacer still holds about this much video to go on with.
+const NETWORK_CHANGE_STALL_TIMEOUT: Duration = Duration::from_secs(3);
+/// How long after a network change NETWORK_CHANGE_STALL_TIMEOUT applies.
+const NETWORK_CHANGE_WINDOW: Duration = Duration::from_secs(20);
+/// A connection that lasted this long is replaced at once when it breaks. One that broke sooner
+/// waits out the retry delay, so a platform that keeps hanging up is not called in a loop.
+const QUICK_RETRY_AFTER: Duration = Duration::from_secs(10);
+/// The most stream a new platform connection repeats to start at a keyframe (see [Replay]).
+/// DJI Fly sends a keyframe every second or two; a longer stretch waits for the next one.
+const REPLAY_MAX: Duration = Duration::from_secs(3);
 /// The output's connection is serviced (queued bytes written, the platform read, a dead link
 /// noticed) at least this often, also while every frame that comes due is being skipped.
 const OUTPUT_SERVICE_INTERVAL: Duration = Duration::from_millis(50);
@@ -54,6 +67,11 @@ const OUTPUT_DELAY: Duration = Duration::from_secs(3);
 const MIN_OUTPUT_DELAY: Duration = Duration::from_secs(1);
 /// Arrival jitter the pacer tolerates before it moves its reference point.
 const PACER_TOLERANCE: Duration = Duration::from_millis(500);
+/// How soon the first frame of a source that replaces another may leave (see Pacer::follow_on).
+/// What is left of the delay beyond this covers the time between the two.
+const PACER_RESUME_DELAY: Duration = Duration::from_millis(500);
+/// The step from the last held frame of one source to the first of the next: about one frame.
+const PACER_SOURCE_STEP: Duration = Duration::from_millis(33);
 /// When every frame in this window came late, the reference moves so the full delay is back.
 const PACER_WINDOW: Duration = Duration::from_secs(10);
 /// A frame this far from the reference belongs to a timeline that jumped: start over at it.
@@ -574,7 +592,7 @@ impl Output {
             *current = OutputState {
                 status: "reconnecting".to_owned(),
                 failure: Some(failure),
-                retry_in_seconds: Some(delay.as_secs()),
+                retry_in_seconds: (!delay.is_zero()).then_some(delay.as_secs()),
             };
         }
     }
@@ -610,6 +628,7 @@ impl Output {
 
 /// A frame for a platform output, tagged with the source it belongs to, so a source change is
 /// noticed in order even when the queue overflowed. Every output shares the same payload.
+#[derive(Clone)]
 struct OutboundFrame {
     source: u64,
     /// Where the frame stands among everything offered to the outputs (see [Output::lose]).
@@ -829,7 +848,8 @@ fn send_to_outputs(
     payload: &[u8],
     arrived: Instant,
 ) {
-    if handles.is_empty() {
+    let recording = recording::is_on();
+    if handles.is_empty() && !recording {
         return;
     }
     let shared: Arc<[u8]> = Arc::from(payload);
@@ -866,6 +886,16 @@ fn send_to_outputs(
             }
             Err(TrySendError::Disconnected(_)) => {}
         }
+    }
+    if recording {
+        recording::offer(OutboundFrame {
+            source,
+            sequence,
+            frame_type,
+            timestamp,
+            payload: shared,
+            arrived,
+        });
     }
 }
 
@@ -1735,8 +1765,8 @@ fn service_output(
 
 /// After the phone's network changed, an output that could not reach its platform tries again
 /// at once with its backoff started over (it still shows as reconnecting); true if it does. A
-/// connected output keeps its connection: if the change broke it, sending fails and it
-/// reconnects then, after the shortest delay.
+/// connected output keeps its connection, as the change may not concern it, but is watched more
+/// closely for a while (see [StallWatch::network_changed]).
 fn retry_after_network_change(
     connected: bool,
     consecutive_failures: &mut u32,
@@ -1753,7 +1783,8 @@ fn retry_after_network_change(
 
 /**
  * The phone joined another network or got its connection back (the app reports it): platforms
- * that could not be reached are tried at once instead of after up to OUTPUT_RETRY_MAX_DELAY.
+ * that could not be reached are tried at once instead of after up to OUTPUT_RETRY_MAX_DELAY,
+ * and a connection the change broke is noticed sooner.
  */
 pub fn network_changed() {
     NETWORK_EPOCH.fetch_add(1, Ordering::AcqRel);
@@ -1767,6 +1798,24 @@ fn schedule_retry(output: &Output, consecutive_failures: &mut u32, error: Failur
     let delay = output_retry_delay(*consecutive_failures);
     output.set_reconnecting(error, delay);
     Instant::now() + delay
+}
+
+/// When to replace a connection that was up at `since` and just broke. The frames after the
+/// break are still held (see [Pacer]), so one that had been working is replaced at once: every
+/// second of waiting would be a second without a picture for the viewers.
+fn replace_connection(
+    output: &Output,
+    consecutive_failures: &mut u32,
+    since: Instant,
+    error: Failure,
+) -> Instant {
+    if since.elapsed() < QUICK_RETRY_AFTER {
+        return schedule_retry(output, consecutive_failures, error);
+    }
+    *consecutive_failures = 1;
+    output.reconnect_attempts.fetch_add(1, Ordering::Relaxed);
+    output.set_reconnecting(error, Duration::ZERO);
+    Instant::now()
 }
 
 /// Whether congestion keeps this frame from the platform, with `unsent` bytes not yet delivered
@@ -1961,9 +2010,16 @@ fn unsent_output_bytes(client: &Client) -> usize {
 struct StallWatch {
     last_unsent: usize,
     since: Option<Instant>,
+    /// When the phone's network last changed during this connection.
+    network_changed: Option<Instant>,
 }
 
 impl StallWatch {
+    /// The phone's network changed under this connection: for a while, less silence is enough.
+    fn network_changed(&mut self, now: Instant) {
+        self.network_changed = Some(now);
+    }
+
     fn stalled(&mut self, unsent: usize, now: Instant) -> bool {
         if unsent == 0 || unsent < self.last_unsent {
             self.since = None;
@@ -1971,8 +2027,17 @@ impl StallWatch {
             self.since = Some(now);
         }
         self.last_unsent = unsent;
-        self.since
-            .is_some_and(|since| now.duration_since(since) >= OUTPUT_STALL_TIMEOUT)
+        let Some(since) = self.since else {
+            return false;
+        };
+        if now.duration_since(since) >= OUTPUT_STALL_TIMEOUT {
+            return true;
+        }
+        // Counted from the change at the earliest: what came before says nothing about it.
+        self.network_changed.is_some_and(|changed| {
+            now.duration_since(changed) < NETWORK_CHANGE_WINDOW
+                && now.duration_since(since.max(changed)) >= NETWORK_CHANGE_STALL_TIMEOUT
+        })
     }
 }
 
@@ -2030,7 +2095,8 @@ impl OutputClock {
 /// follows the earliest arrivals: a frame that comes clearly early moves it back at once, and
 /// a window in which every frame came late moves it forward, gradually (see [Ramp]), so the full
 /// delay returns after the drone's clock and the phone's drift apart or the drone's stream fell
-/// behind for good. A new source or a jump in the timeline starts it over.
+/// behind for good. A jump in the timeline starts it over; a new source goes on from the frames
+/// still held (see [Pacer::follow_on]).
 struct Pacer {
     delay: Duration,
     frames: VecDeque<(Instant, OutboundFrame)>,
@@ -2097,6 +2163,11 @@ impl Pacer {
         self.frames.front().map(|(due, _)| *due)
     }
 
+    /// The source of the first held frame.
+    fn next_source(&self) -> Option<u64> {
+        self.frames.front().map(|(_, frame)| frame.source)
+    }
+
     fn push(&mut self, frame: OutboundFrame, now: Instant) {
         let due = self.expected(&frame, now) + self.delay;
         self.bytes += frame.payload.len();
@@ -2152,7 +2223,7 @@ impl Pacer {
             return self.restart(frame, now);
         };
         if source != frame.source {
-            return self.restart(frame, now);
+            return self.follow_on(frame, now);
         }
         let offset_ms = i64::from(frame.timestamp.wrapping_sub(timestamp) as i32);
         let offset = Duration::from_millis(offset_ms.unsigned_abs());
@@ -2211,6 +2282,35 @@ impl Pacer {
         expected
     }
 
+    /// A new source took over (DJI Fly reconnected): its first frame leaves right after the last
+    /// held one of the old source instead of a full delay from now, so the held frames cover the
+    /// time without a drone. The full delay then comes back gradually (see [Ramp]).
+    fn follow_on(&mut self, frame: &OutboundFrame, now: Instant) -> Instant {
+        let latest = now + self.delay;
+        let mut start = now + PACER_RESUME_DELAY;
+        if let Some((due, _)) = self.frames.back() {
+            start = start.max(*due + PACER_SOURCE_STEP);
+        }
+        let shift = latest.saturating_duration_since(start);
+        self.restart(frame, now);
+        let Some(at) = now.checked_sub(shift).filter(|_| !shift.is_zero()) else {
+            return now;
+        };
+        self.anchor = Some((frame.source, at, frame.timestamp));
+        self.ramp = Some(Ramp {
+            from: frame.timestamp,
+            shift,
+        });
+        self.ramping = true;
+        diagnostics::event("pacer_follow_on", format!("{} ms", shift.as_millis()));
+        at
+    }
+
+    /// Forgets the source before a pause the platform saw: the next one gets the full delay.
+    fn forget_source(&mut self) {
+        self.anchor = None;
+    }
+
     fn restart(&mut self, frame: &OutboundFrame, now: Instant) -> Instant {
         self.anchor = Some((frame.source, now, frame.timestamp));
         self.ramp = None;
@@ -2218,6 +2318,59 @@ impl Pacer {
         self.window_start = Some(now);
         self.window_lateness = Duration::MAX;
         now
+    }
+}
+
+/// The frames of one source since its last keyframe, whether sent or not. A new platform
+/// connection starts with them: it then has a picture at once instead of at the next keyframe,
+/// and nothing that came due while there was no connection is missing.
+#[derive(Default)]
+struct Replay {
+    frames: Vec<OutboundFrame>,
+    /// How many of `frames` came due without a connection and were not sent yet.
+    unsent: usize,
+}
+
+impl Replay {
+    /// Adds a frame that came due; `offline` if there is no connection to send it on. Returns how
+    /// many held frames are given up without ever having been sent. The frame itself is not held
+    /// when no keyframe came before it.
+    fn push(&mut self, frame: &OutboundFrame, offline: bool) -> usize {
+        let keyframe = frame.frame_type == FrameType::Video && is_video_keyframe(&frame.payload);
+        // A new connection gets the newest codec headers first, which frames from before a new
+        // header may not match: start over at the next keyframe.
+        let header = match frame.frame_type {
+            FrameType::Audio => is_audio_sequence_header(&frame.payload),
+            FrameType::Video => is_video_sequence_header(&frame.payload),
+            _ => false,
+        };
+        let too_long = self.frames.first().is_some_and(|first| {
+            let span = frame.timestamp.wrapping_sub(first.timestamp) as i32;
+            first.source != frame.source
+                || Duration::from_millis(span.unsigned_abs().into()) > REPLAY_MAX
+        });
+        let given_up = if keyframe || header || too_long {
+            self.clear()
+        } else {
+            0
+        };
+        if keyframe || !self.frames.is_empty() {
+            self.frames.push(frame.clone());
+            self.unsent += usize::from(offline);
+        }
+        given_up
+    }
+
+    /// Forgets every frame; returns how many of them were never sent.
+    fn clear(&mut self) -> usize {
+        self.frames.clear();
+        std::mem::take(&mut self.unsent)
+    }
+
+    /// The frames to start a new connection with. They stay here in case it breaks too.
+    fn start(&mut self) -> VecDeque<OutboundFrame> {
+        self.unsent = 0;
+        self.frames.iter().cloned().collect()
     }
 }
 
@@ -2297,6 +2450,15 @@ fn run_outbound(
     // Connection attempts since the last one that worked, counting this one (black box).
     let mut attempts_in_row = 0u32;
     let mut network_epoch = NETWORK_EPOCH.load(Ordering::Acquire);
+    // When the current connection was up; see QUICK_RETRY_AFTER.
+    let mut connected_at = Instant::now();
+    // The next attempt replaces a connection that had been working, without waiting.
+    let mut quick_retry = false;
+    let mut replay = Replay::default();
+    // What a new connection starts with, ahead of the frames held by the pacer.
+    let mut replaying: VecDeque<OutboundFrame> = VecDeque::new();
+    // A frame is due and there is no connection to send it on.
+    let mut connect_now = false;
 
     while !stop.load(Ordering::Acquire) {
         // Only a live connection says anything about the upload (a new one starts a new watch).
@@ -2310,86 +2472,12 @@ fn run_outbound(
                 output.set_uplink_short(short);
             }
         }
-        let frame = match next_paced_frame(&receiver, &mut pacer, Duration::from_millis(50)) {
-            Ok(frame) => frame,
-            Err(mpsc::RecvTimeoutError::Timeout) => {
-                if client.is_some() {
-                    // Held frames still go out before the platform waits for the drone.
-                    if holding_since.is_none()
-                        && pacer.is_empty()
-                        && !SOURCE_ACTIVE.load(Ordering::Relaxed)
-                    {
-                        holding_since = Some(Instant::now());
-                        output.set_status("holding");
-                    }
-                    if holding_since.is_some_and(|since| since.elapsed() >= SOURCE_HOLD) {
-                        if let Some(mut active_client) = client.take() {
-                            flush_outbound_client(&mut active_client);
-                        }
-                        holding_since = None;
-                        resume_pending = false;
-                        clock.restart();
-                        output.set_status("armed");
-                    }
-                }
-                if let Some(active_client) = client.as_mut() {
-                    last_serviced = Instant::now();
-                    if let Err(error) = service_output(&output, active_client, &mut stall) {
-                        client = None;
-                        holding_since = None;
-                        resume_pending = false;
-                        next_retry_at = schedule_retry(&output, &mut consecutive_failures, error);
-                    }
-                }
-                continue;
-            }
-            Err(mpsc::RecvTimeoutError::Disconnected) => break,
-        };
-        // A frame that is skipped below never touches the connection, and while held frames keep
-        // coming due the timeout branch above does not run: service it here as well.
-        if let Some(active_client) = client.as_mut() {
-            if last_serviced.elapsed() >= OUTPUT_SERVICE_INTERVAL {
-                last_serviced = Instant::now();
-                if let Err(error) = service_output(&output, active_client, &mut stall) {
-                    client = None;
-                    holding_since = None;
-                    resume_pending = false;
-                    next_retry_at = schedule_retry(&output, &mut consecutive_failures, error);
-                }
-            }
-        }
-        let OutboundFrame {
-            source: frame_source,
-            sequence,
-            frame_type,
-            timestamp,
-            payload,
-            arrived,
-        } = frame;
-
-        if frame_source != source {
-            source = frame_source;
-            bootstrap = MediaBootstrap::default();
-            skipping_video = false;
-            if client.is_some() {
-                holding_since.get_or_insert_with(Instant::now);
-                resume_pending = true;
-                waiting_for_keyframe = true;
-            }
-        }
-        adopt_lost_header(&output, &mut bootstrap, source, frame_type, sequence);
-        bootstrap.observe(frame_type, &payload);
-        rate.add(payload.len());
-        // Only frames that came after the connection was up say anything about its upload.
-        if sequence > uplink_from {
-            uplink.offered(payload.len());
-        }
-
-        // Losses before this connection existed say nothing about its upload.
-        let connected_before = client.is_some();
         let epoch = NETWORK_EPOCH.load(Ordering::Acquire);
         if epoch != network_epoch {
             network_epoch = epoch;
+            if client.is_some() {
+                stall.network_changed(Instant::now());
+            }
             if retry_after_network_change(
                 client.is_some(),
                 &mut consecutive_failures,
@@ -2399,11 +2487,12 @@ fn run_outbound(
                 diagnostics::event("output_network_retry", output.id.clone());
             }
         }
-        if client.is_none() {
-            if Instant::now() < next_retry_at {
-                output.skip(DropReason::Offline);
-                continue;
-            }
+        // As soon as the drone's frames come in, not when the first is due: connecting then takes
+        // place while the pacer holds them, and does not add to the viewers' wait. Without the
+        // drone's codec header there is nothing to start a platform with yet.
+        let frames_held = pacer.next_source() == Some(source) && bootstrap.video_sequence.is_some();
+        if client.is_none() && (connect_now || frames_held) && Instant::now() >= next_retry_at {
+            connect_now = false;
             let status = if consecutive_failures == 0 {
                 "connecting"
             } else {
@@ -2448,21 +2537,155 @@ fn run_outbound(
                     skipping_video = false;
                     last_serviced = Instant::now();
                     ready_at = Some(last_serviced);
+                    connected_at = last_serviced;
+                    quick_retry = false;
                     output.set_status("ready");
+                    let start = replay.start();
+                    if !start.is_empty() {
+                        // The frame that asked for the connection is the last of them.
+                        replaying = start;
+                    }
                 }
                 Err(error) => {
+                    if std::mem::take(&mut quick_retry) {
+                        // The extra attempt does not lengthen the wait for the next one.
+                        consecutive_failures = 0;
+                    }
                     next_retry_at = schedule_retry(&output, &mut consecutive_failures, error);
-                    output.skip(DropReason::Offline);
+                    if !replaying.is_empty() && replay.frames.is_empty() {
+                        output.skip(DropReason::Offline);
+                    }
+                    replaying.clear();
                     continue;
                 }
             }
+        }
+        let replayed = replaying.pop_front();
+        let is_replayed = replayed.is_some();
+        let next = match replayed {
+            Some(frame) => Ok(frame),
+            None => next_paced_frame(&receiver, &mut pacer, Duration::from_millis(50)),
+        };
+        let frame = match next {
+            Ok(frame) => frame,
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                if client.is_some() {
+                    // Held frames still go out before the platform waits for the drone.
+                    if holding_since.is_none()
+                        && pacer.is_empty()
+                        && !SOURCE_ACTIVE.load(Ordering::Relaxed)
+                    {
+                        holding_since = Some(Instant::now());
+                        output.set_status("holding");
+                    }
+                    if holding_since.is_some_and(|since| since.elapsed() >= SOURCE_HOLD) {
+                        if let Some(mut active_client) = client.take() {
+                            flush_outbound_client(&mut active_client);
+                        }
+                        holding_since = None;
+                        resume_pending = false;
+                        clock.restart();
+                        // The broadcast paused here: old frames are not for what comes next.
+                        replay.clear();
+                        pacer.forget_source();
+                        output.set_status("armed");
+                    }
+                }
+                if let Some(active_client) = client.as_mut() {
+                    last_serviced = Instant::now();
+                    if let Err(error) = service_output(&output, active_client, &mut stall) {
+                        client = None;
+                        holding_since = None;
+                        resume_pending = false;
+                        next_retry_at = replace_connection(
+                            &output,
+                            &mut consecutive_failures,
+                            connected_at,
+                            error,
+                        );
+                        quick_retry = next_retry_at <= Instant::now();
+                    }
+                }
+                continue;
+            }
+            Err(mpsc::RecvTimeoutError::Disconnected) => break,
+        };
+        // A frame that is skipped below never touches the connection, and while held frames keep
+        // coming due the timeout branch above does not run: service it here as well.
+        if let Some(active_client) = client.as_mut() {
+            if last_serviced.elapsed() >= OUTPUT_SERVICE_INTERVAL {
+                last_serviced = Instant::now();
+                if let Err(error) = service_output(&output, active_client, &mut stall) {
+                    client = None;
+                    holding_since = None;
+                    resume_pending = false;
+                    replaying.clear();
+                    next_retry_at =
+                        replace_connection(&output, &mut consecutive_failures, connected_at, error);
+                    quick_retry = next_retry_at <= Instant::now();
+                }
+            }
+        }
+        if !is_replayed {
+            for _ in 0..replay.push(&frame, client.is_none()) {
+                output.skip(DropReason::Offline);
+            }
+        }
+        let OutboundFrame {
+            source: frame_source,
+            sequence,
+            frame_type,
+            timestamp,
+            payload,
+            arrived,
+        } = frame;
+
+        if frame_source != source {
+            source = frame_source;
+            bootstrap = MediaBootstrap::default();
+            skipping_video = false;
+            if client.is_some() {
+                holding_since.get_or_insert_with(Instant::now);
+                resume_pending = true;
+                waiting_for_keyframe = true;
+            }
+        }
+        adopt_lost_header(&output, &mut bootstrap, source, frame_type, sequence);
+        bootstrap.observe(frame_type, &payload);
+        if !is_replayed {
+            rate.add(payload.len());
+        }
+        // Only frames that came after the connection was up say anything about its upload.
+        if sequence > uplink_from {
+            uplink.offered(payload.len());
+        }
+
+        if client.is_none() {
+            if Instant::now() < next_retry_at {
+                if replay.frames.is_empty() {
+                    output.skip(DropReason::Offline);
+                }
+                continue;
+            }
+            // Connect first, then come back to this frame (unless the replay has it).
+            connect_now = true;
+            replaying.push_back(OutboundFrame {
+                source,
+                sequence,
+                frame_type,
+                timestamp,
+                payload,
+                arrived,
+            });
+            continue;
         }
         // Checked after connecting: frames are lost mostly while a connection is being made.
         let lost = output.lost_through.load(Ordering::Acquire);
         if lost > loss_point {
             loss_point = lost;
-            // On a live connection the queue filled because the upload fell behind.
-            if connected_before {
+            // On a live connection the queue filled because the upload fell behind. Losses from
+            // before it existed say nothing about its upload.
+            if lost > uplink_from {
                 uplink.congested();
             }
             // Video goes on from a keyframe after the hole, as it does under congestion; a new
@@ -2571,8 +2794,10 @@ fn run_outbound(
                 client = None;
                 holding_since = None;
                 resume_pending = false;
-                next_retry_at = schedule_retry(&output, &mut consecutive_failures, error);
-                output.skip(DropReason::Offline);
+                replaying.clear();
+                next_retry_at =
+                    replace_connection(&output, &mut consecutive_failures, connected_at, error);
+                quick_retry = next_retry_at <= Instant::now();
             }
         }
     }
@@ -2586,7 +2811,7 @@ fn run_outbound(
             let lost = output.lost_through.load(Ordering::Acquire);
             let hole = (lost > loss_point).then_some(lost);
             let deadline = Instant::now() + PACER_DRAIN_LIMIT;
-            for frame in pacer.take_all() {
+            for frame in replaying.drain(..).chain(pacer.take_all()) {
                 if Instant::now() >= deadline || frame.source != source {
                     break;
                 }
@@ -2686,6 +2911,7 @@ fn set_ingest_error(code: &str, detail: String) {
 
 pub fn stop_server() {
     detach_all_destinations();
+    recording::stop();
     preview::source_ended();
     let current = control().lock().ok().and_then(|mut value| value.take());
     if let Some(runtime) = current {
@@ -2846,6 +3072,72 @@ pub extern "system" fn Java_com_streammydrone_app_NativeRelay_nativePhoneAudioFr
     };
     let length = usize::try_from(length).unwrap_or(0).min(frame.len());
     phone_audio::frame(pts_us, &frame[..length]);
+}
+
+/// Starts recording the broadcast on the phone (see `recording`). Returns an error message or an
+/// empty string.
+#[no_mangle]
+pub extern "system" fn Java_com_streammydrone_app_NativeRelay_nativeRecordStart(
+    env: JNIEnv<'_>,
+    _class: JClass<'_>,
+) -> jstring {
+    java_string(env, &recording::start().err().unwrap_or_default())
+}
+
+/// Gives the recording the empty file `fd`, which it closes in any case; false when none is
+/// needed.
+#[no_mangle]
+pub extern "system" fn Java_com_streammydrone_app_NativeRelay_nativeRecordAddFile(
+    mut env: JNIEnv<'_>,
+    _class: JClass<'_>,
+    name: JString<'_>,
+    fd: jint,
+    index_path: JString<'_>,
+) -> jboolean {
+    use std::os::fd::FromRawFd;
+    // SAFETY: the app detached this descriptor and hands it over.
+    let media = unsafe { std::fs::File::from_raw_fd(fd) };
+    let (Ok(name), Ok(index_path)) = (env.get_string(&name), env.get_string(&index_path)) else {
+        return 0;
+    };
+    recording::add_file(&String::from(name), media, &String::from(index_path)).into()
+}
+
+/// Ends the recording and completes its file, before it returns.
+#[no_mangle]
+pub extern "system" fn Java_com_streammydrone_app_NativeRelay_nativeRecordStop(
+    _env: JNIEnv<'_>,
+    _class: JClass<'_>,
+) {
+    recording::stop();
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_streammydrone_app_NativeRelay_nativeRecordStatus(
+    env: JNIEnv<'_>,
+    _class: JClass<'_>,
+) -> jstring {
+    java_string(env, &recording::status_json())
+}
+
+/// Completes the file `fd` of a recording that was cut short, and closes it. Its length in ms,
+/// 0 when it holds no video, or -1 when it cannot be completed.
+#[no_mangle]
+pub extern "system" fn Java_com_streammydrone_app_NativeRelay_nativeRecordRecover(
+    mut env: JNIEnv<'_>,
+    _class: JClass<'_>,
+    fd: jint,
+    index_path: JString<'_>,
+) -> jlong {
+    use std::os::fd::FromRawFd;
+    // SAFETY: the app detached this descriptor and hands it over.
+    let media = unsafe { std::fs::File::from_raw_fd(fd) };
+    let Ok(index_path) = env.get_string(&index_path) else {
+        return -1;
+    };
+    recording::recover(media, &String::from(index_path))
+        .and_then(|duration| jlong::try_from(duration).ok())
+        .unwrap_or(-1)
 }
 
 /// The phone's network changed; see `network_changed`.
@@ -3201,11 +3493,161 @@ mod tests {
     }
 
     #[test]
+    fn after_a_network_change_a_dead_connection_is_noticed_sooner() {
+        let start = Instant::now();
+        let at = |second| start + Duration::from_secs(second);
+        // Silent since before the change: three seconds from the change are enough.
+        let mut watch = StallWatch::default();
+        assert!(!watch.stalled(900, at(0)));
+        watch.network_changed(at(4));
+        assert!(!watch.stalled(900, at(6)));
+        assert!(watch.stalled(900, at(7)));
+        // A connection that still drains is left alone.
+        let mut watch = StallWatch::default();
+        watch.network_changed(at(0));
+        for (second, unsent) in [(0, 100), (2, 900), (4, 600), (6, 1_200), (8, 800)] {
+            assert!(!watch.stalled(unsent, at(second)));
+        }
+        // Long after the change the usual patience is back.
+        let mut watch = StallWatch::default();
+        watch.network_changed(at(0));
+        assert!(!watch.stalled(900, at(30)));
+        assert!(!watch.stalled(900, at(39)));
+        assert!(watch.stalled(900, at(40)));
+    }
+
+    #[test]
+    fn a_connection_that_had_been_working_is_replaced_at_once() {
+        let output = Output::new("test", false);
+        let failure = || Failure::new("network", "");
+        let mut failures = 0;
+        let long_ago = Instant::now() - QUICK_RETRY_AFTER;
+        let at = replace_connection(&output, &mut failures, long_ago, failure());
+        assert!(at <= Instant::now());
+        assert_eq!(failures, 1);
+        assert_eq!(output.snapshot().retry_in_seconds, None);
+        // One the platform closed right away waits.
+        let mut failures = 0;
+        let at = replace_connection(&output, &mut failures, Instant::now(), failure());
+        assert!(at > Instant::now() + ms(500));
+        assert_eq!(output.snapshot().retry_in_seconds, Some(1));
+    }
+
+    #[test]
+    fn a_plain_platform_connection_never_blocks_the_output() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let destination = build_destination(&platform.url, "test-key-1234", "").unwrap();
+        let client = connect_output(&destination, &mut ConnectTimes::default())
+            .unwrap_or_else(|failure| panic!("{} {}", failure.reason, failure.detail));
+        // SAFETY: the client keeps its socket open.
+        let flags = unsafe { libc::fcntl(client.client_fd, libc::F_GETFL) };
+        assert!(flags >= 0 && flags & libc::O_NONBLOCK != 0);
+    }
+
+    #[test]
+    fn a_new_connection_goes_on_from_the_last_keyframe_without_a_hole() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let port = platform.port;
+        let output = TestOutput::start_with_delay(&platform.url, MIN_OUTPUT_DELAY);
+        // One keyframe, then 2.4 s of video and sound; the platform hangs up in the middle and
+        // is not back before half of the rest came due.
+        let frames: Vec<(u64, char)> = (1..=120)
+            .map(|sequence| match sequence {
+                1 => (sequence, 'K'),
+                _ if sequence % 2 == 0 => (sequence, 'A'),
+                _ => (sequence, 'P'),
+            })
+            .collect();
+        // In real time: the pacer lets a burst go at once.
+        let feed = {
+            let sender = output.sender.clone();
+            thread::spawn(move || {
+                for (sequence, kind) in frames {
+                    sender.send(media(sequence, kind)).unwrap();
+                    thread::sleep(ms(20));
+                }
+            })
+        };
+        assert!(platform.received_through(10).contains(&10));
+        drop(platform);
+        let platform = LocalPlatform::start_on(port);
+        assert_eq!(
+            platform.received_through(120),
+            (1..=120).collect::<Vec<u64>>()
+        );
+        assert_eq!(output.output.dropped_frames.load(Ordering::Relaxed), 0);
+        feed.join().unwrap();
+        output.finish();
+    }
+
+    #[test]
+    fn the_platform_is_connected_while_the_first_frames_are_held() {
+        let _one_platform = PLATFORM_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let platform = LocalPlatform::start();
+        let output = TestOutput::start(&platform.url);
+        let started = Instant::now();
+        output.send(&[(1, 'K'), (2, 'A'), (3, 'P')]);
+        while output.output.snapshot().status != "ready" {
+            assert!(started.elapsed() < ms(1_500), "still not connected");
+            thread::sleep(ms(5));
+        }
+        // Nothing leaves before its time, and nothing is missing.
+        assert_eq!(platform.received_through(3), vec![1, 2, 3]);
+        assert!(started.elapsed() >= OUTPUT_DELAY);
+        assert_eq!(output.output.dropped_frames.load(Ordering::Relaxed), 0);
+        output.finish();
+    }
+
+    #[test]
+    fn the_replay_starts_over_where_a_new_connection_cannot_decode_it() {
+        let mut replay = Replay::default();
+        // Nothing to start with before the first keyframe.
+        assert_eq!(replay.push(&media(1, 'P'), true), 0);
+        assert!(replay.start().is_empty());
+        assert_eq!(replay.push(&media(2, 'K'), true), 0);
+        assert_eq!(replay.push(&media(3, 'P'), true), 0);
+        // The next keyframe replaces them.
+        assert_eq!(replay.push(&media(4, 'K'), true), 2);
+        assert_eq!(replay.push(&media(5, 'P'), false), 0);
+        let sequences = |frames: VecDeque<OutboundFrame>| -> Vec<u64> {
+            frames.iter().map(|frame| frame.sequence).collect()
+        };
+        assert_eq!(sequences(replay.start()), vec![4, 5]);
+        // Kept for the connection after that, but already sent.
+        assert_eq!(replay.push(&media(6, 'V'), false), 0);
+        assert!(replay.start().is_empty());
+        // Too long a stretch without a keyframe is given up.
+        replay.push(&media(10, 'K'), true);
+        assert_eq!(replay.push(&media(161, 'P'), true), 1);
+        assert!(replay.start().is_empty());
+        // So is another source's.
+        replay.push(&media(200, 'K'), false);
+        let mut other = media(201, 'A');
+        other.source = 2;
+        replay.push(&other, false);
+        assert!(replay.start().is_empty());
+    }
+
+    #[test]
     fn congestion_allows_about_a_second_and_a_half_of_stream() {
         let mut rate = RateMeter::new();
         assert_eq!(rate.congestion_limit(), MIN_CONGESTION_BYTES);
         rate.bytes_per_second = 1_000_000.0;
         assert_eq!(rate.congestion_limit(), 1_500_000);
+    }
+
+    impl Pacer {
+        fn next_due_of_last(&self) -> Instant {
+            self.frames.back().unwrap().0
+        }
     }
 
     fn paced(source: u64, timestamp: u32) -> OutboundFrame {
@@ -3444,7 +3886,7 @@ mod tests {
         for (timestamp, at) in left.iter().filter(|(ts, _)| *ts >= 90_000) {
             assert_eq!(*at, jumped + u64::from(timestamp - 90_000) + 3_000);
         }
-        // A new source likewise.
+        // A new source calls the move off too, and starts one of its own (see follow_on).
         let start = Instant::now();
         let mut pacer = Pacer::new(OUTPUT_DELAY);
         for i in 0..30u64 {
@@ -3455,10 +3897,59 @@ mod tests {
         }
         assert!(pacer.ramping);
         let now = start + ms(700 * 33 + 1_500);
+        let last_old = pacer.next_due_of_last();
         pacer.push(paced(2, 5), now);
-        assert!(pacer.ramp.is_none());
-        let due = pacer.frames.back().unwrap().0;
-        assert_eq!(due, now + OUTPUT_DELAY);
+        assert_eq!(pacer.next_due_of_last(), last_old + PACER_SOURCE_STEP);
+        assert_eq!(pacer.ramp.unwrap().from, 5);
+    }
+
+    /// (source, timestamp, when it left in ms) for a drone that is away for `away` ms after ten
+    /// seconds, comes back with its clock started over, and sends for another 40 seconds.
+    fn pace_reconnect(away: u64) -> Vec<(u64, u32, u64)> {
+        let mut arrivals: Vec<(u64, u64, u32)> = (0..300)
+            .map(|i| (i * 33, 1, 50_000 + i as u32 * 33))
+            .collect();
+        let back = 299 * 33 + away;
+        arrivals.extend((0..1_200).map(|i| (back + i * 33, 2, i as u32 * 33)));
+        let start = Instant::now();
+        let mut pacer = Pacer::new(OUTPUT_DELAY);
+        let mut arrivals = arrivals.into_iter().peekable();
+        let mut left = Vec::new();
+        for tick in 0..=back + 1_200 * 33 + 4_000 {
+            while let Some((_, source, timestamp)) = arrivals.next_if(|(at, ..)| *at == tick) {
+                pacer.push(paced(source, timestamp), start + ms(tick));
+            }
+            while let Some(frame) = pacer.pop_due(start + ms(tick)) {
+                left.push((frame.source, frame.timestamp, tick));
+            }
+        }
+        left
+    }
+
+    #[test]
+    fn a_short_drone_reconnect_is_covered_by_the_held_frames() {
+        for away in [200, 1_500, 2_400] {
+            let left = pace_reconnect(away);
+            assert_eq!(left.len(), 1_500);
+            let gap = left.windows(2).map(|pair| pair[1].2 - pair[0].2).max();
+            assert!(gap <= Some(40), "{away} ms away left a gap of {gap:?} ms");
+            // The full delay is back in the end.
+            let (_, timestamp, at) = left[left.len() - 1];
+            let arrived = 299 * 33 + away + u64::from(timestamp);
+            assert!(
+                (2_999..=3_001).contains(&(at - arrived)),
+                "{}",
+                at - arrived
+            );
+        }
+    }
+
+    #[test]
+    fn a_longer_drone_reconnect_shows_only_what_the_held_frames_cannot_cover() {
+        let left = pace_reconnect(5_000);
+        let gap = left.windows(2).map(|pair| pair[1].2 - pair[0].2).max();
+        // Five seconds away, 2.5 of them covered.
+        assert_eq!(gap, Some(2_500));
     }
 
     #[test]
@@ -3698,6 +4189,7 @@ mod tests {
 
     /// A local RTMP server in place of a platform; stops when dropped.
     struct LocalPlatform {
+        port: u16,
         url: String,
         stop: Arc<AtomicBool>,
         thread: Option<JoinHandle<()>>,
@@ -3705,12 +4197,16 @@ mod tests {
 
     impl LocalPlatform {
         fn start() -> Self {
-            PLATFORM_FRAMES.lock().unwrap().clear();
-            PLATFORM_ARRIVALS.lock().unwrap().clear();
             let port = std::net::TcpListener::bind("127.0.0.1:0")
                 .and_then(|listener| listener.local_addr())
                 .unwrap()
                 .port();
+            Self::start_on(port)
+        }
+
+        fn start_on(port: u16) -> Self {
+            PLATFORM_FRAMES.lock().unwrap().clear();
+            PLATFORM_ARRIVALS.lock().unwrap().clear();
             let stop = Arc::new(AtomicBool::new(false));
             let (ready, started) = mpsc::channel();
             let thread = {
@@ -3740,6 +4236,7 @@ mod tests {
             };
             started.recv().unwrap();
             Self {
+                port,
                 url: format!("rtmp://127.0.0.1:{port}/live"),
                 stop,
                 thread: Some(thread),
@@ -4367,8 +4864,8 @@ mod tests {
         let frames: Vec<(u64, char)> = (1..=150).map(|sequence| (sequence, 'P')).collect();
         output.send(&frames);
         let deadline = Instant::now() + Duration::from_secs(10);
-        while output.output.snapshot().status != "ready" {
-            assert!(Instant::now() < deadline, "the output never connected");
+        while output.output.dropped_frames.load(Ordering::Relaxed) == 0 {
+            assert!(Instant::now() < deadline, "no frame came due");
             thread::sleep(ms(5));
         }
         thread::sleep(ms(300));

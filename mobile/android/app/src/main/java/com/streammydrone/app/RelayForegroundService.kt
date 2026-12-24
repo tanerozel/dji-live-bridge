@@ -68,6 +68,8 @@ class RelayForegroundService : Service() {
     private var shownNotification: Pair<String, Boolean>? = null
     /** Records while the pilot talks over the broadcast. Main thread only. */
     private var microphone: PhoneMicrophone? = null
+    /** Saves the broadcast on the phone. Started and finished on the command thread. */
+    private lateinit var recorder: BroadcastRecorder
     private lateinit var youtube: YouTubeBroadcastManager
     private lateinit var facebook: FacebookBroadcastManager
 
@@ -77,6 +79,7 @@ class RelayForegroundService : Service() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
+        recorder = BroadcastRecorder(applicationContext)
         youtube = YouTubeBroadcastManager(applicationContext) {
             RelayServiceState.showNotice(RelayNotice(uiText(R.string.end_broadcast), uiText(R.string.youtube_error_end)))
         }
@@ -180,6 +183,7 @@ class RelayForegroundService : Service() {
         tlsCaBundle = null
         commands.execute {
             NativeRelay.nativeStop()
+            finishRecording()
             if (!finalReportSaved.get()) BlackBox.save(context)
             bundle?.delete()
         }
@@ -262,6 +266,11 @@ class RelayForegroundService : Service() {
         RelayServiceState.starting()
         acquireWifiLock()
         runNative {
+            // Recordings a killed app left behind; listed now, so none of a new broadcast is among them.
+            val leftovers = recorder.leftovers()
+            if (leftovers.isNotEmpty()) thread(name = "dji-recording-recovery") {
+                if (recorder.recover(leftovers)) showRecordingEnd(RecordingEnd.SAVED)
+            }
             BlackBox.rotate(this)
             val error = runCatching { NativeRelay.nativeStartReceiver() }.getOrDefault("jni_argument")
             if (error.isNotEmpty()) {
@@ -312,9 +321,12 @@ class RelayForegroundService : Service() {
                 val takenOver = snapshot.sourceTakeovers > previous.sourceTakeovers
                 previous = snapshot
                 receiverListening = snapshot.status in LISTENING_STATUSES
+                val recording = recorder.poll()
+                if (recording?.cutShort == true) runNative { finishRecording() }
                 mainHandler.post {
                     if (!stopRequested.get()) {
                         RelayServiceState.running(snapshot)
+                        RelayServiceState.recording(liveProfileIds.isNotEmpty() && recording?.state == "recording")
                         showNotification(notificationText(snapshot))
                         if (takenOver && RelayServiceState.value.notice == null) {
                             RelayServiceState.showNotice(RelayNotice(uiText(R.string.takeover_title), uiText(R.string.takeover_message)))
@@ -386,7 +398,10 @@ class RelayForegroundService : Service() {
         }
         val added = profileIds.filterNot { it in liveProfileIds }
         if (added.isEmpty()) return
-        if (liveProfileIds.isEmpty()) broadcastDelay = UiPreferences(this).streamDelay
+        if (liveProfileIds.isEmpty()) {
+            broadcastDelay = UiPreferences(this).streamDelay
+            if (UiPreferences(this).recordBroadcasts) runNative { recorder.start() }
+        }
         liveProfileIds += added
         added.forEach { liveAttempts[it] = Any() }
         rememberBroadcast()
@@ -456,9 +471,26 @@ class RelayForegroundService : Service() {
         RelayServiceState.notLive(failed, RelayNotice(uiText(R.string.go_live_failed), message))
         if (liveProfileIds.isEmpty()) {
             releaseWakeLock()
-            runNative { deleteTlsCaBundle() }
+            runNative {
+                deleteTlsCaBundle()
+                finishRecording(minimumMs = FAILED_START_MS)
+            }
         }
         showNotification(notificationText(RelayServiceState.value.snapshot))
+    }
+
+    /** On the command thread, after the platforms ended: completing a long recording may take a moment. */
+    private fun finishRecording(minimumMs: Long = 0) = showRecordingEnd(recorder.finish(minimumMs))
+
+    private fun showRecordingEnd(end: RecordingEnd) {
+        val notice = when (end) {
+            RecordingEnd.NOTHING -> return
+            RecordingEnd.SAVED -> RelayNotice(uiText(R.string.record_saved_title), uiText(R.string.record_saved_message), good = true)
+            RecordingEnd.STORAGE_FULL -> RelayNotice(uiText(R.string.record_stopped_title), uiText(R.string.record_storage_message))
+            RecordingEnd.FAILED -> RelayNotice(uiText(R.string.record_stopped_title), uiText(R.string.record_failed_message))
+        }
+        // Also when this service is gone by then; a problem already on screen matters more.
+        mainHandler.post { if (RelayServiceState.value.notice == null || !notice.good) RelayServiceState.showNotice(notice) }
     }
 
     private fun attachDestination(store: DestinationProfileStore, profileId: String, runtime: DestinationCredentials?, delay: StreamDelay): String {
@@ -519,6 +551,7 @@ class RelayForegroundService : Service() {
             setMicrophone(false)
         }
         showNotification(notificationText(RelayServiceState.value.snapshot))
+        val over = liveProfileIds.isEmpty()
         commands.execute {
             try {
                 if (!destroyed) {
@@ -528,6 +561,7 @@ class RelayForegroundService : Service() {
             } finally {
                 drained.countDown()
             }
+            if (over) finishRecording()
         }
     }
 
@@ -629,11 +663,14 @@ class RelayForegroundService : Service() {
                 drained?.countDown()
             }
             finalReportSaved.set(BlackBox.save(this))
+            val recorded = recorder.finish()
             deleteTlsCaBundle()
             postToService {
                 publishStoppedState()
                 finishService()
             }
+            // Before that post it would be cleared with the rest of the state.
+            showRecordingEnd(recorded)
         }
     }
 
@@ -807,6 +844,8 @@ class RelayForegroundService : Service() {
             Thread(task, "dji-relay-commands")
         }
 
+        /** A broadcast that failed to start leaves no recording shorter than this. */
+        private const val FAILED_START_MS = 10_000L
         private const val TIMEOUT_STOP_GRACE_MS = 2_000L
         private const val ACTION_START_RECEIVER = "com.streammydrone.app.action.START_RECEIVER"
         private const val ACTION_GO_LIVE = "com.streammydrone.app.action.GO_LIVE"

@@ -44,6 +44,33 @@ enum NativeRelay {
         djr_network_changed()
     }
 
+    /// Starts recording the broadcast on the phone (see BroadcastRecorder); an error code or nil.
+    static func recordStart() -> String? {
+        take(djr_record_start())
+    }
+
+    /// Gives the recording the new file `path`; false when none is needed.
+    static func recordAddFile(name: String, path: String, indexPath: String) -> Bool {
+        djr_record_add_file(name, path, indexPath)
+    }
+
+    /// Ends the recording; its files are complete when this returns.
+    static func recordStop() {
+        djr_record_stop()
+    }
+
+    /// The recording's state (relay-core's recording.rs).
+    static func recordStatusJson() -> Data {
+        let json = djr_record_status_json()
+        defer { djr_string_free(json) }
+        return Data(bytes: json, count: strlen(json))
+    }
+
+    /// Completes a recording that was cut short: its length in ms, 0 without video, -1 on failure.
+    static func recordRecover(path: String, indexPath: String) -> Int64 {
+        djr_record_recover(path, indexPath)
+    }
+
     static func snapshotJson() -> Data {
         let json = djr_snapshot_json()
         defer { djr_string_free(json) }

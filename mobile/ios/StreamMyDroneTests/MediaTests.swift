@@ -98,6 +98,26 @@ final class RtmpTests: XCTestCase {
     }
 }
 
+final class LateFramesTests: XCTestCase {
+    func testACatchUpBurstIsSkippedUntilItIsLive() {
+        var frames = LateFrames()
+        // Two seconds behind, caught up within half a second.
+        for step in 0..<19 {
+            XCTAssertFalse(frames.show(behindMs: 2_000 - Int64(step) * 100, now: Double(step) * 0.025))
+        }
+        XCTAssertTrue(frames.show(behindMs: 90, now: 0.5))
+        // The next burst is skipped again.
+        XCTAssertFalse(frames.show(behindMs: 500, now: 5))
+    }
+
+    func testADecoderThatIsAlwaysLateStillShowsItsPicture() {
+        var frames = LateFrames()
+        let shown = (0..<90).filter { frames.show(behindMs: 150, now: Double($0) * 0.033) }
+        XCTAssertEqual(shown.first, 22)
+        XCTAssertEqual(shown.count, 90 - 22)
+    }
+}
+
 /// Bytes read from memory, standing in for a socket.
 private final class DataInput: ByteInput {
     private let bytes: [UInt8]

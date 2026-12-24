@@ -46,4 +46,21 @@ class BroadcastStartRequestTest {
         assertEquals(connection.privacy, prepared.privacy)
         assertEquals(connection.madeForKids, prepared.madeForKids)
     }
+
+    @Test fun `only platforms the app sets up itself take the broadcast's title`() {
+        val tiktok = DestinationProfile("tiktok", "TikTok", DestinationKind.TIKTOK, "rtmp://example.test/live")
+        val instagram = DestinationProfile("instagram", "Instagram", DestinationKind.INSTAGRAM, "rtmps://example.test/rtmp")
+        assertEquals(emptySet<String>(), automaticProfileIds(listOf(tiktok, instagram), setOf("instagram")))
+        assertEquals(setOf("youtube", "instagram"), automaticProfileIds(listOf(tiktok, instagram, profile), emptySet()))
+    }
+
+    @Test fun `platform tiles all fit or end in half a tile`() {
+        // A 360 dp wide phone: the four big platforms and the one for the others.
+        assertEquals(58.4f, platformTileWidth(316f, 5), 0.01f)
+        // Six do not fit there, five do not on a 320 dp one: the last one in view is cut in half.
+        val six = platformTileWidth(316f, 6)
+        assertEquals(316f, six * 4.5f + 6 * 4, 0.01f)
+        val narrow = platformTileWidth(276f, 5)
+        assertEquals(276f, narrow * 3.5f + 6 * 3, 0.01f)
+    }
 }

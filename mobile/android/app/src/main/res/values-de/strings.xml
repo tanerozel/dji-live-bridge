@@ -193,7 +193,7 @@
     <string name="takeover_title">Ein anderes Gerät hat übernommen</string>
     <string name="takeover_message">Ein zweites Gerät hat begonnen, sein Bild an dieses Handy zu senden, und das erste ersetzt. Falls du das nicht warst, nutze den Hotspot dieses Handys oder ein WLAN, das nur du verwendest.</string>
     <string name="interrupted_title">Dein Stream wurde unterbrochen</string>
-    <string name="interrupted_message">Die App wurde geschlossen, während du auf %1$s live warst. Wieder live gehen? Falls das Bild der Drohne noch fehlt, wartet die App darauf und fragt dann nach dem Titel.</string>
+    <string name="interrupted_message">Die App wurde geschlossen, während du auf %1$s live warst. Wieder live gehen? Falls das Bild der Drohne noch fehlt, wartet die App darauf und fragt dich, bevor es live geht.</string>
     <string name="interrupted_resume">Wieder live gehen</string>
     <string name="interrupted_dismiss">Jetzt nicht</string>
     <string name="hero_receiver_stopped">Empfänger gestoppt</string>
@@ -267,6 +267,14 @@
     <string name="stream_delay_steady">3 Sekunden – am stabilsten (empfohlen)</string>
     <string name="stream_delay_balanced">2 Sekunden</string>
     <string name="stream_delay_low">1 Sekunde – am nächsten an live</string>
+    <string name="record_broadcast">Video auf dem Handy speichern</string>
+    <string name="record_low_space">Das Handy ist fast voll. Die Aufnahme endet eventuell früher.</string>
+    <string name="record_chip">Aufnahme läuft</string>
+    <string name="record_saved_title">Aufnahme gespeichert</string>
+    <string name="record_saved_message">Das Video deiner Übertragung ist jetzt bei den Videos auf diesem Handy.</string>
+    <string name="record_stopped_title">Aufnahme beendet</string>
+    <string name="record_storage_message">Auf dem Handy ist kaum noch Speicherplatz. Das Video bis hierhin bleibt erhalten, deine Übertragung läuft weiter.</string>
+    <string name="record_failed_message">Die Aufnahme konnte nicht fortgesetzt werden. Deine Übertragung ist davon nicht betroffen.</string>
     <string name="report_empty">Noch nichts aufgezeichnet: Der Bericht füllt sich, während das Drohnenbild ankommt.</string>
     <string name="ok">OK</string>
     <string name="go_live">Live gehen</string>
@@ -315,6 +323,8 @@
     <string name="weak_link_tip_weak_wifi">Das WLAN-Signal dieses Handys ist schwach (%1$d dBm). Geh näher an den Router, oder schalte den Hotspot dieses Handys ein und verbinde die Fernsteuerung damit.</string>
     <string name="wifi_roaming_title">Das WLAN dieses Handys wechselt ständig das Band</string>
     <string name="wifi_roaming_tip">Es springt zwischen 2,4 und 5 GHz, und jeder Wechsel kann das Bild kurz einfrieren. Schalte den Hotspot dieses Handys ein und verbinde die Fernsteuerung damit, oder gib dem 5-GHz-WLAN des Routers einen eigenen Namen.</string>
+    <string name="power_saver_title">Der Energiesparmodus ist an</string>
+    <string name="power_saver_tip">Das Bild kann hängen bleiben. Schalte ihn am besten aus, solange du live bist.</string>
 
     <!-- YouTube account connection (Android). -->
     <string name="youtube_connect">YouTube-Konto verbinden</string>
@@ -399,7 +409,7 @@
     <string name="broadcast_title">Übertragungstitel</string>
     <string name="broadcast_title_error">Gib einen Titel mit 1–100 Zeichen ohne &lt; oder &gt; ein.</string>
     <string name="broadcast_title_clear">Titel löschen</string>
-    <string name="broadcast_title_manual">Der Titel gilt für verbundene YouTube- und Instagram-Konten. Andere Titel werden auf der jeweiligen Plattform geändert.</string>
+    <string name="broadcast_title_not_used">Titel gilt nicht für: %s</string>
     <string name="broadcast_title_instagram_error">Dieser Titel überschreitet das Instagram-Feldlimit. Gehe zurück und wähle einen kürzeren Titel.</string>
     <string name="instagram_audience">Instagram-Publikum</string>
     <string name="instagram_audience_practice">Übung</string>

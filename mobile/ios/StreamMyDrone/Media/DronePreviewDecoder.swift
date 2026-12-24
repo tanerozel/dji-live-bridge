@@ -20,6 +20,7 @@ final class DronePreviewDecoder {
     private let finished = DispatchSemaphore(value: 0)
     /// Presentation time of the newest frame given to the decoder.
     private var newestInputMs: Int64 = 0
+    private var lateFrames = LateFrames()
 
     init(
         renderer: AVSampleBufferVideoRenderer,
@@ -112,9 +113,10 @@ final class DronePreviewDecoder {
 
     /// Shows a decoded frame unless a newer one is already on its way.
     fileprivate func show(_ image: CVImageBuffer, presentationMs: Int64) {
-        let newest = lock.withLock { newestInputMs }
-        // Far behind the newest input means a catch-up burst: skip it, don't replay it.
-        guard newest - presentationMs <= 100 else { return }
+        let wanted = lock.withLock {
+            lateFrames.show(behindMs: newestInputMs - presentationMs, now: ProcessInfo.processInfo.systemUptime)
+        }
+        guard wanted else { return }
         var format: CMVideoFormatDescription?
         guard CMVideoFormatDescriptionCreateForImageBuffer(allocator: nil, imageBuffer: image, formatDescriptionOut: &format) == noErr,
               let format else { return }
@@ -208,6 +210,28 @@ final class DronePreviewDecoder {
         func invalidate() {
             VTDecompressionSessionInvalidate(session)
         }
+    }
+}
+
+/**
+ * Which decoded frames the preview shows. One far behind the newest input means a catch-up burst
+ * (the cached GOP at the start, or what follows a Wi-Fi hiccup): it is skipped, not replayed.
+ * Bursts are over within a moment. When every frame is still late after that, the decoder itself
+ * needs that long, and a picture that lags is better than none.
+ */
+struct LateFrames {
+    /// When the frames began to come late (system uptime); nil while they do not.
+    private var lateSince: TimeInterval?
+
+    /// Whether to show a frame `behindMs` behind the newest input.
+    mutating func show(behindMs: Int64, now: TimeInterval) -> Bool {
+        if behindMs <= 100 {
+            lateSince = nil
+            return true
+        }
+        let since = lateSince ?? now
+        lateSince = since
+        return now - since >= 0.7
     }
 }
 

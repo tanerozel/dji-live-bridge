@@ -43,6 +43,8 @@ struct RelayUiState: Equatable {
     var notice: RelayNotice?
     /// The phone's microphone replaces DJI Fly's audio.
     var microphoneOn = false
+    /// The broadcast is being saved on the phone.
+    var recording = false
 
     var isLive: Bool { !liveProfileIds.isEmpty }
 }
@@ -51,6 +53,8 @@ struct RelayUiState: Equatable {
 struct RelayNotice: Hashable {
     let title: UiText
     let message: UiText
+    /// Good news instead of a problem.
+    var good = false
 }
 
 func bridgePhase(_ state: RelayUiState) -> BridgePhase {

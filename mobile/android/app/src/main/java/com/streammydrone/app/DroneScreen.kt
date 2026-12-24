@@ -1,6 +1,11 @@
 package com.streammydrone.app
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
+import android.os.PowerManager
 import android.os.SystemClock
 import com.streammydrone.app.virtualmicrophone.VirtualMicrophoneControlPhase
 import com.streammydrone.app.virtualmicrophone.VirtualMicrophoneControlState
@@ -54,12 +59,14 @@ import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CommentsDisabled
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.GridView
@@ -150,6 +157,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -454,6 +462,7 @@ private fun Controls(
             lan = lan,
             microphone = VirtualMicrophoneControlState.value.phase == VirtualMicrophoneControlPhase.CONNECTED,
             phoneMicrophone = serviceState.microphoneOn,
+            recording = serviceState.recording,
         )
     }
     val connect: @Composable (Modifier) -> Unit = { modifier ->
@@ -559,6 +568,7 @@ private fun Controls(
             destinations = destinations,
             liveDestinations = liveDestinations,
             live = live,
+            ready = phase.hasPicture,
             snapshot = snapshot,
             onToggle = onPlatformToggle,
             onEdit = onPlatformEdit,
@@ -568,7 +578,8 @@ private fun Controls(
     val actions: @Composable (Modifier) -> Unit = { modifier ->
         ActionRow(
             live = live,
-            canGoLive = phase.hasPicture,
+            hasPicture = phase.hasPicture,
+            hasPlatform = destinations.selectedProfiles.isNotEmpty(),
             snackbarHostState = snackbarHostState,
             onGoLive = onGoLive,
             onEndLive = { onEndLive(null) },
@@ -601,7 +612,7 @@ private fun Controls(
                     deviceCard(Modifier.fillMaxWidth())
                     chips()
                     Spacer(modifier = Modifier.weight(1f))
-                    bottom()
+                    SidewaysBottom(bottom)
                 }
                 Column(
                     modifier = Modifier
@@ -625,39 +636,44 @@ private fun Controls(
                 }
             }
         } else if (maxWidth > maxHeight) {
-            // Sideways: the state along the top, the platforms and the buttons along the bottom.
-            Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(GAP)) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(GAP)) {
-                        deviceCard(Modifier.widthIn(max = 280.dp))
-                        chips()
-                    }
-                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(GAP)) {
-                        statusCard(Modifier.widthIn(max = 220.dp))
-                        sideButtons(true)
-                    }
-                }
-                Box(
+            // Sideways: two columns, each with the whole height, so that the round buttons on the
+            // right take nothing from the messages and platforms on the left.
+            Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(EDGE)) {
+                Column(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxWidth(),
+                        .fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(GAP),
                 ) {
-                    // Sideways the picture is wide: the comments keep to its left part.
-                    commentsOverlay(Modifier.align(Alignment.BottomStart).widthIn(max = 480.dp), 120.dp, true)
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.spacedBy(EDGE),
-                ) {
-                    Column(
+                    deviceCard(Modifier.widthIn(max = 280.dp))
+                    chips()
+                    Box(
                         modifier = Modifier
                             .weight(1f)
-                            .widthIn(max = 440.dp),
-                        verticalArrangement = Arrangement.spacedBy(GAP),
-                        content = bottom,
-                    )
-                    actions(Modifier.width(LANDSCAPE_ACTIONS_WIDTH))
+                            .fillMaxWidth(),
+                    ) {
+                        // Sideways the picture is wide: the comments keep to its left part.
+                        commentsOverlay(Modifier.align(Alignment.BottomStart).widthIn(max = 480.dp), 120.dp, true)
+                    }
+                    SidewaysBottom(bottom)
+                }
+                Column(
+                    modifier = Modifier
+                        .width(LANDSCAPE_ACTIONS_WIDTH)
+                        .fillMaxHeight(),
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(GAP),
+                ) {
+                    statusCard(Modifier.widthIn(max = 220.dp))
+                    BoxWithConstraints(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                        contentAlignment = Alignment.TopEnd,
+                    ) {
+                        sideButtons(maxHeight >= SIDE_BUTTON * sideButtonCount + GAP * (sideButtonCount - 1))
+                    }
+                    actions(Modifier.fillMaxWidth())
                 }
             }
         } else {
@@ -699,8 +715,26 @@ private fun Controls(
     }
 }
 
-/** Instagram set up by the app and a connected YouTube or Facebook: the app starts and checks these itself. */
-private fun automaticProfileIds(destinations: List<DestinationProfile>, instagramManualProfileIds: Set<String>): Set<String> =
+/**
+ * The messages and the platforms with the phone sideways. When they need more height than there
+ * is they scroll, from the platforms at the bottom up, rather than being squeezed flat.
+ */
+@Composable
+private fun SidewaysBottom(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier
+            .widthIn(max = 440.dp)
+            .verticalScroll(rememberScrollState(), reverseScrolling = true),
+        verticalArrangement = Arrangement.spacedBy(GAP),
+        content = content,
+    )
+}
+
+/**
+ * Instagram set up by the app and a connected YouTube or Facebook: the app starts and checks these
+ * itself, and gives them the broadcast's title.
+ */
+internal fun automaticProfileIds(destinations: List<DestinationProfile>, instagramManualProfileIds: Set<String>): Set<String> =
     destinations.filter {
         it.youtube != null || it.facebook != null || (it.kind == DestinationKind.INSTAGRAM && it.id !in instagramManualProfileIds)
     }.mapTo(mutableSetOf()) { it.id }
@@ -1136,7 +1170,7 @@ private fun StatusCaption(text: String) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun InfoChips(videoSize: String?, bitrateKbps: Double, lan: LanAddress?, microphone: Boolean, phoneMicrophone: Boolean) {
+private fun InfoChips(videoSize: String?, bitrateKbps: Double, lan: LanAddress?, microphone: Boolean, phoneMicrophone: Boolean, recording: Boolean) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // Numbers read left to right in every language: "1280×720" must not turn into "720×1280".
         videoSize?.let { InfoChip(Icons.Rounded.Hd, it, numbers = true) }
@@ -1151,6 +1185,7 @@ private fun InfoChips(videoSize: String?, bitrateKbps: Double, lan: LanAddress?,
         }
         if (microphone) InfoChip(Icons.Rounded.Mic, stringResource(R.string.vmic_chip), tint = ReadyColor)
         if (phoneMicrophone) MicrophoneChip()
+        if (recording) InfoChip(Icons.Rounded.FiberManualRecord, stringResource(R.string.record_chip), tint = BridgeTheme.colors.live)
     }
 }
 
@@ -1226,13 +1261,16 @@ private fun Message(
     // DJI Fly's sound still comes but its picture does not: it is changing its live settings.
     val videoPaused = flying && snapshot.videoPausedMs >= VIDEO_PAUSED_TIP_MS
     val wifi = rememberWifiAdvice(active = flying && lan?.kind == LanKind.WIFI)
+    val powerSaving = rememberPowerSaving()
+    // Closed, it makes room for the notes below it; it shows again when battery saver comes back on.
+    var powerSaverClosed by rememberSaveable(powerSaving) { mutableStateOf(false) }
     when {
         notice != null -> Banner(
             key = notice,
             title = notice.title.asString(),
             message = notice.message.asString(),
-            icon = Icons.Rounded.ErrorOutline,
-            accent = DangerColor,
+            icon = if (notice.good) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline,
+            accent = if (notice.good) ReadyColor else DangerColor,
         )
         profileError != null -> Banner(
             key = profileError,
@@ -1261,6 +1299,15 @@ private fun Message(
             message = stringResource(R.string.video_paused_tip),
             icon = Icons.Rounded.VideocamOff,
             accent = WarningColor,
+        )
+        // Before the Wi-Fi notes: it is the likelier reason for freezes, and one switch away.
+        flying && powerSaving && !powerSaverClosed -> Banner(
+            key = "power_saver",
+            title = stringResource(R.string.power_saver_title),
+            message = stringResource(R.string.power_saver_tip),
+            icon = Icons.Rounded.BatterySaver,
+            accent = WarningColor,
+            onClose = { powerSaverClosed = true },
         )
         wifi.roaming -> Banner(
             key = "wifi_roaming",
@@ -1316,9 +1363,44 @@ private fun rememberWifiAdvice(active: Boolean): WifiAdvice {
     return advice
 }
 
+/**
+ * Whether the phone's battery saver is on. It slows Wi-Fi and background work down, so the drone's
+ * picture freezes for a second or two at a time, most of all with another app in front.
+ */
+@Composable
+private fun rememberPowerSaving(): Boolean {
+    val context = LocalContext.current
+    val power = remember(context) { context.getSystemService(PowerManager::class.java) }
+    var saving by remember(power) { mutableStateOf(power.isPowerSaveMode) }
+    DisposableEffect(context, power) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                saving = power.isPowerSaveMode
+            }
+        }
+        ContextCompat.registerReceiver(
+            context,
+            receiver,
+            IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        // It may have changed before the receiver was there.
+        saving = power.isPowerSaveMode
+        onDispose { context.unregisterReceiver(receiver) }
+    }
+    return saving
+}
+
 /** A note over the picture that can be closed; a different message shows again. */
 @Composable
-private fun Banner(key: Any, title: String?, message: String?, icon: ImageVector, accent: Color) {
+private fun Banner(
+    key: Any,
+    title: String?,
+    message: String?,
+    icon: ImageVector,
+    accent: Color,
+    onClose: () -> Unit = {},
+) {
     var closed by remember(key) { mutableStateOf(false) }
     if (closed) return
     Row(
@@ -1342,7 +1424,13 @@ private fun Banner(key: Any, title: String?, message: String?, icon: ImageVector
             title?.let { Text(text = it, color = Color.White, style = MaterialTheme.typography.labelLarge) }
             message?.let { Text(text = it, color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodySmall) }
         }
-        IconButton(onClick = { closed = true }, modifier = Modifier.size(32.dp)) {
+        IconButton(
+            onClick = {
+                closed = true
+                onClose()
+            },
+            modifier = Modifier.size(32.dp),
+        ) {
             Icon(
                 Icons.Rounded.Close,
                 contentDescription = stringResource(R.string.close),
@@ -1362,6 +1450,8 @@ private fun StreamToCard(
     destinations: DestinationProfiles,
     liveDestinations: List<DestinationProfile>,
     live: Boolean,
+    /** The picture is there, so a platform is all that is missing to go live. */
+    ready: Boolean,
     snapshot: RelaySnapshot,
     onToggle: (DestinationKind) -> Unit,
     onEdit: (DestinationKind) -> Unit,
@@ -1394,14 +1484,16 @@ private fun StreamToCard(
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
             )
+            val missing = ready && !live && on.isEmpty()
             Text(
-                text = stringResource(R.string.platforms_active, shown.count { it in on }, shown.size),
-                color = Color.White.copy(alpha = 0.7f),
+                text = if (missing) stringResource(R.string.pick_platform_first)
+                else stringResource(R.string.platforms_active, shown.count { it in on }, shown.size),
+                color = if (missing) GoLiveStart else Color.White.copy(alpha = 0.7f),
                 style = MaterialTheme.typography.labelMedium,
             )
         }
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val tileWidth = ((maxWidth - TILE_SPACING * (VISIBLE_TILES - 1)) / VISIBLE_TILES).coerceAtLeast(MIN_TILE_WIDTH)
+            val tileWidth = platformTileWidth(maxWidth.value, shown.size + if (hidden) 1 else 0).dp
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(TILE_SPACING),
@@ -1433,6 +1525,17 @@ private fun StreamToCard(
  * lasts, the upload tip says so.
  */
 private fun spokenOutputStatus(status: String?): String? = if (status == "congested") "forwarding" else status
+
+/**
+ * How wide a platform tile is in a row of [available] dp: all [count] of them when they fit, else
+ * so that the row ends in half a tile, which shows that there is more to scroll to.
+ */
+internal fun platformTileWidth(available: Float, count: Int): Float {
+    val fitting = ((available + TILE_SPACING.value) / (MIN_TILE_WIDTH + TILE_SPACING.value)).toInt()
+    if (count <= fitting) return (available - TILE_SPACING.value * (count - 1)) / count
+    val whole = (fitting - 1).coerceAtLeast(1)
+    return (available - TILE_SPACING.value * whole) / (whole + 0.5f)
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -1510,11 +1613,11 @@ private fun FittedText(text: String, style: TextStyle, modifier: Modifier = Modi
 
 /** A small switch that fits a platform tile; the whole tile is the control. */
 @Composable
-private fun MiniSwitch(checked: Boolean) {
+internal fun MiniSwitch(checked: Boolean) {
     val thumbOffset by animateDpAsState(if (checked) MINI_SWITCH_TRAVEL else 0.dp, label = "miniSwitch")
     Box(
         modifier = Modifier
-            .size(width = 32.dp, height = 18.dp)
+            .size(width = 32.dp, height = MINI_SWITCH_HEIGHT)
             .clip(CircleShape)
             .background(if (checked) GoLiveStart else Color.White.copy(alpha = 0.18f))
             .border(1.dp, if (checked) GoLiveStart else Color.White.copy(alpha = 0.3f), CircleShape)
@@ -1558,6 +1661,8 @@ private fun OtherPlatforms(onClick: () -> Unit, modifier: Modifier = Modifier) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
+        // As tall as the tiles beside it, which end in a switch.
+        Spacer(Modifier.height(MINI_SWITCH_HEIGHT))
     }
 }
 
@@ -1894,7 +1999,8 @@ private fun SavedPlatform(profile: DestinationProfile, automaticInstagram: Boole
 @Composable
 private fun ActionRow(
     live: Boolean,
-    canGoLive: Boolean,
+    hasPicture: Boolean,
+    hasPlatform: Boolean,
     snackbarHostState: SnackbarHostState,
     onGoLive: () -> Unit,
     onEndLive: () -> Unit,
@@ -1921,17 +2027,17 @@ private fun ActionRow(
             )
         } else {
             val scope = rememberCoroutineScope()
-            val needsPicture = stringResource(R.string.go_live_needs_picture)
+            val missing = stringResource(if (hasPicture) R.string.pick_platform_first else R.string.go_live_needs_picture)
             BigButton(
                 text = stringResource(R.string.go_live),
                 icon = Icons.Rounded.Sensors,
                 brush = Brush.horizontalGradient(listOf(GoLiveStart, GoLiveEnd)),
-                enabled = canGoLive,
+                enabled = hasPicture && hasPlatform,
                 onClick = onGoLive,
                 onDisabledClick = {
                     scope.launch {
                         snackbarHostState.currentSnackbarData?.dismiss()
-                        snackbarHostState.showSnackbar(needsPicture)
+                        snackbarHostState.showSnackbar(missing)
                     }
                 },
                 modifier = Modifier.weight(1f),
@@ -2168,9 +2274,12 @@ private val SIDE_BUTTON = 40.dp
 private val TILE_SHAPE = RoundedCornerShape(12.dp)
 private val TILE_ICON = 30.dp
 private val MINI_SWITCH_TRAVEL = 14.dp
+private val MINI_SWITCH_HEIGHT = 18.dp
 private const val VISIBLE_TILES = 4
 private val TILE_SPACING = 6.dp
-private val MIN_TILE_WIDTH = 62.dp
+
+/** Five of these fit a 360 dp wide phone: the four big platforms and the one for the others. */
+private const val MIN_TILE_WIDTH = 56f
 private val SQUARE_ACTION_SIZE = 52.dp
 private val LANDSCAPE_ACTIONS_WIDTH = 320.dp
 private const val CONTROLS_HINT_MS = 2_500L

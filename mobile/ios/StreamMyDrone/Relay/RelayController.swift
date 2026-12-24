@@ -27,6 +27,8 @@ final class RelayController {
     @ObservationIgnored private var converter: TestVideoConverter?
     /// Records while the pilot talks over the broadcast.
     @ObservationIgnored private var microphone: PhoneMicrophone?
+    /// Saves the broadcast on the phone. Started and finished on the command queue.
+    @ObservationIgnored private let recorder = BroadcastRecorder()
     @ObservationIgnored let youtube = YouTubeBroadcastManager.shared
     @ObservationIgnored let facebook = FacebookBroadcastManager.shared
     @ObservationIgnored private var liveAttempts: [String: UUID] = [:]
@@ -79,7 +81,12 @@ final class RelayController {
             let run = receiverRun
             // A note from before, such as a broadcast iOS ended in the background, stays up.
             state = RelayUiState(isActive: true, snapshot: RelaySnapshot(status: "starting"), notice: state.notice)
-            commands.async { [weak self] in
+            commands.async { [weak self, recorder] in
+                // Recordings an app iOS closed left behind, before a new broadcast adds its own.
+                let leftovers = recorder.leftovers()
+                if !leftovers.isEmpty {
+                    Task { @MainActor in self?.showRecordingEnd(await recorder.save(leftovers)) }
+                }
                 BlackBox.rotate()
                 let error = NativeRelay.startReceiver()
                 Task { @MainActor in
@@ -139,7 +146,43 @@ final class RelayController {
             BlackBox.save()
         } : nil
         // Told after the relay sent the seconds it still held, or those would be cut off.
-        return finishRemote(attempts, after: stopped)
+        let ended = finishRemote(attempts, after: stopped)
+        let recorded = finishRecording()
+        return Task {
+            await ended.value
+            await recorded.value
+        }
+    }
+
+    /// Completes the recording, if there is one, and moves it to Photos. Queued after the calls
+    /// that end the platforms: completing a long one may take a moment.
+    @discardableResult
+    private func finishRecording(minimumMs: UInt64 = 0) -> Task<Void, Never> {
+        let (results, report) = AsyncStream<(end: RecordingEnd, files: [String])>.makeStream()
+        commands.async { [recorder] in
+            report.yield(recorder.finish(minimumMs: minimumMs))
+            report.finish()
+        }
+        return Task { [weak self, recorder] in
+            for await result in results {
+                let saved = await recorder.save(result.files)
+                // What cut it short matters more than that the rest was saved.
+                self?.showRecordingEnd([.nothing, .saved].contains(result.end) ? saved : result.end)
+            }
+        }
+    }
+
+    private func showRecordingEnd(_ end: RecordingEnd) {
+        let notice: RelayNotice
+        switch end {
+        case .nothing: return
+        case .saved: notice = RelayNotice(title: .tr("record_saved_title"), message: .tr("record_saved_message"), good: true)
+        case .notAllowed: notice = RelayNotice(title: .tr("record_broadcast"), message: .tr("ios_record_permission"))
+        case .storageFull: notice = RelayNotice(title: .tr("record_stopped_title"), message: .tr("record_storage_message"))
+        case .failed: notice = RelayNotice(title: .tr("record_stopped_title"), message: .tr("record_failed_message"))
+        }
+        // A problem already on screen matters more than good news.
+        if state.notice == nil || !notice.good { state.notice = notice }
     }
 
     /// Queues `work` on the command queue now, in order with every other native call; the task
@@ -170,6 +213,10 @@ final class RelayController {
                 let takenOver = snapshot.sourceTakeovers > previous.sourceTakeovers
                 previous = snapshot
                 running(snapshot)
+                let recording = recorder.poll()
+                if recording?.cutShort == true { finishRecording() }
+                let recordingNow = state.isLive && recording?.state == "recording"
+                if state.recording != recordingNow { state.recording = recordingNow }
                 if takenOver && state.notice == nil {
                     state.notice = RelayNotice(title: .tr("takeover_title"), message: .tr("takeover_message"))
                 }
@@ -237,6 +284,7 @@ final class RelayController {
         guard !added.isEmpty else { return }
         if !state.isLive {
             broadcastDelay = UiPreferences().streamDelay
+            if UiPreferences().recordBroadcasts { commands.async { [recorder] in recorder.start() } }
             review.started()
         }
         let delay = broadcastDelay
@@ -293,6 +341,8 @@ final class RelayController {
         if !state.isLive {
             state.liveSince = nil
             review.done()
+            // A start that failed leaves no recording of a few seconds.
+            finishRecording(minimumMs: 10_000)
         }
         let kind = (try? profileStore.load().profiles.first { $0.id == profileId })?.kind
         liveFailures[profileId] = kind.map { .tr("named_error", .text($0.nameText), .text(error)) } ?? error
@@ -320,6 +370,7 @@ final class RelayController {
         let sent = queued { NativeRelay.endLive(outputId: stillLive ? profileId : nil) }
         // Told after the relay sent the seconds it still held, or those would be cut off.
         finishRemote(attempts, after: sent)
+        if !stillLive { finishRecording() }
     }
 
     /// Notes on disk which platforms the broadcast is on, or that it is over (see OpenBroadcast).
@@ -485,7 +536,7 @@ final class RelayController {
 /**
  * A platform that could not be reached waits up to 15 s between tries; when the phone gets
  * another network (Wi-Fi to mobile data, or its connection back) the relay tries at once.
- * Platforms that are connected are left alone. Runs for the app's lifetime.
+ * A platform that is connected is given up sooner if it stops taking data. Runs for the app's lifetime.
  */
 final class NetworkWatch: @unchecked Sendable {
     private let monitor = NWPathMonitor()

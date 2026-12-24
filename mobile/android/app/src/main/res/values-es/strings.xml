@@ -197,7 +197,7 @@
     <string name="takeover_title">Otro dispositivo tomó el control</string>
     <string name="takeover_message">Un segundo dispositivo empezó a enviar su imagen a este teléfono y sustituyó al primero. Si no fuiste tú, usa el punto de acceso de este teléfono o una red Wi-Fi que solo uses tú.</string>
     <string name="interrupted_title">Tu transmisión se interrumpió</string>
-    <string name="interrupted_message">La app se cerró mientras transmitías en %1$s. ¿Quieres volver a transmitir? Si la imagen del dron aún no ha vuelto, la app la espera y luego te pide el título.</string>
+    <string name="interrupted_message">La app se cerró mientras transmitías en %1$s. ¿Quieres volver a transmitir? Si la imagen del dron aún no ha vuelto, la app la espera y te pregunta antes de transmitir.</string>
     <string name="interrupted_resume">Volver a transmitir</string>
     <string name="interrupted_dismiss">Ahora no</string>
     <string name="hero_receiver_stopped">Receptor detenido</string>
@@ -272,6 +272,14 @@
     <string name="stream_delay_steady">3 segundos – lo más estable (recomendado)</string>
     <string name="stream_delay_balanced">2 segundos</string>
     <string name="stream_delay_low">1 segundo – lo más cerca del directo</string>
+    <string name="record_broadcast">Guardar vídeo en el teléfono</string>
+    <string name="record_low_space">El teléfono está casi lleno. La grabación podría detenerse antes.</string>
+    <string name="record_chip">Grabando</string>
+    <string name="record_saved_title">Grabación guardada</string>
+    <string name="record_saved_message">El vídeo de tu emisión ya está con los vídeos de este teléfono.</string>
+    <string name="record_stopped_title">Grabación detenida</string>
+    <string name="record_storage_message">Al teléfono casi no le queda espacio. Se conserva el vídeo hasta este momento y tu emisión continúa.</string>
+    <string name="record_failed_message">No se pudo seguir grabando. Esto no afecta a tu emisión.</string>
     <string name="report_empty">Aún no hay nada grabado: el informe se llena mientras llega la imagen del dron.</string>
     <string name="ok">Aceptar</string>
     <string name="go_live">Transmitir en directo</string>
@@ -320,6 +328,8 @@
     <string name="weak_link_tip_weak_wifi">La señal Wi-Fi de este teléfono es débil (%1$d dBm). Acércate al router, o activa el punto de acceso de este teléfono y conecta el control a él.</string>
     <string name="wifi_roaming_title">El Wi-Fi de este teléfono cambia de banda constantemente</string>
     <string name="wifi_roaming_tip">Pasa de 2,4 a 5 GHz y viceversa, y cada cambio puede congelar la imagen. Activa el punto de acceso de este teléfono y conecta el control a él, o ponle un nombre propio a la red de 5 GHz del router.</string>
+    <string name="power_saver_title">El ahorro de batería está activado</string>
+    <string name="power_saver_tip">La imagen puede congelarse. Conviene desactivarlo mientras transmites.</string>
 
     <!-- YouTube account connection (Android). -->
     <string name="youtube_connect">Conectar cuenta de YouTube</string>
@@ -404,7 +414,7 @@
     <string name="broadcast_title">Título de la transmisión</string>
     <string name="broadcast_title_error">Introduce un título de 1–100 caracteres sin &lt; ni &gt;.</string>
     <string name="broadcast_title_clear">Borrar título</string>
-    <string name="broadcast_title_manual">El título se aplica a las cuentas conectadas de YouTube e Instagram. Configura los demás títulos en sus plataformas.</string>
+    <string name="broadcast_title_not_used">El título no se usa en: %s</string>
     <string name="broadcast_title_instagram_error">El título supera el límite de Instagram. Vuelve y elige un título más corto.</string>
     <string name="instagram_audience">Audiencia de Instagram</string>
     <string name="instagram_audience_practice">Práctica</string>

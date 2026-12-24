@@ -143,6 +143,71 @@ pub extern "C" fn djr_network_changed() {
     crate::network_changed();
 }
 
+/// Starts recording the broadcast on the phone (see `recording`). Returns an error code or null.
+#[no_mangle]
+pub extern "C" fn djr_record_start() -> *mut c_char {
+    result_string(crate::recording::start())
+}
+
+/// Gives the recording the new file `path`, with its index file; false when none is needed.
+///
+/// # Safety
+/// The arguments are null or NUL-terminated strings.
+#[no_mangle]
+pub unsafe extern "C" fn djr_record_add_file(
+    name: *const c_char,
+    path: *const c_char,
+    index_path: *const c_char,
+) -> bool {
+    // SAFETY: guaranteed by the caller.
+    let (name, path, index_path) =
+        unsafe { (borrowed(name), borrowed(path), borrowed(index_path)) };
+    let (Ok(name), Ok(path), Ok(index_path)) = (name, path, index_path) else {
+        return false;
+    };
+    std::fs::File::options()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .open(path)
+        .is_ok_and(|media| crate::recording::add_file(&name, media, &index_path))
+}
+
+/// Ends the recording and completes its file, before it returns.
+#[no_mangle]
+pub extern "C" fn djr_record_stop() {
+    crate::recording::stop();
+}
+
+/// The recording's state as JSON (see `recording`); never null. Free it with `djr_string_free`.
+#[no_mangle]
+pub extern "C" fn djr_record_status_json() -> *mut c_char {
+    owned_string(&crate::recording::status_json())
+}
+
+/// Completes a recording that was cut short. Its length in ms, 0 when it holds no video, or -1
+/// when it cannot be completed.
+///
+/// # Safety
+/// The arguments are null or NUL-terminated strings.
+#[no_mangle]
+pub unsafe extern "C" fn djr_record_recover(path: *const c_char, index_path: *const c_char) -> i64 {
+    // SAFETY: guaranteed by the caller.
+    let (path, index_path) = unsafe { (borrowed(path), borrowed(index_path)) };
+    let (Ok(path), Ok(index_path)) = (path, index_path) else {
+        return -1;
+    };
+    std::fs::File::options()
+        .read(true)
+        .write(true)
+        .open(path)
+        .ok()
+        .and_then(|media| crate::recording::recover(media, &index_path))
+        .and_then(|duration| i64::try_from(duration).ok())
+        .unwrap_or(-1)
+}
+
 /// Goes back to DJI Fly's audio.
 #[no_mangle]
 pub extern "C" fn djr_phone_audio_stop() {

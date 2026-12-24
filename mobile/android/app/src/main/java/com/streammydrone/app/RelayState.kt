@@ -45,6 +45,21 @@ object NativeRelay {
     /** Gives the broadcast DJI Fly's audio back. */
     external fun nativePhoneAudioStop()
 
+    /** Starts recording the broadcast on the phone (see BroadcastRecorder); an error or "". */
+    external fun nativeRecordStart(): String
+
+    /** Gives the recording the empty file [fd], which the relay closes; false when none is needed. */
+    external fun nativeRecordAddFile(name: String, fd: Int, indexPath: String): Boolean
+
+    /** Ends the recording; its files are complete when this returns. */
+    external fun nativeRecordStop()
+
+    /** The recording's state as JSON (relay-core's recording.rs). */
+    external fun nativeRecordStatus(): String
+
+    /** Completes a recording that was cut short: its length in ms, 0 without video, -1 on failure. */
+    external fun nativeRecordRecover(fd: Int, indexPath: String): Long
+
     /** The phone's network changed: platforms that could not be reached are tried at once. */
     external fun nativeNetworkChanged()
 
@@ -188,13 +203,18 @@ data class RelayServiceUiState(
     val notice: RelayNotice? = null,
     /** The phone's microphone replaces DJI Fly's audio. */
     val microphoneOn: Boolean = false,
+    /** The broadcast is being saved on the phone. */
+    val recording: Boolean = false,
 ) {
     val isLive: Boolean
         get() = liveProfileIds.isNotEmpty()
 }
 
-/** Something that went wrong without stopping the receiver, shown until the next attempt. */
-data class RelayNotice(val title: UiText, val message: UiText)
+/**
+ * Something that went wrong without stopping the receiver, shown until the next attempt; or, with
+ * [good], something that went well.
+ */
+data class RelayNotice(val title: UiText, val message: UiText, val good: Boolean = false)
 
 object RelayServiceState {
     var value by mutableStateOf(RelayServiceUiState())
@@ -214,6 +234,8 @@ object RelayServiceState {
         value = RelayServiceUiState(
             isActive = true,
             snapshot = RelaySnapshot(status = "starting"),
+            // Good news, such as a saved recording, stays up while the receiver opens again.
+            notice = value.notice?.takeIf { it.good },
         )
     }
 
@@ -246,8 +268,13 @@ object RelayServiceState {
         value = value.copy(
             liveProfileIds = live,
             liveSinceElapsedMillis = value.liveSinceElapsedMillis.takeIf { live.isNotEmpty() },
+            recording = value.recording && live.isNotEmpty(),
             notice = notice,
         )
+    }
+
+    fun recording(on: Boolean) {
+        if (value.recording != on) value = value.copy(recording = on)
     }
 
     fun microphone(on: Boolean, notice: RelayNotice? = null) {

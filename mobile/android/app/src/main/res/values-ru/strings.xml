@@ -201,7 +201,7 @@
     <string name="takeover_title">Подключилось другое устройство</string>
     <string name="takeover_message">Второе устройство начало передавать изображение на этот телефон и заменило первое. Если это были не вы, используйте точку доступа этого телефона или сеть Wi-Fi, которой пользуетесь только вы.</string>
     <string name="interrupted_title">Трансляция прервалась</string>
-    <string name="interrupted_message">Приложение закрылось во время трансляции: %1$s. Выйти в эфир снова? Если изображения с дрона ещё нет, приложение дождётся его, а затем спросит название.</string>
+    <string name="interrupted_message">Приложение закрылось во время трансляции: %1$s. Выйти в эфир снова? Если изображения с дрона ещё нет, приложение дождётся его, а затем спросит перед выходом в эфир.</string>
     <string name="interrupted_resume">Снова в эфир</string>
     <string name="interrupted_dismiss">Не сейчас</string>
     <string name="hero_receiver_stopped">Приёмник остановлен</string>
@@ -277,6 +277,14 @@
     <string name="stream_delay_steady">3 секунды – стабильнее всего (рекомендуется)</string>
     <string name="stream_delay_balanced">2 секунды</string>
     <string name="stream_delay_low">1 секунда – ближе всего к эфиру</string>
+    <string name="record_broadcast">Сохранить видео на телефон</string>
+    <string name="record_low_space">Память телефона почти заполнена. Запись может остановиться раньше.</string>
+    <string name="record_chip">Идёт запись</string>
+    <string name="record_saved_title">Запись сохранена</string>
+    <string name="record_saved_message">Видео вашей трансляции теперь среди видео на этом телефоне.</string>
+    <string name="record_stopped_title">Запись остановлена</string>
+    <string name="record_storage_message">На телефоне почти не осталось места. Видео до этого момента сохранено, трансляция продолжается.</string>
+    <string name="record_failed_message">Продолжить запись не удалось. На трансляцию это не влияет.</string>
     <string name="report_empty">Пока ничего не записано: отчёт заполняется, пока приходит картинка с дрона.</string>
     <string name="ok">ОК</string>
     <string name="go_live">Выйти в эфир</string>
@@ -325,6 +333,8 @@
     <string name="weak_link_tip_weak_wifi">Сигнал Wi-Fi на этом телефоне слабый (%1$d дБм). Подойдите ближе к роутеру или включите точку доступа на этом телефоне и подключите к ней пульт.</string>
     <string name="wifi_roaming_title">Wi-Fi этого телефона постоянно переключает диапазон</string>
     <string name="wifi_roaming_tip">Он переходит между 2,4 и 5 ГГц, и каждое переключение может на мгновение остановить изображение. Включите точку доступа на этом телефоне и подключите к ней пульт или задайте сети 5 ГГц на роутере отдельное имя.</string>
+    <string name="power_saver_title">Включён режим энергосбережения</string>
+    <string name="power_saver_tip">Изображение может зависать. На время трансляции его лучше отключить.</string>
 
     <!-- YouTube account connection (Android). -->
     <string name="youtube_connect">Подключить аккаунт YouTube</string>
@@ -409,7 +419,7 @@
     <string name="broadcast_title">Название трансляции</string>
     <string name="broadcast_title_error">Введите название длиной 1–100 символов без &lt; и &gt;.</string>
     <string name="broadcast_title_clear">Очистить название</string>
-    <string name="broadcast_title_manual">Название применяется к подключённым YouTube и Instagram. Названия других трансляций меняются на их платформах.</string>
+    <string name="broadcast_title_not_used">Название не используется: %s</string>
     <string name="broadcast_title_instagram_error">Название превышает лимит поля Instagram. Вернитесь и выберите более короткое название.</string>
     <string name="instagram_audience">Аудитория Instagram</string>
     <string name="instagram_audience_practice">Практика</string>

@@ -189,7 +189,7 @@
     <string name="takeover_title">画面已被另一台设备接管</string>
     <string name="takeover_message">第二台设备开始向这部手机发送画面，并取代了第一台。如果不是你操作的，请使用这部手机的热点，或只有你使用的 Wi-Fi 网络。</string>
     <string name="interrupted_title">直播已中断</string>
-    <string name="interrupted_message">你在 %1$s 直播时应用关闭了。要重新开始直播吗？如果无人机画面还没有恢复，应用会先等待画面，然后询问标题。</string>
+    <string name="interrupted_message">你在 %1$s 直播时应用关闭了。要重新开始直播吗？如果无人机画面还没有恢复，应用会先等待画面，并在开播前向你确认。</string>
     <string name="interrupted_resume">重新直播</string>
     <string name="interrupted_dismiss">暂时不要</string>
     <string name="hero_receiver_stopped">接收器已停止</string>
@@ -262,6 +262,14 @@
     <string name="stream_delay_steady">3 秒 – 最稳定（推荐）</string>
     <string name="stream_delay_balanced">2 秒</string>
     <string name="stream_delay_low">1 秒 – 最接近实时</string>
+    <string name="record_broadcast">将视频保存到手机</string>
+    <string name="record_low_space">手机存储空间不足，录制可能会提前停止。</string>
+    <string name="record_chip">录制中</string>
+    <string name="record_saved_title">录像已保存</string>
+    <string name="record_saved_message">直播视频已保存到这部手机的视频中。</string>
+    <string name="record_stopped_title">录制已停止</string>
+    <string name="record_storage_message">手机存储空间即将用完。到目前为止的视频已保留，直播仍在继续。</string>
+    <string name="record_failed_message">无法继续录制。这不影响你的直播。</string>
     <string name="report_empty">暂无记录：接收无人机画面时会生成报告。</string>
     <string name="ok">确定</string>
     <string name="go_live">开始直播</string>
@@ -310,6 +318,8 @@
     <string name="weak_link_tip_weak_wifi">这部手机的 Wi-Fi 信号弱（%1$d dBm）。请靠近路由器，或者打开这部手机的热点并让遥控器连接它。</string>
     <string name="wifi_roaming_title">这部手机的 Wi-Fi 频繁切换频段</string>
     <string name="wifi_roaming_tip">它在 2.4 GHz 和 5 GHz 之间来回切换，每次切换都可能让画面卡顿一下。请打开这部手机的热点并让遥控器连接它，或者给路由器的 5 GHz 网络单独起一个名称。</string>
+    <string name="power_saver_title">省电模式已开启</string>
+    <string name="power_saver_tip">画面可能会卡顿，直播期间建议将其关闭。</string>
 
     <!-- YouTube account connection (Android). -->
     <string name="youtube_connect">连接 YouTube 账号</string>
@@ -394,7 +404,7 @@
     <string name="broadcast_title">直播标题</string>
     <string name="broadcast_title_error">请输入 1–100 个字符的标题，不含 &lt; 或 &gt;。</string>
     <string name="broadcast_title_clear">清除标题</string>
-    <string name="broadcast_title_manual">标题应用于已连接的 YouTube 和 Instagram 帐号。其他直播目标的标题请在对应平台设置。</string>
+    <string name="broadcast_title_not_used">标题不用于：%s</string>
     <string name="broadcast_title_instagram_error">标题超过 Instagram 输入限制。请返回并选择更短的标题。</string>
     <string name="instagram_audience">Instagram 观众</string>
     <string name="instagram_audience_practice">练习</string>

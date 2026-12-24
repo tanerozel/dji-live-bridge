@@ -30,6 +30,11 @@ internal class UiPreferences(context: Context) {
         get() = StreamDelay.fromStorage(preferences.getString(KEY_STREAM_DELAY, null))
         set(value) = preferences.edit { putString(KEY_STREAM_DELAY, value.storageValue) }
 
+    /** The broadcast is also saved in the phone's gallery (see BroadcastRecorder); chosen at Go live, off at first. */
+    var recordBroadcasts: Boolean
+        get() = BroadcastRecorder.SUPPORTED && preferences.getBoolean(KEY_RECORD, false)
+        set(value) = preferences.edit { putBoolean(KEY_RECORD, value) }
+
     var instagramAudience: InstagramAudience
         get() = InstagramAudience.fromStorage(preferences.getString("instagram_audience", null))
         set(value) = preferences.edit { putString("instagram_audience", value.name) }
@@ -60,6 +65,7 @@ internal class UiPreferences(context: Context) {
         const val KEY_BROADCAST_TITLE = "last_broadcast_title"
         const val KEY_THEME = "theme"
         const val KEY_PICTURE_FIT = "picture_fit"
+        const val KEY_RECORD = "record_broadcasts"
         const val KEY_STREAM_DELAY = "stream_delay"
     }
 }

@@ -25,7 +25,7 @@ struct DroneControls: View {
                             deviceCard.frame(maxWidth: .infinity)
                             chips
                             Spacer(minLength: 0)
-                            bottom
+                            sidewaysBottom
                         }
                         VStack(spacing: Metrics.gap) {
                             HStack(alignment: .top, spacing: Metrics.gap) {
@@ -37,29 +37,30 @@ struct DroneControls: View {
                         }
                     }
                 } else if landscape {
-                    // Sideways: the state along the top, the platforms and the buttons along the bottom.
-                    VStack(spacing: Metrics.gap) {
-                        HStack(alignment: .top, spacing: Metrics.gap) {
-                            VStack(alignment: .leading, spacing: Metrics.gap) {
-                                deviceCard.frame(maxWidth: 280, alignment: .leading)
-                                chips
-                            }
-                            Spacer(minLength: 0)
-                            VStack(alignment: .trailing, spacing: Metrics.gap) {
-                                statusCard.frame(maxWidth: 220)
+                    // Sideways: two columns, each with the whole height, so that the round buttons
+                    // on the right take nothing from the messages and platforms on the left.
+                    HStack(spacing: Metrics.edge) {
+                        VStack(alignment: .leading, spacing: Metrics.gap) {
+                            deviceCard.frame(maxWidth: 280, alignment: .leading)
+                            chips
+                            // Viewers' comments in the space between; the picture is wide here, so
+                            // they keep to its left part.
+                            commentsOverlay(shadeEnd: 120, shadeFades: true)
+                                .frame(maxWidth: 480)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                            sidewaysBottom.frame(maxWidth: 440).layoutPriority(1)
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                        VStack(alignment: .trailing, spacing: Metrics.gap) {
+                            statusCard.frame(maxWidth: 220)
+                            ViewThatFits(in: .vertical) {
                                 sideButtons
+                                HStack(spacing: Metrics.gap) { sideButtonList }
                             }
+                            .frame(maxHeight: .infinity, alignment: .topTrailing)
+                            actions
                         }
-                        // Viewers' comments in the space between the top and bottom rows.
-                        // The picture is wide here: the comments keep to its left part.
-                        commentsOverlay(shadeEnd: 120, shadeFades: true)
-                            .frame(maxWidth: 480)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                        HStack(alignment: .bottom, spacing: Metrics.edge) {
-                            VStack(spacing: Metrics.gap) { bottom }.frame(maxWidth: 440)
-                            Spacer(minLength: 0)
-                            actions.frame(width: Metrics.landscapeActionsWidth)
-                        }
+                        .frame(width: Metrics.landscapeActionsWidth)
                     }
                 } else {
                     VStack(spacing: Metrics.gap) {
@@ -95,9 +96,11 @@ struct DroneControls: View {
         // A closed banner stays closed only while it would show: the next pause or lost link
         // shows it again, as on Android. Here, not on the banner's stack, which turning the phone
         // replaces.
-        .onChange(of: MessageBanner.content(model: model, showPicture: showPicture)?.key) { _, key in
-            closedBanners = closedBanners.filter { $0 == key }
+        .onChange(of: MessageBanner.content(model: model, showPicture: showPicture, closed: closedBanners)?.key) { _, key in
+            closedBanners = closedBanners.filter { $0 == key || $0 == MessageBanner.powerSaverKey }
         }
+        // Closed, the Low Power Mode note stays closed until that mode is turned on again.
+        .onChange(of: model.powerSaving) { closedBanners.remove(MessageBanner.powerSaverKey) }
     }
 
     private var state: RelayUiState { model.relay.state }
@@ -128,7 +131,8 @@ struct DroneControls: View {
             videoSize: showPicture ? model.picture.videoSize : nil,
             bitrateKbps: state.snapshot.bitrateKbps,
             lan: model.lan,
-            phoneMicrophone: state.microphoneOn
+            phoneMicrophone: state.microphoneOn,
+            recording: state.recording
         )
     }
 
@@ -204,6 +208,15 @@ struct DroneControls: View {
         return nil
     }
 
+    /// The messages and the platforms with the phone sideways: when they need more height than
+    /// there is they scroll, from the platforms at the bottom up.
+    private var sidewaysBottom: some View {
+        ViewThatFits(in: .vertical) {
+            bottom
+            ScrollView { bottom }.defaultScrollAnchor(.bottom)
+        }
+    }
+
     @ViewBuilder private var bottom: some View {
         VStack(spacing: Metrics.gap) {
             if let snackbar = model.snackbar {
@@ -220,7 +233,8 @@ struct DroneControls: View {
     private var actions: some View {
         ActionRow(
             live: state.isLive,
-            canGoLive: model.phase.hasPicture,
+            hasPicture: model.phase.hasPicture,
+            hasPlatform: !model.destinations.selectedProfiles.isEmpty,
             onPlatforms: { sheet = .platforms },
             onDetails: { sheet = .details },
             onVirtualMicrophone: { sheet = .virtualMicrophone }
@@ -430,9 +444,11 @@ private struct InfoChips: View {
     let bitrateKbps: Double
     let lan: LanAddress?
     let phoneMicrophone: Bool
+    let recording: Bool
 
     var body: some View {
-        HStack(spacing: 6) {
+        // Wraps to a second row while recording or with the microphone on.
+        FlowLayout(spacing: 6) {
             // Numbers read left to right in every language: "1280×720" must not turn into "720×1280".
             if let videoSize { chip("rectangle.on.rectangle", "\(Int(videoSize.width))×\(Int(videoSize.height))", numbers: true) }
             if bitrateKbps > 0 { chip("cellularbars", formatBitrate(bitrateKbps), numbers: true) }
@@ -444,13 +460,14 @@ private struct InfoChips: View {
                 }
             }
             if phoneMicrophone { MicrophoneChip() }
-            Spacer(minLength: 0)
+            if recording { chip("record.circle", tr("record_chip"), tint: DroneColors.danger) }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func chip(_ systemImage: String, _ text: String, numbers: Bool = false) -> some View {
+    private func chip(_ systemImage: String, _ text: String, numbers: Bool = false, tint: Color = .white) -> some View {
         HStack(spacing: 5) {
-            Image(systemName: systemImage).font(.system(size: 11, weight: .semibold))
+            Image(systemName: systemImage).font(.system(size: 11, weight: .semibold)).foregroundStyle(tint)
             Text(text).font(.caption.weight(.medium)).lineLimit(1)
                 .environment(\.layoutDirection, numbers ? .leftToRight : Localizer.shared.isRightToLeft ? .rightToLeft : .leftToRight)
         }
@@ -540,7 +557,7 @@ private struct MessageBanner: View {
     @Binding var closed: Set<String>
 
     var body: some View {
-        if let content = Self.content(model: model, showPicture: showPicture), !closed.contains(content.key) {
+        if let content = Self.content(model: model, showPicture: showPicture, closed: closed), !closed.contains(content.key) {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: content.systemImage).font(.footnote).foregroundStyle(content.accent).padding(.top, 1)
                 VStack(alignment: .leading, spacing: 1) {
@@ -572,7 +589,9 @@ private struct MessageBanner: View {
         let accent: Color
     }
 
-    static func content(model: AppModel, showPicture: Bool) -> Content? {
+    static let powerSaverKey = "power_saver"
+
+    static func content(model: AppModel, showPicture: Bool, closed: Set<String>) -> Content? {
         let state = model.relay.state
         let phase = model.phase
         let snapshot = state.snapshot
@@ -584,7 +603,9 @@ private struct MessageBanner: View {
         if let notice = state.notice {
             let title = notice.title.resolve()
             let message = notice.message.resolve()
-            return Content(key: "notice:\(title)\(message)", title: title, message: message, systemImage: "exclamationmark.circle", accent: DroneColors.danger)
+            return Content(key: "notice:\(title)\(message)", title: title, message: message,
+                           systemImage: notice.good ? "checkmark.circle" : "exclamationmark.circle",
+                           accent: notice.good ? DroneColors.ready : DroneColors.danger)
         }
         if let error = model.profileError {
             return Content(key: "profile", title: tr("profile_list_unreadable"), message: error.resolve(), systemImage: "exclamationmark.circle", accent: DroneColors.danger)
@@ -597,6 +618,10 @@ private struct MessageBanner: View {
         }
         if videoPaused {
             return Content(key: "video_paused", title: tr("video_paused_title"), message: tr("video_paused_tip"), systemImage: "video.slash", accent: DroneColors.warning)
+        }
+        // Before the Wi-Fi note: it is one switch away. Closed, it makes room for the notes below it.
+        if model.powerSaving && showPicture && state.testVideoName == nil && !closed.contains(powerSaverKey) {
+            return Content(key: powerSaverKey, title: tr("power_saver_title"), message: tr("power_saver_tip"), systemImage: "battery.25percent", accent: DroneColors.warning)
         }
         if weakLink {
             let tip = model.lan?.kind == .hotspot ? "weak_link_tip_hotspot" : "weak_link_tip"
@@ -887,13 +912,15 @@ private struct StreamToCard: View {
             HStack {
                 Text(tr("platforms")).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
                 Spacer()
-                Text(tr("platforms_active", shown.filter(on.contains).count, shown.count))
+                // With the picture there, a platform is all that is missing to go live.
+                let missing = model.phase.hasPicture && !model.relay.state.isLive && on.isEmpty
+                Text(missing ? tr("pick_platform_first") : tr("platforms_active", shown.filter(on.contains).count, shown.count))
                     .font(.caption.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(missing ? DroneColors.goLiveStart : .white.opacity(0.7))
             }
             .padding(.horizontal, 2)
             GeometryReader { geometry in
-                let width = max((geometry.size.width - Metrics.tileSpacing * (Metrics.visibleTiles - 1)) / Metrics.visibleTiles, Metrics.minTileWidth)
+                let width = platformTileWidth(available: geometry.size.width, count: shown.count + (hidden ? 1 : 0))
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Metrics.tileSpacing) {
                         ForEach(shown) { kind in
@@ -1013,7 +1040,8 @@ private struct OtherPlatforms: View {
 private struct ActionRow: View {
     @Environment(AppModel.self) private var model
     let live: Bool
-    let canGoLive: Bool
+    let hasPicture: Bool
+    let hasPlatform: Bool
     let onPlatforms: () -> Void
     let onDetails: () -> Void
     let onVirtualMicrophone: () -> Void
@@ -1025,12 +1053,12 @@ private struct ActionRow: View {
                           colors: [Color(hex: 0xEF4444), Color(hex: 0xDC2626)]) { model.confirmEndLive(nil) }
             } else {
                 BigButton(title: tr("go_live"), systemImage: "dot.radiowaves.left.and.right",
-                          colors: [DroneColors.goLiveStart, DroneColors.goLiveEnd], enabled: canGoLive) {
-                    if canGoLive {
+                          colors: [DroneColors.goLiveStart, DroneColors.goLiveEnd], enabled: hasPicture && hasPlatform) {
+                    if hasPicture && hasPlatform {
                         model.requestGoLive()
                     } else {
                         // Says why nothing happens, rather than ignoring the tap.
-                        model.showMessage(.tr("go_live_needs_picture"))
+                        model.showMessage(.tr(hasPicture ? "pick_platform_first" : "go_live_needs_picture"))
                     }
                 }
             }

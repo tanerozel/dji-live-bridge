@@ -429,6 +429,7 @@ internal class DronePreviewDecoder(
             Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY)
             var info = MediaCodec.BufferInfo()
             var newer = MediaCodec.BufferInfo()
+            val lateFrames = LateFrames()
             try {
                 while (open) {
                     var index = codec.dequeueOutputBuffer(info, OUTPUT_TIMEOUT_US)
@@ -444,8 +445,7 @@ internal class DronePreviewDecoder(
                         index = next
                         info = newer.also { newer = info }
                     }
-                    // Far behind the newest input means a catch-up burst: skip it, don't replay it.
-                    if (newestInputUs - info.presentationTimeUs <= LATE_FRAME_US) {
+                    if (lateFrames.show(newestInputUs - info.presentationTimeUs, System.nanoTime())) {
                         codec.releaseOutputBuffer(index, System.nanoTime())
                     } else {
                         codec.releaseOutputBuffer(index, false)
@@ -463,7 +463,6 @@ internal class DronePreviewDecoder(
         const val INPUT_TIMEOUT_US = 100_000L
         const val INPUT_WAIT_NS = 1_000_000_000L
         const val OUTPUT_TIMEOUT_US = 10_000L
-        const val LATE_FRAME_US = 100_000L
         const val UNSUPPORTED_REPORT_AFTER = 30
         const val RETRY_MS = 1_000L
 

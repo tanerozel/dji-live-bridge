@@ -193,7 +193,7 @@
     <string name="takeover_title">Yayını başka bir cihaz devraldı</string>
     <string name="takeover_message">İkinci bir cihaz bu telefona görüntü göndermeye başladı ve ilkinin yerini aldı. Bunu sen yapmadıysan bu telefonun hotspot\'unu ya da yalnızca senin kullandığın bir Wi-Fi ağını kullan.</string>
     <string name="interrupted_title">Yayının yarıda kaldı</string>
-    <string name="interrupted_message">%1$s yayınındayken uygulama kapandı. Yeniden canlı yayına geçilsin mi? Drone\'un görüntüsü henüz gelmediyse uygulama onu bekler, sonra başlığı sorar.</string>
+    <string name="interrupted_message">%1$s yayınındayken uygulama kapandı. Yeniden canlı yayına geçilsin mi? Drone\'un görüntüsü henüz gelmediyse uygulama onu bekler, yayına geçmeden önce sana sorar.</string>
     <string name="interrupted_resume">Yeniden yayına geç</string>
     <string name="interrupted_dismiss">Şimdi değil</string>
     <string name="hero_receiver_stopped">Alıcı durdu</string>
@@ -267,6 +267,14 @@
     <string name="stream_delay_steady">3 saniye – en kararlı (önerilen)</string>
     <string name="stream_delay_balanced">2 saniye</string>
     <string name="stream_delay_low">1 saniye – canlıya en yakın</string>
+    <string name="record_broadcast">Videoyu telefona kaydet</string>
+    <string name="record_low_space">Telefonda az yer kaldı. Kayıt erken durabilir.</string>
+    <string name="record_chip">Kaydediliyor</string>
+    <string name="record_saved_title">Kayıt hazır</string>
+    <string name="record_saved_message">Yayınının videosu artık bu telefondaki videoların arasında.</string>
+    <string name="record_stopped_title">Kayıt durdu</string>
+    <string name="record_storage_message">Telefonda yer azaldı. Buraya kadarki video saklandı, yayının devam ediyor.</string>
+    <string name="record_failed_message">Kayda devam edilemedi. Bu, yayınını etkilemez.</string>
     <string name="report_empty">Henüz kayıt yok: rapor, drone görüntüsü gelirken dolar.</string>
     <string name="ok">Tamam</string>
     <string name="go_live">Canlı yayını başlat</string>
@@ -315,6 +323,8 @@
     <string name="weak_link_tip_weak_wifi">Bu telefonun Wi-Fi sinyali zayıf (%1$d dBm). Modeme yaklaş ya da bu telefonun hotspot\'unu açıp kumandayı ona bağla.</string>
     <string name="wifi_roaming_title">Bu telefonun Wi-Fi\'ı sürekli bant değiştiriyor</string>
     <string name="wifi_roaming_tip">2,4 ile 5 GHz arasında gidip geliyor ve her geçiş görüntüyü bir an dondurabilir. Bu telefonun hotspot\'unu aç ve kumandayı ona bağla ya da modemin 5 GHz ağına ayrı bir ad ver.</string>
+    <string name="power_saver_title">Güç tasarrufu açık</string>
+    <string name="power_saver_tip">Görüntü takılabilir; yayındayken kapatman iyi olur.</string>
 
     <!-- YouTube account connection (Android). -->
     <string name="youtube_connect">YouTube hesabını bağla</string>
@@ -399,7 +409,7 @@
     <string name="broadcast_title">Yayın başlığı</string>
     <string name="broadcast_title_error">&lt; veya &gt; içermeyen, 1–100 karakterlik bir başlık gir.</string>
     <string name="broadcast_title_clear">Başlığı temizle</string>
-    <string name="broadcast_title_manual">Başlık bağlı YouTube ve Instagram hesaplarına uygulanır. Diğer hedeflerin başlığını kendi platformlarında düzenle.</string>
+    <string name="broadcast_title_not_used">Başlık şurada görünmez: %s</string>
     <string name="broadcast_title_instagram_error">Bu başlık Instagram alanının sınırını aşıyor. Geri dönüp daha kısa bir başlık seç.</string>
     <string name="instagram_audience">Instagram yayın kitlesi</string>
     <string name="instagram_audience_practice">Alıştırma</string>

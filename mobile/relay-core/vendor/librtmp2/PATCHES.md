@@ -34,3 +34,13 @@ platform.
 `chunk_write` also builds a message's basic header once and reuses it, with the format bits set
 to 3, for every continuation chunk instead of building a new one per chunk. The bytes on the
 wire are unchanged.
+
+## Connecting and plain sockets
+
+`Client::connect` tried the addresses one after the other, and the first could use the whole
+timeout. `connect_first` now alternates IPv6 and IPv4 and starts the next attempt after 250 ms,
+or at once when one fails; the first connection wins (after RFC 8305).
+
+A plain `rtmp://` client socket is now non-blocking, as TLS ones already were. Upstream relies on
+`MSG_DONTWAIT`, which Apple's kernels ignore on `send`: a slow uplink blocked the output thread
+on iPhones, so its congestion handling never ran.

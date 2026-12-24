@@ -45,6 +45,22 @@ void djr_phone_audio_frame(int64_t pts_us, const uint8_t *_Nullable data, size_t
 /// Gives the broadcast DJI Fly's audio back.
 void djr_phone_audio_stop(void);
 
+/// Starts recording the broadcast on the phone. Returns an error code or null.
+char *_Nullable djr_record_start(void);
+
+/// Gives the recording the new file path, with its index file; false when none is needed.
+bool djr_record_add_file(const char *_Nonnull name, const char *_Nonnull path, const char *_Nonnull index_path);
+
+/// Ends the recording and completes its file, before it returns.
+void djr_record_stop(void);
+
+/// The recording's state as JSON (relay-core's recording.rs). Free it with djr_string_free.
+char *_Nonnull djr_record_status_json(void);
+
+/// Completes a recording that was cut short. Its length in ms, 0 when it holds no video, or -1
+/// when it cannot be completed.
+int64_t djr_record_recover(const char *_Nonnull path, const char *_Nonnull index_path);
+
 /// The phone's network changed: platforms that could not be reached are tried at once.
 void djr_network_changed(void);
 

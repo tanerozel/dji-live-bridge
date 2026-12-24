@@ -193,7 +193,7 @@
     <string name="takeover_title">दूसरे डिवाइस ने जगह ले ली</string>
     <string name="takeover_message">एक दूसरे डिवाइस ने इस फ़ोन पर अपनी तस्वीर भेजना शुरू किया और पहले की जगह ले ली। अगर यह आपने नहीं किया, तो इस फ़ोन का हॉटस्पॉट या ऐसा Wi-Fi नेटवर्क इस्तेमाल करें जिसे सिर्फ़ आप इस्तेमाल करते हैं।</string>
     <string name="interrupted_title">आपका प्रसारण बीच में रुक गया</string>
-    <string name="interrupted_message">%1$s पर लाइव रहते हुए ऐप बंद हो गया। फिर से लाइव जाएँ? अगर ड्रोन की तस्वीर अभी नहीं लौटी है, तो ऐप उसका इंतज़ार करेगा और फिर शीर्षक पूछेगा।</string>
+    <string name="interrupted_message">%1$s पर लाइव रहते हुए ऐप बंद हो गया। फिर से लाइव जाएँ? अगर ड्रोन की तस्वीर अभी नहीं लौटी है, तो ऐप उसका इंतज़ार करेगा और लाइव जाने से पहले आपसे पूछेगा।</string>
     <string name="interrupted_resume">फिर से लाइव जाएँ</string>
     <string name="interrupted_dismiss">अभी नहीं</string>
     <string name="hero_receiver_stopped">रिसीवर रुक गया</string>
@@ -267,6 +267,14 @@
     <string name="stream_delay_steady">3 सेकंड – सबसे स्थिर (सुझाया गया)</string>
     <string name="stream_delay_balanced">2 सेकंड</string>
     <string name="stream_delay_low">1 सेकंड – लाइव के सबसे क़रीब</string>
+    <string name="record_broadcast">वीडियो फ़ोन में सहेजें</string>
+    <string name="record_low_space">फ़ोन लगभग भर गया है। रिकॉर्डिंग जल्दी रुक सकती है।</string>
+    <string name="record_chip">रिकॉर्ड हो रहा है</string>
+    <string name="record_saved_title">रिकॉर्डिंग सहेजी गई</string>
+    <string name="record_saved_message">आपके प्रसारण का वीडियो अब इस फ़ोन के वीडियो में है।</string>
+    <string name="record_stopped_title">रिकॉर्डिंग रुक गई</string>
+    <string name="record_storage_message">फ़ोन में जगह लगभग ख़त्म हो गई है। यहाँ तक का वीडियो सुरक्षित है और आपका प्रसारण जारी है।</string>
+    <string name="record_failed_message">रिकॉर्डिंग जारी नहीं रह सकी। इससे आपके प्रसारण पर असर नहीं पड़ता।</string>
     <string name="report_empty">अभी कुछ रिकॉर्ड नहीं हुआ: ड्रोन की तस्वीर आते समय रिपोर्ट भरती है।</string>
     <string name="ok">ठीक है</string>
     <string name="go_live">लाइव जाएँ</string>
@@ -315,6 +323,8 @@
     <string name="weak_link_tip_weak_wifi">इस फ़ोन का Wi-Fi सिग्नल कमज़ोर है (%1$d dBm)। राउटर के पास जाएँ, या इस फ़ोन का हॉटस्पॉट चालू करके रिमोट को उससे जोड़ें।</string>
     <string name="wifi_roaming_title">इस फ़ोन का Wi-Fi बार-बार बैंड बदल रहा है</string>
     <string name="wifi_roaming_tip">यह 2.4 और 5 GHz के बीच आता-जाता है, और हर बदलाव पर तस्वीर पल भर के लिए अटक सकती है। इस फ़ोन का हॉटस्पॉट चालू करें और रिमोट को उससे जोड़ें, या राउटर के 5 GHz नेटवर्क को अलग नाम दें।</string>
+    <string name="power_saver_title">बैटरी सेवर चालू है</string>
+    <string name="power_saver_tip">तस्वीर अटक सकती है। लाइव रहते हुए इसे बंद रखना बेहतर है।</string>
 
     <!-- YouTube account connection (Android). -->
     <string name="youtube_connect">YouTube खाता जोड़ें</string>
@@ -399,7 +409,7 @@
     <string name="broadcast_title">प्रसारण का शीर्षक</string>
     <string name="broadcast_title_error">&lt; या &gt; के बिना 1–100 अक्षरों का शीर्षक लिखें।</string>
     <string name="broadcast_title_clear">शीर्षक साफ़ करें</string>
-    <string name="broadcast_title_manual">शीर्षक जुड़े YouTube और Instagram खातों पर लागू होता है। अन्य शीर्षक उनके प्लेटफ़ॉर्म पर सेट करें।</string>
+    <string name="broadcast_title_not_used">शीर्षक यहाँ लागू नहीं होता: %s</string>
     <string name="broadcast_title_instagram_error">शीर्षक Instagram की सीमा से लंबा है। वापस जाकर छोटा शीर्षक चुनें।</string>
     <string name="instagram_audience">Instagram दर्शक</string>
     <string name="instagram_audience_practice">अभ्यास</string>

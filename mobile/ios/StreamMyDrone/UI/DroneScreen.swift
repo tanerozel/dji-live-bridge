@@ -59,7 +59,9 @@ struct DroneScreen: View {
             }
             if let request = model.titleRequest {
                 BroadcastTitleDialog(request: request, initialTitle: model.broadcastTitle ?? model.initialTitle,
-                                     initialAudience: model.broadcastAudience)
+                                     initialAudience: model.broadcastAudience,
+                                     // A platform added to a broadcast does not change whether that one is recorded.
+                                     initialRecording: model.relay.state.isLive ? nil : UiPreferences().recordBroadcasts)
                     .transition(.opacity)
             }
         }

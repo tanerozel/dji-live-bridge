@@ -15,6 +15,7 @@ struct UiPreferences {
     private static let notificationsAskedKey = "notifications_asked"
     private static let lastBroadcastTitleKey = "last_broadcast_title"
     private static let instagramAudienceKey = "instagram_audience"
+    private static let recordBroadcastsKey = "record_broadcasts"
     private static let streamDelayKey = "stream_delay"
     private static let openBroadcastKey = "open_broadcast"
     private static let reviewAskedAtKey = "review_asked_at"
@@ -63,6 +64,12 @@ struct UiPreferences {
     var streamDelay: StreamDelay {
         get { StreamDelay.fromStorage(defaults.string(forKey: Self.streamDelayKey)) }
         nonmutating set { defaults.set(newValue.rawValue, forKey: Self.streamDelayKey) }
+    }
+
+    /// The broadcast is also saved in Photos (see BroadcastRecorder); chosen at Go live, off at first.
+    var recordBroadcasts: Bool {
+        get { defaults.bool(forKey: Self.recordBroadcastsKey) }
+        nonmutating set { defaults.set(newValue, forKey: Self.recordBroadcastsKey) }
     }
 
     /// Whether viewers' Facebook comments are drawn over the picture; on until the pilot hides them.

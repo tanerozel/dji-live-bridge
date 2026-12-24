@@ -7,21 +7,26 @@ struct TitleRequest: Identifiable, Equatable {
 }
 
 /**
- * The last step before going live: where the broadcast goes, its title and, for Instagram, who
- * sees it. Dark like the camera screen it opens over, with the one big orange button.
+ * The last step before going live: where the broadcast goes, its title when a platform takes one
+ * from the app and, for Instagram, who sees it. Dark like the camera screen it opens over, with the one big orange button.
  */
 struct BroadcastTitleDialog: View {
     @Environment(AppModel.self) private var model
     let request: TitleRequest
     @State private var draft: String
     @State private var audience: InstagramAudience
+    /// Whether to record this broadcast; nil when there is nothing to choose.
+    @State private var recording: Bool?
     @State private var touched = false
     @FocusState private var focused: Bool
+    /// Sideways the keyboard leaves room for little more than the field and the buttons.
+    @Environment(\.verticalSizeClass) private var verticalSize
 
-    init(request: TitleRequest, initialTitle: String, initialAudience: InstagramAudience) {
+    init(request: TitleRequest, initialTitle: String, initialAudience: InstagramAudience, initialRecording: Bool?) {
         self.request = request
         _draft = State(initialValue: initialTitle)
         _audience = State(initialValue: initialAudience)
+        _recording = State(initialValue: initialRecording)
     }
 
     private var profiles: [DestinationProfile] {
@@ -32,16 +37,19 @@ struct BroadcastTitleDialog: View {
         let title = try? validateBroadcastTitle(draft)
         let kinds = profiles.map(\.kind).reduce(into: [DestinationKind]()) { if !$0.contains($1) { $0.append($1) } }
         let hasInstagram = profiles.contains { $0.kind == .instagram && !model.instagramManualProfiles.contains($0.id) }
-        let hasManual = profiles.contains {
+        let usesTitle = model.usesTitle(request.profileIds)
+        let short = verticalSize == .compact
+        // The platforms that keep their own title, whatever is written here.
+        let untitled = profiles.filter {
             ($0.kind != .instagram && $0.youtube == nil && $0.facebook == nil) || model.instagramManualProfiles.contains($0.id)
-        }
+        }.map(\.kind).reduce(into: [DestinationKind]()) { if !$0.contains($1) { $0.append($1) } }
         LiveDialog(onDismiss: { model.titleRequest = nil }) {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: short ? 12 : 18) {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(tr("go_live")).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
                         if !kinds.isEmpty { PlatformChips(kinds: kinds) }
                     }
-                    VStack(alignment: .leading, spacing: 6) {
+                    if usesTitle { VStack(alignment: .leading, spacing: 6) {
                         Text(tr("broadcast_title")).font(.caption.weight(.semibold))
                             .foregroundStyle(touched && title == nil ? DroneColors.danger : focused ? DroneColors.goLiveStart : .white.opacity(0.7))
                         HStack {
@@ -67,6 +75,10 @@ struct BroadcastTitleDialog: View {
                             .font(.caption)
                             .foregroundStyle(touched && title == nil ? DroneColors.danger : .white.opacity(0.6))
                             .padding(.horizontal, 4)
+                    } }
+                    if usesTitle && !untitled.isEmpty {
+                        Text(tr("broadcast_title_not_used", untitled.map(\.displayName).joined(separator: ", ")))
+                            .font(.footnote).foregroundStyle(.white.opacity(0.6))
                     }
                     if hasInstagram {
                         VStack(alignment: .leading, spacing: 8) {
@@ -78,29 +90,81 @@ struct BroadcastTitleDialog: View {
                             }
                         }
                     }
-                    if hasManual {
-                        HStack(alignment: .top, spacing: 8) {
-                            Image(systemName: "info.circle").font(.footnote).foregroundStyle(.white.opacity(0.5))
-                            Text(tr("broadcast_title_manual")).font(.footnote).foregroundStyle(.white.opacity(0.6))
-                        }
-                    }
-                    VStack(spacing: 4) {
-                        LiveButton(title: tr("go_live"), systemImage: "dot.radiowaves.left.and.right", enabled: title != nil, action: submit)
-                        Button(tr("cancel")) { model.titleRequest = nil }
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.white.opacity(0.8))
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                    }
+                    if let on = recording { RecordingSwitch(on: on) { recording = $0 } }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20)
-                .padding(.vertical, 22)
+                .padding(.top, short ? 14 : 22)
+                .padding(.bottom, short ? 8 : 18)
+        } footer: {
+            // Outside what scrolls, so the keyboard never covers them.
+            let goLive = LiveButton(title: tr("go_live"), systemImage: "dot.radiowaves.left.and.right", enabled: title != nil, action: submit)
+            let cancel = Button { model.titleRequest = nil } label: {
+                Text(tr("cancel"))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .contentShape(Rectangle())
+            }
+            Group {
+                if short {
+                    HStack(spacing: 8) { cancel.frame(maxWidth: 140); goLive }
+                } else {
+                    VStack(spacing: 4) { goLive; cancel }
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, short ? 12 : 14)
         }
-        .onAppear { focused = true }
+        // Sideways the keyboard would hide the rest at once; there it opens when the field is tapped.
+        .onAppear { focused = usesTitle && !short }
     }
 
     private func submit() {
         guard let title = try? validateBroadcastTitle(draft) else { touched = true; return }
-        model.startBroadcast(request, title: title, audience: audience)
+        model.startBroadcast(request, title: title, audience: audience, recording: recording)
+    }
+}
+
+/// Whether this broadcast is saved in Photos too.
+private struct RecordingSwitch: View {
+    let on: Bool
+    let onChange: (Bool) -> Void
+    @Environment(\.openURL) private var openURL
+    @State private var refused = false
+    @State private var lowSpace = BroadcastRecorder.lowSpace
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle(isOn: Binding(get: { on }, set: change)) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(tr("record_broadcast")).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                    if refused || on && lowSpace {
+                        Text(tr(refused ? "ios_record_allow" : "record_low_space"))
+                            .font(.footnote).foregroundStyle(DroneColors.warning)
+                    }
+                }
+            }
+            .tint(DroneColors.goLiveStart)
+            if refused {
+                Button(tr("ios_vmic_app_settings")) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(DroneColors.goLiveStart)
+                .frame(minHeight: 32)
+            }
+        }
+    }
+
+    private func change(_ value: Bool) {
+        onChange(value)
+        guard value else { return }
+        Task {
+            // Asked here rather than when the flight is over.
+            refused = !(await BroadcastRecorder.askPermission())
+            if refused { onChange(false) }
+        }
     }
 }
 
@@ -186,9 +250,11 @@ private struct SpinningArc: View {
  * A dialog over the camera screen: always dark, whatever theme the rest of the app uses. It is
  * as tall as its content, and scrolls when the keyboard or a large text size leaves less room.
  */
-struct LiveDialog<Content: View>: View {
+struct LiveDialog<Content: View, Footer: View>: View {
     let onDismiss: () -> Void
     @ViewBuilder let content: Content
+    /// Buttons that stay in view while the content scrolls.
+    @ViewBuilder let footer: Footer
     @State private var contentHeight: CGFloat = 0
 
     var body: some View {
@@ -197,23 +263,34 @@ struct LiveDialog<Content: View>: View {
                 Color.black.opacity(0.5).ignoresSafeArea().onTapGesture(perform: onDismiss)
                     .accessibilityAddTraits(.isButton)
                     .accessibilityLabel(tr("close"))
-                ScrollView {
-                    content.background(GeometryReader { measured in
-                        Color.clear.preference(key: DialogHeight.self, value: measured.size.height)
-                    })
+                VStack(spacing: 0) {
+                    ScrollView {
+                        content.background(GeometryReader { measured in
+                            Color.clear.preference(key: DialogHeight.self, value: measured.size.height)
+                        })
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .frame(maxHeight: contentHeight)
+                    footer
                 }
-                .scrollBounceBehavior(.basedOnSize)
-                .frame(height: max(min(contentHeight, space.size.height - 48), 0))
                 .foregroundStyle(.white)
                 .frame(maxWidth: 440)
                 .background(DroneColors.sheet, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(.white.opacity(0.08), lineWidth: 1))
                 .padding(.horizontal, 24)
+                // Around the card, not in it: this frame takes all the height it may.
+                .frame(maxHeight: max(space.size.height - (space.size.height < 400 ? 16 : 48), 0))
             }
             .frame(width: space.size.width, height: space.size.height)
         }
         .onPreferenceChange(DialogHeight.self) { contentHeight = $0 }
         .environment(\.colorScheme, .dark)
+    }
+}
+
+extension LiveDialog where Footer == EmptyView {
+    init(onDismiss: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+        self.init(onDismiss: onDismiss, content: content, footer: { EmptyView() })
     }
 }
 

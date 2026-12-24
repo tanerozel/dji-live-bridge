@@ -197,7 +197,7 @@
     <string name="takeover_title">Un autre appareil a pris le relais</string>
     <string name="takeover_message">Un deuxième appareil a commencé à envoyer son image à ce téléphone et a remplacé le premier. Si ce n\'était pas vous, utilisez le partage de connexion de ce téléphone ou un réseau Wi-Fi que vous êtes seul à utiliser.</string>
     <string name="interrupted_title">Votre direct a été interrompu</string>
-    <string name="interrupted_message">L\'application s\'est fermée pendant votre direct sur %1$s. Repasser en direct ? Si l\'image du drone n\'est pas encore revenue, l\'application l\'attend, puis demande le titre.</string>
+    <string name="interrupted_message">L\'application s\'est fermée pendant votre direct sur %1$s. Repasser en direct ? Si l\'image du drone n\'est pas encore revenue, l\'application l\'attend, puis vous demande avant de passer en direct.</string>
     <string name="interrupted_resume">Repasser en direct</string>
     <string name="interrupted_dismiss">Pas maintenant</string>
     <string name="hero_receiver_stopped">Récepteur arrêté</string>
@@ -272,6 +272,14 @@
     <string name="stream_delay_steady">3 secondes – le plus stable (recommandé)</string>
     <string name="stream_delay_balanced">2 secondes</string>
     <string name="stream_delay_low">1 seconde – au plus près du direct</string>
+    <string name="record_broadcast">Enregistrer la vidéo sur le téléphone</string>
+    <string name="record_low_space">Le téléphone est presque plein. L\'enregistrement pourrait s\'arrêter avant la fin.</string>
+    <string name="record_chip">Enregistrement</string>
+    <string name="record_saved_title">Enregistrement prêt</string>
+    <string name="record_saved_message">La vidéo de votre direct se trouve maintenant avec les vidéos de ce téléphone.</string>
+    <string name="record_stopped_title">Enregistrement arrêté</string>
+    <string name="record_storage_message">Le téléphone n\'a presque plus d\'espace. La vidéo jusqu\'ici est conservée et votre direct continue.</string>
+    <string name="record_failed_message">L\'enregistrement n\'a pas pu continuer. Votre direct n\'est pas concerné.</string>
     <string name="report_empty">Rien n\'est encore enregistré : le rapport se remplit pendant que l\'image du drone arrive.</string>
     <string name="ok">OK</string>
     <string name="go_live">Passer en direct</string>
@@ -320,6 +328,8 @@
     <string name="weak_link_tip_weak_wifi">Le signal Wi-Fi de ce téléphone est faible (%1$d dBm). Rapprochez-vous du routeur, ou activez le partage de connexion de ce téléphone et connectez-y la radiocommande.</string>
     <string name="wifi_roaming_title">Le Wi-Fi de ce téléphone change sans cesse de bande</string>
     <string name="wifi_roaming_tip">Il passe de 2,4 à 5 GHz et inversement, et chaque changement peut figer l\'image. Activez le partage de connexion de ce téléphone et connectez-y la radiocommande, ou donnez un nom distinct au réseau 5 GHz du routeur.</string>
+    <string name="power_saver_title">L\'économiseur de batterie est activé</string>
+    <string name="power_saver_tip">L\'image peut se figer. Mieux vaut le désactiver pendant le direct.</string>
 
     <!-- YouTube account connection (Android). -->
     <string name="youtube_connect">Connecter un compte YouTube</string>
@@ -404,7 +414,7 @@
     <string name="broadcast_title">Titre de diffusion</string>
     <string name="broadcast_title_error">Saisissez un titre de 1 à 100 caractères sans &lt; ni &gt;.</string>
     <string name="broadcast_title_clear">Effacer le titre</string>
-    <string name="broadcast_title_manual">Le titre est appliqué aux comptes YouTube et Instagram connectés. Réglez les autres titres sur leurs plateformes.</string>
+    <string name="broadcast_title_not_used">Titre non utilisé sur : %s</string>
     <string name="broadcast_title_instagram_error">Ce titre dépasse la limite du champ Instagram. Revenez et choisissez un titre plus court.</string>
     <string name="instagram_audience">Audience Instagram</string>
     <string name="instagram_audience_practice">Entraînement</string>

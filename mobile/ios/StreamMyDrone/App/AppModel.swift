@@ -51,6 +51,8 @@ final class AppModel {
     var snackbar: SnackbarMessage?
     private(set) var theme: ThemeChoice
     private(set) var pictureFit: PictureFit
+    /// The iPhone's Low Power Mode, which can make the drone's picture freeze.
+    private(set) var powerSaving = ProcessInfo.processInfo.isLowPowerModeEnabled
     /// The drone screen shows the picture, and keeps it through a short drop.
     private(set) var showingPicture = false
     /// Instagram's Live Producer, prepared and started by the app itself.
@@ -101,6 +103,10 @@ final class AppModel {
         broadcastAudience = preferences.instagramAudience
         instagram.relayState = { [weak relay] in relay?.state ?? RelayUiState() }
         instagram.onCaptured = { [weak self] target, credentials in self?.instagramCaptured(target, credentials) }
+        // The model lives as long as the app, so nothing removes this.
+        NotificationCenter.default.addObserver(forName: .NSProcessInfoPowerStateDidChange, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.powerSaving = ProcessInfo.processInfo.isLowPowerModeEnabled }
+        }
     }
 
     var phase: BridgePhase { relay.phase }
@@ -225,7 +231,7 @@ final class AppModel {
     /// broadcast, no problem to read, no page or dialog of the app's own.
     var screenFree: Bool {
         !showGuide && editor == nil && endLive == nil && interrupted == nil && titleRequest == nil && !showPicture
-            && relay.state.notice == nil && relay.state.testVideoName == nil
+            && relay.state.notice?.good != false && relay.state.testVideoName == nil
             && !instagram.visible && !instagram.preparing
     }
 
@@ -635,11 +641,20 @@ final class AppModel {
         let addingInstagram = destinations.profiles.contains {
             ids.contains($0.id) && isAutomaticInstagram($0) && !relay.state.liveProfileIds.contains($0.id)
         }
-        if relay.state.isLive && !addingInstagram,
+        // A broadcast that began on platforms without a title has none yet.
+        let needsTitle = broadcastTitle == nil && usesTitle(ids)
+        if relay.state.isLive && !addingInstagram && !needsTitle,
            let request = try? BroadcastStartRequest(profileIds: ids, title: broadcastTitle ?? initialTitle, instagramAudience: broadcastAudience) {
             continueStart(request)
         } else {
             titleRequest = TitleRequest(profileIds: ids)
+        }
+    }
+
+    /// Whether the app gives any of these platforms the broadcast's title.
+    func usesTitle(_ profileIds: [String]) -> Bool {
+        destinations.profiles.contains {
+            profileIds.contains($0.id) && ($0.youtube != nil || $0.facebook != nil || isAutomaticInstagram($0))
         }
     }
 
@@ -649,12 +664,14 @@ final class AppModel {
     }
 
     /// The title dialog's Go live.
-    func startBroadcast(_ request: TitleRequest, title: String, audience: InstagramAudience) {
+    func startBroadcast(_ request: TitleRequest, title: String, audience: InstagramAudience, recording: Bool?) {
         guard let start = try? BroadcastStartRequest(profileIds: request.profileIds, title: title, instagramAudience: audience) else { return }
         titleRequest = nil
-        preferences.lastBroadcastTitle = start.title
+        let usesTitle = usesTitle(request.profileIds)
+        if usesTitle { preferences.lastBroadcastTitle = start.title }
         preferences.instagramAudience = audience
-        broadcastTitle = start.title
+        if let recording { preferences.recordBroadcasts = recording }
+        broadcastTitle = usesTitle ? start.title : nil
         broadcastAudience = audience
         continueStart(start)
     }
@@ -681,7 +698,8 @@ final class AppModel {
             showMessage(.tr("instagram_end_starting"))
             return
         }
-        if instagramProfile != nil && instagram.rejectsTitle(request.title) {
+        // One set up with a stream key gets no title from the app.
+        if let profile = instagramProfile, isAutomaticInstagram(profile), instagram.rejectsTitle(request.title) {
             showMessage(.tr("broadcast_title_instagram_error"))
             titleRequest = TitleRequest(profileIds: ids)
             return

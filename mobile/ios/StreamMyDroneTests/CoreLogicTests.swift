@@ -11,6 +11,13 @@ final class BridgePhaseTests: XCTestCase {
         )
     }
 
+    func testPlatformTilesAllFitOrEndInHalfATile() {
+        // A 360-point wide phone: the four big platforms and the one for the others.
+        XCTAssertEqual(platformTileWidth(available: 316, count: 5), 58.4, accuracy: 0.01)
+        XCTAssertEqual(platformTileWidth(available: 316, count: 6) * 4.5 + 6 * 4, 316, accuracy: 0.01)
+        XCTAssertEqual(platformTileWidth(available: 276, count: 5) * 3.5 + 6 * 3, 276, accuracy: 0.01)
+    }
+
     func testTheReceiverStatesMapToPhases() {
         XCTAssertEqual(bridgePhase(state("stopped", active: false)), .idle)
         XCTAssertEqual(bridgePhase(state("error", active: false)), .startFailed)

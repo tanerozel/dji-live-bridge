@@ -335,7 +335,9 @@ The preview aims for the lowest delay the phone allows:
   the decoder stops and starts with it.
 - The Rust tap keeps the current GOP (up to 300 frames or 16 MB). A preview that opens mid-stream
   replays it at full decoder speed and skips frames more than 100 ms behind the newest input, so
-  the live picture appears in about half a second instead of after the next keyframe.
+  the live picture appears in about half a second instead of after the next keyframe. When every
+  frame is still that late after 0.7 s, the decoder itself is slow and its frames are shown
+  anyway (`LateFrames`).
 - When the decoder has no free input buffer, which happens for a moment with the burst after a
   Wi-Fi hiccup, the feeder waits for one for up to a second. It used to skip the frame after
   100 ms, and a skipped frame freezes the picture until the next keyframe, a second or two with
@@ -357,9 +359,14 @@ The broadcast survives what a field session throws at it:
   delayed. The reference point follows the earliest arrivals, so a late first frame or a drifting
   drone clock cannot leave a smaller cushion for long. "End broadcast" still sends the held
   seconds (for up to 4 seconds), so the pilot's last words on the phone microphone are not cut.
+  When the drone is already sending, the platform is connected during those 3 seconds, so
+  connecting does not add to them.
 - If the drone drops (DJI Fly usually reconnects within seconds after a Wi-Fi hiccup), each
   platform connection stays open for up to 20 seconds. The new source's codec headers go out at
-  its first keyframe, and the platform's timeline continues across the gap.
+  its first keyframe, and the platform's timeline continues across the gap. Those frames leave
+  right after the old source's held ones, so up to about 2.5 seconds without the drone never
+  reach the platform; the 3-second cushion then grows back over the next seconds of stream
+  (`Pacer::follow_on`).
 - DJI Fly sends `releaseStream` before `publish`. The receiver lets that take over the `/drone`
   route from a stale connection and closes the old one, instead of refusing the reconnect until
   the old one times out. Any device on the network can do the same, which is another reason to
@@ -376,6 +383,24 @@ The broadcast survives what a field session throws at it:
   every burst on a slow uplink into a reconnect (15 in 40 seconds on a 1.5 Mbps test link). That
   is fixed. A platform that takes no data for 10 seconds is reconnected. A backlog in the
   internal queue skips to the next keyframe instead of reconnecting.
+- A platform connection that breaks after working for 10 seconds or more is replaced at once, and
+  the new one starts with the frames since the last keyframe (`Replay` in relay-core), so the
+  held 3 seconds cover the change. In a Mac test the gap the platform saw fell from 1.75 s to
+  none. Viewers may see up to one keyframe interval again.
+- "Save video to phone" in the Go live dialog (off at first, keeps the last choice, Android 10+)
+  saves the broadcast in the gallery
+  (`recording.rs` and `mp4.rs` in relay-core, `BroadcastRecorder` in both apps). What DJI Fly sends
+  is copied as it is, before the pacer and independent of the platforms, with the sound the
+  platforms get. A new file begins at the next keyframe when the picture's or the sound's format
+  changes (quality switched in DJI Fly, phone microphone on or off), so sound is missing for up
+  to one keyframe interval there. The media goes to a hidden gallery entry and what an MP4 needs to be
+  playable to an index file in the app's folder about once a second; the end of the broadcast,
+  or the next start after the app was killed, makes the video of them. Under 500 MB of free space the
+  recording ends and the broadcast goes on.
+- After the phone's network changes, a platform connection that takes no data for 3 seconds
+  (instead of 10) counts as dead, for the next 20 seconds.
+- `librtmp2` tries a platform's addresses side by side, IPv6 and IPv4 in turn, 250 ms apart. An
+  IPv6 route that swallows packets used to take the whole 3-second connect timeout.
 
 Short drops can be traced:
 

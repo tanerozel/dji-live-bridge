@@ -61,6 +61,7 @@ broadcast still need verification on a physical iPhone/iPad.
 | Language | Android 13+ per-app language | In-app picker, applied at once; "Phone's language" also follows iOS Settings → Stream My Drone → Language |
 | Phone Wi-Fi in details | Signal, band and link speed | Not available to apps on iOS; only "this phone's hotspot" is shown |
 | Phone microphone on the broadcast | `AudioRecord` + MediaCodec AAC, foreground service with the `microphone` type | `AVAudioEngine` + `AVAudioConverter` AAC (`Media/PhoneMicrophone.swift`); the audio session becomes play-and-record while it is on. Both feed relay-core's `phone_audio` |
+| Recording the broadcast | Hidden MediaStore entry in Movies/Stream My Drone, shown when complete; Android 10+ | File in Application Support, moved to Photos with add-only permission (`Relay/BroadcastRecorder.swift`); it waits in the app when that is refused. Both feed relay-core's `recording` |
 | RC 2 microphone recognition | Explicit persistent HFP control connection | Availability and Bluetooth status diagnostics only; the public iOS SDK has no documented equivalent for this app's RFCOMM/HFP control transport |
 
 ### Virtual Bluetooth microphone availability

@@ -3,7 +3,7 @@
 //! Mirrors `src/client/client.h` and `src/client/client.c`.
 
 use std::collections::VecDeque;
-use std::net::{TcpStream, ToSocketAddrs};
+use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::os::unix::io::IntoRawFd;
 use std::sync::{Arc, Condvar, Mutex, mpsc};
 use std::time::{Duration, Instant};
@@ -48,6 +48,10 @@ const MAX_RECV_BYTES_PER_POLL: usize = 256 * 1024;
 const MAX_RECV_BYTES_PER_COMMAND_WAIT: usize = 256 * 1024;
 /// Maximum time to wait for the initial TCP connect (and DNS resolution) before failing.
 const TCP_CONNECT_TIMEOUT_SECS: u64 = 10;
+/// How long one address is tried alone before the next is tried alongside (RFC 8305's default).
+const CONNECT_ATTEMPT_DELAY: Duration = Duration::from_millis(250);
+/// Most addresses tried in one connect.
+const MAX_CONNECT_ATTEMPTS: usize = 8;
 /// `recv_buffer` holds raw wire bytes, not just message payloads, so the
 /// staging cap must budget for chunk-header overhead on top of the payload
 /// bytes it is meant to bound.
@@ -220,6 +224,69 @@ fn resolve_socket_addrs(
     }
 }
 
+/// Alternates address families, keeping each family's order and starting with the first address's.
+fn interleave_families(addrs: Vec<SocketAddr>) -> VecDeque<SocketAddr> {
+    let first_is_ipv6 = addrs.first().is_some_and(SocketAddr::is_ipv6);
+    let (preferred, other): (Vec<_>, Vec<_>) = addrs
+        .into_iter()
+        .partition(|addr| addr.is_ipv6() == first_is_ipv6);
+    let mut other = other.into_iter();
+    let mut order = VecDeque::new();
+    for addr in preferred {
+        order.push_back(addr);
+        order.extend(other.next());
+    }
+    order.extend(other);
+    order
+}
+
+/// Connects to the first address that answers (in the manner of RFC 8305, "Happy Eyeballs"):
+/// the next one is tried alongside after `CONNECT_ATTEMPT_DELAY`, or at once when an attempt
+/// fails, so an address that never answers (a broken IPv6 route) cannot use up the deadline.
+fn connect_first(addrs: Vec<SocketAddr>, deadline: Instant) -> Result<TcpStream> {
+    let mut waiting = interleave_families(addrs);
+    waiting.truncate(MAX_CONNECT_ATTEMPTS);
+    let (result_tx, result_rx) = mpsc::channel();
+    let mut running = 0usize;
+    let mut last_err = ErrorCode::Io;
+    loop {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            return Err(ErrorCode::Timeout);
+        }
+        if let Some(addr) = waiting.pop_front() {
+            let result_tx = result_tx.clone();
+            // An attempt that loses ends by the deadline and closes its socket.
+            std::thread::Builder::new()
+                .name("lrtmp2-connect".into())
+                .spawn(move || {
+                    let _ = result_tx.send(TcpStream::connect_timeout(&addr, remaining));
+                })
+                .map_err(|_| ErrorCode::Internal)?;
+            running += 1;
+        } else if running == 0 {
+            return Err(last_err);
+        }
+        let wait = if waiting.is_empty() {
+            remaining
+        } else {
+            remaining.min(CONNECT_ATTEMPT_DELAY)
+        };
+        match result_rx.recv_timeout(wait) {
+            Ok(Ok(stream)) => return Ok(stream),
+            Ok(Err(error)) => {
+                running -= 1;
+                last_err = if error.kind() == std::io::ErrorKind::TimedOut {
+                    ErrorCode::Timeout
+                } else {
+                    ErrorCode::Io
+                };
+            }
+            Err(_) => {}
+        }
+    }
+}
+
 /// Client connection states.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(C)]
@@ -369,27 +436,7 @@ impl Client {
             .checked_add(connect_timeout)
             .ok_or(ErrorCode::Internal)?;
         let addrs = resolve_socket_addrs(&host, port, deadline)?;
-        let mut last_err_was_timeout = false;
-        let mut stream = None;
-        for addr in addrs {
-            let remaining = deadline.saturating_duration_since(Instant::now());
-            if remaining.is_zero() {
-                last_err_was_timeout = true;
-                break;
-            }
-            match TcpStream::connect_timeout(&addr, remaining) {
-                Ok(s) => {
-                    stream = Some(s);
-                    break;
-                }
-                Err(e) => last_err_was_timeout = e.kind() == std::io::ErrorKind::TimedOut,
-            }
-        }
-        let stream = stream.ok_or(if last_err_was_timeout {
-            ErrorCode::Timeout
-        } else {
-            ErrorCode::Io
-        })?;
+        let stream = connect_first(addrs, deadline)?;
         // Live media: small audio messages must not wait behind Nagle's algorithm.
         let _ = stream.set_nodelay(true);
         let mut transport = if use_tls {
@@ -402,6 +449,9 @@ impl Client {
                 remaining,
             )?
         } else {
+            // As the TLS transport does. MSG_DONTWAIT alone is not enough: Apple's kernels
+            // ignore it on `send`, so a full send buffer would block the calling thread.
+            stream.set_nonblocking(true).map_err(|_| ErrorCode::Io)?;
             Transport::new_plain(stream.into_raw_fd())
         };
 
@@ -2399,6 +2449,34 @@ mod tests {
     fn tcp_connect_timeout_is_bounded() {
         assert!(TCP_CONNECT_TIMEOUT_SECS > 0);
         assert!(TCP_CONNECT_TIMEOUT_SECS <= 30);
+    }
+
+    #[test]
+    fn connect_attempts_alternate_between_address_families() {
+        let addrs: Vec<SocketAddr> = [
+            "[2001:db8::1]:1",
+            "[2001:db8::2]:1",
+            "[2001:db8::3]:1",
+            "192.0.2.1:1",
+        ]
+        .iter()
+        .map(|addr| addr.parse().unwrap())
+        .collect();
+        let expected = vec![addrs[0], addrs[3], addrs[1], addrs[2]];
+        assert_eq!(Vec::from(interleave_families(addrs)), expected);
+    }
+
+    #[test]
+    fn an_address_that_does_not_answer_does_not_use_up_the_connect_timeout() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let good = listener.local_addr().unwrap();
+        // TEST-NET-1 (RFC 5737): nothing answers there. A network that rejects it at once
+        // passes too.
+        let silent: SocketAddr = "192.0.2.1:1935".parse().unwrap();
+        let started = Instant::now();
+        let stream = connect_first(vec![silent, good], started + Duration::from_secs(3)).unwrap();
+        assert_eq!(stream.peer_addr().unwrap(), good);
+        assert!(started.elapsed() < Duration::from_millis(1_500));
     }
 
     #[test]

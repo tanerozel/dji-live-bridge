@@ -90,6 +90,11 @@ private keys, recovery codes, or other credentials to this file.
 - [x] The receiver closes after 30 minutes with the app off screen, no drone and no broadcast
 - [x] Twitch over RTMPS, for profiles saved with the old default address too
 - [x] TalkBack says the state of every platform, and no longer the running time each second
+- [x] Sideways, the platforms keep their size while a message shows, and the keyboard leaves the
+  title and Go live in view
+- [x] "Other" (Twitch, Kick, custom RTMP) is in view beside the four big platforms
+- [x] The title is asked only when a platform takes it from the app; a missing platform is said up front
+- [ ] iPhone turned sideways: the same screens, with and without the keyboard
 - [ ] A real Twitch broadcast over RTMPS from a phone
 - [ ] Screen off for 10 minutes while live, with the controller on the same Wi-Fi: Android 14 and newer
   may ignore the Wi-Fi lock then, so look for stalls in the broadcast report

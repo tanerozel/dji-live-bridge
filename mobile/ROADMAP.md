@@ -6,17 +6,13 @@ Sıra ve sürümler öneridir; 1.6'dan sonrası henüz kararlaştırılmadı.
 ## 1.6: kodu yazıldı, yayına hazırlanacak
 
 - [ ] Gerçek telefonda deneme (liste: [PLAY_RELEASE_CHECKLIST.md](android/PLAY_RELEASE_CHECKLIST.md))
+- [ ] Yayını telefona kaydetme: 2026-12-24'te yazıldı, gerçek telefonda denenecek. Kararlar: "Go live"
+      penceresinden açılır, başta kapalı, son seçimi hatırlar; yayınla başlar ve biter; yayındaki sesi (mikrofon açıksa mikrofonu)
+      kaydeder; 500 MB'tan az yer kalınca durur ve uyarır; Android 10 ve üstü.
 - [ ] Sürüm numarası, sürüm notları ve mağaza metinleri
 - [ ] Play ve App Store'a gönderme
 
 ## 1.7: öneri
-
-### Yayını telefona kaydetme
-Yayın bitince video telefonda hazır olur; internet kopsa da görüntü kaybolmaz. Gelen görüntü
-yeniden kodlanmadan yazılır.
-- Konuşulacak: hep açık mı, isteğe bağlı mı? Yayına geçmeden de kayıt olsun mu? Telefon mikrofonu
-  açıkken hangi ses yazılsın?
-- Dikkat: depolama dolunca ne olacağı, uygulama kapanırsa dosyanın bozulmaması.
 
 ### "Yayını paylaş" düğmesi
 Canlıyken izleme bağlantısını telefonun paylaşım menüsüyle gönderir. YouTube, Facebook, Twitch ve

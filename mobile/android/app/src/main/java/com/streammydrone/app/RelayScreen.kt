@@ -237,7 +237,9 @@ internal fun RelayScreen(
             showMessage(uiText(R.string.instagram_end_starting))
             return
         }
-        if (instagram != null && profileEditorViewModel.instagramProducer.rejectsTitle(request.title)) {
+        // One set up with a stream key gets no title from the app.
+        if (instagram != null && instagram.id !in profileEditorViewModel.instagramManualProfiles &&
+            profileEditorViewModel.instagramProducer.rejectsTitle(request.title)) {
             showMessage(uiText(R.string.broadcast_title_instagram_error))
             titleProfiles = profileIds
             return
@@ -309,6 +311,11 @@ internal fun RelayScreen(
         } else goLive(request)
     }
 
+    /** Whether the app gives any of [profileIds] the broadcast's title. */
+    fun usesTitle(profileIds: List<String>): Boolean = automaticProfileIds(
+        destinations.profiles.filter { it.id in profileIds }, profileEditorViewModel.instagramManualProfiles,
+    ).isNotEmpty()
+
     fun requestGoLive(profileIds: List<String> = destinations.selectedProfiles.map { it.id }) {
         if (profileIds.isEmpty()) {
             showMessage(uiText(R.string.pick_platform_first))
@@ -318,7 +325,9 @@ internal fun RelayScreen(
             it.id in profileIds && it.kind == DestinationKind.INSTAGRAM &&
                 it.id !in RelayServiceState.value.liveProfileIds && it.id !in profileEditorViewModel.instagramManualProfiles
         }
-        if (RelayServiceState.value.isLive && !addingInstagram) {
+        // A broadcast that began on platforms without a title has none yet.
+        val needsTitle = profileEditorViewModel.broadcastTitle == null && usesTitle(profileIds)
+        if (RelayServiceState.value.isLive && !addingInstagram && !needsTitle) {
             // Adding a destination belongs to the current broadcast, so it keeps that title.
             val title = profileEditorViewModel.broadcastTitle ?: initialBroadcastTitle(uiPreferences.lastBroadcastTitle, destinations.selectedProfiles)
             continueStart(BroadcastStartRequest(profileIds, title, profileEditorViewModel.broadcastInstagramAudience))
@@ -416,7 +425,7 @@ internal fun RelayScreen(
     // else is open: every dialog, sheet and menu is a window of its own and takes the focus.
     val activity = LocalActivity.current
     val screenFree = screen == BridgeScreen.Home && LocalWindowInfo.current.isWindowFocused &&
-        !serviceState.isLive && !showingPicture && serviceState.testVideoName == null && serviceState.notice == null
+        !serviceState.isLive && !showingPicture && serviceState.testVideoName == null && serviceState.notice?.good != false
     LaunchedEffect(screenFree) {
         val review = RelayServiceState.review
         if (!screenFree || activity == null || !review.isDue(SystemClock.elapsedRealtime())) return@LaunchedEffect
@@ -665,23 +674,28 @@ internal fun RelayScreen(
         }
     }
     titleProfiles?.let { profileIds ->
+        val usesTitle = usesTitle(profileIds)
         BroadcastTitleDialog(
+            usesTitle = usesTitle,
             initialTitle = initialBroadcastTitle(uiPreferences.lastBroadcastTitle, destinations.selectedProfiles),
-            hasManualDestinations = destinations.profiles.any {
+            untitled = destinations.profiles.filter {
                 it.id in profileIds && (it.kind != DestinationKind.INSTAGRAM && it.youtube == null && it.facebook == null ||
                     it.id in profileEditorViewModel.instagramManualProfiles)
-            },
+            }.map { it.kind }.distinct(),
             platforms = destinations.profiles.filter { it.id in profileIds }.map { it.kind }.distinct(),
             hasInstagram = destinations.profiles.any { it.id in profileIds && it.kind == DestinationKind.INSTAGRAM && it.id !in profileEditorViewModel.instagramManualProfiles },
             initialAudience = uiPreferences.instagramAudience,
+            // A platform added to a broadcast does not change whether that one is recorded.
+            initialRecording = uiPreferences.recordBroadcasts.takeIf { BroadcastRecorder.SUPPORTED && !serviceState.isLive },
             onDismiss = { titleProfiles = null },
-            onStart = { title, audience ->
+            onStart = { title, audience, recording ->
                 val request = BroadcastStartRequest(profileIds, title, audience)
                 titleProfiles = null
-                uiPreferences.lastBroadcastTitle = request.title
+                if (usesTitle) uiPreferences.lastBroadcastTitle = request.title
                 uiPreferences.instagramAudience = audience
+                recording?.let { uiPreferences.recordBroadcasts = it }
                 profileEditorViewModel.broadcastInstagramAudience = audience
-                profileEditorViewModel.broadcastTitle = request.title
+                profileEditorViewModel.broadcastTitle = request.title.takeIf { usesTitle }
                 continueStart(request)
             },
         )

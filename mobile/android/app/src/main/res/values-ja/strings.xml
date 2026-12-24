@@ -189,7 +189,7 @@
     <string name="takeover_title">別のデバイスに切り替わりました</string>
     <string name="takeover_message">2 台目のデバイスがこのスマートフォンへ映像を送り始め、1 台目と入れ替わりました。心当たりがない場合は、このスマートフォンのテザリングか、自分だけが使う Wi-Fi を使ってください。</string>
     <string name="interrupted_title">配信が中断されました</string>
-    <string name="interrupted_message">%1$s で配信中にアプリが終了しました。もう一度配信を開始しますか？ドローンの映像がまだ戻っていない場合は、映像を待ってからタイトルを確認します。</string>
+    <string name="interrupted_message">%1$s で配信中にアプリが終了しました。もう一度配信を開始しますか？ドローンの映像がまだ戻っていない場合は、映像を待ち、配信を始める前に確認します。</string>
     <string name="interrupted_resume">もう一度配信</string>
     <string name="interrupted_dismiss">後で</string>
     <string name="hero_receiver_stopped">受信サーバーが停止しました</string>
@@ -262,6 +262,14 @@
     <string name="stream_delay_steady">3 秒 – 最も安定 (推奨)</string>
     <string name="stream_delay_balanced">2 秒</string>
     <string name="stream_delay_low">1 秒 – 最もリアルタイムに近い</string>
+    <string name="record_broadcast">動画をスマートフォンに保存</string>
+    <string name="record_low_space">空き容量が残りわずかです。録画が途中で止まることがあります。</string>
+    <string name="record_chip">録画中</string>
+    <string name="record_saved_title">録画を保存しました</string>
+    <string name="record_saved_message">配信の動画は、このスマートフォンの動画に入っています。</string>
+    <string name="record_stopped_title">録画が停止しました</string>
+    <string name="record_storage_message">スマートフォンの空き容量がほとんどありません。ここまでの動画は保存され、配信は続いています。</string>
+    <string name="record_failed_message">録画を続けられませんでした。配信には影響ありません。</string>
     <string name="report_empty">まだ記録がありません。ドローンの映像を受信している間にレポートが記録されます。</string>
     <string name="ok">OK</string>
     <string name="go_live">配信を開始</string>
@@ -310,6 +318,8 @@
     <string name="weak_link_tip_weak_wifi">このスマートフォンの Wi-Fi 信号が弱くなっています（%1$d dBm）。ルーターに近づくか、このスマートフォンのテザリングをオンにして送信機をつないでください。</string>
     <string name="wifi_roaming_title">このスマートフォンの Wi-Fi が帯域を何度も切り替えています</string>
     <string name="wifi_roaming_tip">2.4 GHz と 5 GHz の間を行き来していて、切り替わるたびに映像が一瞬止まることがあります。このスマートフォンのテザリングをオンにして送信機をつなぐか、ルーターの 5 GHz ネットワークに別の名前を付けてください。</string>
+    <string name="power_saver_title">バッテリーセーバーがオンです</string>
+    <string name="power_saver_tip">映像が止まることがあります。配信中はオフにすることをおすすめします。</string>
 
     <!-- YouTube account connection (Android). -->
     <string name="youtube_connect">YouTube アカウントを接続</string>
@@ -394,7 +404,7 @@
     <string name="broadcast_title">配信タイトル</string>
     <string name="broadcast_title_error">&lt; と &gt; を含まない1～100文字のタイトルを入力してください。</string>
     <string name="broadcast_title_clear">タイトルを消去</string>
-    <string name="broadcast_title_manual">接続したYouTubeとInstagramにタイトルを適用します。他の配信先のタイトルは各プラットフォームで設定してください。</string>
+    <string name="broadcast_title_not_used">タイトルが使われない配信先: %s</string>
     <string name="broadcast_title_instagram_error">Instagramの入力上限を超えています。戻って短いタイトルを選んでください。</string>
     <string name="instagram_audience">Instagramの公開範囲</string>
     <string name="instagram_audience_practice">練習</string>
