@@ -62,8 +62,8 @@ android {
         applicationId = "com.streammydrone.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 7
+        versionName = "1.6"
         // Test-only, public-SDK RFCOMM control diagnostic; excluded from the release APK.
         testInstrumentationRunner = "com.streammydrone.app.hfpcontrolprobe.HfpControlProbeInstrumentation"
 

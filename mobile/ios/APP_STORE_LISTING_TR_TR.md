@@ -2,8 +2,8 @@
 
 Last updated: 2026-12-24. Character counts are checked against App Store Connect's limits.
 
-**Status:** not in App Store Connect. On 2026-12-23 the Turkish store still showed the English text, so this
-localization has to be added with the next version (1.6).
+**Status:** Turkish is live in the App Store (checked 2026-12-27) with the older October text. The text below
+is the rewrite for the next version (1.6). An earlier note here said Turkish was missing; that was wrong.
 Same content as [APP_STORE_LISTING_EN_US.md](APP_STORE_LISTING_EN_US.md); wording follows the Turkish
 Play Store listing (`mobile/android/PLAY_STORE_TRANSLATIONS.txt`, "siz" voice).
 

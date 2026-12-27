@@ -34,6 +34,22 @@ private func graph(user: String = "user-a", status: String = "LIVE", url: String
     }
 }
 
+final class CommentScrollTests: XCTestCase {
+    func testANewCommentKeepsFollowing() {
+        // The list is short of its end until it has moved down to the new comment.
+        XCTAssertTrue(CommentScroll(content: 447, below: 47).follows(draggedBack: false, following: true))
+    }
+
+    func testOnlyThePilotsOwnScrollingStopsFollowing() {
+        let back = CommentScroll(content: 400, below: 60)
+        XCTAssertFalse(back.follows(draggedBack: true, following: true))
+        // A comment that arrives meanwhile does not pull the list down.
+        XCTAssertFalse(CommentScroll(content: 447, below: 107).follows(draggedBack: false, following: false))
+        // Back at the end by the pilot's finger or the arrow.
+        XCTAssertTrue(CommentScroll(content: 400, below: 0).follows(draggedBack: false, following: false))
+    }
+}
+
 final class FacebookAPITests: XCTestCase {
     func testProfileLiveVideoIsRecordedBeforeTheStreamIsHandedOut() async throws {
         let remote = graph()

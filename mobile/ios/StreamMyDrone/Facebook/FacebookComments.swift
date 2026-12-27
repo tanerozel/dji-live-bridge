@@ -118,10 +118,6 @@ struct LiveCommentsOverlay: View {
     var shadeEnd: CGFloat = Metrics.edge
     var shadeFades = false
 
-    /// The comment at the bottom edge of the list; nil until the list is first laid out.
-    @State private var bottomId: String?
-    @State private var contentHeight: CGFloat = 0
-
     var body: some View {
         if !comments.isEmpty || note != nil {
             VStack(alignment: .leading, spacing: 10) {
@@ -131,7 +127,7 @@ struct LiveCommentsOverlay: View {
                         .foregroundStyle(.white.opacity(0.8))
                         .shadow(color: .black.opacity(0.6), radius: 2, x: 0, y: 1)
                 }
-                if !comments.isEmpty { list }
+                if !comments.isEmpty { CommentList(comments: comments) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(shade)
@@ -159,44 +155,96 @@ struct LiveCommentsOverlay: View {
         .padding(.trailing, -shadeEnd)
         .allowsHitTesting(false)
     }
+}
 
-    private var following: Bool { bottomId == nil || bottomId == comments.last?.id }
+/// Where the comment list stands: how tall it is and how much of it is hidden below.
+struct CommentScroll: Equatable {
+    var content: CGFloat = 0
+    var below: CGFloat = 0
 
-    private var list: some View {
-        ScrollView(.vertical, showsIndicators: false) {
-            LazyVStack(alignment: .leading, spacing: 12) {
-                ForEach(comments) { comment in
-                    CommentRow(comment: comment).id(comment.id)
+    /// Whether the list follows the newest comment from here. Reaching the end follows again; only
+    /// the pilot's own finger stops it, because a new comment also leaves the list short of its end.
+    func follows(draggedBack: Bool, following: Bool) -> Bool {
+        below <= 8 || (following && !draggedBack)
+    }
+}
+
+/// The comments themselves. What the pilot did with the list lives and ends with it, so the next
+/// broadcast's comments start at the newest again.
+private struct CommentList: View {
+    let comments: [LiveComment]
+
+    @State private var following = true
+    @State private var scroll = CommentScroll()
+    @GestureState private var dragging = false
+
+    var body: some View {
+        ScrollViewReader { reader in
+            ScrollView(.vertical, showsIndicators: false) {
+                LazyVStack(alignment: .leading, spacing: 12) {
+                    ForEach(comments) { comment in
+                        CommentRow(comment: comment).id(comment.id)
+                    }
+                }
+                .onGeometryChange(for: CommentScroll.self) { content in
+                    let shown = content.bounds(of: .scrollView) ?? .zero
+                    return CommentScroll(content: content.size.height, below: content.size.height - shown.maxY)
+                } action: { now in
+                    scroll = now
+                    following = now.follows(draggedBack: false, following: following)
                 }
             }
-            .scrollTargetLayout()
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
-        }
-        .scrollPosition(id: $bottomId, anchor: .bottom)
-        .defaultScrollAnchor(.bottom)
-        .scrollBounceBehavior(.basedOnSize)
-        // As tall as the comments, up to about four; a short list leaves the picture free to tap.
-        .frame(maxHeight: min(contentHeight, commentsMaxHeight))
-        // The oldest visible comment fades out instead of being cut.
-        .mask(LinearGradient(stops: [.init(color: contentHeight > commentsMaxHeight ? .clear : .black, location: 0),
-                                     .init(color: .black, location: 0.13)], startPoint: .top, endPoint: .bottom))
-        .onChange(of: comments.last?.id) { previous, last in
-            // Follow the newest comment only while the pilot is at the bottom.
-            guard bottomId == nil || bottomId == previous else { return }
-            withAnimation(.easeInOut(duration: 0.2)) { bottomId = last }
-        }
-        .overlay(alignment: .bottomTrailing) {
-            if !following {
-                Button {
-                    withAnimation(.easeInOut(duration: 0.2)) { bottomId = comments.last?.id }
-                } label: {
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(.black)
-                        .frame(width: 36, height: 36)
-                        .background(.white.opacity(0.92), in: Circle())
+            .modifier(StartsAtNewest())
+            .scrollBounceBehavior(.basedOnSize)
+            .simultaneousGesture(DragGesture(minimumDistance: 4)
+                .updating($dragging) { _, dragging, _ in dragging = true }
+                .onChanged { drag in
+                    following = scroll.follows(draggedBack: drag.translation.height > 0, following: following)
+                })
+            // As tall as the comments, up to about four; a short list leaves the picture free to tap.
+            .frame(maxHeight: min(scroll.content, commentsMaxHeight))
+            // The oldest visible comment fades out instead of being cut.
+            .mask(LinearGradient(stops: [.init(color: scroll.content > commentsMaxHeight ? .clear : .black, location: 0),
+                                         .init(color: .black, location: 0.13)], startPoint: .top, endPoint: .bottom))
+            .onChange(of: comments.last?.id) {
+                // Follow the newest comment only while the pilot is at the bottom, and never pull
+                // the list from under a finger.
+                if following, !dragging { scrollToNewest(reader) }
+            }
+            .onChange(of: dragging) { _, dragging in
+                // A comment came while the finger was down and the pilot stayed at the bottom.
+                if !dragging, following { scrollToNewest(reader) }
+            }
+            .overlay(alignment: .bottomTrailing) {
+                if !following {
+                    Button {
+                        following = true
+                        scrollToNewest(reader)
+                    } label: {
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(.black)
+                            .frame(width: 36, height: 36)
+                            .background(.white.opacity(0.92), in: Circle())
+                    }
                 }
             }
+        }
+    }
+
+    private func scrollToNewest(_ reader: ScrollViewProxy) {
+        withAnimation(.easeInOut(duration: 0.2)) { reader.scrollTo(comments.last?.id, anchor: .bottom) }
+    }
+}
+
+/// The list opens at its newest comment. From iOS 18 the anchor can be limited to that, so that a new
+/// comment does not move a list the pilot has scrolled back.
+private struct StartsAtNewest: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.defaultScrollAnchor(.bottom, for: .initialOffset)
+        } else {
+            content.defaultScrollAnchor(.bottom)
         }
     }
 }

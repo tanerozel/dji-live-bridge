@@ -1,6 +1,6 @@
 # Mobil yol haritası
 
-Android ve iOS uygulaması için fikirler. Son güncelleme: 2026-12-24.
+Android ve iOS uygulaması için fikirler. Son güncelleme: 2026-12-25.
 Sıra ve sürümler öneridir; 1.6'dan sonrası henüz kararlaştırılmadı.
 
 ## 1.6: kodu yazıldı, yayına hazırlanacak
@@ -19,6 +19,21 @@ Canlıyken izleme bağlantısını telefonun paylaşım menüsüyle gönderir. Y
 Kick'te hesap bağlıyken.
 - Konuşulacak: birden fazla platform açıkken hangi bağlantı? Anahtarla açılan yayınlarda düğme
   gizlensin mi?
+
+## Pazarlama ve satış: öneri
+
+Aynı anda tek değişiklik yapılır, yoksa hangisinin işe yaradığı anlaşılmaz.
+
+- [ ] **6 Ocak 2027:** Play'deki ad değişikliğinin (23 Aralık) etkisine bak. App Store'da ad değişmedi; iki
+      mağazanın aynı günlerdeki değişimini karşılaştır.
+- [ ] **Ad testinden sonra:** App Store'da ilk ekran görüntüsü ve açıklamanın ilk satırı "hesap yok, kurulumu
+      basit, bir kez öde" desin. Rakip adı yazılmaz.
+- [ ] **Puan:** uygulama içi puan isteme 2026-12-24'te iki uygulamaya da eklendi, 1.6 ile yayınlanacak. Sonra puan
+      sayısını izle (25 Aralık'ta ABD App Store'da 1).
+- [ ] **7 Ocak'tan sonra, istenirse reklam denemesi:** 3.000 TL, Apple arama reklamları, 2 hafta. Satış başı
+      maliyet 150 TL'nin altındaysa artır, 200 TL'nin üstündeyse durdur. Önce güncel satış başı neti kontrol et.
+- [ ] **İstenirse fiyat denemesi:** tek mağazada küçük artış, 3-4 hafta.
+- [ ] **Nisan-Mayıs 2027:** tek seferlik ödeme mi abonelik mi, yeniden bak. Şimdilik tek seferlik.
 
 ## Araştırılacak
 

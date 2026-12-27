@@ -68,13 +68,13 @@
   const status = (time) => `<div class="stat"><span>${time}</span><span style="flex:1"></span>
     <svg width="44" height="34" viewBox="0 0 22 17" fill="#fff"><rect x="0" y="11" width="4" height="6" rx="1"/><rect x="6" y="7.5" width="4" height="9.5" rx="1"/><rect x="12" y="4" width="4" height="13" rx="1"/><rect x="18" y="0" width="4" height="17" rx="1"/></svg>
     <svg width="66" height="34" viewBox="0 0 33 17"><rect x="1" y="1" width="27" height="15" rx="4.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.6"/><rect x="3.4" y="3.4" width="19" height="10.2" rx="2.6" fill="#fff"/><rect x="29.6" y="5.6" width="2.4" height="6" rx="1.2" fill="#fff" fill-opacity=".6"/></svg></div><div class="hole"></div>`;
-  const avatar = (name, s) => `<span class="av" style="width:${s}px;height:${s}px;background:${PEOPLE[name]};font-size:${s * 0.44}px">${name[0]}</span>`;
+  const avatar = (name, s) => `<span class="av" style="width:${s}px;height:${s}px;background:${PEOPLE[name] || Object.values(PEOPLE)[[...name].reduce((a, c) => a + c.codePointAt(0), 0) % 10]};font-size:${s * 0.44}px">${[...name][0]}</span>`;
   const pic = (img) => (img ? `<img class="pic" src="${img}">` : '');
 
   // What viewers see. o: {platform, chat, t, img, viewers, text (font scale), bar (show input)}
   function viewer(o) {
     const { platform = 'instagram', t = 0, text = 1, viewers = 214 } = o;
-    const chat = CHAT[o.chat || platform];
+    const chat = o.lines || CHAT[o.chat || platform]; // o.lines and o.field: the same in another language
     const fs = 45 * text;
     const lines = chat.filter((c) => c[0] <= t).slice(-7).map((c, i, a) => {
       const k = i === a.length - 1 ? ease((t - c[0]) / 0.35) : 1;
@@ -82,7 +82,7 @@
     }).join('');
     // the viewer's own comment while it is being typed
     const mine = chat.find((c) => c[1] === 'You');
-    let field = '<span style="opacity:.85">Comment…</span>', typing = false;
+    let field = `<span style="opacity:.85">${o.field || 'Comment…'}</span>`, typing = false;
     if (mine && t < mine[0]) {
       const letters = [...mine[2]];
       const n = Math.floor((t - (mine[0] - 0.35 - letters.length / TYPE_CPS)) * TYPE_CPS);
