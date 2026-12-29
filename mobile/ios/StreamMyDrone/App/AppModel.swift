@@ -227,10 +227,10 @@ final class AppModel {
         UIApplication.shared.isIdleTimerDisabled = active && (showPicture || relay.state.isLive)
     }
 
-    /// The connect card shows and nothing asks for the pilot's attention: no drone picture, no
-    /// broadcast, no problem to read, no page or dialog of the app's own.
+    /// Nothing asks for the pilot's attention: no broadcast, no problem to read, no page or dialog
+    /// of the app's own. The drone's picture may still show.
     var screenFree: Bool {
-        !showGuide && editor == nil && endLive == nil && interrupted == nil && titleRequest == nil && !showPicture
+        !showGuide && editor == nil && endLive == nil && interrupted == nil && titleRequest == nil && !relay.state.isLive
             && relay.state.notice?.good != false && relay.state.testVideoName == nil
             && !instagram.visible && !instagram.preparing
     }

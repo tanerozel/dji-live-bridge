@@ -88,6 +88,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.VideocamOff
+import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -218,6 +219,8 @@ internal fun DroneScreen(
     onMicrophoneToggle: () -> Unit = {},
     /** Sends the recent broadcasts' report (BlackBox) to the app the pilot picks. */
     onShareReport: () -> Unit = {},
+    /** Opens the app's page in Google Play for a rating. */
+    onRateApp: () -> Unit = {},
     /** Opens the stream delay choice (StreamDelay). */
     onShowDelayPicker: () -> Unit = {},
 ) {
@@ -301,6 +304,7 @@ internal fun DroneScreen(
                     onShowGuide = onShowGuide,
                     onMicrophoneToggle = onMicrophoneToggle,
                     onShareReport = onShareReport,
+                    onRateApp = onRateApp,
                     onShowDelayPicker = onShowDelayPicker,
                 )
             }
@@ -378,6 +382,7 @@ private fun Controls(
     onShowGuide: () -> Unit,
     onMicrophoneToggle: () -> Unit,
     onShareReport: () -> Unit,
+    onRateApp: () -> Unit,
     onShowDelayPicker: () -> Unit,
 ) {
     val snapshot = serviceState.snapshot
@@ -502,6 +507,8 @@ private fun Controls(
                     add(MenuEntry(R.string.stream_delay, Icons.Rounded.Timer, onShowDelayPicker))
                     add(MenuEntry(R.string.how_to_use, Icons.AutoMirrored.Rounded.HelpOutline, onShowGuide))
                     add(MenuEntry(R.string.share_report, Icons.Rounded.Share, onShareReport))
+                    // Not on air: Google Play would take the pilot out of the app mid-broadcast.
+                    if (!live) add(MenuEntry(R.string.rate_app, Icons.Rounded.StarOutline, onRateApp))
                 },
             ) { open -> GlassIconButton(icon = Icons.Rounded.Settings, description = stringResource(R.string.settings), onClick = open) }
             if (canShowComments) {

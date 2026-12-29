@@ -35,7 +35,7 @@ class ReviewMomentTest {
     }
 
     @Test
-    fun `adds up the parts of a broadcast with a short drop`() {
+    fun `adds up the parts around a pause of the drone`() {
         val moment = ReviewMoment()
         moment.started()
         moment.watched(true, 0)
@@ -43,6 +43,22 @@ class ReviewMomentTest {
         moment.watched(true, enough)
         moment.ended(well = true, now = enough + enough / 2)
         assertTrue(moment.isDue(enough + enough / 2))
+    }
+
+    @Test
+    fun `is not due when a platform dropped or the upload fell behind`() {
+        val moment = ReviewMoment()
+        moment.started()
+        moment.watched(true, 0)
+        moment.watched(true, 10_000, troubled = true)
+        moment.watched(true, 20_000)
+        moment.ended(well = true, now = 2 * enough)
+        assertFalse(moment.isDue(2 * enough))
+        // The next broadcast starts with a clean slate.
+        moment.started()
+        moment.watched(true, 0)
+        moment.ended(well = true, now = enough)
+        assertTrue(moment.isDue(enough))
     }
 
     @Test

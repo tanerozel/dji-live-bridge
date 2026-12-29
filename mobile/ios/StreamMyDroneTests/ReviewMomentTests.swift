@@ -31,7 +31,7 @@ final class ReviewMomentTests: XCTestCase {
         XCTAssertFalse(moment.isDue(now: 120 + 2 * enough))
     }
 
-    func testAddsUpThePartsOfABroadcastWithAShortDrop() {
+    func testAddsUpThePartsAroundAPauseOfTheDrone() {
         var moment = ReviewMoment()
         moment.started()
         moment.watched(delivering: true, now: 0)
@@ -39,6 +39,21 @@ final class ReviewMomentTests: XCTestCase {
         moment.watched(delivering: true, now: enough)
         moment.ended(well: true, now: enough * 1.5)
         XCTAssertTrue(moment.isDue(now: enough * 1.5))
+    }
+
+    func testNotDueWhenAPlatformDroppedOrTheUploadFellBehind() {
+        var moment = ReviewMoment()
+        moment.started()
+        moment.watched(delivering: true, now: 0)
+        moment.watched(delivering: true, troubled: true, now: 10)
+        moment.watched(delivering: true, now: 20)
+        moment.ended(well: true, now: enough * 2)
+        XCTAssertFalse(moment.isDue(now: enough * 2))
+        // The next broadcast starts with a clean slate.
+        moment.started()
+        moment.watched(delivering: true, now: 0)
+        moment.ended(well: true, now: enough)
+        XCTAssertTrue(moment.isDue(now: enough))
     }
 
     func testRunsOutAndEndsWhenAskedOrWhenTheNextBroadcastStarts() {

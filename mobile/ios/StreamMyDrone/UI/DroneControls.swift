@@ -3,6 +3,7 @@ import SwiftUI
 /// Everything over the picture, laid out for an upright phone or one turned sideways.
 struct DroneControls: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
     @Binding var sheet: DroneSheet?
     let showPicture: Bool
     let onPictureOnly: () -> Void
@@ -164,6 +165,10 @@ struct DroneControls: View {
                 Button { sheet = .streamDelay } label: { Label(tr("stream_delay"), systemImage: "timer") }
                 Button { model.showGuide = true } label: { Label(tr("how_to_use"), systemImage: "questionmark.circle") }
                 Button(action: onShareReport) { Label(tr("share_report"), systemImage: "square.and.arrow.up") }
+                // Not on air: the App Store would take the pilot out of the app mid-broadcast.
+                if !state.isLive {
+                    Button { openURL(ReviewMoment.writePage) } label: { Label(tr("rate_app"), systemImage: "star") }
+                }
             } label: {
                 GlassIconLabel(systemImage: "gearshape")
             }

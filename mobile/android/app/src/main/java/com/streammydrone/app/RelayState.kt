@@ -250,6 +250,7 @@ object RelayServiceState {
             delivering = value.isLive && value.testVideoName == null && snapshot.status == "publishing" &&
                 snapshot.outputStatus in LIVE_OUTPUT_STATUSES,
             now = SystemClock.elapsedRealtime(),
+            troubled = value.isLive && snapshot.outputs.any { it.reconnectAttempts > 0 || it.uplinkShort },
         )
         value = value.copy(isActive = true, snapshot = snapshot, liveSinceElapsedMillis = liveSince)
     }

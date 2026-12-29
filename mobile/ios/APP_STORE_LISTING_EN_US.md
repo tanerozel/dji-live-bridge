@@ -1,21 +1,25 @@
 # App Store listing - English (U.S.)
 
-Last updated: 2026-12-24. Character counts are checked against App Store Connect's limits.
+Last updated: 2026-12-29. Character counts are checked against App Store Connect's limits.
 
-**Status:** rewritten, not yet in App Store Connect. The live text (1.5) is still the October one and does
-not mention the YouTube, Instagram and Facebook sign-in or the phone microphone. The promotional text can be
-replaced today; subtitle, description and keywords go in with the next version (1.6).
+**Status:** entered in the App Store Connect **1.6 draft** on 2026-12-28 with the new pictures and preview video;
+**submitted for review on 2026-12-29** (build 7, manual release). The live page (1.5) still shows the October text until 1.6 is released. The live
+English subtitle is Turkish by mistake; the draft fixes it. All entered texts: `app-store-texts-1.6.json`.
 
 ## Name (30)
 
+Name, subtitle and keywords were changed on 2026-12-29 after the search analysis in `../ASO_1.6.md` (Claude + Codex)
+and read back from the draft. English (U.K.) was added with the same texts;
+it reuses the U.S. pictures and video.
+
 ```text
-Stream My Drone
+Stream My Drone: Live for DJI
 ```
 
 ## Subtitle (30)
 
 ```text
-DJI Fly live, no computer
+Easy live streaming, no PC
 ```
 
 ## Promotional text (170)
@@ -23,28 +27,30 @@ DJI Fly live, no computer
 Can be changed at any time without a new version.
 
 ```text
-Go live from your DJI drone with just your iPhone. Sign in to YouTube, Instagram and Facebook once, add TikTok or any RTMP server, and stream to several at once.
+Stream live from your DJI drone to YouTube, Instagram, Facebook and more at once. No computer needed. With an RC-N controller, you'll need a second phone.
 ```
 
 ## Description (4000)
 
 ```text
-Go live from your DJI drone with just your iPhone. No computer, no cables, no cloud service in between.
+Stream live from your DJI drone to several platforms at once, without a computer. No capture card, no cloud service in between.
 
 DJI Fly sends the drone's picture to Stream My Drone over Wi-Fi or your iPhone's hotspot. The app shows it to you first, then sends it to YouTube, Instagram, Facebook, TikTok, Twitch, Kick or any RTMP server, several at once.
 
 HOW IT WORKS
 1. Connect the DJI controller to your iPhone's Personal Hotspot, or put both on the same Wi-Fi.
 2. Type the address the app shows into DJI Fly: Live Streaming Platforms → RTMP.
-3. Connect your YouTube, Instagram or Facebook account, or add a stream key for any other platform.
+3. Connect your YouTube, Instagram, Facebook, Twitch or Kick account, or add a stream key for any other platform.
 4. Check the picture and tap Go live.
 
 NO STREAM KEY TO COPY
-Sign in to YouTube, Instagram and Facebook once. The app creates each broadcast with your title and audience, starts it and ends it. For TikTok, Twitch, Kick and custom servers, paste the server address and stream key.
+Sign in to YouTube, Instagram and Facebook once. The app creates each broadcast with your title and audience, starts it and ends it. Connect Twitch or Kick and the app fills in the stream key. For TikTok and custom servers, paste the server address and stream key.
 
 MADE FOR THE FIELD
 • Stream to several platforms at the same time
 • Talk over the picture with your iPhone's microphone
+• Read Instagram, Twitch and Kick comments over the picture while you are live
+• Save the video of your broadcast to your iPhone
 • Preview before anything goes public
 • Automatic reconnection after short network drops
 • A warning when your upload or Wi-Fi can't keep up
@@ -78,7 +84,7 @@ Comma-separated, no spaces. App Review rejects other companies' or apps' names h
 (Guideline 2.3.7), so no DJI or platform names.
 
 ```text
-rtmp,rtmps,multistream,restream,broadcast,aerial,quadcopter,fpv,go,camera,video,pilot,uav,streaming
+rtmp,multistream,broadcast,server,camera,platforms,multi,simulcast,relay,aerial,quadcopter,fpv,uav
 ```
 
 ## URLs and other fields
@@ -120,14 +126,29 @@ PLATFORM NAMES AND ICONS
 Platform names and icons are shown only so users can recognise which destination a saved stream key belongs to. The app is not affiliated with DJI or any of these platforms, as stated in the description.
 
 OPTIONAL PLATFORM SIGN-IN (since 1.2)
-The app itself has no account. For convenience, YouTube and Instagram can be connected instead of pasting a stream key:
-- YouTube: "Connect account" uses Google Sign-In (scope youtube.force-ssl, verified by Google) to create the live broadcast and stream on the user's own channel. The Google token stays in the device Keychain and is sent only to Google.
-- Instagram: the user signs in on Instagram's own web page inside the app. From that signed-in page the app creates, starts and ends the live broadcast the way Instagram's own web Live Producer does, and stores its stream address and key only in the device Keychain. The connected account's name and picture are shown in the app and kept on the device only; "Sign out of Instagram" removes them together with the web session.
+The app itself has no account. For convenience, accounts can be connected instead of pasting a stream key:
+- YouTube: "Connect account" uses Google Sign-In (scope youtube.force-ssl, verified by Google) to create the live broadcast on the user's own channel. The token stays in the device Keychain and is sent only to Google.
+- Instagram: the user signs in on Instagram's own web page inside the app. From that page the app creates, starts and ends the live broadcast the way Instagram's own web Live Producer does; its stream key is kept only in the device Keychain. "Sign out of Instagram" removes the account and the web session.
 - Facebook (since 1.3): "Connect account" opens Facebook's own login (Facebook Login for Business, permissions approved in Meta App Review: publish_video, Live Video API, pages_show_list, pages_read_engagement, pages_manage_posts, public_profile) to create a live video on the user's profile or Page. The token stays in the device Keychain and is sent only to Facebook.
+- Twitch and Kick (since 1.6): the user approves access on Twitch's or Kick's own page; the app reads the stream key once and keeps it in the device Keychain.
+While live, the comments of the user's own Instagram, Twitch and Kick broadcast can be shown on screen. They are not stored.
 All are optional; "Enter stream key manually" works for every platform. Nothing is sent to the developer.
 
 MICROPHONE AND BLUETOOTH
-The microphone is used only after the user turns on "Phone microphone"; the voice replaces the drone's sound in the broadcast and is not recorded or sent anywhere else. Bluetooth is only checked for availability in the connection diagnostics.
+The microphone is used only after the user turns on "Phone microphone"; the voice replaces the drone's sound in the broadcast. It is sent only to the platforms the user broadcasts to. Bluetooth is only checked for availability in the connection diagnostics.
+
+SAVING THE BROADCAST (since 1.6)
+Off by default. If the user turns on "Save video to phone" in the Go live dialog, the broadcast's picture and sound (including the microphone, if on) are saved to the user's own photo library when the broadcast ends. Add-only photo access is asked for this. Nothing is uploaded.
+```
+
+### What's New in 1.6
+
+```text
+- Save the video of your broadcast to your iPhone.
+- Connect your Twitch or Kick account: the app fills in the stream key.
+- Read Instagram, Twitch and Kick comments over the picture while you are live.
+- Steadier recovery after short drops, and an interrupted broadcast can be continued.
+- Fixes and improvements.
 ```
 
 ### What's New in 1.5
@@ -270,21 +291,16 @@ Required sizes (App Store Connect scales them to the smaller displays):
 Take them from the iOS app, not from Android: App Review rejects screenshots that do not show
 the app as it runs on the device (Guideline 2.3.3).
 
-iPhone, upload-ready (`1284 x 2778` JPEG, no alpha; this account's slot is the 6.5" display), in upload order:
+iPhone (`1284 x 2778` JPEG, no alpha; this account's slot is the 6.5" display), 10 per language for 1.6, in upload order:
+`store-assets/promo-screenshots/concept-v3/<store locale>/01-live-hero.jpg` … `10-test-video.jpg`. Since 2026-12-29 the first
+picture says "No computer. No subscription." (it no longer promises that one iPhone is enough) and "Pay once" is third.
+Re-render with `source/render-v2.sh [locale …]`. The preview video is `store-assets/app-preview/app-preview-<store locale>.mp4`
+(`source/build.py <locale>`); its end card has the same wording. `concept-v2` is the older set.
 
-1. `store-assets/promo-screenshots/en-US/01-live-hero.jpg` - Take your drone live
-2. `store-assets/promo-screenshots/en-US/02-connect-drone.jpg` - Connect in seconds
-3. `store-assets/promo-screenshots/en-US/03-preview.jpg` - Check it before you go live
-4. `store-assets/promo-screenshots/en-US/04-details.jpg` - Every detail at a glance
+iPad 13" (`2064 x 2752` JPEG, no alpha), 10 per language for 1.6, in upload order:
+`store-assets/promo-screenshots/concept-v3-ipad/<store locale>/01-live-hero.jpg` … `10-test-video.jpg`
+(16 store locales, app screens and captions in that language).
 
-The same set with Turkish captions is in `promo-screenshots/tr-TR/` for a `tr` localization.
-Generated from `store-assets/promo-screenshots/source/` (iPhone 17 simulator shots in `raw/`, the
-Mardin sunset test video playing; captions for every language in `template.html`; re-render with `./render.sh`).
-
-iPad 13", upload-ready (`2064 x 2752` JPEG, no alpha), in upload order:
-
-1. `store-assets/promo-screenshots/en-US/ipad/01-live-hero.jpg` - Take your drone live
-2. `store-assets/promo-screenshots/en-US/ipad/02-connect-drone.jpg` - Connect in seconds
-3. `store-assets/promo-screenshots/en-US/ipad/03-reconnect.jpg` - Rides out network drops
-
-From iPad (A16) simulator shots (`raw/ipad-*.jpg`); the same template and `./render.sh` make both sets.
+Sources in `promo-screenshots/source/`: `v2-ipad.html`, `store-texts-ipad.js`, `raw-1.6-ipad/`; re-render with
+`./render-v2-ipad.sh [locale …]`. The app was filmed on an iPad Pro 13" simulator with the scripts in
+`store-assets/app-preview/source/filming/ipad/`. The old three-picture set is still in `en-US/ipad` and `tr-TR/ipad`.

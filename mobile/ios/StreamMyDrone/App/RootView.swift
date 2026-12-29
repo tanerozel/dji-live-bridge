@@ -77,7 +77,7 @@ struct RootView: View {
         .task(id: scenePhase == .active && model.screenFree) { await askForReview() }
     }
 
-    /// Asks for a store rating after a good broadcast, once the screen has been free for a moment.
+    /// Asks for a store rating after a good broadcast, as soon as the screen is free.
     /// The App Store decides whether its question really shows, and never says what came of it.
     private func askForReview() async {
         guard scenePhase == .active, model.screenFree else { return }

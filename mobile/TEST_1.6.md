@@ -52,7 +52,8 @@ Bir sorun olursa hemen Ayarlar'dan **Yayın raporunu paylaş** ile raporu gönde
 ## F. En son
 
 - [ ] Uygulama açık, drone ve yayın yok, ekran başka yerde: 30 dakika sonra alıcı kendini kapatıyor (Android)
-- [ ] 3 dakikadan uzun iyi bir yayından sonra puan kartı çıkabilir. Göstermeye mağaza karar verir, çıkmaması hata sayılmaz
+- [ ] 3 dakikadan uzun, hiç kopmayan ilk yayını bitirince puan kartı hemen çıkabilir (sonraki en erken 120 gün sonra). Göstermeye mağaza karar verir, çıkmaması hata sayılmaz
+- [ ] Ayarlar menüsündeki "Uygulamayı puanla" mağaza sayfasını açıyor; yayındayken menüde görünmüyor
 - [ ] TalkBack / VoiceOver açıkken bir kez yayın başlat ve bitir
 
 ## Yayını durduracak sorunlar

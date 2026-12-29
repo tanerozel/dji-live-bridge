@@ -421,11 +421,11 @@ internal fun RelayScreen(
     }
     SideEffect { onDroneScreenChange(screen == BridgeScreen.Home) }
 
-    // Asks for a store rating after a good broadcast, once the drone's picture is gone and nothing
-    // else is open: every dialog, sheet and menu is a window of its own and takes the focus.
+    // Asks for a store rating right after a good broadcast, once nothing else is open: every
+    // dialog, sheet and menu is a window of its own and takes the focus.
     val activity = LocalActivity.current
     val screenFree = screen == BridgeScreen.Home && LocalWindowInfo.current.isWindowFocused &&
-        !serviceState.isLive && !showingPicture && serviceState.testVideoName == null && serviceState.notice?.good != false
+        !serviceState.isLive && serviceState.testVideoName == null && serviceState.notice?.good != false
     LaunchedEffect(screenFree) {
         val review = RelayServiceState.review
         if (!screenFree || activity == null || !review.isDue(SystemClock.elapsedRealtime())) return@LaunchedEffect
@@ -666,6 +666,7 @@ internal fun RelayScreen(
                         onShowGuide = { showGuide = true },
                         onMicrophoneToggle = ::toggleMicrophone,
                         onShareReport = { BlackBox.share(context) },
+                        onRateApp = { openStorePage(context) },
                         onShowDelayPicker = { showDelayPicker = true },
                     )
                 }

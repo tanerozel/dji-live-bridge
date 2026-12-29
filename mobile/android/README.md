@@ -239,9 +239,11 @@ Around the connect card or the picture, and while live:
 
 After a broadcast that went well the app asks for a store rating with Google Play's own card
 (`ReviewMoment.kt`, the same rules in iOS's `ReviewMoment.swift`): a platform received the drone's own
-video for at least 3 minutes, the pilot ended it, the picture has been gone for 3 seconds and nothing
-else is open (never over the picture, the drone may still be flying), at most 30 minutes later and
-every 120 days. The store decides whether its card shows and never tells the app what came of it.
+video for at least 3 minutes, no platform had to reconnect and the upload kept up, and the pilot ended
+it. The card then comes about a second later, over the drone's picture if that still shows, as soon as
+nothing else is open: at most 30 minutes later, and not again for 120 days. The store decides whether
+its card shows and never tells the app what came of it. "Rate the app" in the settings menu opens the
+store page at any time but during a broadcast.
 
 While live, the app keeps the broadcast's profile ids on disk (`OpenBroadcast.kt`, the same on iOS).
 If the system closes the app, the next start within 30 minutes offers to go live again once the

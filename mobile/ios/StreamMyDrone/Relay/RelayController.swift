@@ -236,6 +236,7 @@ final class RelayController {
         review.watched(
             delivering: state.isLive && state.testVideoName == nil && snapshot.status == "publishing"
                 && liveOutputStatuses.contains(snapshot.outputStatus),
+            troubled: state.isLive && snapshot.outputs.contains { $0.reconnectAttempts > 0 || $0.uplinkShort },
             now: ProcessInfo.processInfo.systemUptime
         )
         var next = state
