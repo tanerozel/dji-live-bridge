@@ -4,11 +4,11 @@
   "title": "DJI Fly RTMP canlı yayın ayarları: adım adım kurulum rehberi",
   "description": "DJI Fly RTMP canlı yayın ayarları: ayar nerede, hangi adres girilir, kumanda ve bilgisayar aynı ağa nasıl bağlanır ve sorunlar nasıl çözülür.",
   "h1": "DJI Fly RTMP canlı yayın ayarları: eksiksiz kurulum",
-  "lead": "DJI Fly, drone'un canlı görüntüsünü herhangi bir RTMP adresine gönderebilir: <strong>GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP</strong>. Bu adresi aynı ağdaki, Stream My Drone çalışan bir bilgisayara yönlendirin; görüntü oradan TikTok, Instagram, YouTube, Facebook, Twitch, Kick'e ya da aynı anda birkaçına gidebilir.",
+  "lead": "DJI Fly, drone'un canlı görüntüsünü herhangi bir RTMP adresine gönderebilir: <strong>GO FLY → ••• → İletim → Canlı Yayın Platformları → RTMP</strong>. Bu adresi aynı ağdaki, Stream My Drone çalışan bir bilgisayara yönlendirin; görüntü oradan TikTok, Instagram, YouTube, Facebook, Twitch, Kick'e ya da aynı anda birkaçına gidebilir.",
   "published": "2026-10-02",
   "updated": "2026-10-02",
   "summary": [
-    "RTMP seçeneği DJI Fly'da GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP altında bulunur.",
+    "RTMP seçeneği DJI Fly'da GO FLY → ••• → İletim → Canlı Yayın Platformları → RTMP altında bulunur.",
     "DJI Fly, rtmp://192.168.1.20:1935/drone gibi bir adres ister; Stream My Drone bilgisayarınız için doğru adresi bir QR kodla birlikte gösterir.",
     "Kumanda ve bilgisayar aynı Wi-Fi ağında ya da aynı telefon hotspot'unda olmalıdır.",
     "Kumanda genellikle AAC sesli 720p H.264 gönderir; uygulama bunu temiz bir 1080p dikey veya yatay yayına dönüştürür.",
@@ -31,7 +31,7 @@
         { "steps": [
           { "t": "İki cihazı da aynı ağa bağlayın", "d": "DJI kumandayı ve bilgisayarı aynı Wi-Fi ağına bağlayın ya da telefonunuzun hotspot'unu açıp ikisini de ona bağlayın." },
           { "t": "Stream My Drone'u açın", "d": "<em>Drone'u bağla</em> adımında <code>rtmp://192.168.1.20:1935/drone</code> gibi bir adres ve bir QR kod görünür. Buradaki sayı, bilgisayarınızın o ağdaki adresidir." },
-          { "t": "DJI Fly'da RTMP ekranını açın", "d": "GO FLY'a, ardından ••• (üç nokta) simgesine dokunun, sonra Aktarım → Canlı Yayın Platformları → RTMP'yi seçin." },
+          { "t": "DJI Fly'da RTMP ekranını açın", "d": "GO FLY'a, ardından ••• (üç nokta) simgesine dokunun, sonra İletim → Canlı Yayın Platformları → RTMP'yi seçin." },
           { "t": "Adresi girin", "d": "Adresi tam olarak gösterildiği gibi yazın ya da DJI Fly sürümünüz destekliyorsa QR kodu okutun." },
           { "t": "Yayını başlatın", "d": "Yayını DJI Fly'da başlatın. Stream My Drone'da ilk adım yeşile döner ve önizleme birkaç saniye içinde görünür." }
         ] },
@@ -77,7 +77,7 @@
     }
   ],
   "faq": [
-    { "q": "DJI Fly'da RTMP ayarı nerede?", "a": "GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP. Orada RTMP'yi görmüyorsanız drone'unuz, kumandanız veya DJI Fly sürümünüz bu seçeneği sunmuyor demektir." },
+    { "q": "DJI Fly'da RTMP ayarı nerede?", "a": "GO FLY → ••• → İletim → Canlı Yayın Platformları → RTMP. Orada RTMP'yi görmüyorsanız drone'unuz, kumandanız veya DJI Fly sürümünüz bu seçeneği sunmuyor demektir." },
     { "q": "DJI Fly'a hangi RTMP adresini girmeliyim?", "a": "Stream My Drone'un gösterdiği adresi; biçimi rtmp://<bilgisayar adresi>:1935/drone şeklindedir. Bilgisayar başka bir ağa bağlandığında bu adres değişir." },
     { "q": "DJI Fly doğrudan YouTube'a veya Facebook'a yayın yapabilir mi?", "a": "DJI Fly herhangi bir adrese RTMP gönderebilir, ancak platformlar belirli ayarlar bekler ve bazıları her yayın için yeni bir anahtar ister. Yayını önce Stream My Drone'a göndermek size önizleme, doğru biçim, aynı anda birden fazla hedef ve her platformun tuhaflıklarının otomatik olarak ele alınmasını sağlar." },
     { "q": "İnternet bağlantısı gerekir mi?", "a": "DJI Fly'dan bilgisayara giden bağlantı yereldir. İnterneti yalnızca bilgisayardan platformlara giden yayın kullanır." },

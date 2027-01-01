@@ -38,7 +38,7 @@
         { "steps": [
           { "t": "Telefona Stream My Drone kurun", "d": "Uygulamayı <a href=\"https://play.google.com/store/apps/details?id=com.streammydrone.app\">Google Play</a> veya <a href=\"https://apps.apple.com/us/app/stream-my-drone/id6818233095\">App Store</a>'dan indirin. DJI Fly RC 2'de açık kalırken telefon yayını alır." },
           { "t": "RC 2 ile telefonu aynı ağa bağlayın", "d": "İki cihazı internet erişimi olan aynı Wi-Fi ağına bağlayın. Sahada Android telefon hem hotspot açabilir hem de yayını alabilir. Ağı seçtikten sonra Stream My Drone'u açın; iPhone'da istenirse yerel ağ erişimine izin verin." },
-          { "t": "Alıcı adresini DJI Fly'a girin", "d": "Stream My Drone'un gösterdiği yerel adresin tamamını kullanın. DJI Fly'da GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP yolunu açıp adresi girin. Menülerin ayrıntılı anlatımı <a href=\"../dji-fly-rtmp-canli-yayin-ayarlari/\">DJI Fly RTMP kurulum rehberinde</a>. DJI Fly isterse mikrofon bağlayın." },
+          { "t": "Alıcı adresini DJI Fly'a girin", "d": "Stream My Drone'un gösterdiği yerel adresin tamamını kullanın. DJI Fly'da GO FLY → ••• → İletim → Canlı Yayın Platformları → RTMP yolunu açıp adresi girin. Menülerin ayrıntılı anlatımı <a href=\"../dji-fly-rtmp-canli-yayin-ayarlari/\">DJI Fly RTMP kurulum rehberinde</a>. DJI Fly isterse mikrofon bağlayın." },
           { "t": "DJI Fly yayınını başlatıp önizlemeyi kontrol edin", "d": "Kumandadan aktarımı başlatın ve telefonda hareketli drone görüntüsünün geldiğini doğrulayın. Bağlantıyı kontrol ederken Stream My Drone'u açık tutun. Bu adım yerel görüntü bağlantısını kurar." },
           { "t": "Hedefi seçip platformda yayını doğrulayın", "d": "Stream My Drone'a bir platform ekleyin: sunuluyorsa hesap bağlantısını, yoksa sunucu adresi ve yayın anahtarını kullanın. Aktarımı başlatıp platformun canlı yayın panelini veya izleyici sayfasını açın. Platform ayrıca Yayına Geç işlemi istiyorsa onu da tamamlayın." }
         ] },
@@ -92,7 +92,7 @@
       "h2": "Mini 5 Pro canlı yayınında sorun giderme",
       "blocks": [
         { "list": [
-          "<strong>RTMP menüsü yok:</strong> kumanda modelini kontrol edin, kumanda yazılımını ve DJI Fly'ı güncelleyin, Aktarım bölümüne bakın. Alıcı uygulama DJI Fly'da olmayan bir özelliği ekleyemez.",
+          "<strong>RTMP menüsü yok:</strong> kumanda modelini kontrol edin, kumanda yazılımını ve DJI Fly'ı güncelleyin, İletim bölümüne bakın. Alıcı uygulama DJI Fly'da olmayan bir özelliği ekleyemez.",
           "<strong>Bağlantı kurulamıyor:</strong> ağ değişince uygulamadaki adresi yeniden kopyalayın. Misafir yalıtımı olmayan ortak yerel ağ kullanın; kumandadaki <code>localhost</code> kumandanın kendisini gösterir.",
           "<strong>Telefonda görüntü var, izleyicide yok:</strong> hedef bağlantısını, güncel yayın anahtarını ve platformun son yayınlama adımını kontrol edin. Veri gönderiliyor olması tek başına izleyiciye açık yayın kanıtı değildir.",
           "<strong>iPhone'da başka uygulamaya geçince duruyor:</strong> Stream My Drone'a dönüp Resim İçinde Resim'i kontrol edin. Bu özellik olmadan iOS alıcıyı askıya alabilir.",

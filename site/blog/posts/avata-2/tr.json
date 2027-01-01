@@ -9,7 +9,7 @@
   "updated": "2026-10-03",
   "summary": [
     "DJI Goggles 3'ü telefonunuza bağlayın — en güvenilir yol USB-C kablodur — ve canlı görüntüyü görmek için DJI Fly'ı açın.",
-    "DJI Fly'da: GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP; adres olarak Stream My Drone'un gösterdiğini girin.",
+    "DJI Fly'da: GO FLY → ••• → İletim → Canlı Yayın Platformları → RTMP; adres olarak Stream My Drone'un gösterdiğini girin.",
     "Telefonun Wi-Fi'si bilgisayarla aynı ağda olmalı; kablo, Wi-Fi'yi bu iş için boş bırakır.",
     "Stream My Drone yatay FPV görüntüsünü Instagram ve TikTok için dikey 1080×1920'ye çevirir.",
     "Yayını bir gözcü ya da ikinci bir kişi takip etmeli — pilotun gözünde gözlük var."
@@ -39,7 +39,7 @@
           { "t": "Gözlüğü telefona kabloyla bağlayın", "d": "DJI Goggles 3'ün USB-C portunu OTG destekli bir kabloyla telefona bağlayın ve DJI Fly'ı açın; GO FLY'a dokunup canlı görüntünün geldiğini doğrulayın." },
           { "t": "Telefonu ve bilgisayarı tek ağa bağlayın", "d": "Telefonun Wi-Fi'sini ve bilgisayarı aynı Wi-Fi ağına, sahadaysanız bir seyahat router'ına ya da başka bir telefonun hotspot'una bağlayın." },
           { "t": "Stream My Drone'u açın", "d": "<a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">Stream My Drone</a>'i bir Mac'e veya Windows bilgisayara kurun ve gösterdiği adresi not edin, örneğin <code>rtmp://192.168.1.20:1935/drone</code>." },
-          { "t": "DJI Fly'da RTMP'yi başlatın", "d": "GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP yolunu açın, adresi girin ve başlatın. Önizleme Stream My Drone'da görünür." },
+          { "t": "DJI Fly'da RTMP'yi başlatın", "d": "GO FLY → ••• → İletim → Canlı Yayın Platformları → RTMP yolunu açın, adresi girin ve başlatın. Önizleme Stream My Drone'da görünür." },
           { "t": "Yayına çıkın", "d": "Instagram, TikTok, YouTube ya da herhangi bir RTMP sunucusunu ekleyin, dikey veya yatay seçin ve kalkıştan önce YAYINI BAŞLAT'a basın." }
         ] },
         { "img": "go-live.png", "alt": "Stream My Drone'un Canlı yayın sekmesi: DJI Fly için RTMP adresi, hedefler ve YAYINI BAŞLAT düğmesi." },

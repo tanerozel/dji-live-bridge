@@ -21,7 +21,7 @@
       "howto": true,
       "blocks": [
         { "steps": [
-          { "t": "Drone'u bağlayın", "d": "DJI Fly'da GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP yolunu açın ve Stream My Drone'un gösterdiği adresi girin." },
+          { "t": "Drone'u bağlayın", "d": "DJI Fly'da GO FLY → ••• → İletim → Canlı Yayın Platformları → RTMP yolunu açın ve Stream My Drone'un gösterdiği adresi girin." },
           { "t": "Yayın anahtarını kopyalayın", "d": "twitch.tv'de İçerik Üreticisi Kontrol Paneli → Ayarlar → Yayın bölümünü açın ve <em>Birincil Yayın anahtarı</em>'nı kopyalayın." },
           { "t": "Özel RTMP hedefi ekleyin", "d": "Stream My Drone'da Özel RTMP'yi seçin, adını Twitch koyun, sunucu URL'si olarak <code>rtmp://live.twitch.tv/app</code> girin ve anahtarı yapıştırın." },
           { "t": "Yatay 16:9'u seçin", "d": "1920×1080 yayın için <em>Görüntü ve ses</em> altında <em>Yatay 16:9</em>'u seçin." },

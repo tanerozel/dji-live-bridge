@@ -8,7 +8,7 @@
   "published": "2026-10-03",
   "updated": "2026-10-21",
   "summary": [
-    "Neo, telefonunuzdaki DJI Fly'dan yayın yapar: GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP.",
+    "Neo, telefonunuzdaki DJI Fly'dan yayın yapar: GO FLY → ••• → İletim → Canlı Yayın Platformları → RTMP.",
     "<strong>RC-N3</strong> kullanın: telefon kumandaya kabloyla bağlıdır, Wi-Fi'si bilgisayarın ağına katılabilir.",
     "Yalnızca telefonla uçarken telefonun Wi-Fi'si Neo'nun kendisine bağlıdır; bu yüzden genellikle bilgisayara ulaşamaz.",
     "Gözlükle uçuyorsanız gözlüğü DJI Fly'ın açık olduğu telefona kabloyla bağlayın ve yayını oradan yapın.",
@@ -40,7 +40,7 @@
           { "t": "Telefonu RC-N3'e bağlayın", "d": "Neo'yu her zamanki gibi RC-N3 ile uçurun; telefon kabloyla bağlı, DJI Fly açık olsun." },
           { "t": "Telefonu ve bilgisayarı tek ağa bağlayın", "d": "Telefonun Wi-Fi'sini ve bilgisayarı aynı Wi-Fi ağına bağlayın. Sahada ikinci bir telefonun hotspot'unu ya da bir seyahat router'ını açın ve ikisini de ona bağlayın." },
           { "t": "Stream My Drone'u açın", "d": "<a href=\"https://github.com/tanerozel/dji-live-bridge/releases/latest\">Stream My Drone</a>'i bir Mac'e veya Windows bilgisayara kurun. Uygulama <code>rtmp://192.168.1.20:1935/drone</code> gibi bir adres gösterir." },
-          { "t": "Adresi DJI Fly'a girin", "d": "GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP yolunu açın, adresi yazın ve başlatın. Önizleme uygulamada görünür." },
+          { "t": "Adresi DJI Fly'a girin", "d": "GO FLY → ••• → İletim → Canlı Yayın Platformları → RTMP yolunu açın, adresi yazın ve başlatın. Önizleme uygulamada görünür." },
           { "t": "Platformları seçin ve yayına çıkın", "d": "Instagram, TikTok, YouTube ya da herhangi bir RTMP sunucusunu ekleyin; Instagram ve TikTok için <em>Dikey 9:16</em> açık kalsın ve YAYINI BAŞLAT'a basın." }
         ] },
         { "img": "go-live.png", "alt": "Stream My Drone'un Canlı yayın sekmesi: DJI Fly için RTMP adresi, hedefler ve YAYINI BAŞLAT düğmesi." },

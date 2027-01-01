@@ -65,7 +65,7 @@
             },
             {
               "t": "Alıcı adresini DJI Fly'a girin",
-              "d": "Stream My Drone’un gösterdiği yerel alıcı adresinin tamamını kopyalayın. DJI Fly’da GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP yolunu açıp adresi girin. Menü adımları için <a href=\"../dji-fly-rtmp-canli-yayin-ayarlari/\">DJI Fly RTMP rehberine</a> bakın."
+              "d": "Stream My Drone’un gösterdiği yerel alıcı adresinin tamamını kopyalayın. DJI Fly’da GO FLY → ••• → İletim → Canlı Yayın Platformları → RTMP yolunu açıp adresi girin. Menü adımları için <a href=\"../dji-fly-rtmp-canli-yayin-ayarlari/\">DJI Fly RTMP rehberine</a> bakın."
             },
             {
               "t": "DJI Fly yayınını başlatıp önizlemeyi kontrol edin",
@@ -193,7 +193,7 @@
       "blocks": [
         {
           "list": [
-            "<strong>RTMP menüsü yok:</strong> kumanda modelini kontrol edin, kumanda yazılımını ve DJI Fly'ı güncelleyin, Aktarım bölümüne bakın. Alıcı uygulama DJI Fly'da olmayan bir özelliği ekleyemez.",
+            "<strong>RTMP menüsü yok:</strong> kumanda modelini kontrol edin, kumanda yazılımını ve DJI Fly'ı güncelleyin, İletim bölümüne bakın. Alıcı uygulama DJI Fly'da olmayan bir özelliği ekleyemez.",
             "<strong>Görüntü kayıttan daha yumuşak:</strong> alıcının girişini DJI Fly’ın yayın ayarıyla karşılaştırın. Yüksek çözünürlüklü kayıt modu, kumandanın canlı yayın sınırını kaldırmaz.",
             "<strong>Bağlantı kurulamıyor:</strong> ağ değişince uygulamadaki adresi yeniden kopyalayın. Misafir yalıtımı olmayan ortak yerel ağ kullanın; kumandadaki <code>localhost</code> kumandanın kendisini gösterir.",
             "<strong>Telefonda görüntü var, izleyicide yok:</strong> hedef bağlantısını, güncel yayın anahtarını ve platformun son yayınlama adımını kontrol edin. Veri gönderiliyor olması tek başına izleyiciye açık yayın kanıtı değildir.",

@@ -56,7 +56,7 @@
       "h2": "Kendi yazılımınızda RTMP menüsünü ve sesi doğrulayın",
       "blocks": [
         {
-          "p": "Yayın destekleyen bir kumandayla drone'u eşleştirin ve DJI Fly kamera görünümünü açın. GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP bölümüne bakın. Gerekirse drone, kumanda ve DJI Fly'ı güncelleyin; canlı etkinliği planlamadan önce menüyü yeniden kontrol edin."
+          "p": "Yayın destekleyen bir kumandayla drone'u eşleştirin ve DJI Fly kamera görünümünü açın. GO FLY → ••• → İletim → Canlı Yayın Platformları → RTMP bölümüne bakın. Gerekirse drone, kumanda ve DJI Fly'ı güncelleyin; canlı etkinliği planlamadan önce menüyü yeniden kontrol edin."
         },
         {
           "note": "DJI'ın <a href=\"https://repair.dji.com/help/content?customId=en-us03400006727&amp;documentType=artical&amp;lang=en&amp;paperDocType=paper&amp;re=US&amp;spaceId=34\">canlı yayın rehberi</a>, RC Pro için DJI Fly v1.16.0'dan itibaren bağlı mikrofon ister; Fly v1.18.0 veya üstünde RC Pro yalnızca 720p RTMP destekler. RC-N1, bağlı telefonun sunduğu ayarları kullanır. Eski bir 1080p anlatımını kopyalamak yerine mevcut ayarları doğrulayın."
@@ -79,7 +79,7 @@
             },
             {
               "t": "Alıcı adresini DJI Fly'a girin",
-              "d": "Stream My Drone'un gösterdiği yerel RTMP adresinin tamamını kopyalayın. DJI Fly'da GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP yolunu açın. Sürümünüzdeki alan adlarını izleyin: adres ve anahtarı ayrı isteyen ekran ile tam RTMP URL'si isteyen ekran farklıdır. Yerel alıcı adresine YouTube veya Instagram anahtarınızı eklemeyin. Menü ayrıntıları için <a href=\"../dji-fly-rtmp-canli-yayin-ayarlari/\">DJI Fly RTMP rehberine</a> bakın."
+              "d": "Stream My Drone'un gösterdiği yerel RTMP adresinin tamamını kopyalayın. DJI Fly'da GO FLY → ••• → İletim → Canlı Yayın Platformları → RTMP yolunu açın. Sürümünüzdeki alan adlarını izleyin: adres ve anahtarı ayrı isteyen ekran ile tam RTMP URL'si isteyen ekran farklıdır. Yerel alıcı adresine YouTube veya Instagram anahtarınızı eklemeyin. Menü ayrıntıları için <a href=\"../dji-fly-rtmp-canli-yayin-ayarlari/\">DJI Fly RTMP rehberine</a> bakın."
             },
             {
               "t": "Yerel aktarımı başlatıp sesi kontrol edin",

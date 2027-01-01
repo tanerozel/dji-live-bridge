@@ -21,7 +21,7 @@
       "howto": true,
       "blocks": [
         { "steps": [
-          { "t": "Drone'u bağlayın", "d": "DJI Fly'da GO FLY → ••• → Aktarım → Canlı Yayın Platformları → RTMP yolunu açın ve Stream My Drone'un gösterdiği adresi girin." },
+          { "t": "Drone'u bağlayın", "d": "DJI Fly'da GO FLY → ••• → İletim → Canlı Yayın Platformları → RTMP yolunu açın ve Stream My Drone'un gösterdiği adresi girin." },
           { "t": "Yayın URL'sini ve anahtarını kopyalayın", "d": "kick.com'da içerik üreticisi panelini açın → Settings → Stream URL &amp; Key. <em>Stream URL</em> değerini (<code>rtmps://</code> ile başlar, <code>/app</code> ile biter) ve <em>Stream key</em> değerini kopyalayın." },
           { "t": "Özel RTMP hedefi ekleyin", "d": "Stream My Drone'da Özel RTMP'yi seçin, adını Kick koyun ve iki değeri de yapıştırın." },
           { "t": "Yatay 16:9'u seçin", "d": "<em>Görüntü ve ses</em> bölümünde <em>Yatay 16:9</em> seçeneğini işaretleyin." },
