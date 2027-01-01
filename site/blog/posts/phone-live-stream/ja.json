@@ -6,7 +6,7 @@
   "h1": "スマホからドローンをライブ配信するには？（2027年版ガイド・パソコン不要）",
   "lead": "はい、スマホ1台で配信できます。送信機をスマホのテザリングにつなぎ、<strong>Stream My Drone</strong> に表示されるアドレスを DJI Fly の <strong>RTMP</strong> 画面に入力すると、ドローンの映像がスマホに映ります。<strong>YouTube・Instagram・Facebook</strong> には一度ログインするだけで、ストリームキーをコピーせずに1つまたは複数のプラットフォームへ同時に配信できます。",
   "published": "2027-01-01",
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "summary": [
     "パソコンも NGINX も OBS も不要：スマホが DJI Fly の RTMP 映像を受け取り、4G・5G・Wi-Fi でプラットフォームへ送ります。",
     "DJI RC 2 のような画面付き送信機ならスマホ1台で十分。RC-N1・RC-N2・RC-N3 では DJI Fly がスマホで動くため、2台目のスマホで受信します。",
@@ -49,7 +49,7 @@
           ]
         },
         {
-          "video": "1分でわかる設定：DJI RC 2、DJI Fly の RTMP 画面、スマホの Stream My Drone。"
+          "short": {"caption": "同じ設定を3ステップで紹介する縦型ショート動画。", "play": "3ステップ動画を見る"}
         },
         {
           "note": "メニュー名は DJI Fly のバージョンで少し異なります。画像付きの詳しい手順は <a href=\"../dji-fly-rtmp-live-streaming-setup/\">DJI Fly の RTMP 設定ガイド</a> にあります。"

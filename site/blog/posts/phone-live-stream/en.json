@@ -6,7 +6,7 @@
   "h1": "How to live stream a drone from your phone (2027 guide, no computer)",
   "lead": "Yes, a phone is all you need. Connect the controller to the phone’s hotspot, type the address <strong>Stream My Drone</strong> shows into DJI Fly’s <strong>RTMP</strong> screen and the drone’s picture appears on the phone. Sign in to <strong>YouTube, Instagram and Facebook</strong> once, with no stream keys to copy, and go live on one platform or several at once.",
   "published": "2027-01-01",
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "summary": [
     "No computer, NGINX or OBS: the phone receives DJI Fly’s RTMP stream and sends it to the platforms over 4G, 5G or Wi-Fi.",
     "With a screen controller such as the DJI RC 2 one phone is enough; with an RC-N1, RC-N2 or RC-N3, DJI Fly runs on your phone, so a second phone receives.",
@@ -49,7 +49,7 @@
           ]
         },
         {
-          "video": "The 1-minute setup: a DJI RC 2, DJI Fly’s RTMP screen and Stream My Drone on a phone."
+          "short": {"caption": "The same setup in 3 steps, as a vertical Short.", "play": "Watch the 3-step Short"}
         },
         {
           "note": "Menu names differ slightly between DJI Fly versions. The full walkthrough with screenshots is in the <a href=\"../dji-fly-rtmp-live-streaming-setup/\">DJI Fly RTMP setup guide</a>."

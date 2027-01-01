@@ -1,12 +1,12 @@
 {
   "slug": "how-to-live-stream-from-a-drone",
   "platform": "ドローンのライブ配信",
-  "title": "ドローンでライブ配信する方法：手順ガイド（2026年版）",
+  "title": "ドローンでライブ配信する方法：手順ガイド（2027年版）",
   "description": "ドローンで YouTube、Instagram、TikTok、Facebook にライブ配信する方法。必要なもの、4つの方法、DJI Fly の RTMP 設定を5ステップで、必要な回線速度とトラブル対処もまとめました。",
-  "h1": "ドローンでライブ配信する方法（5ステップ・2026年版）",
+  "h1": "ドローンでライブ配信する方法（5ステップ・2027年版）",
   "lead": "ドローンでライブ配信するには、ドローンのアプリで <strong>RTMP</strong> を有効にし（DJI Fly では <strong>GO FLY → ••• → Transmission → Live Streaming Platforms → RTMP</strong>）、同じ Wi-Fi にあるスマホやパソコンの受信アプリ、たとえば <strong>Stream My Drone</strong> に映像を送ります。受信アプリが YouTube、Instagram、TikTok、Facebook、Twitch、Kick へ、複数同時にでも届けます。",
   "published": "2026-11-08",
-  "updated": "2026-11-30",
+  "updated": "2027-01-02",
   "summary": [
     "必要なのは、アプリに RTMP ライブ配信があるドローン（DJI Fly の現行 DJI 機の多く）、映像を受ける2台目の端末、安定した上り回線です。",
     "DJI Fly から1つのプラットフォームへ直接 RTMP を送れますが、暗号化なしの RTMP だけです。Instagram と Facebook は RTMPS が必須で、プレビューも複数配信もありません。",
@@ -45,7 +45,7 @@
           ]
         },
         {
-          "video": "1分でわかる設定：DJI RC 2、DJI Fly の RTMP 画面、スマホの Stream My Drone。"
+          "tutorial": {"caption": "2027年版の動画ガイド：パソコンなし、スマホだけでDJIドローンからライブ配信する手順。", "play": "動画ガイドを見る", "chapters": "この動画の内容"}
         },
         {
           "note": "メニュー名は DJI Fly のバージョンで少し異なります。画像付きの詳しい手順は <a href=\"../dji-fly-rtmp-live-streaming-setup/\">DJI Fly の RTMP 設定ガイド</a> にあります。"

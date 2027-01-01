@@ -6,7 +6,7 @@
   "h1": "휴대폰으로 드론 라이브 방송은 어떻게 하나요? (2027 가이드, 컴퓨터 없이)",
   "lead": "네, 휴대폰 한 대면 됩니다. 조종기를 휴대폰 핫스팟에 연결하고 <strong>Stream My Drone</strong>에 표시되는 주소를 DJI Fly의 <strong>RTMP</strong> 화면에 입력하면 드론 화면이 휴대폰에 나타납니다. <strong>YouTube, Instagram, Facebook</strong>에 한 번만 로그인하면 스트림 키를 복사하지 않고 한 곳 또는 여러 플랫폼에 동시에 방송할 수 있습니다.",
   "published": "2027-01-01",
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "summary": [
     "컴퓨터, NGINX, OBS가 필요 없습니다. 휴대폰이 DJI Fly의 RTMP 스트림을 받아 4G, 5G 또는 Wi-Fi로 플랫폼에 보냅니다.",
     "DJI RC 2 같은 화면 조종기라면 휴대폰 한 대로 충분합니다. RC-N1, RC-N2, RC-N3에서는 DJI Fly가 휴대폰에서 실행되므로 두 번째 휴대폰이 영상을 받습니다.",
@@ -49,7 +49,7 @@
           ]
         },
         {
-          "video": "1분 설정 영상: DJI RC 2, DJI Fly의 RTMP 화면, 휴대폰의 Stream My Drone."
+          "short": {"caption": "같은 설정을 3단계로 보여 주는 세로형 Shorts.", "play": "3단계 영상 보기"}
         },
         {
           "note": "메뉴 이름은 DJI Fly 버전마다 조금씩 다릅니다. 스크린샷이 포함된 전체 안내는 <a href=\"../dji-fly-rtmp-live-streaming-setup/\">DJI Fly RTMP 설정 가이드</a>에 있습니다."

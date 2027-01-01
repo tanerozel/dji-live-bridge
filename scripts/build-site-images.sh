@@ -53,4 +53,30 @@ for pair in $pairs; do
   cwebp -quiet -q 78 -metadata none "$tmp/poster.png" -o "$root/site/img/video/$code.webp"
 done
 
-du -sh "$out" "$root/site/img/video"
+# Posters for the 2027 videos in site/videos.json: the horizontal tutorial uses
+# its YouTube thumbnail, the 3-step Short its frame at 2 s (title card over the
+# live picture). Like above, a missing source keeps the committed poster.
+promo="$root/marketing/promo-video/out"
+mkdir -p "$root/site/img/tutorial" "$root/site/img/short"
+for pair in $pairs; do
+  code="${pair%%:*}"
+  source="$code"
+  [ "$code" = zh ] && source=zh-Hans
+  thumb="$promo/yatay/thumb-$source.jpg"
+  [ "$code" = tr ] && thumb="$promo/yatay/tr/thumb-tr-v2.jpg"
+  if [ -f "$thumb" ]; then
+    sips -s format png --resampleWidth 960 "$thumb" --out "$tmp/thumb.png" >/dev/null
+    cwebp -quiet -q 80 -metadata none "$tmp/thumb.png" -o "$root/site/img/tutorial/$code.webp"
+  else
+    echo "no tutorial thumbnail for $code, poster kept" >&2
+  fi
+  short="$promo/3-adim/stream-my-drone-3-adim-$source.mp4"
+  if [ -f "$short" ]; then
+    ffmpeg -loglevel error -y -ss 2 -i "$short" -frames:v 1 -vf scale=540:960 "$tmp/short.png"
+    cwebp -quiet -q 78 -metadata none "$tmp/short.png" -o "$root/site/img/short/$code.webp"
+  else
+    echo "no 3-step short for $code, poster kept" >&2
+  fi
+done
+
+du -sh "$out" "$root/site/img/video" "$root/site/img/tutorial" "$root/site/img/short"

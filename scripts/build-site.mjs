@@ -73,6 +73,16 @@ const setupVideo = (code) => {
   const entry = SETUP_VIDEOS[code];
   return entry && { id: entry[0], title: entry[1], seconds: entry[2], date: entry[3] || SETUP_VIDEO_DATE };
 };
+// The 2027 videos on the channel, per site language (site/videos.json): the
+// horizontal tutorial ("tutorial": id, title, seconds, date, the first
+// paragraph of its YouTube description and its chapters as [second, name])
+// and the 3-step Short ("short"). A post shows one with a { "tutorial": … } or
+// { "short": … } block and gets a VideoObject for it; posters are made by
+// scripts/build-site-images.sh into site/img/tutorial/ and site/img/short/.
+const VIDEOS = JSON.parse(readFileSync(join(root, "site/videos.json"), "utf8"));
+const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+const isoDuration = (seconds) => `PT${Math.floor(seconds / 60)}M${seconds % 60}S`;
+const watchUrl = (id, start) => `https://www.youtube.com/watch?v=${id}${start ? `&t=${start}s` : ""}`;
 // Google Analytics 4. Empty string removes the tag from every page.
 const ANALYTICS_ID = "G-2HCY063P0W";
 
@@ -726,6 +736,39 @@ function storeButtons(code, style = "store") {
 // The setup video as a poster that links to YouTube. The page script swaps it
 // for a youtube-nocookie player on click, so nothing loads from YouTube until
 // someone asks for the video, and without JavaScript the link still works.
+const playLabel = (label) =>
+  `<span class="video-play"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5v14l11-7Z"/></svg>${label}</span>`;
+
+// A VideoObject for a post's tutorial or Short block, so search engines and AI
+// answers can list the video with the page; the tutorial's chapters become Clips.
+function postVideoData(locale, block) {
+  const kind = block.tutorial ? "tutorial" : block.short ? "short" : "";
+  const video = kind && VIDEOS[kind][locale.code];
+  if (!video) return null;
+  const chapters = video.chapters || [];
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: video.title,
+    description: video.description || stripTags(block[kind].caption),
+    inLanguage: locale.hreflang,
+    thumbnailUrl: `${BASE}/img/${kind}/${locale.code}.webp`,
+    uploadDate: `${video.date}T00:00:00+00:00`,
+    duration: isoDuration(video.seconds),
+    embedUrl: `https://www.youtube.com/embed/${video.id}`,
+    url: kind === "short" ? `https://www.youtube.com/shorts/${video.id}` : watchUrl(video.id),
+    ...(chapters.length && {
+      hasPart: chapters.map(([start, name], index) => ({
+        "@type": "Clip",
+        name,
+        startOffset: start,
+        endOffset: chapters[index + 1]?.[0] ?? video.seconds,
+        url: watchUrl(video.id, start),
+      })),
+    }),
+  };
+}
+
 function videoFrame(code, asset, label, alt, priority, cover = `video/${code}`) {
   const video = setupVideo(code);
   return `<div class="video-frame"><a class="video" href="https://www.youtube.com/shorts/${video.id}" data-video="${video.id}" data-title="${escapeHtml(video.title)}"><img src="${asset}img/${cover}.webp" alt="${escapeHtml(alt)}" width="${APP_SHOT_SIZE[0]}" height="${APP_SHOT_SIZE[1]}"${priority ? ' fetchpriority="high"' : ' loading="lazy"'}><span class="video-play"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5v14l11-7Z"/></svg>${label}</span></a></div>`;
@@ -848,6 +891,25 @@ function renderBlock(block, asset, code) {
     const home = homeContent[code];
     return `<figure class="post-video">${videoFrame(code, asset, home.hero.videoPlay, home.hero.posterAlt, false)}<figcaption>${block.video}</figcaption></figure>`;
   }
+  // { "tutorial": { caption, play, chapters } }: the horizontal 2027 tutorial,
+  // its caption, the label on its play button and the heading of its chapter list.
+  if (block.tutorial) {
+    const video = VIDEOS.tutorial[code];
+    if (!video) return "";
+    const { caption, play, chapters } = block.tutorial;
+    const frame = `<div class="video-frame wide"><a class="video" href="${escapeHtml(watchUrl(video.id))}" data-video="${video.id}" data-title="${escapeHtml(video.title)}"><img src="${asset}img/tutorial/${code}.webp" alt="${escapeHtml(video.title)}" width="960" height="540" loading="lazy">${playLabel(play)}</a></div>`;
+    const list = video.chapters
+      .map(([start, name]) => `<li><a href="${escapeHtml(watchUrl(video.id, start))}"><time>${clock(start)}</time> ${escapeHtml(name)}</a></li>`)
+      .join("");
+    return `<figure class="post-video wide">${frame}<figcaption>${caption}</figcaption></figure>\n<div class="chapters"><strong>${chapters}</strong><ol>${list}</ol></div>`;
+  }
+  // { "short": { caption, play } }: the vertical 3-step Short.
+  if (block.short) {
+    const video = VIDEOS.short[code];
+    if (!video) return "";
+    const { caption, play } = block.short;
+    return `<figure class="post-video"><div class="video-frame"><a class="video" href="https://www.youtube.com/shorts/${video.id}" data-video="${video.id}" data-title="${escapeHtml(video.title)}"><img src="${asset}img/short/${code}.webp" alt="${escapeHtml(video.title)}" width="${APP_SHOT_SIZE[0]}" height="${APP_SHOT_SIZE[1]}" loading="lazy">${playLabel(play)}</a></div><figcaption>${caption}</figcaption></figure>`;
+  }
   if (block.note) return `<p class="callout">${block.note}</p>`;
   if (block.list) return `<ul class="plain">${block.list.map((item) => `<li>${item}</li>`).join("")}</ul>`;
   if (block.steps) {
@@ -930,6 +992,7 @@ function postPage(locale, labels, post, content) {
       url: `${url}#${howtoSection.id}`,
     })),
   };
+  const videoData = content.sections.flatMap((section) => section.blocks).map((block) => postVideoData(locale, block));
   const faqData = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -953,7 +1016,7 @@ ${blogHead(locale, {
   type: "article",
   published: content.published,
   updated: content.updated,
-  jsonld: [blogPosting, howto, faqData, crumbs.data].filter(Boolean),
+  jsonld: [blogPosting, howto, ...videoData, faqData, crumbs.data].filter(Boolean),
 })}
 </head>
 <body>
@@ -1410,7 +1473,15 @@ for (const code of Object.keys(SETUP_VIDEOS)) {
     process.exit(1);
   }
 }
-for (const folder of ["app", "video"]) {
+for (const kind of ["tutorial", "short"]) {
+  for (const code of Object.keys(VIDEOS[kind])) {
+    if (!existsSync(join(root, "site/img", kind, `${code}.webp`))) {
+      console.error(`site/img/${kind}/${code}.webp is missing: run scripts/build-site-images.sh`);
+      process.exit(1);
+    }
+  }
+}
+for (const folder of ["app", "video", "tutorial", "short"]) {
   rmSync(join(root, "docs/img", folder), { recursive: true, force: true });
   cpSync(join(root, "site/img", folder), join(root, "docs/img", folder), { recursive: true });
 }
