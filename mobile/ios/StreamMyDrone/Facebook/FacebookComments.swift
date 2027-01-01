@@ -202,7 +202,9 @@ private struct CommentList: View {
                     following = scroll.follows(draggedBack: drag.translation.height > 0, following: following)
                 })
             // As tall as the comments, up to about four; a short list leaves the picture free to tap.
-            .frame(maxHeight: min(scroll.content, commentsMaxHeight))
+            // Full height until they are measured: a lazy list that starts without any height takes
+            // its rows for out of sight and draws them only when the next comment comes.
+            .frame(maxHeight: scroll.content > 0 ? min(scroll.content, commentsMaxHeight) : commentsMaxHeight)
             // The oldest visible comment fades out instead of being cut.
             .mask(LinearGradient(stops: [.init(color: scroll.content > commentsMaxHeight ? .clear : .black, location: 0),
                                          .init(color: .black, location: 0.13)], startPoint: .top, endPoint: .bottom))

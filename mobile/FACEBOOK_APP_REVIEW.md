@@ -115,6 +115,75 @@ To test:
 The screencast was recorded with our test build on an Android emulator. Facebook's own login dialogs appear partly in Turkish because the test Facebook account's language is Turkish; the app itself is in English.
 ```
 
+## Resubmission (January 2027)
+
+**Submitted on 2027-01-01** (submission 1216125100765938, status "Review in progress", Meta says up to 20 days).
+Attached: `facebook-comments-screencast-2027-01.mp4`, `StreamMyDrone-review-2027-01.apk` and
+`StreamMyDrone-simulator-2027-01.zip` (all in `~/Desktop/Stream My Drone App Review/`). Until then the form still
+held the builds and the video of 12 November 2026, which do not have the comments; check the files under
+"Reviewer instructions" before every submission.
+
+Result of the 2026-12-20 submission, received 2026-12-31: `business_management` approved and the six older
+permissions renewed; `pages_read_user_content` and **Business Asset User Profile Access** rejected with
+"Screencast Not Aligned with Use Case Details". Meta wrote that the use case itself is allowed. The new recording
+follows [FACEBOOK_SCREENCAST_PLAN.md](FACEBOOK_SCREENCAST_PLAN.md): `facebook-comments-screencast-2027-01.mp4`, 2:52,
+1920×1080, recorded 2027-01-01. The times below are the times in that video. These texts replace the ones of 2026-12-20 above.
+
+### pages_read_user_content
+
+```text
+Stream My Drone lets a drone pilot read the audience's comments while live on a Facebook Page. During a flight the pilot holds the remote controller and cannot open Facebook, so the app shows the comments on the pilot's own screen, over the drone picture.
+
+New screencast, as requested in your feedback:
+[0:12] The user is logged out, then completes Facebook Login for Business.
+[0:50] The user gives the app access to the Page "Sipports".
+[1:09] The user grants pages_read_user_content ("Read user content on your Page").
+[1:22] In the app, the user selects the Page "Sipports" as the broadcast destination.
+[1:48] The app is live on the Page. The live card shows the Page name: "Facebook · Sipports".
+[2:02] A person writes two comments on the Page's live video on facebook.com.
+[2:16] The app retrieves the comments and shows them on the pilot's screen, above the card with the Page name.
+
+How the permission is used: while a live video that the app created on the user's Page is running, the app calls GET /{live-video-id}/comments with that Page's access token every 4 seconds. It does this only while the app is on screen and comments are switched on. Up to 100 recent comments are kept in memory so the pilot can scroll back.
+
+The comments are visible only to the pilot. They are not added to the broadcast video, not stored on the device and not sent to any server (we have no servers). The list is dropped when the broadcast ends. One button hides the comments and stops the calls. The app reads no other user content on the Page.
+```
+
+### Business Asset User Profile Access
+
+```text
+Most viewers who comment on a Page's live video have no role on the Page or in our app. Stream My Drone shows the commenter's name next to the comment, so the pilot knows who asked a question and can answer that person by name during the live broadcast.
+
+New screencast, as requested in your feedback:
+[1:48] The business asset is the Page "Sipports". Its name stays visible on the live card: "Facebook · Sipports".
+[2:02] A person engages with the Page: they comment on its live video on facebook.com.
+[2:26] The app retrieves that person's name and shows it in bold above the comment text. An annotation marks it.
+
+Only one user field is used: name, requested as from{name} on the comments of the live video the user is broadcasting. The app does not request profile pictures; the colored circle next to a comment is drawn by the app from the first letter of the name. Names are kept in memory only during the broadcast, are shown only on the pilot's own phone, and are never stored or shared.
+```
+
+### Reviewer instructions
+
+```text
+This submission answers your feedback of December 31, 2026. The new screencast shows the complete login, the permission being granted, the Page being selected, a person commenting on facebook.com, and the comments with the person's name appearing in the app. English captions explain each step. The facebook.com part is shown as screenshots taken during the same live video; waiting time is cut, and the login details are blurred.
+
+In the recording the comments are written by Taner Özel, an administrator of the app, because until approval the app receives this data only for people who have a role on it.
+
+What changed in the app: the live card now shows the name of the Page that is live, for example "Facebook · Sipports".
+
+To test:
+1. Open the app and tap "Skip" on the short guide.
+2. Tap the Facebook tile, then "Connect Facebook account". Log in, choose a Page you manage and grant all permissions.
+3. Under "Broadcast to", select the Page and tap "Save". Live-video comments are available to apps only for Pages, not for personal profiles. Facebook only lets a Page go live if it meets its live requirements.
+4. Tap "No drone? Try a test video" and pick any video. No drone is needed.
+5. Tap "Go live" and confirm the title. Wait for "Facebook confirmed: live".
+6. From another account, comment on the Page's live video on facebook.com.
+7. Within a few seconds the comment and the commenter's name appear over the picture.
+8. The speech-bubble button hides the comments and stops reading them. Tap it again to show them.
+9. Tap "End broadcast" and confirm.
+
+Please use the attached test build. The public App Store and Google Play versions do not request pages_read_user_content until it is approved. The app uses Facebook Login for Business with a user's own login; it does not use a system user token and it has no server.
+```
+
 ## Data handling
 
 - Data processors / third parties with access to Platform Data: **none** (no server, no analytics).

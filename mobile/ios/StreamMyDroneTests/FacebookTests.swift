@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import StreamMyDrone
 
@@ -47,6 +48,97 @@ final class CommentScrollTests: XCTestCase {
         XCTAssertFalse(CommentScroll(content: 447, below: 107).follows(draggedBack: false, following: false))
         // Back at the end by the pilot's finger or the arrow.
         XCTAssertTrue(CommentScroll(content: 400, below: 0).follows(draggedBack: false, following: false))
+    }
+}
+
+/// Looks at the drawn picture: the list can have the right height and still draw no rows.
+@MainActor
+final class CommentListPictureTests: XCTestCase {
+    private var window: UIWindow?
+
+    override func tearDown() async throws {
+        window?.isHidden = true
+        window = nil
+    }
+
+    func testTheFirstCommentIsDrawnWithoutWaitingForAnother() async throws {
+        let host = try show([])
+        let empty = try await drawnHeight(host)
+        XCTAssertEqual(empty, 0)
+        host.rootView = screen(comments(1))
+        let first = try await drawnHeight(host)
+        XCTAssertEqual(first, 35, accuracy: 4)
+        // The next comment makes room for itself, and a long list stops at its limit.
+        host.rootView = screen(comments(2))
+        let second = try await drawnHeight(host)
+        XCTAssertEqual(second, 82, accuracy: 4)
+        host.rootView = screen(comments(12))
+        let full = try await drawnHeight(host)
+        XCTAssertEqual(full, 205, accuracy: 15)
+    }
+
+    func testCommentsAreDrawnAgainAfterBeingHidden() async throws {
+        let host = try show(comments(2))
+        let before = try await drawnHeight(host)
+        host.rootView = screen([])
+        let hidden = try await drawnHeight(host)
+        host.rootView = screen(comments(2))
+        let after = try await drawnHeight(host)
+        XCTAssertEqual(before, 82, accuracy: 4)
+        XCTAssertEqual(hidden, 0)
+        XCTAssertEqual(after, 82, accuracy: 4)
+    }
+
+    private func comments(_ count: Int) -> [LiveComment] {
+        (0..<count).map { LiveComment(id: "c\($0)", name: "Viewer", message: "Amazing view!") }
+    }
+
+    /// As on the drone screen held upright: at the bottom left of the free space, above the platforms.
+    private func screen(_ comments: [LiveComment]) -> AnyView {
+        AnyView(VStack(spacing: 0) {
+            ZStack(alignment: .topTrailing) {
+                LiveCommentsOverlay(comments: comments, note: nil)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            }
+            .frame(maxHeight: .infinity)
+            Color.black.frame(height: 200)
+        }
+        .background(.black)
+        .environment(\.colorScheme, .dark))
+    }
+
+    private func show(_ comments: [LiveComment]) throws -> UIHostingController<AnyView> {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let host = UIHostingController(rootView: screen(comments))
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = host
+        window.isHidden = false
+        self.window = window
+        return host
+    }
+
+    /// How tall the drawn comments are, in points: the rows of the picture that are not black.
+    private func drawnHeight(_ host: UIHostingController<AnyView>) async throws -> CGFloat {
+        try await Task.sleep(for: .milliseconds(500))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let bounds = host.view.bounds
+        let picture = UIGraphicsImageRenderer(bounds: bounds, format: format).image { _ in
+            host.view.drawHierarchy(in: bounds, afterScreenUpdates: true)
+        }
+        let image = try XCTUnwrap(picture.cgImage)
+        let width = image.width, height = image.height
+        var pixels = [UInt8](repeating: 0, count: width * height)
+        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+                                          space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        XCTAssertTrue(drawn)
+        let rows = (0..<height).filter { row in pixels[(row * width)..<((row + 1) * width)].contains { $0 > 40 } }
+        guard let top = rows.first, let bottom = rows.last else { return 0 }
+        return CGFloat(bottom - top + 1)
     }
 }
 

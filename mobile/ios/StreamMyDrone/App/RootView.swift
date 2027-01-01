@@ -70,6 +70,8 @@ struct RootView: View {
         }
         .onChange(of: model.phase, initial: true) { model.phaseChanged() }
         .onChange(of: model.relay.state.isLive) { model.phaseChanged() }
+        .onChange(of: model.osmo.state) { model.osmoChanged() }
+        .onChange(of: model.relay.state.snapshot.status) { model.osmo.relayChanged(model.relay.state.snapshot.status) }
         .onChange(of: model.relay.state.liveProfileIds) { model.liveProfilesChanged() }
         // Instagram's page and dialogs live in windows of their own (InstagramPresenter).
         .onChange(of: instagramPresentation, initial: true) { model.instagramPresenter.update(model) }

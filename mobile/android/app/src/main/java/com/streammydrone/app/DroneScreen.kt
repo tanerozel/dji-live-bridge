@@ -7,6 +7,10 @@ import android.content.IntentFilter
 import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
+import com.streammydrone.app.osmo.OsmoCamera
+import com.streammydrone.app.osmo.OsmoOffer
+import com.streammydrone.app.osmo.OsmoPanel
+import com.streammydrone.app.osmo.OsmoSetup
 import com.streammydrone.app.virtualmicrophone.VirtualMicrophoneControlPhase
 import com.streammydrone.app.virtualmicrophone.VirtualMicrophoneControlState
 import com.streammydrone.app.virtualmicrophone.VirtualMicrophoneSheet
@@ -87,6 +91,7 @@ import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SignalCellularAlt
+import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material.icons.rounded.VideocamOff
 import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material.icons.rounded.Stop
@@ -165,7 +170,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Which sheet is open over the picture. */
-private enum class DroneSheet { PLATFORMS, DETAILS, VIRTUAL_MICROPHONE }
+private enum class DroneSheet { PLATFORMS, DETAILS, VIRTUAL_MICROPHONE, OSMO }
 
 /**
  * The app's one screen, laid out like a camera app: what is connected and the stream's state at
@@ -231,7 +236,10 @@ internal fun DroneScreen(
     var pictureOnly by rememberSaveable { mutableStateOf(false) }
     if (!showPicture) pictureOnly = false
     val otherFit = if (pictureState.shownFit == PictureFit.WHOLE) PictureFit.FILL else PictureFit.WHOLE
-    if (showPicture) KeepScreenOn()
+    // A DJI Osmo camera the app starts itself over Bluetooth, in place of a drone.
+    val context = LocalContext.current
+    val osmo = remember { OsmoCamera.get(context) }
+    if (showPicture || osmo.isRunning) KeepScreenOn()
     // A picture that stopped coming must not look live, but a gap of a moment, such as DJI Fly
     // reconnecting at once, should not flash the screen.
     val stopped by produceState(initialValue = !phase.hasPicture, phase.hasPicture) {
@@ -274,6 +282,8 @@ internal fun DroneScreen(
                     liveDestinations = liveDestinations,
                     profileError = profileError,
                     lan = lan,
+                    osmo = osmo,
+                    onOsmoSetup = { sheet = DroneSheet.OSMO },
                     pictureState = pictureState,
                     snackbarHostState = snackbarHostState,
                     onDetails = { sheet = DroneSheet.DETAILS },
@@ -338,6 +348,7 @@ internal fun DroneScreen(
             )
         }
         DroneSheet.VIRTUAL_MICROPHONE -> BridgeSheet(onDismiss = { sheet = null }) { VirtualMicrophoneSheet() }
+        DroneSheet.OSMO -> BridgeSheet(onDismiss = { sheet = null }) { OsmoSetup(osmo, onDone = { sheet = null }) }
         null -> Unit
     }
 }
@@ -352,6 +363,8 @@ private fun Controls(
     liveDestinations: List<DestinationProfile>,
     profileError: UiText?,
     lan: LanAddress?,
+    osmo: OsmoCamera,
+    onOsmoSetup: () -> Unit,
     pictureState: DronePictureState,
     snackbarHostState: SnackbarHostState,
     onDetails: () -> Unit,
@@ -441,7 +454,13 @@ private fun Controls(
         }
     }
     val deviceCard: @Composable (Modifier) -> Unit = { modifier ->
-        DeviceCard(phase = phase, testing = testing, onClick = onDetails, modifier = modifier)
+        DeviceCard(
+            phase = phase,
+            testing = testing,
+            camera = osmo.settings?.displayName?.takeIf { osmo.selected },
+            onClick = onDetails,
+            modifier = modifier,
+        )
     }
     val statusCard: @Composable (Modifier) -> Unit = { modifier ->
         StatusCard(
@@ -456,6 +475,7 @@ private fun Controls(
                 // Twitch and Kick have no broadcast to confirm: the channel is live while it takes the video.
                 confirmed = instagramLive || youtube.any { it.live } || facebook.any { it.live(snapshot) } ||
                     liveDestinations.any { it.kind.liveOnArrival && snapshot.output(it.id)?.status == "forwarding" },
+                waiting = if (osmo.selected && !testing) R.string.osmo_waiting else R.string.status_waiting_for_picture,
             ),
             modifier = modifier,
         )
@@ -482,6 +502,9 @@ private fun Controls(
                 onTestVideo = onTestVideo,
                 onCopyAddress = onCopyAddress,
                 onOpenWifiSettings = onOpenWifiSettings,
+                osmo = osmo,
+                onOsmoSetup = onOsmoSetup,
+                onShareReport = onShareReport,
                 modifier = modifier,
             )
         }
@@ -506,6 +529,7 @@ private fun Controls(
                     add(MenuEntry(R.string.theme, Icons.Rounded.Palette, onShowThemePicker))
                     add(MenuEntry(R.string.stream_delay, Icons.Rounded.Timer, onShowDelayPicker))
                     add(MenuEntry(R.string.how_to_use, Icons.AutoMirrored.Rounded.HelpOutline, onShowGuide))
+                    if (osmo.selected && osmo.isRunning && !live) add(MenuEntry(R.string.osmo_stop, Icons.Rounded.VideocamOff, osmo::stop))
                     add(MenuEntry(R.string.share_report, Icons.Rounded.Share, onShareReport))
                     // Not on air: Google Play would take the pilot out of the app mid-broadcast.
                     if (!live) add(MenuEntry(R.string.rate_app, Icons.Rounded.StarOutline, onRateApp))
@@ -832,6 +856,8 @@ private fun AutomaticPlatforms(
             val error = view.error
             PlatformStatusRow(
                 kind = DestinationKind.FACEBOOK,
+                // Which of the user's Pages is live, and whose comments are on the screen.
+                account = view.connection.targetName.takeIf { view.connection.page },
                 badge = stringResource(view.privacy),
                 // Only me is not visible to viewers; that should not go unnoticed.
                 badgeColor = if (view.privacy == R.string.facebook_only_me) WarningColor else Color.White,
@@ -897,6 +923,7 @@ private fun PlatformStatusRow(
     openLabel: String,
     onOpen: () -> Unit,
     onRetry: (() -> Unit)?,
+    account: String? = null,
 ) {
     Row(
         modifier = Modifier
@@ -912,10 +939,13 @@ private fun PlatformStatusRow(
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = kind.displayName(),
+                    text = account?.let { "${kind.displayName()} · $it" } ?: kind.displayName(),
                     color = Color.White,
                     style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    // A long Page name is cut so the badge after it stays whole.
+                    modifier = if (account != null) Modifier.weight(1f, fill = false) else Modifier,
                 )
                 badge?.let {
                     Text(
@@ -986,7 +1016,14 @@ private fun Scrims() {
 
 /** What sends the picture, and whether it is connected; opens the connection details. */
 @Composable
-private fun DeviceCard(phase: BridgePhase, testing: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun DeviceCard(
+    phase: BridgePhase,
+    testing: Boolean,
+    /** The DJI Osmo camera used in place of a drone. */
+    camera: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val (dot, state) = when {
         phase == BridgePhase.RECEIVER_ERROR || phase == BridgePhase.START_FAILED ->
             DangerColor to R.string.hero_receiver_stopped
@@ -1004,12 +1041,14 @@ private fun DeviceCard(phase: BridgePhase, testing: Boolean, onClick: () -> Unit
     ) {
         if (testing) {
             Icon(Icons.Rounded.Movie, contentDescription = null, tint = Color.White, modifier = Modifier.size(ICON))
+        } else if (camera != null) {
+            Icon(Icons.Rounded.Videocam, contentDescription = null, tint = Color.White, modifier = Modifier.size(ICON))
         } else {
             Icon(painterResource(R.drawable.ic_drone), contentDescription = null, tint = Color.White, modifier = Modifier.size(ICON))
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             FittedText(
-                text = stringResource(if (testing) R.string.device_test_video else R.string.device_drone),
+                text = if (testing) stringResource(R.string.device_test_video) else camera ?: stringResource(R.string.device_drone),
                 style = MaterialTheme.typography.titleSmall.copy(color = Color.White, fontWeight = FontWeight.SemiBold),
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -1066,6 +1105,8 @@ private fun statusLook(
     target: LiveTarget,
     /** A platform itself said the broadcast is on air, not only that video reaches it. */
     confirmed: Boolean,
+    /** What is waited for while no picture comes: the drone's or a camera's. */
+    @StringRes waiting: Int,
 ): StatusLook {
     fun look(tone: Tone, leading: Leading, headline: String?, caption: String? = null) = StatusLook(
         tone = tone,
@@ -1081,7 +1122,7 @@ private fun statusLook(
             BridgePhase.IDLE, BridgePhase.START_FAILED, BridgePhase.RECEIVER_ERROR ->
                 look(Tone.ERROR, Leading.ERROR, stringResource(R.string.hero_receiver_stopped))
             BridgePhase.STARTING -> look(Tone.BUSY, Leading.PROGRESS, null, stringResource(R.string.receiver_starting))
-            else -> look(Tone.BUSY, Leading.PROGRESS, null, stringResource(R.string.status_waiting_for_picture))
+            else -> look(Tone.BUSY, Leading.PROGRESS, null, stringResource(waiting))
         }
     }
     return when (phase) {
@@ -1113,7 +1154,7 @@ private fun statusLook(
             if (snapshot.outputStatus == "holding") {
                 look(Tone.WARNING, Leading.WARNING, null, stringResource(R.string.status_holding))
             } else {
-                look(Tone.BUSY, Leading.PROGRESS, null, stringResource(R.string.status_waiting_for_picture))
+                look(Tone.BUSY, Leading.PROGRESS, null, stringResource(waiting))
             }
         BridgePhase.RECEIVER_ERROR -> look(Tone.ERROR, Leading.ERROR, stringResource(R.string.hero_receiver_stopped))
         BridgePhase.IDLE, BridgePhase.START_FAILED -> look(Tone.ERROR, Leading.ERROR, stringResource(R.string.status_stopped))
@@ -1689,8 +1730,12 @@ private fun ConnectPanel(
     onTestVideo: () -> Unit,
     onCopyAddress: (String) -> Unit,
     onOpenWifiSettings: () -> Unit,
+    osmo: OsmoCamera,
+    onOsmoSetup: () -> Unit,
+    onShareReport: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val camera = osmo.settings?.takeIf { osmo.selected }
     Column(
         modifier = modifier
             .widthIn(max = 420.dp)
@@ -1712,16 +1757,18 @@ private fun ConnectPanel(
                     onClick = { onStartReceiver(phase == BridgePhase.RECEIVER_ERROR) },
                 )
             }
-            phase == BridgePhase.DRONE_CONNECTED || phase == BridgePhase.PREVIEW ->
+            camera == null && (phase == BridgePhase.DRONE_CONNECTED || phase == BridgePhase.PREVIEW) ->
                 PanelWaiting(stringResource(R.string.preview_connected))
             testing && converting != null -> PanelConverting(converting)
             testing -> PanelWaiting(stringResource(R.string.test_video_opening))
+            camera != null -> OsmoPanel(osmo, camera, onOsmoSetup, onShareReport)
             lan == null -> {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Rounded.WifiOff, contentDescription = null, tint = WarningColor, modifier = Modifier.size(18.dp))
                     PanelText(stringResource(R.string.no_network), modifier = Modifier.weight(1f))
                 }
                 PanelButton(text = stringResource(R.string.wifi_settings), icon = Icons.Rounded.Wifi, onClick = onOpenWifiSettings)
+                OsmoOffer(osmo, onOsmoSetup)
             }
             else -> {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1742,13 +1789,14 @@ private fun ConnectPanel(
                 )
                 NotConnecting()
                 PanelButton(text = stringResource(R.string.try_test_video), icon = Icons.Rounded.Movie, onClick = onTestVideo)
+                OsmoOffer(osmo, onOsmoSetup)
             }
         }
     }
 }
 
 @Composable
-private fun PanelText(text: String, modifier: Modifier = Modifier, color: Color = Color.White.copy(alpha = 0.85f)) {
+internal fun PanelText(text: String, modifier: Modifier = Modifier, color: Color = Color.White.copy(alpha = 0.85f)) {
     Text(text = text, color = color, style = MaterialTheme.typography.bodySmall, modifier = modifier)
 }
 

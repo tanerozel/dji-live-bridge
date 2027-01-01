@@ -72,7 +72,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>When you turn on the phone microphone, your voice goes out on the broadcast in place of the drone's sound.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Check Bluetooth availability for the RC 2 connection diagnostics. This check does not record audio or connect as a microphone.</string>
+	<string>Finds your DJI Osmo camera and starts its stream to this phone. Also checks whether Bluetooth is available for the RC 2 connection diagnostics; that check records no audio.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

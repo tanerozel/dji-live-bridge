@@ -25,6 +25,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import com.streammydrone.app.osmo.OsmoCamera
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
@@ -326,6 +327,10 @@ class RelayForegroundService : Service() {
                 mainHandler.post {
                     if (!stopRequested.get()) {
                         RelayServiceState.running(snapshot)
+                        OsmoCamera.current()?.relayChanged(
+                            status = snapshot.status,
+                            picture = snapshot.status == "publishing" && RelayServiceState.value.testVideoName == null,
+                        )
                         RelayServiceState.recording(liveProfileIds.isNotEmpty() && recording?.state == "recording")
                         showNotification(notificationText(snapshot))
                         if (takenOver && RelayServiceState.value.notice == null) {
@@ -675,6 +680,7 @@ class RelayForegroundService : Service() {
     }
 
     private fun publishStoppedState() {
+        OsmoCamera.current()?.relayClosed()
         val failure = failureMessage
         if (failure != null) {
             RelayServiceState.failed(failure)

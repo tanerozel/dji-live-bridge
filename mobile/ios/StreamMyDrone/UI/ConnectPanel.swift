@@ -8,6 +8,8 @@ struct ConnectPanel: View {
     @Environment(AppModel.self) private var model
     let inspectingVideo: Bool
     let onTestVideo: () -> Void
+    let onOsmoSetup: () -> Void
+    let onShareReport: () -> Void
 
     var body: some View {
         let phase = model.phase
@@ -23,7 +25,7 @@ struct ConnectPanel: View {
                 PanelButton(title: tr(failed ? "retry" : "open_receiver"), systemImage: "arrow.clockwise") {
                     model.startReceiver(restart: phase == .receiverError)
                 }
-            case .droneConnected, .preview:
+            case .droneConnected where !model.osmo.selected, .preview where !model.osmo.selected:
                 PanelWaiting(text: tr("preview_connected"))
             default:
                 if let percent = state.testVideoConverting, state.testVideoName != nil {
@@ -32,6 +34,8 @@ struct ConnectPanel: View {
                     ProgressView(value: Double(percent), total: 100).tint(DroneColors.goLiveStart)
                 } else if state.testVideoName != nil || inspectingVideo {
                     PanelWaiting(text: tr("test_video_opening"))
+                } else if model.osmo.selected, let settings = model.osmo.settings {
+                    OsmoPanel(settings: settings, onSetup: onOsmoSetup, onShareReport: onShareReport)
                 } else if let lan = model.lan {
                     HStack(spacing: 8) {
                         Image("drone").resizable().renderingMode(.template).frame(width: 20, height: 20).foregroundStyle(.white)
@@ -42,12 +46,14 @@ struct ConnectPanel: View {
                     Text(tr("dji_fly_path")).font(.caption2).foregroundStyle(.white.opacity(0.6))
                     NotConnecting()
                     PanelButton(title: tr("try_test_video"), systemImage: "film", action: onTestVideo)
+                    OsmoOffer(onSetup: onOsmoSetup)
                 } else {
                     HStack(spacing: 8) {
                         Image(systemName: "wifi.slash").foregroundStyle(DroneColors.warning)
                         PanelText(text: tr("no_network"))
                     }
                     PanelButton(title: tr("try_test_video"), systemImage: "film", action: onTestVideo)
+                    OsmoOffer(onSetup: onOsmoSetup)
                 }
             }
         }
@@ -57,7 +63,7 @@ struct ConnectPanel: View {
     }
 }
 
-private struct PanelText: View {
+struct PanelText: View {
     let text: String
     var color: Color = .white.opacity(0.85)
 
@@ -78,7 +84,7 @@ private struct PanelWaiting: View {
 }
 
 /// A quiet orange text button, the only kind of button inside the connect card.
-private struct PanelButton: View {
+struct PanelButton: View {
     let title: String
     let systemImage: String
     let action: () -> Void

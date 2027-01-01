@@ -38,6 +38,8 @@ struct ProfileEditorRequest: Identifiable {
 final class AppModel {
     let relay: RelayController
     let picture = DronePictureState()
+    /// A DJI Osmo camera the app starts itself over Bluetooth, in place of a drone.
+    let osmo: OsmoCamera
     private(set) var destinations = DestinationProfiles()
     private(set) var profileError: UiText?
     private(set) var lan: LanAddress?
@@ -91,6 +93,11 @@ final class AppModel {
     init(store: DestinationProfileStore = DestinationProfileStore()) {
         self.store = store
         relay = RelayController(profileStore: store)
+        #if DEBUG
+        osmo = OsmoCamera(bluetooth: OsmoDemoBluetooth.fromArguments())
+        #else
+        osmo = OsmoCamera()
+        #endif
         showGuide = !preferences.guideCompleted
         theme = preferences.theme
         pictureFit = preferences.pictureFit
@@ -123,6 +130,7 @@ final class AppModel {
             LocalNetworkPermission.request()
             if !relay.state.isActive { relay.startReceiver() }
         }
+        osmo.resume()
         offerInterruptedBroadcast()
         networkTask?.cancel()
         // Keeps the DJI Fly address current: the user usually leaves the app to join a Wi-Fi
@@ -145,6 +153,7 @@ final class AppModel {
      */
     func enteredBackground() {
         active = false
+        osmo.pause()
         networkTask?.cancel()
         youtubeViews.values.forEach { $0.stop() }
         facebookViews.values.forEach { $0.stop() }
@@ -217,14 +226,18 @@ final class AppModel {
             }
         }
         updateIdleTimer()
+        osmo.pictureChanged(phase.hasPicture && relay.state.testVideoName == nil)
         resumeWhenReady()
     }
+
+    /// The camera is starting, streaming or done: the screen stays on while it works.
+    func osmoChanged() { updateIdleTimer() }
 
     var showPicture: Bool { relay.state.isLive || showingPicture }
 
     /// The phone is a monitor while the picture shows; it should not go dark mid-flight.
     private func updateIdleTimer() {
-        UIApplication.shared.isIdleTimerDisabled = active && (showPicture || relay.state.isLive)
+        UIApplication.shared.isIdleTimerDisabled = active && (showPicture || relay.state.isLive || osmo.isRunning)
     }
 
     /// Nothing asks for the pilot's attention: no broadcast, no problem to read, no page or dialog

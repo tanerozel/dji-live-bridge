@@ -313,7 +313,9 @@ private struct StoredProfile: Codable {
 
 /// Stream keys as generic-password items of this app, one per profile.
 struct KeychainStreamKeyStore: StreamKeyStore {
-    private let service = "com.streammydrone.app.stream-key"
+    private let service: String
+
+    init(service: String = "com.streammydrone.app.stream-key") { self.service = service }
 
     private func query(_ profileId: String) -> [String: Any] {
         [

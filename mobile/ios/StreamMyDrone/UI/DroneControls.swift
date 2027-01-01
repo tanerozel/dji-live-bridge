@@ -108,7 +108,7 @@ struct DroneControls: View {
     private var testing: Bool { state.testVideoName != nil }
 
     private var deviceCard: some View {
-        DeviceCard(phase: model.phase, testing: testing) { sheet = .details }
+        DeviceCard(phase: model.phase, testing: testing, camera: model.osmo.selected ? model.osmo.settings?.displayName : nil) { sheet = .details }
     }
 
     private var statusCard: some View {
@@ -124,7 +124,8 @@ struct DroneControls: View {
                                                || model.liveDestinations.contains {
                                                    [.twitch, .kick].contains($0.kind) && state.snapshot.output($0.id)?.status == "forwarding"
                                                },
-                                           liveSince: since ?? state.liveSince))
+                                           liveSince: since ?? state.liveSince,
+                                           camera: model.osmo.selected))
     }
 
     private var chips: some View {
@@ -139,7 +140,8 @@ struct DroneControls: View {
 
     @ViewBuilder private var connect: some View {
         if !showPicture {
-            ConnectPanel(inspectingVideo: inspectingVideo, onTestVideo: onTestVideo)
+            ConnectPanel(inspectingVideo: inspectingVideo, onTestVideo: onTestVideo,
+                         onOsmoSetup: { sheet = .osmo }, onShareReport: onShareReport)
                 .frame(maxWidth: 420)
                 .frame(maxWidth: .infinity)
         }
@@ -164,6 +166,9 @@ struct DroneControls: View {
                 Button { sheet = .theme } label: { Label(tr("theme"), systemImage: "paintpalette") }
                 Button { sheet = .streamDelay } label: { Label(tr("stream_delay"), systemImage: "timer") }
                 Button { model.showGuide = true } label: { Label(tr("how_to_use"), systemImage: "questionmark.circle") }
+                if model.osmo.selected && model.osmo.isRunning && !state.isLive {
+                    Button(action: model.osmo.stop) { Label(tr("osmo_stop"), systemImage: "video.slash") }
+                }
                 Button(action: onShareReport) { Label(tr("share_report"), systemImage: "square.and.arrow.up") }
                 // Not on air: the App Store would take the pilot out of the app mid-broadcast.
                 if !state.isLive {
@@ -267,6 +272,8 @@ private struct CenteredScroll<Content: View>: View {
 private struct DeviceCard: View {
     let phase: BridgePhase
     let testing: Bool
+    /// The DJI Osmo camera used in place of a drone.
+    let camera: String?
     let onTap: () -> Void
 
     var body: some View {
@@ -280,6 +287,8 @@ private struct DeviceCard: View {
                 Group {
                     if testing {
                         Image(systemName: "film").resizable().scaledToFit()
+                    } else if camera != nil {
+                        Image(systemName: "video").resizable().scaledToFit()
                     } else {
                         Image("drone").resizable().renderingMode(.template).scaledToFit()
                     }
@@ -287,7 +296,7 @@ private struct DeviceCard: View {
                 .frame(width: Metrics.icon, height: Metrics.icon)
                 .foregroundStyle(.white)
                 VStack(alignment: .leading, spacing: 1) {
-                    FittedText(text: tr(testing ? "device_test_video" : "device_drone"), font: .subheadline, weight: .semibold)
+                    FittedText(text: testing ? tr("device_test_video") : camera ?? tr("device_drone"), font: .subheadline, weight: .semibold)
                     HStack(spacing: 5) {
                         Circle().fill(dot).frame(width: 6, height: 6)
                         Text(tr(stateKey)).font(.caption).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
@@ -362,14 +371,16 @@ struct LiveTarget {
 
 /// The stream's state in a word, with a line under it, for the card in the top corner.
 /// `confirmed`: a platform itself said the broadcast is on air, not only that video reaches it.
-private func statusLook(phase: BridgePhase, state: RelayUiState, target: LiveTarget, confirmed: Bool, liveSince: TimeInterval?) -> StatusLook {
+private func statusLook(phase: BridgePhase, state: RelayUiState, target: LiveTarget, confirmed: Bool, liveSince: TimeInterval?,
+                        camera: Bool) -> StatusLook {
+    let waiting = tr(camera ? "osmo_waiting" : "status_waiting_for_picture")
     let snapshot = state.snapshot
     if !state.isLive {
         switch phase {
         case .preview: return StatusLook(tone: .ready, leading: .check, headline: tr("status_ready"), caption: tr("status_not_live"))
         case .idle, .startFailed, .receiverError: return StatusLook(tone: .error, leading: .error, headline: tr("hero_receiver_stopped"))
         case .starting: return StatusLook(tone: .busy, leading: .progress, headline: nil, caption: tr("receiver_starting"))
-        default: return StatusLook(tone: .busy, leading: .progress, headline: nil, caption: tr("status_waiting_for_picture"))
+        default: return StatusLook(tone: .busy, leading: .progress, headline: nil, caption: waiting)
         }
     }
     switch phase {
@@ -390,7 +401,7 @@ private func statusLook(phase: BridgePhase, state: RelayUiState, target: LiveTar
     case .starting, .waitingForDrone, .droneConnected:
         return snapshot.outputStatus == "holding"
             ? StatusLook(tone: .warning, leading: .warning, headline: nil, caption: tr("status_holding"))
-            : StatusLook(tone: .busy, leading: .progress, headline: nil, caption: tr("status_waiting_for_picture"))
+            : StatusLook(tone: .busy, leading: .progress, headline: nil, caption: waiting)
     case .receiverError: return StatusLook(tone: .error, leading: .error, headline: tr("hero_receiver_stopped"))
     case .idle, .startFailed: return StatusLook(tone: .error, leading: .error, headline: tr("status_stopped"))
     }
@@ -795,6 +806,8 @@ private struct FacebookStatusRow: View {
         let dot: Color = view.error != nil ? DroneColors.danger : view.live(snapshot) ? DroneColors.ready : .white.opacity(0.5)
         PlatformStatusRow(
             kind: .facebook,
+            // Which of the user's Pages is live, and whose comments are on the screen.
+            account: view.connection.page ? view.connection.targetName : nil,
             badge: tr(view.privacyKey),
             // Only me is not visible to viewers; that should not go unnoticed.
             badgeColor: view.privacyKey == "facebook_only_me" ? DroneColors.warning : .white,
@@ -840,6 +853,8 @@ private struct TwitchStatusRow: View {
 /// One platform in the status panel; the whole row opens the platform.
 private struct PlatformStatusRow: View {
     let kind: DestinationKind
+    /// Shown after the platform's name; a long one is cut so the badge stays whole.
+    var account: String?
     let badge: String?
     let badgeColor: Color
     let status: String
@@ -856,11 +871,12 @@ private struct PlatformStatusRow: View {
                     PlatformTile(kind: kind, size: 30)
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
-                            Text(kind.displayName).font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
+                            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
                             if let badge {
                                 Text(badge).font(.caption2.weight(.semibold)).foregroundStyle(badgeColor).lineLimit(1)
                                     .padding(.horizontal, 7).padding(.vertical, 1)
                                     .background(badgeColor.opacity(0.16), in: Capsule())
+                                    .layoutPriority(account == nil ? 0 : 1)
                             }
                         }
                         HStack(spacing: 6) {
@@ -895,6 +911,8 @@ private struct PlatformStatusRow: View {
         .padding(.vertical, 6)
         .frame(minHeight: 52)
     }
+
+    private var title: String { account.map { "\(kind.displayName) · \($0)" } ?? kind.displayName }
 }
 
 /**

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Which sheet is open over the picture.
 enum DroneSheet: String, Identifiable {
-    case platforms, details, theme, language, virtualMicrophone, streamDelay
+    case platforms, details, theme, language, virtualMicrophone, streamDelay, osmo
     var id: String { rawValue }
 }
 
@@ -97,6 +97,7 @@ struct DroneScreen: View {
             case .theme: ThemePicker()
             case .language: LanguagePicker()
             case .streamDelay: StreamDelayPicker()
+            case .osmo: DarkSheet(detents: [.large]) { OsmoSetup() }
             case .virtualMicrophone: DarkSheet { VirtualMicrophoneView() }
             }
         }
@@ -182,6 +183,7 @@ private struct ControlsHint: View {
 
 /// A dark sheet like the screen under it, scrolling when its content is long.
 struct DarkSheet<Content: View>: View {
+    var detents: Set<PresentationDetent> = [.medium, .large]
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -194,7 +196,7 @@ struct DarkSheet<Content: View>: View {
         .foregroundStyle(.white)
         // The cards inside use the app's dark theme, whatever theme the user picked.
         .themed(.dark)
-        .presentationDetents([.medium, .large])
+        .presentationDetents(detents)
         .presentationDragIndicator(.visible)
         .presentationBackground(DroneColors.sheet)
     }

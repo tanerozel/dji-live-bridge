@@ -10,6 +10,7 @@ import android.os.Looper
 import android.util.Log
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import com.streammydrone.app.osmo.OsmoLog
 import org.json.JSONObject
 import java.io.File
 import kotlin.concurrent.thread
@@ -29,7 +30,7 @@ internal object BlackBox {
     /** Written every this often while the receiver runs, so a killed app still leaves one. */
     const val SAVE_INTERVAL_MS = 60_000L
 
-    private fun directory(context: Context) = File(context.filesDir, DIRECTORY)
+    fun directory(context: Context) = File(context.filesDir, DIRECTORY)
 
     private fun file(context: Context, index: Int) =
         File(directory(context), "stream-my-drone-black-box-$index.json")
@@ -71,7 +72,8 @@ internal object BlackBox {
         val appContext = context.applicationContext
         thread(name = "black-box-share") {
             save(appContext)
-            val files = (1..KEEP).map { file(appContext, it) }.filter { it.exists() }
+            OsmoLog.flush()
+            val files = ((1..KEEP).map { file(appContext, it) } + OsmoLog.file(appContext)).filter { it.exists() }
             Handler(Looper.getMainLooper()).post {
                 if (files.isEmpty()) {
                     Toast.makeText(context, R.string.report_empty, Toast.LENGTH_LONG).show()
@@ -86,7 +88,8 @@ internal object BlackBox {
         val authority = "${context.packageName}.blackbox"
         val uris = ArrayList<Uri>(files.map { FileProvider.getUriForFile(context, authority, it) })
         val send = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-            type = "application/json"
+            // The camera's log is plain text, the relay's reports are JSON.
+            type = if (files.all { it.extension == "json" }) "application/json" else "*/*"
             putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
             putExtra(Intent.EXTRA_SUBJECT, "Stream My Drone broadcast report")
             // Lets the receiving app read every file, not only the first.

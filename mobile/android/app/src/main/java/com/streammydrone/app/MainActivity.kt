@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.streammydrone.app.osmo.OsmoDemoBluetooth
 
 class MainActivity : ComponentActivity() {
     private val profileEditorViewModel by viewModels<ProfileEditorViewModel>()
@@ -19,6 +20,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (BuildConfig.DEBUG) intent.getStringExtra("osmo_demo")?.let { OsmoDemoBluetooth.mode = it }
         val preferences = UiPreferences(applicationContext)
         setContent {
             var theme by remember { mutableStateOf(preferences.theme) }

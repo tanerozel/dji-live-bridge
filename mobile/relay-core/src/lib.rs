@@ -24,6 +24,9 @@ pub mod recording;
 
 const DEFAULT_BIND_ADDRESS: &str = "0.0.0.0:1935";
 const EXPECTED_APP: &str = "drone";
+/// The stream name the app gives a DJI Osmo camera it starts itself (`/drone/1`). Those cameras
+/// are only known to work with an address of two parts, unlike DJI Fly's `/drone`.
+const CAMERA_STREAM: &str = "1";
 const OUTBOUND_QUEUE_CAPACITY: usize = 256;
 /// The output id of the single-destination `start_bridge*` entry points.
 const BRIDGE_OUTPUT_ID: &str = "bridge";
@@ -722,7 +725,7 @@ fn apply_output_state(value: &mut RelaySnapshot) {
 }
 
 fn allow_publish(_conn_id: u64, app: &str, stream_name: &str) -> bool {
-    let allowed = app == EXPECTED_APP && stream_name.is_empty();
+    let allowed = app == EXPECTED_APP && (stream_name.is_empty() || stream_name == CAMERA_STREAM);
 
     if !allowed {
         REJECTED_PUBLISH_ATTEMPTS.fetch_add(1, Ordering::Relaxed);
@@ -3202,8 +3205,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn publish_route_requires_drone_app_with_empty_stream_name() {
+    fn publish_route_requires_drone_app_and_a_known_stream_name() {
         assert!(allow_publish(1, "drone", ""));
+        assert!(allow_publish(1, "drone", "1"));
+        assert!(!allow_publish(1, "live", "1"));
         assert!(!allow_publish(1, "live", "drone"));
         assert!(!allow_publish(1, "drone", "extra"));
     }

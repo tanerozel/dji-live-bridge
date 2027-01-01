@@ -69,7 +69,8 @@ enum BlackBox {
         }
         let folder = shared.appendingPathComponent(UUID().uuidString, isDirectory: true)
         guard (try? manager.createDirectory(at: folder, withIntermediateDirectories: true)) != nil else { return [] }
-        var originals = (1...keep).map(file)
+        OsmoLog.flush()
+        var originals = (1...keep).map(file) + [OsmoLog.file]
         #if DEBUG
         originals.append(EncodeProbe.file)
         #endif

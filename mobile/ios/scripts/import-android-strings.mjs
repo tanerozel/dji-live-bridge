@@ -61,6 +61,14 @@ const ANDROID_ONLY = new Set([
   'clip_address_label',
   'wifi_settings',
   'wifi_settings_failed',
+  // A DJI Osmo camera: an iPhone's hotspot cannot be told apart from a turned-off one, and iOS
+  // needs no location for Bluetooth.
+  'osmo_error_hotspot_off',
+  'osmo_hotspot_settings',
+  'osmo_error_location_denied',
+  'osmo_error_location_off',
+  'osmo_allow_location',
+  'osmo_location_settings',
 ]);
 
 // Written into InfoPlist.strings rather than Localizable.

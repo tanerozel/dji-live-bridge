@@ -14,8 +14,11 @@ data class LanAddress(val address: String, val kind: LanKind) {
 }
 
 /** The IPv4 address the RC 2 can reach, preferring Wi-Fi, then the phone's own hotspot. */
-fun findLocalLanAddress(): LanAddress? = runCatching {
-    val candidates = NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
+fun findLocalLanAddress(): LanAddress? = preferredLanAddress(localIpv4Addresses())
+
+/** Every `(interface name, IPv4 address)` the phone has now. */
+internal fun localIpv4Addresses(): List<Pair<String, String>> = runCatching {
+    NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
         .filter { network -> network.isUp && !network.isLoopback }
         .flatMap { network ->
             network.inetAddresses.toList()
@@ -23,8 +26,7 @@ fun findLocalLanAddress(): LanAddress? = runCatching {
                 .filter { address -> !address.isLoopbackAddress && !address.isLinkLocalAddress }
                 .mapNotNull { address -> address.hostAddress?.let { network.name to it } }
         }
-    preferredLanAddress(candidates)
-}.getOrNull()
+}.getOrDefault(emptyList())
 
 /**
  * Picks the best `(interface name, IPv4 address)` candidate. Mobile data, VPN and 464XLAT
